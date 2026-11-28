@@ -14,7 +14,7 @@ from apps.commercial.models import (
 )
 from apps.commercial.tests.factories import next_identity_document
 from apps.core.models import SiteConfiguration
-from apps.meteo.models import ForecastRegions, Forecasts, Warning
+from apps.meteo.models import ForecastRegions, Forecasts
 
 
 def disable_maintenance_mode():
@@ -71,7 +71,7 @@ class DashboardContextTests(TestCase):
         disable_maintenance_mode()
         cls.url = reverse('dashboard:index')
 
-    def test_staff_can_access_and_gets_context_flags(self):
+    def test_staff_without_profile_sees_hub(self):
         staff = _make_user('staffdb', is_staff=True)
         self.client.force_login(staff)
         response = self.client.get(self.url)
@@ -79,34 +79,15 @@ class DashboardContextTests(TestCase):
         context = response.context
         self.assertEqual(context['title'], 'Dashboard')
         self.assertEqual(context['segment'], 'dashboard')
-        self.assertEqual(context['selected_range'], '7d')
-        self.assertFalse(context['is_client'])
-        self.assertFalse(context['show_alerts'])
-        self.assertFalse(context['show_forecast'])
-        self.assertFalse(context['show_commercial'])
+        self.assertEqual(context['available_dashboards'], [])
 
-    def test_range_query_param(self):
-        staff = _make_user('staffdb2', is_staff=True)
-        self.client.force_login(staff)
-        for rng in ('7d', '30d', '3m'):
-            response = self.client.get(self.url, {'range': rng})
-            self.assertEqual(response.status_code, 200)
-            self.assertEqual(response.context['selected_range'], rng)
-
-    def test_permission_flags_enable_sections(self):
+    def test_superuser_redirects_to_system(self):
         staff = _make_superuser('staffdb3')
-        _grant(Warning, staff, 'view_warning')
-        _grant(Forecasts, staff, 'view_forecast')
-        _grant(ServiceSubscription, staff, 'view_subscription')
         self.client.force_login(staff)
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        context = response.context
-        self.assertTrue(context['show_alerts'])
-        self.assertTrue(context['show_forecast'])
-        self.assertTrue(context['show_commercial'])
+        self.assertRedirects(response, reverse('dashboard:sistema'), fetch_redirect_response=False)
 
-    def test_client_group_context(self):
+    def test_client_redirects_to_client_dashboard(self):
         client = _make_user('clientdb')
         group = Group.objects.get_or_create(name='Clientes')[0]
         client.groups.add(group)
@@ -121,12 +102,7 @@ class DashboardContextTests(TestCase):
         )
         self.client.force_login(client)
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        context = response.context
-        self.assertTrue(context['is_client'])
-        self.assertFalse(context['show_commercial'])
-        self.assertFalse(context['show_alerts'])
-        self.assertFalse(context['show_forecast'])
+        self.assertRedirects(response, reverse('dashboard:cliente'), fetch_redirect_response=False)
 
     def test_client_with_data_sees_subs_and_invoices(self):
         client = _make_user('clientdb2')
@@ -151,6 +127,7 @@ class DashboardContextTests(TestCase):
             price='50.00',
         )
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             payment_status='paid',
@@ -160,16 +137,16 @@ class DashboardContextTests(TestCase):
             customer=customer, subscription=sub, number='INV-DB-1', amount='100.00'
         )
         self.client.force_login(client)
-        response = self.client.get(self.url)
+        response = self.client.get(reverse('dashboard:cliente'))
         self.assertEqual(response.status_code, 200)
         context = response.context
         self.assertEqual(context['client_active_subs'].count(), 1)
-        self.assertEqual(context['client_invoices'].count(), 1)
+        self.assertEqual(len(list(context['client_invoices'])), 1)
 
     def test_superuser_gets_user_stats(self):
         _make_superuser('statsadmin')
         self.client.force_login(_make_superuser('statsadmin2'))
-        response = self.client.get(self.url)
+        response = self.client.get(reverse('dashboard:sistema'))
         self.assertEqual(response.status_code, 200)
         context = response.context
         self.assertIn('user_stats', context)
@@ -180,7 +157,7 @@ class DashboardCommercialDataTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         disable_maintenance_mode()
-        cls.url = reverse('dashboard:index')
+        cls.url = reverse('dashboard:commercial')
         cls.admin = _make_superuser('comadmin')
         _grant(ServiceSubscription, cls.admin, 'view_subscription')
         _grant(Invoice, cls.admin, 'view_invoice')
@@ -202,6 +179,7 @@ class DashboardCommercialDataTests(TestCase):
             price='50.00',
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             payment_status='paid',
@@ -243,7 +221,7 @@ class DashboardForecastChartTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         disable_maintenance_mode()
-        cls.url = reverse('dashboard:index')
+        cls.url = reverse('dashboard:meteorologia')
         cls.admin = _make_superuser('forecastadmin')
         _grant(Forecasts, cls.admin, 'view_forecast')
         cls.forecast = Forecasts.objects.create(

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import logging
 
 from django.conf import settings
 from django.contrib.auth.models import Group, User
 from django.contrib.sessions.models import Session
+from django.db.models import Count
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 
 from apps.core.models import SiteConfiguration, TaskExecutionLog
@@ -66,7 +69,24 @@ def get_system_dashboard_context(user=None):
     last_backup = None
     backups = backup_manifest.get('backups') or []
     if backups:
-        last_backup = backups[0]
+        last_backup = dict(backups[0])
+        created = last_backup.get('created_at')
+        if isinstance(created, str):
+            try:
+                from django.utils.dateparse import parse_datetime
+
+                dt = parse_datetime(created)
+                if dt:
+                    last_backup['created_at_display'] = timezone.localtime(dt).strftime(
+                        '%d/%m/%Y %H:%M'
+                    )
+            except Exception:
+                pass
+        size = last_backup.get('size')
+        if isinstance(size, int):
+            last_backup['size_display'] = (
+                f'{size / (1024 * 1024):.1f} MB' if size >= 1024 * 1024 else f'{size / 1024:.0f} KB'
+            )
     backup_info = {
         'status': backup_status,
         'last_backup': last_backup,
@@ -96,10 +116,61 @@ def get_system_dashboard_context(user=None):
     if backup_info['last_state'] in {'failed', 'error'}:
         attention_items.append('Último respaldo con error')
 
+    task_chart = {
+        'labels': ['Errores', 'Estancadas', 'Ejecutando', 'En cola'],
+        'values': [
+            task_stats['error'],
+            task_stats['stale'],
+            task_stats['executing'],
+            task_stats['enqueued'],
+        ],
+    }
+    trend_start = now - timezone.timedelta(days=6)
+    trend_prev_start = now - timezone.timedelta(days=13)
+    trend_rows = (
+        task_qs.filter(enqueued_at__date__gte=trend_start.date())
+        .annotate(day=TruncDate('enqueued_at'))
+        .values('day')
+        .annotate(total=Count('id'))
+    )
+    trend_map = {row['day']: row['total'] for row in trend_rows}
+    trend_labels = []
+    trend_values = []
+    for i in range(6, -1, -1):
+        day = (now - timezone.timedelta(days=i)).date()
+        trend_labels.append(day.strftime('%d/%m'))
+        trend_values.append(trend_map.get(day, 0))
+    current_7 = sum(trend_values)
+    previous_7 = task_qs.filter(
+        enqueued_at__date__gte=trend_prev_start.date(), enqueued_at__date__lt=trend_start.date()
+    ).count()
+    if previous_7:
+        task_trend_delta = round(((current_7 - previous_7) / previous_7) * 100)
+    else:
+        task_trend_delta = 100 if current_7 else 0
+
+    inactive_users = max(user_stats['total_users'] - user_stats['active_today'], 0)
+    user_chart = {
+        'labels': ['Activos hoy', 'Staff', 'Sesiones activas', 'Sin actividad hoy'],
+        'values': [
+            user_stats['active_today'],
+            user_stats['staff_users'],
+            user_stats['active_sessions'],
+            inactive_users,
+        ],
+    }
     return {
         'maintenance_mode': maintenance_mode,
         'task_stats': task_stats,
         'backup_info': backup_info,
         'user_stats': user_stats,
         'attention_items': attention_items,
+        'task_chart_labels': json.dumps(task_chart['labels']),
+        'task_chart_values': json.dumps(task_chart['values']),
+        'user_chart_labels': json.dumps(user_chart['labels']),
+        'user_chart_values': json.dumps(user_chart['values']),
+        'task_trend_labels': json.dumps(trend_labels),
+        'task_trend_values': json.dumps(trend_values),
+        'task_trend_total': current_7,
+        'task_trend_delta': task_trend_delta,
     }

@@ -50,6 +50,7 @@ class DashboardSubscriptionOrderTests(TestCase):
 
         for customer in (empresa, natural):
             ServiceSubscription.objects.create(
+                payment_method='transfer',
                 customer=customer,
                 service=service,
                 payment_status='paid',

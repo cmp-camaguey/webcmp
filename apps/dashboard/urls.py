@@ -1,5 +1,6 @@
 from django.urls import path
 
+from apps.dashboard.views.dashboard.client import ClientDashboardView
 from apps.dashboard.views.dashboard.commercial import CommercialDashboardView
 from apps.dashboard.views.dashboard.dashboard import (
     DashboardView,
@@ -42,6 +43,7 @@ urlpatterns = [
     path('comercial/', CommercialDashboardView.as_view(), name='commercial'),
     path('meteorologia/', MeteoDashboardView.as_view(), name='meteorologia'),
     path('sistema/', SystemDashboardView.as_view(), name='sistema'),
+    path('cliente/', ClientDashboardView.as_view(), name='cliente'),
     # Monitoreo de tareas asíncronas (Huey)
     path('tasks/', TaskMonitoringView.as_view(), name='tasks'),
     # Acciones sobre un registro de tarea (reintentar/limpiar)

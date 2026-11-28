@@ -389,7 +389,7 @@ class NotificationNavbarTests(TestCase):
         admin = _superuser()
         self.client.force_login(admin)
 
-        response = self.client.get(reverse('dashboard:index'))
+        response = self.client.get(reverse('dashboard:sistema'))
 
         self.assertContains(response, 'notifications-navbar')
 
