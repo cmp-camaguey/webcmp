@@ -761,12 +761,14 @@ class SubscriptionListOwnerAccessTests(TestCase):
             price=Decimal('40.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),
             payment_status='pending',
         )
         cls.other_sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.other_customer,
             service=cls.other_service,
             start_date=timezone.now(),
@@ -885,6 +887,7 @@ class InvoiceListStatusColumnTests(TestCase):
 
     def _subscription(self, status):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -1034,6 +1037,7 @@ class ContractCreateViewTests(TestCase):
             price=Decimal('50.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=service,
             start_date=timezone.now(),
@@ -1125,6 +1129,7 @@ class CertificateDeleteViewTests(TestCase):
             price=Decimal('70.00'),
         )
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             start_date=timezone.now(),
@@ -1188,6 +1193,7 @@ class AjaxPendingSubscriptionsTests(TestCase):
             price=Decimal('120.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=service,
             start_date=timezone.now(),
@@ -1236,6 +1242,7 @@ class BatchInvoiceQuantityTests(TestCase):
             price=Decimal('100.00'),
         )
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             start_date=timezone.make_aware(datetime(2025, 5, 15)),
@@ -1267,6 +1274,7 @@ class BatchInvoiceQuantityTests(TestCase):
             price=Decimal('5.00'),
         )
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             start_date=timezone.make_aware(datetime(2025, 5, 20)),
@@ -1306,6 +1314,7 @@ class BatchInvoiceQuantityTests(TestCase):
         )
         elegido = timezone.make_aware(datetime(2025, 9, 1))
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             start_date=elegido,
@@ -1356,6 +1365,7 @@ class BatchInvoiceQuantityTests(TestCase):
         # agro starting el 28 con 2 meses, enero-febrero. Tres períodos distintos.
         subs = [
             ServiceSubscription.objects.create(
+                payment_method='transfer',
                 customer=customer,
                 service=servicio,
                 start_date=timezone.make_aware(datetime(2025, 1, dia)),
@@ -1418,6 +1428,7 @@ class SubscriptionListStateAndActionsTests(TestCase):
 
     def _subscription(self, status):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -1550,6 +1561,7 @@ class SubscriptionCancelViewTests(TestCase):
 
     def _subscription(self, status='requested'):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -1685,6 +1697,7 @@ class VencimientoFueraDeLaSuscripcionTests(TestCase):
             price=Decimal('50.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),
@@ -1755,6 +1768,7 @@ class CertificatePDFOwnerAccessTests(TestCase):
             price=Decimal('10.00'),
         )
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=service,
             start_date=timezone.now() - timedelta(days=1),
@@ -1913,6 +1927,7 @@ class ServiceReRequestTests(TestCase):
         """B1: una solicitud en vuelo no bloquea pedir el servicio otra vez."""
         self.client.force_login(self.customer.user)
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now() - timedelta(days=1),
@@ -1934,6 +1949,7 @@ class ServiceReRequestTests(TestCase):
         """B1: tampoco una factura pendiente de pago impide una nueva solicitud."""
         self.client.force_login(self.customer.user)
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now() - timedelta(days=1),
@@ -1989,6 +2005,7 @@ class ResendCertificateOwnerAccessTests(TestCase):
             price=Decimal('10.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=service,
             start_date=timezone.now() - timedelta(days=1),
@@ -2068,6 +2085,7 @@ class InvoiceSubscriptionLinkTests(TestCase):
             price=price,
         )
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             start_date=timezone.now(),
@@ -2188,6 +2206,7 @@ class ClientPendingInvoiceButtonsTests(TestCase):
             price=Decimal('10.00'),
         )
         other_sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=other_service,
             quantity=1,
@@ -2227,6 +2246,7 @@ class ClientPendingInvoiceButtonsTests(TestCase):
             price=Decimal('15.00'),
         )
         cls.orphan_sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=orphan_service,
             quantity=1,
@@ -2321,6 +2341,7 @@ class SubscriptionPeriodFormViewTests(TestCase):
         cls.edit_owner = _make_user('subperiod.edit')
         cls.edit_customer = natural_customer(cls.edit_owner)
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.edit_customer,
             service=cls.agrometeo,
             start_date=timezone.now() - timedelta(days=10),

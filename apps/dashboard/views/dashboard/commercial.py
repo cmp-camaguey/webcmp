@@ -27,6 +27,7 @@ class CommercialDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateV
                 'title': 'Resumen Comercial',
                 'parent': 'Dashboard',
                 'segment': 'dashboard_comercial',
+                'selected_income_range': income_range,
             }
         )
         return context

@@ -175,7 +175,8 @@
             <i class="icon ti ti-mail-forward"></i>
           </a>
         {% else %}
-          <span class="btn btn-icon bg-azure-lt btn-sm disabled"
+          <span data-bs-toggle="tooltip"
+                class="btn btn-icon bg-azure-lt btn-sm disabled"
                 title="Sin certificado">
             <i class="icon ti ti-certificate-off"></i>
           </span>
@@ -192,7 +193,9 @@
         </a>
       {% endif %}
     {% elif subscription.payment_status == 'requested' %}
-      <span class="btn btn-icon bg-azure-lt btn-sm disabled" title="En espera">
+      <span data-bs-toggle="tooltip"
+            class="btn btn-icon bg-azure-lt btn-sm disabled"
+            title="En espera">
         <i class="icon ti ti-clock-24"></i>
       </span>
     {% endif %}

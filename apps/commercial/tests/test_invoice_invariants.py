@@ -48,6 +48,7 @@ def _make_superuser(username):
 
 def _suscripcion(customer, service, payment_status='requested'):
     return ServiceSubscription.objects.create(
+        payment_method='transfer',
         customer=customer,
         service=service,
         quantity=10,

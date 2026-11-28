@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <td><input type="number" class="form-control" name="lines-${index}-planned_amount" step="0.01" min="0" value="0"></td>
       <td><input type="number" class="form-control" name="lines-${index}-executed_amount" step="0.01" min="0" value="0"></td>
       <td><input type="number" class="form-control" name="lines-${index}-order" min="0" value="${index}"></td>
-      <td class="align-middle text-center"><button type="button" class="btn btn-icon bg-red-lt btn-sm delete-line" title="Eliminar partida"><i class="icon ti ti-trash"></i></button></td>
+      <td class="align-middle text-center"><button data-bs-toggle="tooltip" type="button" class="btn btn-icon bg-red-lt btn-sm delete-line" title="Eliminar partida"><i class="icon ti ti-trash"></i></button></td>
     </tr>`;
   }
   addBtn.addEventListener('click', function () {

@@ -1,0 +1,49 @@
+"""Dashboard de cliente (045)."""
+
+import json
+
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.views.generic import TemplateView
+
+from apps.commercial.models import Customer, Invoice, ServiceSubscription
+
+
+class ClientDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
+    template_name = 'pages/dashboard/cliente.html'
+
+    def test_func(self):
+        user = self.request.user
+        return user.groups.filter(name='Clientes').exists() and not user.is_superuser
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        customer = Customer.objects.filter(user=self.request.user).first()
+        subs = ServiceSubscription.objects.none()
+        invoices = Invoice.objects.none()
+        if customer:
+            subs = ServiceSubscription.objects.filter(
+                customer=customer, record_active=True
+            ).select_related('service')
+            invoices = Invoice.objects.filter(customer=customer, record_active=True).order_by(
+                '-issue_date'
+            )[:10]
+        active = subs.filter(payment_status='paid').count()
+        pending = subs.filter(payment_status='pending').count()
+        requested = subs.filter(payment_status='requested').count()
+        all_subs = subs.order_by('-start_date', '-id')
+        context.update(
+            {
+                'title': 'Mi Dashboard',
+                'parent': 'Dashboard',
+                'segment': 'dashboard_cliente',
+                'client_active_subs': subs.filter(payment_status='paid'),
+                'client_pending_subs': subs.filter(payment_status='pending'),
+                'client_requested_subs': subs.filter(payment_status='requested'),
+                'client_all_subs': all_subs[:10],
+                'client_subs_count': all_subs.count(),
+                'client_invoices': invoices,
+                'subs_chart_labels': json.dumps(['Activas', 'Pendientes', 'Solicitadas']),
+                'subs_chart_values': json.dumps([active, pending, requested]),
+            }
+        )
+        return context

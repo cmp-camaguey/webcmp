@@ -147,7 +147,7 @@ class MaintenanceModeMiddlewareTests(TestCase):
             last_name='Super',
         )
         self.client.force_login(admin)
-        response = self.client.get(self.dashboard_url)
+        response = self.client.get(self.dashboard_url, follow=True)
         self.assertEqual(response.status_code, 200)
 
     def test_maintenance_allows_login_path(self):

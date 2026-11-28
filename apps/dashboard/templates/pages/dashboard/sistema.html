@@ -6,11 +6,11 @@
 {% endblock %}
 {% block page_header %}
   <div class="row g-2 align-items-center">
-    <div class="col-12 col-md">
+    <div class="col">
       <div class="page-pretitle">{{ parent }}</div>
       <h2 class="page-title">{{ title }}</h2>
     </div>
-    <div class="col-12 col-md-auto d-flex justify-content-end">
+    <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user.is_superuser %}
           <a href="{% url 'dashboard:monitoring' %}" class="btn bg-blue-lt">
@@ -30,18 +30,19 @@
       <div class="card dashboard-console">
         <div class="card-body">
           <div class="row g-3 align-items-center">
-            <div class="col-12 col-lg-4">
+            <div class="col-12 col-sm-6 col-xl-3">
               <div class="dashboard-eyebrow mb-1">Estado operativo</div>
-              <h3 class="h1 mb-1 dashboard-figure">{% if attention_items %}Atención{% else %}Estable{% endif %}</h3>
-              <div class="text-secondary">
+              <div class="h1 mb-0 dashboard-figure
+                          {% if attention_items %}text-yellow{% else %}text-green{% endif %}">{% if attention_items %}Atención{% else %}Estable{% endif %}</div>
+              <div class="text-secondary small">
                 {% if attention_items %}
-                  {{ attention_items|length }} señal{{ attention_items|length|pluralize:"es" }} requiere{{ attention_items|length|pluralize:"n" }} revisión
+                  {{ attention_items|length }} señal{{ attention_items|length|pluralize:"es" }} por revisar
                 {% else %}
-                  Sin incidencias operativas detectadas
+                  Sin incidencias detectadas
                 {% endif %}
               </div>
             </div>
-            <div class="col-6 col-sm-4 col-lg">
+            <div class="col-6 col-xl-3">
               <div class="dashboard-eyebrow mb-1">Mantenimiento</div>
               <div class="h2 mb-0 dashboard-figure
                           {% if maintenance_mode %}text-yellow{% else %}text-green{% endif %}">
@@ -49,7 +50,7 @@
               </div>
               <div class="text-secondary small">Modo del sitio</div>
             </div>
-            <div class="col-6 col-sm-4 col-lg">
+            <div class="col-6 col-xl-3">
               <div class="dashboard-eyebrow mb-1">Tareas con error</div>
               <div class="h2 mb-0 dashboard-figure
                           {% if task_stats.error %}text-red{% else %}text-green{% endif %}">
@@ -57,7 +58,7 @@
               </div>
               <div class="text-secondary small">{{ task_stats.stale }} estancada{{ task_stats.stale|pluralize }}</div>
             </div>
-            <div class="col-6 col-sm-4 col-lg">
+            <div class="col-6 col-xl-3">
               <div class="dashboard-eyebrow mb-1">Respaldos</div>
               <div class="h2 mb-0 dashboard-figure
                           {% if backup_info.last_state == 'failed' or backup_info.last_state == 'error' %}text-red{% else %}text-green{% endif %}">
@@ -73,15 +74,15 @@
       <div class="col-12">
         <div class="card">
           <div class="card-status-top bg-warning"></div>
-          <div class="card-body">
-            <div class="dashboard-eyebrow mb-3">Requiere atención</div>
+          <div class="card-body py-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"></i></span>
+              <div class="dashboard-eyebrow mb-0">Requiere atención</div>
+            </div>
             <div class="row g-2">
               {% for item in attention_items %}
                 <div class="col-12 col-md-6 col-xl-3">
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"></i></span>
-                    <div class="text-secondary">{{ item }}</div>
-                  </div>
+                  <div class="text-secondary small">{{ item }}</div>
                 </div>
               {% endfor %}
             </div>
@@ -89,170 +90,329 @@
         </div>
       </div>
     {% endif %}
-    <div class="col-12 col-lg-6">
+    <div class="col-12 col-xl-7">
       <div class="card h-100">
-        <div class="card-header">
-          <h3 class="card-title">Tareas</h3>
-          <div class="card-actions">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="dashboard-eyebrow mb-1">Tareas</div>
+              <h3 class="card-title mb-0">Ejecuciones recientes</h3>
+            </div>
             {% if request.user.is_superuser %}
-              <a href="{% url 'dashboard:tasks' %}" class="btn btn-sm">Ver tareas</a>
+              <a href="{% url 'dashboard:tasks' %}" class="btn btn-sm bg-azure-lt">Ver tareas</a>
             {% endif %}
           </div>
-        </div>
-        <div class="card-body">
-          <div class="row g-3">
-            <div class="col-6 col-sm-3">
-              <div class="dashboard-eyebrow mb-1">Errores</div>
-              <div class="h2 mb-0 {% if task_stats.error %}text-red{% endif %}">{{ task_stats.error }}</div>
+          <div class="row g-3 align-items-stretch">
+            <div class="col-12 col-md-5 d-flex">
+              <div id="taskStatusChart"
+                   class="w-100"
+                   style="min-height:280px"
+                   data-labels='{{ task_chart_labels }}'
+                   data-values='{{ task_chart_values }}'
+                   data-trend-labels='{{ task_trend_labels }}'
+                   data-trend-values='{{ task_trend_values }}'
+                   data-trend-total='{{ task_trend_total }}'
+                   data-trend-delta='{{ task_trend_delta }}'></div>
             </div>
-            <div class="col-6 col-sm-3">
-              <div class="dashboard-eyebrow mb-1">Estancadas</div>
-              <div class="h2 mb-0 {% if task_stats.stale %}text-yellow{% endif %}">{{ task_stats.stale }}</div>
-            </div>
-            <div class="col-6 col-sm-3">
-              <div class="dashboard-eyebrow mb-1">Ejecutando</div>
-              <div class="h2 mb-0">{{ task_stats.executing }}</div>
-            </div>
-            <div class="col-6 col-sm-3">
-              <div class="dashboard-eyebrow mb-1">En cola</div>
-              <div class="h2 mb-0">{{ task_stats.enqueued }}</div>
-            </div>
-          </div>
-          {% if task_stats.recent %}
-            <div class="mt-3">
-              <div class="text-secondary small mb-2">Recientes</div>
-              <div class="list-group list-group-flush">
-                {% for t in task_stats.recent %}
-                  <div class="list-group-item px-0 py-2">
-                    <div class="d-flex justify-content-between align-items-center gap-2">
-                      <div class="text-truncate">
-                        <div class="fw-medium text-truncate">{{ t.summary|default:t.task_name }}</div>
-                        <div class="text-secondary small text-truncate">{{ t.task_name }}</div>
-                      </div>
-                      <span class="badge
-                                   {% if t.status == 'ERROR' %}bg-red-lt{% elif t.status == 'SUCCESS' %}bg-green-lt{% elif t.status == 'EXECUTING' %}bg-blue-lt{% else %}bg-yellow-lt{% endif %}">
-                        {{ t.status }}
-                      </span>
-                    </div>
+            <div class="col-12 col-md-7">
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <div class="p-2 border rounded">
+                    <div class="dashboard-eyebrow mb-1">Errores</div>
+                    <div class="h2 mb-0 text-red">{{ task_stats.error }}</div>
                   </div>
-                {% endfor %}
+                </div>
+                <div class="col-6">
+                  <div class="p-2 border rounded">
+                    <div class="dashboard-eyebrow mb-1">Estancadas</div>
+                    <div class="h2 mb-0 text-yellow">{{ task_stats.stale }}</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="p-2 border rounded">
+                    <div class="dashboard-eyebrow mb-1">Ejecutando</div>
+                    <div class="h2 mb-0 text-blue">{{ task_stats.executing }}</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="p-2 border rounded">
+                    <div class="dashboard-eyebrow mb-1">En cola</div>
+                    <div class="h2 mb-0 text-azure">{{ task_stats.enqueued }}</div>
+                  </div>
+                </div>
               </div>
-            </div>
-          {% else %}
-            <div class="text-secondary small mt-3">No hay ejecuciones registradas.</div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-lg-6">
-      <div class="card h-100">
-        <div class="card-header">
-          <h3 class="card-title">Respaldo y usuarios</h3>
-        </div>
-        <div class="card-body">
-          <div class="row g-3">
-            <div class="col-6">
-              <div class="dashboard-eyebrow mb-1">Último respaldo</div>
-              <div class="fw-medium">
-                {% if backup_info.last_backup %}
-                  {{ backup_info.last_backup.created_at|default:'Disponible' }}
-                {% else %}
-                  Sin respaldos
-                {% endif %}
-              </div>
-              <div class="text-secondary small">Estado: {{ backup_info.last_state|default:'sin datos' }}</div>
-            </div>
-            <div class="col-6">
-              <div class="dashboard-eyebrow mb-1">Sesiones activas</div>
-              <div class="h2 mb-0">{{ user_stats.active_sessions }}</div>
-              <div class="text-secondary small">{{ user_stats.active_today }} activos hoy</div>
-            </div>
-            <div class="col-6">
-              <div class="dashboard-eyebrow mb-1">Usuarios</div>
-              <div class="h2 mb-0">{{ user_stats.total_users }}</div>
-              <div class="text-secondary small">{{ user_stats.staff_users }} staff</div>
-            </div>
-            <div class="col-6">
-              <div class="dashboard-eyebrow mb-1">Grupos</div>
-              <div class="h2 mb-0">{{ user_stats.groups }}</div>
-              <div class="text-secondary small">Grupos de permisos</div>
+              <div class="text-secondary small mb-2">Recientes</div>
+              {% if task_stats.recent %}
+                <div class="list-group list-group-flush">
+                  {% for t in task_stats.recent %}
+                    <div class="list-group-item px-0 py-2">
+                      <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div class="text-truncate">
+                          <div class="fw-medium text-truncate">{{ t.summary|default:t.task_name }}</div>
+                          <div class="text-secondary small text-truncate">{{ t.task_name }}</div>
+                        </div>
+                        <span class="badge
+                                     {% if t.status == 'ERROR' %}bg-red-lt{% elif t.status == 'SUCCESS' %}bg-green-lt{% elif t.status == 'EXECUTING' %}bg-blue-lt{% else %}bg-yellow-lt{% endif %}">
+                          {{ t.status }}
+                        </span>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="text-secondary small">No hay ejecuciones registradas.</div>
+              {% endif %}
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="col-12">
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Accesos rápidos</h3>
+    <div class="col-12 col-xl-5">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="mb-3">
+            <div class="dashboard-eyebrow mb-1">Usuarios y actividad</div>
+            <h3 class="card-title mb-0">Panorama de acceso</h3>
+          </div>
+          <div id="userStatsChart"
+               style="min-height:240px"
+               data-labels='{{ user_chart_labels }}'
+               data-values='{{ user_chart_values }}'></div>
+          <div class="row g-2 mt-auto pt-2">
+            <div class="col-6 col-sm-3 col-xl-6">
+              <div class="d-flex align-items-center gap-2 p-2 border rounded">
+                <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users"></i></span>
+                <div>
+                  <div class="dashboard-eyebrow mb-0">Usuarios</div>
+                  <div class="h3 mb-0 dashboard-figure">{{ user_stats.total_users }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-sm-3 col-xl-6">
+              <div class="d-flex align-items-center gap-2 p-2 border rounded">
+                <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-shield-lock"></i></span>
+                <div>
+                  <div class="dashboard-eyebrow mb-0">Grupos</div>
+                  <div class="h3 mb-0 dashboard-figure">{{ user_stats.groups }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-sm-3 col-xl-6">
+              <div class="d-flex align-items-center gap-2 p-2 border rounded">
+                <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-user-check"></i></span>
+                <div>
+                  <div class="dashboard-eyebrow mb-0">Activos hoy</div>
+                  <div class="h3 mb-0 dashboard-figure">{{ user_stats.active_today }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-sm-3 col-xl-6">
+              <div class="d-flex align-items-center gap-2 p-2 border rounded">
+                <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-device-desktop"></i></span>
+                <div>
+                  <div class="dashboard-eyebrow mb-0">Sesiones</div>
+                  <div class="h3 mb-0 dashboard-figure">{{ user_stats.active_sessions }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="list-group list-group-flush">
-          {% if request.user.is_superuser %}
-            <a class="list-group-item list-group-item-action"
-               href="{% url 'dashboard:monitoring' %}">
-              <div class="row align-items-center">
-                <div class="col-auto">
-                  <span class="avatar bg-blue-lt"><i class="icon ti ti-activity"></i></span>
-                </div>
-                <div class="col">
-                  <div class="fw-medium">Monitoreo del sitio</div>
-                  <div class="text-secondary small">Rendimiento, errores y recursos</div>
-                </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="dashboard-eyebrow mb-1">Respaldos</div>
+              <h3 class="card-title mb-0">Base de datos</h3>
+            </div>
+            {% if request.user.is_superuser %}
+              <a href="{% url 'dashboard:database' %}" class="btn btn-sm bg-green-lt">Gestionar</a>
+            {% endif %}
+          </div>
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="text-secondary small">Estado</span>
+            <span class="badge
+                         {% if backup_info.last_state == 'failed' or backup_info.last_state == 'error' %}bg-red-lt{% else %}bg-green-lt{% endif %}">
+              {{ backup_info.last_state|default:'sin datos' }}
+            </span>
+          </div>
+          <div class="h1 mb-3 dashboard-figure">{{ backup_info.count }} <span class="fs-4 text-secondary fw-normal">disponible{{ backup_info.count|pluralize }}</span></div>
+          <div class="list-group list-group-flush mb-3">
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between">
+              <span class="text-secondary small">Último respaldo</span>
+              <span class="small fw-medium text-end">
+                {% if backup_info.last_backup %}
+                  {{ backup_info.last_backup.created_at_display|default:backup_info.last_backup.created_at|default:'Disponible' }}
+                {% else %}
+                  Sin datos
+                {% endif %}
+              </span>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between">
+              <span class="text-secondary small">Tamaño</span>
+              <span class="small fw-medium">{% if backup_info.last_backup.size_display %}{{ backup_info.last_backup.size_display }}{% else %}-{% endif %}</span>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between">
+              <span class="text-secondary small">Archivo</span>
+              <span class="small fw-medium text-truncate ms-2"
+                    style="max-width:160px"
+                    {% if backup_info.last_backup.name %}data-bs-toggle="tooltip" data-bs-placement="top" title="{{ backup_info.last_backup.name }}"{% endif %}>{% if backup_info.last_backup.name %}{{ backup_info.last_backup.name }}{% else %}-{% endif %}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="dashboard-eyebrow mb-1">Accesos rápidos</div>
+            <h3 class="card-title mb-0">Herramientas del sistema</h3>
+          </div>
+          <div class="row g-2">
+            {% if request.user.is_superuser %}
+              <div class="col-12 col-sm-6 col-xl-4">
+                <a href="{% url 'dashboard:monitoring' %}"
+                   class="card card-sm h-100 text-decoration-none">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-activity"></i></span>
+                      <div class="fw-medium">Monitoreo</div>
+                    </div>
+                    <div class="text-secondary small">Rendimiento, errores y recursos.</div>
+                  </div>
+                </a>
               </div>
-            </a>
-            <a class="list-group-item list-group-item-action"
-               href="{% url 'dashboard:tasks' %}">
-              <div class="row align-items-center">
-                <div class="col-auto">
-                  <span class="avatar bg-azure-lt"><i class="icon ti ti-list-check"></i></span>
-                </div>
-                <div class="col">
-                  <div class="fw-medium">Monitoreo de tareas</div>
-                  <div class="text-secondary small">Ejecuciones, errores y reintentos</div>
-                </div>
+              <div class="col-12 col-sm-6 col-xl-4">
+                <a href="{% url 'dashboard:tasks' %}"
+                   class="card card-sm h-100 text-decoration-none">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-list-check"></i></span>
+                      <div class="fw-medium">Tareas</div>
+                    </div>
+                    <div class="text-secondary small">Ejecuciones, errores y reintentos.</div>
+                  </div>
+                </a>
               </div>
-            </a>
-            <a class="list-group-item list-group-item-action"
-               href="{% url 'dashboard:database' %}">
-              <div class="row align-items-center">
-                <div class="col-auto">
-                  <span class="avatar bg-green-lt"><i class="icon ti ti-database"></i></span>
-                </div>
-                <div class="col">
-                  <div class="fw-medium">Respaldo de BD</div>
-                  <div class="text-secondary small">Respaldos, restauración y descargas</div>
-                </div>
+              <div class="col-12 col-sm-6 col-xl-4">
+                <a href="{% url 'dashboard:database' %}"
+                   class="card card-sm h-100 text-decoration-none">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-database"></i></span>
+                      <div class="fw-medium">Respaldos</div>
+                    </div>
+                    <div class="text-secondary small">Restauración y descargas.</div>
+                  </div>
+                </a>
               </div>
-            </a>
-            <a class="list-group-item list-group-item-action"
-               href="{% url 'core:environment_config' %}">
-              <div class="row align-items-center">
-                <div class="col-auto">
-                  <span class="avatar bg-orange-lt"><i class="icon ti ti-server-cog"></i></span>
-                </div>
-                <div class="col">
-                  <div class="fw-medium">Entorno del servidor</div>
-                  <div class="text-secondary small">Configuración y estado del entorno</div>
-                </div>
+              <div class="col-12 col-sm-6 col-xl-4">
+                <a href="{% url 'core:environment_config' %}"
+                   class="card card-sm h-100 text-decoration-none">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <span class="avatar avatar-sm bg-orange-lt"><i class="icon ti ti-server-cog"></i></span>
+                      <div class="fw-medium">Entorno</div>
+                    </div>
+                    <div class="text-secondary small">Configuración del servidor.</div>
+                  </div>
+                </a>
               </div>
-            </a>
-          {% endif %}
-          {% if request.user|has_permission:'core.view_activitylog' %}
-            <a class="list-group-item list-group-item-action"
-               href="{% url 'core:activity_log' %}">
-              <div class="row align-items-center">
-                <div class="col-auto">
-                  <span class="avatar bg-purple-lt"><i class="icon ti ti-history"></i></span>
-                </div>
-                <div class="col">
-                  <div class="fw-medium">Auditoría</div>
-                  <div class="text-secondary small">Registro de actividad del sistema</div>
-                </div>
+            {% endif %}
+            {% if request.user|has_permission:'core.view_activitylog' %}
+              <div class="col-12 col-sm-6 col-xl-4">
+                <a href="{% url 'core:activity_log' %}"
+                   class="card card-sm h-100 text-decoration-none">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-history"></i></span>
+                      <div class="fw-medium">Auditoría</div>
+                    </div>
+                    <div class="text-secondary small">Registro de actividad.</div>
+                  </div>
+                </a>
               </div>
-            </a>
-          {% endif %}
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>
   </div>
+{% endblock %}
+{% block extrajs %}
+  <script src="{% static 'dist/libs/apexcharts/dist/apexcharts.min.js' %}"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var chartTheme = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+    var goodNewsImg = "{% static 'dist/img/webp/good-news.webp' %}";
+    function taskChart() {
+      var el = document.getElementById('taskStatusChart');
+      if (!el || typeof ApexCharts === 'undefined') return;
+      var labels = JSON.parse(el.dataset.labels || '[]');
+      var values = JSON.parse(el.dataset.values || '[]');
+      var total = values.reduce(function (a, b) { return a + b; }, 0);
+      if (total === 0) {
+        var trendLabels = JSON.parse(el.dataset.trendLabels || '[]');
+        var trendValues = JSON.parse(el.dataset.trendValues || '[]');
+        var trendTotal = parseInt(el.dataset.trendTotal || '0', 10);
+        var trendDelta = parseInt(el.dataset.trendDelta || '0', 10);
+        var deltaClass = trendDelta > 0 ? 'text-green' : trendDelta < 0 ? 'text-red' : 'text-secondary';
+        var deltaIcon = trendDelta > 0 ? 'ti-trending-up' : trendDelta < 0 ? 'ti-trending-down' : 'ti-minus';
+        var deltaText = (trendDelta > 0 ? '+' : '') + trendDelta + '%';
+        el.innerHTML = '<div class="text-center mb-2"><img src="' + goodNewsImg + '" alt="Todo en orden" style="max-height:150px" class="mb-2"><div class="fw-medium">Todo en orden</div><div class="small text-secondary mb-1">Sin tareas pendientes o con error</div>'
+          + '<div class="small text-secondary mt-2">Ejecuciones 7 días: <strong class="text-body">' + trendTotal + '</strong> <span class="' + deltaClass + '"><i class="icon ti ' + deltaIcon + '"></i> ' + deltaText + '</span></div></div>'
+          + '<div id="taskTrendChart" style="min-height:170px"></div>';
+        var trendEl = document.getElementById('taskTrendChart');
+        if (trendEl && typeof ApexCharts !== 'undefined' && trendValues.length) {
+          new ApexCharts(trendEl, {
+            chart: { type: 'area', height: 210, fontFamily: 'inherit', toolbar: { show: false }, animations: { enabled: false } },
+            series: [{ name: 'Ejecuciones', data: trendValues }],
+            xaxis: { categories: trendLabels, labels: { style: { colors: 'var(--tblr-body-color)' } } },
+            yaxis: { labels: { style: { colors: 'var(--tblr-body-color)' } } },
+            stroke: { curve: 'smooth', width: 2 },
+            fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.25, opacityTo: 0.02, stops: [0, 90, 100] } },
+            colors: ['#206bc4'],
+            dataLabels: { enabled: false },
+            grid: { strokeDashArray: 4, borderColor: 'var(--tblr-border-color)' },
+            tooltip: { theme: chartTheme }
+          }).render();
+        }
+        return;
+      }
+      var perc = values.map(function (v) { return total ? Math.round((v / total) * 100) : 0; });
+      new ApexCharts(el, {
+        chart: { type: 'radialBar', height: 280, fontFamily: 'inherit', animations: { enabled: false } },
+        series: perc,
+        labels: labels,
+        colors: ['#d63939', '#f59f00', '#206bc4', '#4299e1'],
+        plotOptions: { radialBar: { dataLabels: { name: { color: 'var(--tblr-body-color)' }, value: { color: 'var(--tblr-body-color)', formatter: function (v) { return v + '%'; } }, total: { show: true, label: 'Total', formatter: function () { return total; }, color: 'var(--tblr-body-color)' } }, track: { background: 'var(--tblr-border-color-lt, #e9ecef)' } } },
+        legend: { show: true, position: 'bottom', labels: { colors: 'var(--tblr-body-color)' } },
+        tooltip: { theme: chartTheme, y: { formatter: function (v, opts) { return values[opts.seriesIndex] + ' (' + v + '%)'; } } }
+      }).render();
+    }
+    function userChart() {
+      var el = document.getElementById('userStatsChart');
+      if (!el || typeof ApexCharts === 'undefined') return;
+      var labels = JSON.parse(el.dataset.labels || '[]');
+      var values = JSON.parse(el.dataset.values || '[]');
+      new ApexCharts(el, {
+        chart: { type: 'bar', height: 240, fontFamily: 'inherit', toolbar: { show: false }, animations: { enabled: false } },
+        series: [{ name: 'Usuarios', data: values }],
+        xaxis: { categories: labels, labels: { style: { colors: 'var(--tblr-body-color)', fontSize: '11px' } } },
+        yaxis: { labels: { style: { colors: 'var(--tblr-body-color)' } } },
+        plotOptions: { bar: { borderRadius: 4, distributed: true, columnWidth: '45%' } },
+        colors: ['#2fb344', '#6f42c1', '#206bc4', '#94a3b8'],
+        dataLabels: { enabled: true },
+        legend: { show: false },
+        grid: { strokeDashArray: 4, borderColor: 'var(--tblr-border-color)' },
+        tooltip: { theme: chartTheme }
+      }).render();
+    }
+    taskChart();
+    userChart();
+  });
+  </script>
 {% endblock %}

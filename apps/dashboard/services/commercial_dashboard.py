@@ -12,7 +12,14 @@ from django.db.models import Exists, OuterRef, Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from apps.commercial.models import Invoice, InvoiceItem, ServiceSubscription
+from apps.commercial.models import (
+    Contract,
+    Customer,
+    Invoice,
+    InvoiceItem,
+    Service,
+    ServiceSubscription,
+)
 
 VALID_INCOME_RANGES = ('1m', '3m', '6m', '12m', 'all')
 DEFAULT_INCOME_RANGE = '12m'
@@ -127,7 +134,9 @@ def serialize_sub(sub):
     return {
         'customer': html.escape(sub.customer.display_name) if sub.customer else 'N/A',
         'service': html.escape(sub.service.title or 'N/A') if sub.service else 'N/A',
+        'period': html.escape(sub.get_quantity_period_display()) if sub.service else 'N/A',
         'start_date': sub.start_date.strftime('%d/%m/%Y') if sub.start_date else 'N/A',
+        'payment_method': html.escape(sub.get_payment_method_display() or 'Sin definir'),
     }
 
 
@@ -154,35 +163,94 @@ def get_commercial_dashboard_context(user, *, income_range=DEFAULT_INCOME_RANGE,
     month_start = _month_floor(now)
     month_end = (month_start + timezone.timedelta(days=32)).replace(day=1)
 
+    month_invoices = Invoice.objects.filter(
+        is_cancelled=False, issue_date__gte=month_start, issue_date__lt=month_end
+    )
+    month_billed = month_invoices.aggregate(total=Sum('amount'))['total'] or 0
     month_income_paid = (
-        Invoice.objects.filter(
-            is_cancelled=False, issue_date__gte=month_start, issue_date__lt=month_end
-        )
-        .filter(paid_direct | paid_via_items)
-        .aggregate(total=Sum('amount'))['total']
+        month_invoices.filter(paid_direct | paid_via_items).aggregate(total=Sum('amount'))['total']
         or 0
     )
+    month_pending = float(month_billed) - float(month_income_paid)
+    if month_pending < 0:
+        month_pending = 0
 
     income = build_commercial_income(income_range, now=now)
 
     active_qs = _subscription_lists('paid')
     pending_qs = _subscription_lists('pending')
     requested_qs = _subscription_lists('requested')
+    active_subs = ServiceSubscription.objects.filter(
+        payment_status='paid', record_active=True
+    ).count()
+    pending_subs = ServiceSubscription.objects.filter(
+        payment_status='pending', record_active=True
+    ).count()
+    requested_subs = ServiceSubscription.objects.filter(
+        payment_status='requested', record_active=True
+    ).count()
+
+    paid_invoices = Invoice.objects.filter(is_cancelled=False).filter(paid_direct | paid_via_items)
+    paid_invoices_count = paid_invoices.count()
+    pending_invoices_qs = Invoice.objects.filter(is_cancelled=False).exclude(
+        id__in=paid_invoices.values('id')
+    )
+    pending_invoices_count = pending_invoices_qs.count()
+    paid_invoices_amount = float(paid_invoices.aggregate(total=Sum('amount'))['total'] or 0)
+    pending_invoices_amount = float(
+        pending_invoices_qs.aggregate(total=Sum('amount'))['total'] or 0
+    )
+
+    pm_qs = ServiceSubscription.objects.filter(record_active=True)
+    pm_counts = {
+        'qr': pm_qs.filter(payment_method='qr').count(),
+        'transfer': pm_qs.filter(payment_method='transfer').count(),
+        'presencial': pm_qs.filter(payment_method='presencial').count(),
+    }
+
+    active_customers = Customer.objects.filter(record_active=True).count()
+    active_services = Service.objects.filter(
+        record_active=True, service_type=Service.COMMERCIAL
+    ).count()
+    today = timezone.localdate()
+    soon = today + timezone.timedelta(days=30)
+    expiring_contracts = 0
+    active_contracts = 0
+    for contract in Contract.objects.filter(record_active=True).only(
+        'start_date', 'validity_years'
+    ):
+        end = contract.end_date
+        if contract.start_date <= today <= end:
+            active_contracts += 1
+            if end <= soon:
+                expiring_contracts += 1
 
     return {
         'income_range': income_range,
         'month_income': float(month_income_paid),
+        'month_billed': float(month_billed),
+        'month_pending_amount': float(month_pending),
+        'paid_invoices_count': paid_invoices_count,
+        'pending_invoices_count': pending_invoices_count,
+        'paid_invoices_amount': paid_invoices_amount,
+        'pending_invoices_amount': pending_invoices_amount,
         **income,
-        'active_subs': ServiceSubscription.objects.filter(
-            payment_status='paid', record_active=True
-        ).count(),
-        'pending_subs': ServiceSubscription.objects.filter(
-            payment_status='pending', record_active=True
-        ).count(),
-        'requested_subs': ServiceSubscription.objects.filter(
-            payment_status='requested', record_active=True
-        ).count(),
+        'active_subs': active_subs,
+        'pending_subs': pending_subs,
+        'requested_subs': requested_subs,
         'active_subs_list': json.dumps([serialize_sub(s) for s in active_qs]),
         'pending_subs_list': json.dumps([serialize_sub(s) for s in pending_qs]),
         'requested_subs_list': json.dumps([serialize_sub(s) for s in requested_qs]),
+        'invoice_chart_labels': json.dumps(['Cobrado', 'Pendiente']),
+        'invoice_chart_values': json.dumps([paid_invoices_amount, pending_invoices_amount]),
+        'subs_chart_labels': json.dumps(['Activas', 'Pendientes', 'Solicitadas']),
+        'subs_chart_values': json.dumps([active_subs, pending_subs, requested_subs]),
+        'payment_method_labels': json.dumps(['QR', 'Transferencia', 'Presencial']),
+        'payment_method_values': json.dumps(
+            [pm_counts['qr'], pm_counts['transfer'], pm_counts['presencial']]
+        ),
+        'active_customers': active_customers,
+        'active_services': active_services,
+        'active_contracts': active_contracts,
+        'expiring_contracts': expiring_contracts,
     }

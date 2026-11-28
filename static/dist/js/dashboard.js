@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
         toolbar: { show: false },
         animations: { enabled: false }
       },
-      stroke: { width: 2, lineCap: "round", curve: "smooth" },
+      stroke: { width: 2, lineCap: "round", curve: "smooth", dashArray: [0, 5, 0, 5, 0, 5] },
       series: [
         { name: "Costa Norte Máx", data: JSON.parse(tempChartEl.dataset.seriesNorthMax) },
         { name: "Costa Norte Mín", data: JSON.parse(tempChartEl.dataset.seriesNorthMin) },
@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
         strokeDashArray: 4,
         borderColor: 'transparent'
       },
-      dataLabels: { enabled: true },
+      dataLabels: { enabled: false },
       xaxis: {
         categories: days,
         labels: {

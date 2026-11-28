@@ -188,6 +188,7 @@ class ClienteNaturalSinNoneEnStrTests(FileHandlingTestCase):
             price=Decimal('25.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),
@@ -388,6 +389,7 @@ class ServiceSubscriptionModelTests(TestCase):
 
     def test_create_subscription(self):
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -397,6 +399,7 @@ class ServiceSubscriptionModelTests(TestCase):
 
     def test_quantity_defaults_to_one(self):
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -461,6 +464,7 @@ class ServiceSubscriptionModelTests(TestCase):
 
     def test_is_active_property(self):
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -480,6 +484,7 @@ class ServiceSubscriptionModelTests(TestCase):
             for activa in (True, False):
                 with self.subTest(payment_status=estado, record_active=activa):
                     sub = ServiceSubscription.objects.create(
+                        payment_method='transfer',
                         customer=self.customer,
                         service=self.service,
                         start_date=timezone.now(),
@@ -497,6 +502,7 @@ class ServiceSubscriptionModelTests(TestCase):
         anula, esté pagada o no.
         """
         pagada = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now() - timedelta(days=60),
@@ -527,6 +533,7 @@ class ServiceSubscriptionModelTests(TestCase):
         segura de que se contradigan.
         """
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             payment_status='paid',
@@ -543,6 +550,7 @@ class ServiceSubscriptionModelTests(TestCase):
         `payment_status`. La pasada del período no puede volver a cambiarlo.
         """
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now() - timedelta(days=60),
@@ -563,6 +571,7 @@ class ServiceSubscriptionModelTests(TestCase):
 
     def test_soft_delete(self):
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -732,6 +741,7 @@ class ContractModelTests(TestCase):
             price=Decimal('30.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),
@@ -786,6 +796,7 @@ class CertificateModelTests(FileHandlingTestCase):
             price=Decimal('40.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),
@@ -870,6 +881,7 @@ class InvoiceDerivedStatusTests(TestCase):
 
     def _sub(self, code, status):
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=Service.objects.create(
                 user=self.service.user,

@@ -3,25 +3,17 @@ import logging
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.contrib.auth.models import Group, User
-from django.contrib.sessions.models import Session
-from django.core.exceptions import ObjectDoesNotExist
-from django.core.paginator import Paginator
-from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views.generic import TemplateView, View
 
-from apps.commercial.models import Customer, Invoice, ServiceSubscription
 from apps.core.cache_utils import safe_cache_get, safe_cache_set
 from apps.core.models import TaskExecutionLog
-from apps.core.utils import local_day_window
 from apps.dashboard.services.commercial_dashboard import (
     build_commercial_income as _build_commercial_income,
 )
 from apps.dashboard.services.commercial_dashboard import (
-    get_commercial_dashboard_context,
     has_commercial_dashboard_access,
 )
 from apps.dashboard.services.commercial_dashboard import serialize_sub as serialize_sub
@@ -35,7 +27,6 @@ from apps.dashboard.services.meteo_dashboard import (
     has_meteo_dashboard_access,
 )
 from apps.dashboard.services.system_dashboard import has_system_dashboard_access
-from apps.meteo.models import Forecasts
 
 logger = logging.getLogger(__name__)
 
@@ -82,24 +73,29 @@ class DashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         return super().dispatch(request, *args, **kwargs)
 
     @staticmethod
-    def _profile_dashboard_redirect(user, request):
-        if user.is_superuser or user.groups.filter(name='Clientes').exists():
-            return None
-        commercial = has_commercial_dashboard_access(user)
-        meteo = has_meteo_dashboard_access(user)
-        system = has_system_dashboard_access(user)
-        matches = [
+    def _profile_dashboards(user):
+        return [
             name
             for name, ok in (
-                ('dashboard:commercial', commercial),
-                ('dashboard:meteorologia', meteo),
-                ('dashboard:sistema', system),
+                ('dashboard:commercial', has_commercial_dashboard_access(user)),
+                ('dashboard:meteorologia', has_meteo_dashboard_access(user)),
+                ('dashboard:sistema', has_system_dashboard_access(user)),
             )
             if ok
         ]
-        if len(matches) != 1:
+
+    @classmethod
+    def _profile_dashboard_redirect(cls, user, request):
+        if user.groups.filter(name='Clientes').exists() and not user.is_superuser:
+            target = 'dashboard:cliente'
+        elif user.is_superuser:
+            target = 'dashboard:sistema'
+        else:
+            matches = cls._profile_dashboards(user)
+            target = matches[0] if len(matches) == 1 else None
+        if not target:
             return None
-        url = redirect(matches[0])
+        url = redirect(target)
         if request.META.get('QUERY_STRING'):
             url['Location'] = f'{url["Location"]}?{request.META["QUERY_STRING"]}'
         return url
@@ -111,117 +107,42 @@ class DashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-
-        time_range = self.request.GET.get('range', '7d')
-        income_range = self.request.GET.get('income_range', '12m')
-
+        dashboards = []
+        if has_commercial_dashboard_access(user):
+            dashboards.append(
+                {
+                    'name': 'Comercial',
+                    'url_name': 'dashboard:commercial',
+                    'icon': 'ti-currency-dollar',
+                    'description': 'Ingresos, suscripciones y acciones comerciales.',
+                }
+            )
+        if has_meteo_dashboard_access(user):
+            dashboards.append(
+                {
+                    'name': 'Meteorología',
+                    'url_name': 'dashboard:meteorologia',
+                    'icon': 'ti-cloud',
+                    'description': 'Pronósticos, alertas y estado operativo meteorológico.',
+                }
+            )
+        if has_system_dashboard_access(user):
+            dashboards.append(
+                {
+                    'name': 'Sistema',
+                    'url_name': 'dashboard:sistema',
+                    'icon': 'ti-server-cog',
+                    'description': 'Tareas, respaldos, monitoreo y estado del sistema.',
+                }
+            )
         context.update(
             {
                 'title': 'Dashboard',
                 'parent': '',
                 'segment': 'dashboard',
-                'is_superuser': user.is_superuser,
-                'selected_range': time_range,
+                'available_dashboards': dashboards,
             }
         )
-
-        context['show_alerts'] = user.has_perm('meteo.view_warning')
-        context['show_forecast'] = user.has_perm('meteo.view_forecast')
-        context['is_client'] = (
-            user.groups.filter(name='Clientes').exists() and not user.is_superuser
-        )
-        context['show_commercial'] = (
-            any(
-                [
-                    user.has_perm('commercial.view_subscription'),
-                    user.has_perm('commercial.view_invoice'),
-                ]
-            )
-            and not context['is_client']
-        )
-
-        shared = build_shared_kpis(
-            time_range,
-            income_range,
-            forecast=context['show_forecast'],
-            alerts=context['show_alerts'],
-            commercial=False,
-        )
-
-        if context['is_client']:
-            try:
-                customer = Customer.objects.get(user=user)
-                subs = ServiceSubscription.objects.filter(customer=customer, record_active=True)
-                # Ninguna suscripción vence: `client_active_subs` son las pagadas
-                # y no anuladas, y lo siguen siendo para siempre. Por eso no
-                # existen "vencidas" ni "por vencer": una vez pagada, la única
-                # forma de perder la vigencia es anularla.
-                context['client_active_subs'] = subs.filter(payment_status='paid')
-                context['client_pending_subs'] = subs.filter(payment_status='pending')
-                context['client_requested_subs'] = subs.filter(payment_status='requested')
-                context['client_invoices'] = Invoice.objects.filter(customer=customer).order_by(
-                    '-issue_date'
-                )[:5]
-            except Customer.DoesNotExist:
-                context['client_active_subs'] = ServiceSubscription.objects.none()
-                context['client_pending_subs'] = ServiceSubscription.objects.none()
-                context['client_requested_subs'] = ServiceSubscription.objects.none()
-                context['client_invoices'] = Invoice.objects.none()
-
-        if context['show_forecast']:
-            try:
-                context['latest_forecast'] = Forecasts.objects.prefetch_related(
-                    'regions', 'extended_days'
-                ).latest('date')
-            except ObjectDoesNotExist:
-                context['latest_forecast'] = None
-
-            if 'forecast' in shared:
-                context.update(shared['forecast'])
-
-        if context['show_alerts'] and 'alerts' in shared:
-            context['latest_alerts'] = shared['alerts']
-
-        if context['show_commercial']:
-            commercial = get_commercial_dashboard_context(
-                self.request.user, income_range=income_range
-            )
-            context.update(commercial)
-            context['selected_income_range'] = commercial['income_range']
-
-        if user.is_superuser:
-            inicio_hoy, fin_hoy = local_day_window(timezone.localdate())
-            context['user_stats'] = {
-                'total_users': User.objects.count(),
-                # Rango de instantes, no `last_login__date`: el `__date` resuelve
-                # America/Havana dentro de PostgreSQL con su propio tzdata y el
-                # conteo se corre un dia cuando discrepa del de Python.
-                'active_today': User.objects.filter(
-                    last_login__gte=inicio_hoy, last_login__lt=fin_hoy
-                ).count(),
-                'staff_users': User.objects.filter(is_staff=True).count(),
-            }
-
-            permission_groups = (
-                Group.objects.annotate(user_count=Count('user'))
-                .prefetch_related('permissions', 'user_set')
-                .order_by('-user_count')
-            )
-            paginator_groups = Paginator(permission_groups, 2)
-            page_number_groups = self.request.GET.get('page_groups')
-            context['permission_groups_page'] = paginator_groups.get_page(page_number_groups)
-
-            recent_logins = User.objects.filter(
-                last_login__gte=timezone.now() - timezone.timedelta(hours=24)
-            ).order_by('-last_login')
-            paginator_logins = Paginator(recent_logins, 2)
-            page_number_logins = self.request.GET.get('page_logins')
-            context['recent_logins_page'] = paginator_logins.get_page(page_number_logins)
-
-            context['active_sessions'] = Session.objects.filter(
-                expire_date__gt=timezone.now()
-            ).count()
-
         return context
 
 

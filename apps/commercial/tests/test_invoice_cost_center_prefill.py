@@ -153,6 +153,7 @@ class AjaxPendingSubscriptionsCentroTests(_PantallaDeFacturaBase):
             price=Decimal('45.00'),
         )
         self.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             quantity=10,
@@ -183,6 +184,7 @@ class AjaxPendingSubscriptionsCentroTests(_PantallaDeFacturaBase):
             price=Decimal('80.00'),
         )
         segunda = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=otro,
             quantity=2,
@@ -213,6 +215,7 @@ class AjaxPendingSubscriptionsCentroTests(_PantallaDeFacturaBase):
             price=None,
         )
         pendiente = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=publico,
             quantity=1,

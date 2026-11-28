@@ -125,6 +125,7 @@ class DashboardNoClientLeakTests(TestCase):
             price='50.00',
         )
         sub_a = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer_a,
             service=service,
             payment_status='paid',
@@ -134,6 +135,7 @@ class DashboardNoClientLeakTests(TestCase):
             customer=cls.customer_a, subscription=sub_a, number='INV-A', amount='100.00'
         )
         sub_b = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer_b,
             service=service,
             payment_status='paid',
@@ -159,12 +161,14 @@ class DashboardNoClientLeakTests(TestCase):
 
     def test_clients_see_only_their_own_invoices(self):
         self.client.force_login(self.client_a)
-        resp_a = self.client.get(reverse('dashboard:index'))
-        self.assertEqual(resp_a.context['client_invoices'].count(), 1)
-        self.assertEqual(list(resp_a.context['client_invoices'])[0].number, 'INV-A')
+        resp_a = self.client.get(reverse('dashboard:cliente'))
+        self.assertEqual(resp_a.status_code, 200)
+        invoices_a = list(resp_a.context['client_invoices'])
+        self.assertEqual(len(invoices_a), 1)
+        self.assertEqual(invoices_a[0].number, 'INV-A')
 
         self.client.force_login(self.client_b)
-        resp_b = self.client.get(reverse('dashboard:index'))
+        resp_b = self.client.get(reverse('dashboard:cliente'))
         numbers = [i.number for i in resp_b.context['client_invoices']]
         self.assertEqual(numbers, ['INV-B'])
         self.assertNotIn('INV-A', numbers)

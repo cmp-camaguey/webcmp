@@ -98,6 +98,7 @@ class CertificateEmailTests(TestCase):
             price=Decimal('80.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),
@@ -110,6 +111,7 @@ class CertificateEmailTests(TestCase):
         )
 
         sub_no_cert = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -136,6 +138,7 @@ class CertificateEmailTests(TestCase):
             account='9999999999999999',
         )
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer_no_email,
             service=self.service,
             start_date=timezone.now(),

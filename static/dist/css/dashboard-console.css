@@ -14,8 +14,10 @@
   text-transform: uppercase;
 }
 
-.dashboard-figure,
-.monitoring-figure {
+.dashboard-figure.dashboard-figure,
+.monitoring-figure.monitoring-figure {
+  color: var(--tblr-heading-color, var(--tblr-body-color));
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -47,4 +49,14 @@
 
 .dashboard-muted {
   color: var(--tblr-secondary-color);
+}
+
+.avatar .icon,
+.avatar [class^="ti-"],
+.avatar [class*=" ti-"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  margin: 0;
 }

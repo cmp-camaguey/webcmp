@@ -198,7 +198,8 @@
               </td>
               <td class="align-middle text-center">
                 <input type="checkbox" name="{{ form.DELETE.html_name }}" value="on" hidden>
-                <button type="button"
+                <button data-bs-toggle="tooltip"
+                        type="button"
                         class="btn btn-icon bg-red-lt btn-sm delete-coauthor"
                         title="Eliminar coautor">
                   <i class="icon ti ti-trash"></i>
@@ -318,7 +319,7 @@
           <td><input type="text" class="form-control" name="coauthors-${index}-orcid_id" placeholder="ORCID ID"></td>
           <td class="align-middle text-center">
             <input type="checkbox" name="coauthors-${index}-DELETE" value="on" hidden>
-            <button type="button" class="btn btn-icon bg-red-lt btn-sm delete-coauthor" title="Eliminar coautor">
+            <button data-bs-toggle="tooltip" type="button" class="btn btn-icon bg-red-lt btn-sm delete-coauthor" title="Eliminar coautor">
               <i class="icon ti ti-trash"></i>
             </button>
           </td>

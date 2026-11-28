@@ -179,6 +179,7 @@ class InvoiceContractRuleFlowTests(TestCase):
 
     def _suscripcion(self, customer, cantidad=1, inicio=date(2026, 3, 10)):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=self.service,
             start_date=_aware(inicio),
@@ -325,6 +326,7 @@ class InvoiceContractRuleHttpTests(TestCase):
             price=Decimal('45.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),

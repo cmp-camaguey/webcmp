@@ -56,6 +56,7 @@ class SubscriptionCancelEmailTests(TestCase):
 
     def _subscription(self, *, payment_status='requested', customer=None):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer or self.customer,
             service=self.service,
             start_date=timezone.now().date(),
