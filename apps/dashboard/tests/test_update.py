@@ -1725,6 +1725,8 @@ class DashboardUpdateScriptTest(TestCase):
                 'apps/commercial/templates/pages/commercial/certificate/list.html',
                 'confirmDeleteModal',
             ),
+            ('apps/legal/templates/pages/legal/contract/detail.html', 'confirmDeleteModal'),
+            ('apps/legal/templates/pages/legal/contract/detail.html', 'confirmHardDeleteModal'),
             ('apps/legal/templates/pages/legal/contract/list.html', 'confirmDeleteModal'),
             ('apps/commercial/templates/pages/commercial/customer/list.html', 'confirmDeleteModal'),
             (
