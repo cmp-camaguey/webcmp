@@ -39,7 +39,6 @@ from django.utils import timezone
 
 from apps.commercial.forms.invoice import InvoiceCostAllocationFormSet
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceCostAllocation,
@@ -53,6 +52,7 @@ from apps.commercial.views.invoice_utils import (
     generate_invoice_pdf_standalone,
 )
 from apps.core.models import CompanySettings, SiteConfiguration
+from apps.legal.models import Contract
 from config.huey import huey
 
 HTML = 'apps.commercial.views.invoice_utils.HTML'

@@ -10,7 +10,6 @@ from django.utils import timezone
 
 from apps.commercial.models import (
     Certificate,
-    Contract,
     Customer,
     Invoice,
     InvoiceItem,
@@ -25,6 +24,7 @@ from apps.commercial.tests.factories import (
 )
 from apps.commercial.tests.test_views import disable_maintenance_mode
 from apps.core.tests.base import FileHandlingTestCase
+from apps.legal.models import Contract
 
 
 def _make_user(username='testuser', **kwargs):

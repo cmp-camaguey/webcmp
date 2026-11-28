@@ -57,7 +57,7 @@
         </div>
       </div>
     </div>
-    {% if request.user|has_permission:'commercial.view_customer' or request.user|has_permission:'commercial.view_service' or request.user|has_permission:'commercial.view_contract' %}
+    {% if request.user|has_permission:'commercial.view_customer' or request.user|has_permission:'commercial.view_service' or request.user|has_permission:'legal.view_contract' %}
       <div class="col-12">
         <div class="row row-cards">
           {% if request.user|has_permission:'commercial.view_customer' %}
@@ -94,7 +94,7 @@
               </div>
             </div>
           {% endif %}
-          {% if request.user|has_permission:'commercial.view_contract' %}
+          {% if request.user|has_permission:'legal.view_contract' %}
             <div class="col-sm-6 col-xl-4">
               <div class="card card-sm">
                 <div class="card-body">
@@ -266,9 +266,9 @@
               </a>
             </div>
           {% endif %}
-          {% if request.user|has_permission:'commercial.view_contract' %}
+          {% if request.user|has_permission:'legal.view_contract' %}
             <div class="col-12 col-sm-6 col-xl-12">
-              <a href="{% url 'commercial:contrato_list' %}"
+              <a href="{% url 'legal:contrato_list' %}"
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">

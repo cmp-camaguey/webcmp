@@ -1,7 +1,8 @@
 from django import forms
 from django.utils import timezone
 
-from apps.commercial.models import Contract, Customer
+from apps.commercial.models import Customer
+from apps.legal.models import Contract
 
 
 class ContractForm(forms.ModelForm):

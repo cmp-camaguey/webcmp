@@ -198,7 +198,7 @@ class OperatorLogCustomerNameTests(FileHandlingTestCase):
     def test_log_de_contrato_creado(self):
         self.client.force_login(self.admin)
         self.client.post(
-            reverse('commercial:contrato_create'),
+            reverse('legal:contrato_create'),
             {
                 'customer': self.customer.pk,
                 'number': '2026-0001',

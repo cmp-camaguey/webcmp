@@ -220,6 +220,7 @@ INSTALLED_APPS = [
     'apps.user_auth.apps.UserAuthConfig',
     'apps.meteo.apps.MeteoConfig',
     'apps.commercial.apps.CommercialConfig',
+    'apps.legal.apps.LegalConfig',
     'apps.dashboard.apps.DashboardConfig',
     'apps.monitoring.apps.MonitoringConfig',
 ]

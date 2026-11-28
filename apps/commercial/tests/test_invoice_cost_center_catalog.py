@@ -24,7 +24,6 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceCostAllocation,
@@ -33,6 +32,7 @@ from apps.commercial.models import (
 from apps.commercial.tests.factories import next_nit, next_reeup
 from apps.commercial.views.invoice_utils import centros_de_costo_conocidos
 from apps.core.models import CompanySettings, SiteConfiguration
+from apps.legal.models import Contract
 from config.huey import huey
 
 
