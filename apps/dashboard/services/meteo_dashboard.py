@@ -6,7 +6,7 @@ import json
 
 from django.utils import timezone
 
-from apps.meteo.models import Forecasts, Warning
+from apps.meteo.models import Forecasts, Observation, Station, Warning, WeatherReport
 
 VALID_RANGES = ('7d', '30d', '3m')
 DEFAULT_RANGE = '7d'
@@ -109,9 +109,16 @@ def get_meteo_dashboard_context(*, range=DEFAULT_RANGE, now=None):
     forecast_series = build_forecast_series(_range_start(selected_range))
     alerts = build_alerts_block(now=now)
     active_alerts_count = sum(len(v) for v in alerts.values())
+    latest_warning_any = Warning.objects.order_by('-date').first()
     today = timezone.localdate()
     forecast_age_days = (today - latest_forecast.date).days if latest_forecast else None
     forecast_is_current = latest_forecast is not None and forecast_age_days == 0
+    stations_count = Station.objects.count()
+    today = timezone.localdate()
+    observations_today = Observation.objects.filter(obs_date=today).count()
+    observations_total = Observation.objects.count()
+    reports_today = WeatherReport.objects.filter(date__date=today).count()
+    latest_report = WeatherReport.objects.order_by('-date').first()
     return {
         'selected_range': selected_range,
         'latest_forecast': latest_forecast,
@@ -119,8 +126,14 @@ def get_meteo_dashboard_context(*, range=DEFAULT_RANGE, now=None):
         'active_alerts_count': active_alerts_count,
         'forecast_age_days': forecast_age_days,
         'forecast_is_current': forecast_is_current,
+        'latest_warning_any': latest_warning_any,
         'early_count': len(alerts['early_warnings']),
         'cyclone_count': len(alerts['tropical_cyclones']),
         'storm_count': len(alerts['storm_warnings']),
+        'stations_count': stations_count,
+        'observations_today': observations_today,
+        'observations_total': observations_total,
+        'reports_today': reports_today,
+        'latest_report': latest_report,
         **forecast_series,
     }

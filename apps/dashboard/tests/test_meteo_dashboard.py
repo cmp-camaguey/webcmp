@@ -104,10 +104,10 @@ class MeteoDashboardRoutingTests(TestCase):
             response, reverse('dashboard:meteorologia'), fetch_redirect_response=False
         )
 
-    def test_superuser_keeps_index(self):
+    def test_superuser_redirects_to_system(self):
         user = User.objects.create_superuser(
             'mrisu', 'mrisu@x.com', 'pass', first_name='A', last_name='B'
         )
         self.client.force_login(user)
         response = self.client.get(reverse('dashboard:index'))
-        self.assertEqual(response.status_code, 200)
+        self.assertRedirects(response, reverse('dashboard:sistema'), fetch_redirect_response=False)
