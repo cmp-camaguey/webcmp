@@ -1080,6 +1080,7 @@ class ServiceReRequestUiTests(TestCase):
             'customer': self.customer,
             'service': self.service,
             'start_date': timezone.now() - timedelta(days=1),
+            'payment_method': 'transfer',
         }
         defaults.update(kwargs)
         return ServiceSubscription.objects.create(**defaults)
