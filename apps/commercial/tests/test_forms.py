@@ -9,7 +9,6 @@ from django.test import TestCase
 from django.utils import timezone
 
 from apps.commercial.forms.certificate import CertificateForm
-from apps.commercial.forms.contract import ContractForm
 from apps.commercial.forms.customer import (
     CustomerForm,
     CustomerForUserForm,
@@ -947,53 +946,6 @@ class SubscriptionFormTests(TestCase):
         for nombre in SubscriptionForm().fields:
             self.assertNotIn('end', nombre)
             self.assertNotIn('expir', nombre)
-
-
-class ContractFormTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        cls.user = _make_user('conform')
-        cls.customer = natural_customer(
-            cls.user, address='Addr', phone='12345678', account='1234567890123456'
-        )
-        service = Service.objects.create(
-            user=cls.user,
-            title='Svc',
-            summary='Svc',
-            service_type='commercial',
-            code='C020',
-            price=Decimal('70.00'),
-        )
-        cls.sub = ServiceSubscription.objects.create(
-            payment_method='transfer',
-            customer=cls.customer,
-            service=service,
-            start_date=timezone.now(),
-        )
-
-    def test_valid_contract_form(self):
-        form = ContractForm(
-            data={
-                'customer': self.customer.pk,
-                'number': 'CONT-001',
-                'start_date': date.today().isoformat(),
-                'validity_years': '2',
-            }
-        )
-        self.assertTrue(form.is_valid(), form.errors)
-
-    def test_contract_saves(self):
-        form = ContractForm(
-            data={
-                'customer': self.customer.pk,
-                'number': 'CONT-002',
-                'start_date': date.today().isoformat(),
-                'validity_years': '2',
-            }
-        )
-        self.assertTrue(form.is_valid(), form.errors)
-        contract = form.save()
-        self.assertIsNotNone(contract.pk)
 
 
 class CertificateFormTests(TestCase):

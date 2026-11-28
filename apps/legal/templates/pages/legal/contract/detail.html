@@ -1,0 +1,182 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static %}
+{% block content %}
+  <div class="row row-cards">
+    {% include 'includes/dashboard/form_card.html' with card_title='Datos del Contrato' %}
+    <div class="datagrid">
+      <div class="datagrid-item">
+        <div class="datagrid-title">Número</div>
+        <div class="datagrid-content fw-medium">{{ object.number }}</div>
+      </div>
+      <div class="datagrid-item">
+        <div class="datagrid-title">Vigencia</div>
+        <div class="datagrid-content">{{ object.start_date|date:"d/m/Y" }} — {{ object.end_date|date:"d/m/Y" }}</div>
+      </div>
+      <div class="datagrid-item">
+        <div class="datagrid-title">Plazo</div>
+        <div class="datagrid-content">{{ object.validity_years }} año{{ object.validity_years|pluralize }}</div>
+      </div>
+      <div class="datagrid-item">
+        <div class="datagrid-title">Estado de vigencia</div>
+        <div class="datagrid-content">
+          {% if vigencia_estado == 'vigente' %}
+            <span class="badge bg-green-lt">Vigente</span>
+          {% elif vigencia_estado == 'por_vencer' %}
+            <span class="badge bg-yellow-lt">Por vencer</span>
+          {% elif vigencia_estado == 'vencido' %}
+            <span class="badge bg-red-lt">Vencido</span>
+          {% elif vigencia_estado == 'no_vigente' %}
+            <span class="badge bg-azure-lt">Programado</span>
+          {% else %}
+            <span class="badge bg-red-lt">Desactivado</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="datagrid-item">
+        <div class="datagrid-title">Plazo restante</div>
+        <div class="datagrid-content">
+          {% if vigencia_estado == 'desactivado' %}
+            —
+          {% elif days_delta < 0 %}
+            Vencido hace {{ days_abs }} día{{ days_abs|pluralize }}
+          {% elif days_delta == 0 %}
+            Vence hoy
+          {% else %}
+            {{ days_delta }} día{{ days_delta|pluralize }}
+          {% endif %}
+        </div>
+      </div>
+      <div class="datagrid-item">
+        <div class="datagrid-title">Registro</div>
+        <div class="datagrid-content">
+          {% if object.record_active %}
+            <span class="badge bg-green-lt">Activo</span>
+          {% else %}
+            <span class="badge bg-red-lt">Desactivado</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
+  {% include 'includes/dashboard/form_card.html' with card_title='Cliente' %}
+  <div class="datagrid">
+    <div class="datagrid-item">
+      <div class="datagrid-title">Cliente</div>
+      <div class="datagrid-content">
+        {% if perms.commercial.change_customer %}
+          <a href="{% url 'commercial:cliente_update' object.customer.uuid %}">{{ object.customer.display_name }}</a>
+        {% else %}
+          {{ object.customer.display_name }}
+        {% endif %}
+      </div>
+    </div>
+    <div class="datagrid-item">
+      <div class="datagrid-title">Tipo</div>
+      <div class="datagrid-content">{{ object.customer.get_client_type_display }}</div>
+    </div>
+    <div class="datagrid-item">
+      <div class="datagrid-title">Dirección</div>
+      <div class="datagrid-content">{{ object.customer.address|default:"—" }}</div>
+    </div>
+    <div class="datagrid-item">
+      <div class="datagrid-title">Teléfonos</div>
+      <div class="datagrid-content">{{ object.customer.phone|default:"—" }}</div>
+    </div>
+  </div>
+  </div>
+  </div>
+  </div>
+  <div class="col-12">
+    <div class="d-flex justify-content-end gap-2 pt-3 mt-3 border-top">
+      <a href="{{ url_list }}" class="btn bg-azure-lt">
+        <i class="icon ti ti-arrow-left"></i> Volver
+      </a>
+      {% if object.record_active and perms.legal.delete_contract %}
+        <button type="button"
+                class="btn bg-red-lt"
+                data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal">
+          <i class="icon ti ti-trash"></i> Desactivar
+        </button>
+      {% endif %}
+      {% if request.user.is_superuser and not object.record_active %}
+        <button type="button"
+                class="btn bg-red-lt"
+                data-bs-toggle="modal"
+                data-bs-target="#confirmHardDeleteModal">
+          <i class="icon ti ti-trash-x"></i> Eliminar permanentemente
+        </button>
+      {% endif %}
+    </div>
+  </div>
+  </div>
+  {% if object.record_active and perms.legal.delete_contract %}
+    <div class="modal modal-blur fade"
+         id="confirmDeleteModal"
+         tabindex="-1"
+         role="dialog"
+         aria-hidden="true"
+         data-bs-backdrop="static"
+         data-bs-keyboard="false">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">Desactivar contrato</h5>
+            <button type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            ¿Está seguro de que desea desactivar el contrato <strong>{{ object.number }}</strong>?
+          </div>
+          <div class="modal-footer">
+            <button type="button"
+                    class="btn btn-link link-secondary me-auto"
+                    data-bs-dismiss="modal">Cancelar</button>
+            <form method="post" action="{% url 'legal:contrato_delete' object.uuid %}">
+              {% csrf_token %}
+              <button type="submit" class="btn bg-red-lt">Confirmar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  {% if request.user.is_superuser and not object.record_active %}
+    <div class="modal modal-blur fade"
+         id="confirmHardDeleteModal"
+         tabindex="-1"
+         role="dialog"
+         aria-hidden="true"
+         data-bs-backdrop="static"
+         data-bs-keyboard="false">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">Eliminar permanentemente</h5>
+            <button type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            ¿Está seguro de que desea eliminar permanentemente el contrato <strong>{{ object.number }}</strong>? Esta acción no se puede deshacer.
+          </div>
+          <div class="modal-footer">
+            <button type="button"
+                    class="btn btn-link link-secondary me-auto"
+                    data-bs-dismiss="modal">Cancelar</button>
+            <form method="post"
+                  action="{% url 'legal:contrato_hard_delete' object.uuid %}">
+              {% csrf_token %}
+              <button type="submit" class="btn bg-red-lt">Confirmar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

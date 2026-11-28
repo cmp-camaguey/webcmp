@@ -27,7 +27,7 @@
     {% endif %}
   </td>
   <td class="text-end">
-    <a href="{% url 'commercial:contrato_detail' object.uuid %}"
+    <a href="{% url 'legal:contrato_detail' object.uuid %}"
        type="button"
        class="btn btn-icon bg-azure-lt btn-sm"
        data-bs-toggle="tooltip"
@@ -36,7 +36,7 @@
        data-bs-original-title="Detalle">
       <i class="icon ti ti-eye"></i>
     </a>
-    {% if object.record_active and perms.commercial.delete_contract %}
+    {% if object.record_active and perms.legal.delete_contract %}
       <button type="button"
               class="btn btn-icon bg-red-lt btn-sm action-btn"
               data-action="desactivar"
@@ -121,11 +121,11 @@
         if (action === 'desactivar') {
           modalTitle.textContent = 'Desactivar contrato';
           modalBody.innerHTML = `<p>¿Está seguro de desactivar el contrato <strong>${name}</strong>?</p><p class="text-muted">El registro se desactivará pero se conservará en la base de datos.</p>`;
-          form.action = '{% url "commercial:contrato_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+          form.action = '{% url "legal:contrato_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
         } else if (action === 'eliminar') {
           modalTitle.textContent = 'Eliminar permanentemente';
           modalBody.innerHTML = `<p>¿Está seguro de <strong class="text-danger">eliminar permanentemente</strong> el contrato <strong>${name}</strong>?</p><p class="text-danger">Esta acción no se puede deshacer.</p>`;
-          form.action = '{% url "commercial:contrato_hard_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+          form.action = '{% url "legal:contrato_hard_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
         }
 
         if (modalInstance) modalInstance.show();

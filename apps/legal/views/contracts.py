@@ -7,17 +7,18 @@ from django.contrib.auth.mixins import (
 )
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import CreateView, DetailView, ListView, View
 
-from apps.commercial.forms.contract import ContractForm
-from apps.commercial.models import Contract
 from apps.core.utils import log_action
+from apps.legal.forms.contract import ContractForm
+from apps.legal.models import Contract
 
 
 class ContractListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Contract
-    template_name = 'pages/commercial/contract/list.html'
-    permission_required = 'commercial.view_contract'
+    template_name = 'pages/legal/contract/list.html'
+    permission_required = 'legal.view_contract'
 
     def get_queryset(self):
         return Contract.objects.select_related('customer__user').all()
@@ -28,8 +29,8 @@ class ContractListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         context['parent'] = ''
         context['segment'] = 'contratos'
         context['btn'] = 'Añadir Contrato'
-        context['url_create'] = reverse_lazy('commercial:contrato_create')
-        context['url_list'] = reverse_lazy('commercial:contrato_list')
+        context['url_create'] = reverse_lazy('legal:contrato_create')
+        context['url_list'] = reverse_lazy('legal:contrato_list')
         context['is_superuser'] = self.request.user.is_superuser
         context['objects'] = self.get_queryset()
         return context
@@ -38,9 +39,9 @@ class ContractListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 class ContractCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Contract
     form_class = ContractForm
-    template_name = 'pages/commercial/contract/create.html'
-    permission_required = 'commercial.add_contract'
-    success_url = reverse_lazy('commercial:contrato_list')
+    template_name = 'pages/legal/contract/create.html'
+    permission_required = 'legal.add_contract'
+    success_url = reverse_lazy('legal:contrato_list')
     url_redirect = success_url
 
     def form_valid(self, form):
@@ -67,8 +68,8 @@ class ContractCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
 
 class ContractDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     model = Contract
-    template_name = 'pages/commercial/contract/detail.html'
-    permission_required = 'commercial.view_contract'
+    template_name = 'pages/legal/contract/detail.html'
+    permission_required = 'legal.view_contract'
 
     def get_object(self, queryset=None):
         return get_object_or_404(
@@ -78,21 +79,38 @@ class ContractDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        today = timezone.localdate()
+        contract = self.object
+        end = contract.end_date
+        days_delta = (end - today).days
+        if not contract.record_active:
+            vigencia_estado = 'desactivado'
+        elif contract.start_date > today:
+            vigencia_estado = 'no_vigente'
+        elif end < today:
+            vigencia_estado = 'vencido'
+        elif days_delta <= 30:
+            vigencia_estado = 'por_vencer'
+        else:
+            vigencia_estado = 'vigente'
         context['title'] = 'Detalle del Contrato'
         context['parent'] = ''
         context['segment'] = 'contratos'
-        context['url_list'] = reverse_lazy('commercial:contrato_list')
+        context['url_list'] = reverse_lazy('legal:contrato_list')
+        context['vigencia_estado'] = vigencia_estado
+        context['days_delta'] = days_delta
+        context['days_abs'] = abs(days_delta)
         return context
 
 
 class ContractDeleteView(LoginRequiredMixin, PermissionRequiredMixin, View):
-    permission_required = 'commercial.delete_contract'
+    permission_required = 'legal.delete_contract'
 
     def post(self, request, uuid):
         contract = get_object_or_404(Contract, uuid=uuid)
         if not contract.record_active:
             messages.warning(request, 'El contrato ya estaba desactivado.')
-            return redirect('commercial:contrato_list')
+            return redirect('legal:contrato_list')
         contract.delete()
         log_action(
             user=self.request.user,
@@ -101,7 +119,7 @@ class ContractDeleteView(LoginRequiredMixin, PermissionRequiredMixin, View):
             message=f'Contrato desactivado: {contract.number}.',
         )
         messages.success(request, 'Contrato desactivado con éxito.')
-        return redirect('commercial:contrato_list')
+        return redirect('legal:contrato_list')
 
 
 class ContractHardDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
@@ -121,4 +139,4 @@ class ContractHardDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
             message=f'Contrato {contract_number} eliminado físicamente.',
         )
         messages.success(request, f'Contrato {contract_number} eliminado permanentemente.')
-        return redirect('commercial:suscripcion_list')
+        return redirect('legal:contrato_list')

@@ -18,7 +18,6 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     Service,
@@ -31,6 +30,7 @@ from apps.commercial.tests.factories import (
 )
 from apps.commercial.views.invoices import InvoiceCreateView
 from apps.core.models import CompanySettings, SiteConfiguration
+from apps.legal.models import Contract
 from config.huey import huey
 
 

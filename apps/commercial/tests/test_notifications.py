@@ -11,7 +11,6 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceItem,
@@ -26,6 +25,7 @@ from apps.commercial.notifications import (
 from apps.commercial.tasks import contratos_por_vencer, facturas_pendientes
 from apps.commercial.tests.factories import natural_customer
 from apps.core.models import Notification, SiteConfiguration
+from apps.legal.models import Contract
 
 
 def _disable_maintenance_mode():
@@ -417,7 +417,7 @@ class ContratosPorVencerTests(TestCase):
         self.assertIn('C-20', notification.body)
         self.assertIn(self.customer.display_name, notification.body)
         self.assertIn(contrato.end_date.strftime('%d/%m/%Y'), notification.body)
-        self.assertEqual(notification.url, '/commercial/contratos/')
+        self.assertEqual(notification.url, '/legal/contratos/')
 
     def test_un_contrato_lejano_no_avisa(self):
         self._contrato(fin_en_dias=90)

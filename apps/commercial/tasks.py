@@ -110,9 +110,9 @@ def contratos_por_vencer(now=None):
     from django.urls import reverse
     from django.utils import timezone
 
-    from apps.commercial.models import Contract
     from apps.core.models import Notification
     from apps.core.notifications import make_dedupe_key, notify_superusers
+    from apps.legal.models import Contract
 
     days = settings.CONTRACT_EXPIRY_WARNING_DAYS
     if days <= 0:
@@ -164,7 +164,7 @@ def contratos_por_vencer(now=None):
                     f'{contrato.customer.display_name} vence el '
                     f'{fin.strftime("%d/%m/%Y")}.'
                 ),
-                url=reverse('commercial:contrato_list'),
+                url=reverse('legal:contrato_list'),
                 # La fecha de fin entra en la clave porque identifica el hecho:
                 # si el contrato se extiende, el aviso que queda es otro.
                 dedupe_key=make_dedupe_key(

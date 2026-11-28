@@ -1,23 +1,12 @@
-"""La fecha del contrato debe ser el día local, nunca el día UTC.
-
-La facturación por lote ya no crea contratos: la fecha propuesta para un
-contrato nuevo la calcula `ContractForm` con `timezone.localdate()` (y el
-comando de datos de prueba usa el mismo cálculo). Si alguien la cambiara a
-`timezone.now().date()`, entre las 20:00 y las 23:59 hora local la fecha UTC ya
-pertenece al día siguiente y el contrato quedaría fechado en el día futuro: un
-documento legal con fecha por delante.
-
-Se congela el reloj dentro de esa ventana para que el test sea determinista y
-no dependa de la hora en que corra la suite.
-"""
+"""La fecha del contrato debe ser el día local, nunca el día UTC."""
 
 from datetime import UTC, datetime
 from unittest.mock import patch
 
 from django.urls import reverse
 
-from apps.commercial.models import Contract
 from apps.commercial.tests.test_invoice_regeneration import RegenerarCasoBase
+from apps.legal.models import Contract
 
 
 class ContractLocaldateTests(RegenerarCasoBase):
@@ -30,14 +19,10 @@ class ContractLocaldateTests(RegenerarCasoBase):
         with patch('django.utils.timezone.now', return_value=self.FIXED_UTC):
             from django.utils import timezone
 
-            # Guarda la premisa: este instante cae dentro de la ventana.
             self.assertEqual(timezone.localdate(), self.LOCAL_DATE)
             self.assertNotEqual(timezone.localdate(), self.UTC_DATE)
 
-            # El formulario propone la fecha (local) y el contrato se guarda
-            # con ese valor: quien cambie la derivación a la fecha UTC deja
-            # un contrato fechado mañana dentro de esta ventana.
-            url = reverse('commercial:contrato_create')
+            url = reverse('legal:contrato_create')
             formulario = self.client.get(url)
             self.assertEqual(formulario.status_code, 200)
             inicio = formulario.context['form'].fields['start_date'].initial

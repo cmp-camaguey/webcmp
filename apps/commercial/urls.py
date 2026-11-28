@@ -6,13 +6,6 @@ from apps.commercial.views.certificates import (
     CertificateListView,
     CertificatePDFView,
 )
-from apps.commercial.views.contracts import (
-    ContractCreateView,
-    ContractDeleteView,
-    ContractDetailView,
-    ContractHardDeleteView,
-    ContractListView,
-)
 from apps.commercial.views.customers import (
     CustomerCreateForUserView,
     CustomerCreateView,
@@ -161,15 +154,5 @@ urlpatterns = [
         'ajax/estado/suscripciones/',
         ajax_subscription_status,
         name='ajax_subscription_status',
-    ),
-    # Contratos
-    path('contratos/', ContractListView.as_view(), name='contrato_list'),
-    path('crear/contrato/', ContractCreateView.as_view(), name='contrato_create'),
-    path('detalle/contrato/<uuid:uuid>/', ContractDetailView.as_view(), name='contrato_detail'),
-    path('eliminar/contrato/<uuid:uuid>/', ContractDeleteView.as_view(), name='contrato_delete'),
-    path(
-        'eliminar/contrato/<uuid:uuid>/permanente/',
-        ContractHardDeleteView.as_view(),
-        name='contrato_hard_delete',
     ),
 ]

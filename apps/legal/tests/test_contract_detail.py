@@ -1,11 +1,4 @@
-"""El detalle del contrato sigue la estética de cards de los formularios.
-
-La vista de detalle usa las mismas cards de sección que los formularios
-(`includes/dashboard/form_card.html`) y etiquetas de formulario, para que no
-desentone con el resto del panel. Además ya no muestra "Registro Comercial":
-el contrato no tiene ese dato (vive en `CompanySettings`), así que la fila
-sólo podía imprimirse vacía.
-"""
+"""El detalle del contrato sigue la estética de cards de los formularios."""
 
 from datetime import date
 
@@ -14,8 +7,9 @@ from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.commercial.models import Contract, Customer
+from apps.commercial.models import Customer
 from apps.commercial.tests.factories import make_user
+from apps.legal.models import Contract
 
 
 class ContractDetailTemplateTests(TestCase):
@@ -48,7 +42,7 @@ class ContractDetailTemplateTests(TestCase):
 
     def _html(self):
         self.client.force_login(self.staff_user)
-        url = reverse('commercial:contrato_detail', kwargs={'uuid': self.contract.uuid})
+        url = reverse('legal:contrato_detail', kwargs={'uuid': self.contract.uuid})
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         return response.content.decode()
@@ -65,7 +59,7 @@ class ContractDetailTemplateTests(TestCase):
         self.assertIn('Datos del Contrato', html)
         self.assertIn('Cliente', html)
         self.assertIn('subheader', html)
-        self.assertIn('form-control-plaintext', html)
+        self.assertIn('datagrid', html)
 
     def test_no_muestra_registro_comercial(self):
         html = self._html()

@@ -26,6 +26,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('apps.api.urls')),
     path('commercial/', include('apps.commercial.urls')),
+    path('legal/', include('apps.legal.urls')),
     path('meteo/', include('apps.meteo.urls')),
     path('', include('apps.core.urls')),
     path('notificaciones/', include('apps.core.urls_notifications')),

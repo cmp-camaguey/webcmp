@@ -1,7 +1,7 @@
 {% load my_filters %}
-{% if request.user|has_permission:'commercial.view_customer' or request.user|has_permission:'commercial.view_service' or request.user|has_permission:'commercial.view_subscription' or request.user|has_group:'Clientes' or request.user|has_permission:'commercial.view_invoice' or request.user|has_permission:'commercial.view_contract' or request.user|has_permission:'commercial.view_certificate' %}
+{% if request.user|has_permission:'commercial.view_customer' or request.user|has_permission:'commercial.view_service' or request.user|has_permission:'commercial.view_subscription' or request.user|has_group:'Clientes' or request.user|has_permission:'commercial.view_invoice' or request.user|has_permission:'commercial.view_certificate' %}
   <li class="nav-item dropdown
-             {% if 'cliente' in segment or 'servicio' in segment or 'suscripciones' in segment or 'facturas' in segment or 'contratos' in segment or 'certificados' in segment %}active{% endif %}">
+             {% if 'cliente' in segment or 'servicio' in segment or 'suscripciones' in segment or 'facturas' in segment or 'certificados' in segment %}active{% endif %}">
     <a class="nav-link dropdown-toggle"
        href="#navbar-base"
        data-bs-toggle="dropdown"
@@ -12,7 +12,7 @@
       <span class="nav-link-title">Comercial</span>
     </a>
     <div class="dropdown-menu
-                {% if 'cliente' in segment or 'servicio' in segment or 'suscripciones' in segment or 'facturas' in segment or 'contratos' in segment or 'certificados' in segment %}show{% endif %}">
+                {% if 'cliente' in segment or 'servicio' in segment or 'suscripciones' in segment or 'facturas' in segment or 'certificados' in segment %}show{% endif %}">
       <div class="dropdown-menu-columns">
         <div class="dropdown-menu-column">
           {% if request.user|has_permission:'commercial.view_customer' %}
@@ -44,11 +44,6 @@
             <a class="dropdown-item
                       {% if 'facturas' in segment %}active{% endif %}"
                href="{% url 'commercial:factura_list' %}">Facturación</a>
-          {% endif %}
-          {% if request.user|has_permission:'commercial.view_contract' %}
-            <a class="dropdown-item
-                      {% if 'contratos' in segment %}active{% endif %}"
-               href="{% url 'commercial:contrato_list' %}">Contratos</a>
           {% endif %}
           {% if request.user|has_permission:'commercial.view_certificate' %}
             <a class="dropdown-item

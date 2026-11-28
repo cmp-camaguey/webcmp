@@ -13,13 +13,13 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceItem,
     Service,
     ServiceSubscription,
 )
+from apps.legal.models import Contract
 
 VALID_INCOME_RANGES = ('1m', '3m', '6m', '12m', 'all')
 DEFAULT_INCOME_RANGE = '12m'
