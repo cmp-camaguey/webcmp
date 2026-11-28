@@ -77,6 +77,7 @@ class RegenerarCasoBase(TestCase):
             price=Decimal('45.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             quantity=10,

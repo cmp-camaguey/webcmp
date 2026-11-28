@@ -111,6 +111,7 @@ class SolicitudDeServicioNotificaTests(TestCase):
 
     def test_notificar_dos_veces_la_misma_suscripcion_no_duplica(self):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -165,6 +166,7 @@ class FacturasPendientesTests(TestCase):
 
     def _factura(self, *, status='pending', days=10, cancelled=False, with_item=True):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now() - timedelta(days=days),
@@ -247,6 +249,7 @@ class FacturasPendientesTests(TestCase):
 
     def test_una_factura_con_varias_lineas_pendientes_avisa_una_sola_vez(self):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now() - timedelta(days=10),
@@ -316,6 +319,7 @@ class ClienteDesactivadoTests(TestCase):
 
     def _suscripcion(self, *, status='paid', record_active=True):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -534,6 +538,7 @@ class AvisosDeClienteTests(TestCase):
 
     def _suscripcion(self, status='requested'):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),

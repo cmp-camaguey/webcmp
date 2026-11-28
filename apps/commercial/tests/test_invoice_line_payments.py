@@ -68,6 +68,7 @@ class _LinePaymentsBase(TestCase):
 
     def _subscription(self, *, payment_status='pending', record_active=True):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             quantity=1,

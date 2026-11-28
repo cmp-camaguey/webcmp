@@ -406,6 +406,7 @@ class InvoiceCostAllocationVistaTests(TestCase):
             price=Decimal('45.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             quantity=10,
@@ -669,6 +670,7 @@ class AjaxPendingSubscriptionsTests(TestCase):
             price=Decimal('45.00'),
         )
         self.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             quantity=10,
@@ -699,6 +701,7 @@ class AjaxPendingSubscriptionsTests(TestCase):
             price=Decimal('80.00'),
         )
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.subscription.customer,
             service=otro,
             quantity=2,
@@ -722,6 +725,7 @@ class AjaxPendingSubscriptionsTests(TestCase):
             price=Decimal('20.00'),
         )
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.subscription.customer,
             service=servicio,
             quantity=1,

@@ -52,6 +52,7 @@ class OperatorLogCustomerNameTests(FileHandlingTestCase):
             price=Decimal('25.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),

@@ -181,6 +181,7 @@ class BloqueProveedorTests(TestCase):
             price=Decimal('100.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),
@@ -320,6 +321,7 @@ class BloqueClienteTests(TestCase):
 
     def _generar(self, customer, numero):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=self.service,
             start_date=timezone.now(),

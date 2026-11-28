@@ -114,6 +114,7 @@ class CommercialDashboardContextTests(TestCase):
 
     def test_counts_only_record_active(self):
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             payment_status='paid',
@@ -121,6 +122,7 @@ class CommercialDashboardContextTests(TestCase):
             record_active=True,
         )
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             payment_status='paid',
@@ -128,6 +130,7 @@ class CommercialDashboardContextTests(TestCase):
             record_active=False,
         )
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             payment_status='pending',
@@ -135,6 +138,7 @@ class CommercialDashboardContextTests(TestCase):
             record_active=True,
         )
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             payment_status='requested',
@@ -163,6 +167,7 @@ class CommercialDashboardContextTests(TestCase):
                 account=f'900000{i:010d}',
             )
             ServiceSubscription.objects.create(
+                payment_method='transfer',
                 customer=c,
                 service=service2,
                 payment_status='paid',
@@ -270,27 +275,24 @@ class DashboardIndexRoutingTests(TestCase):
             response, reverse('dashboard:commercial'), fetch_redirect_response=False
         )
 
-    def test_client_keeps_index(self):
+    def test_client_redirects_to_client_dashboard(self):
         user = make_user('idxclient', first_name='A', last_name='B')
         from django.contrib.auth.models import Group
 
         group = Group.objects.get_or_create(name='Clientes')[0]
         user.groups.add(group)
-        # Create customer profile needed by dashboard
         natural_customer(user=user)
         self.client.force_login(user)
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['segment'], 'dashboard')
+        self.assertRedirects(response, reverse('dashboard:cliente'), fetch_redirect_response=False)
 
-    def test_superuser_keeps_index(self):
+    def test_superuser_redirects_to_system(self):
         user = User.objects.create_superuser(
             'idxsu', 'idxsu@example.com', 'pass', first_name='A', last_name='B'
         )
         self.client.force_login(user)
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['segment'], 'dashboard')
+        self.assertRedirects(response, reverse('dashboard:sistema'), fetch_redirect_response=False)
 
     def test_staff_without_commercial_perm_keeps_index(self):
         user = make_user('idxplain', first_name='A', last_name='B', is_staff=True)

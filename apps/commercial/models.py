@@ -1,6 +1,7 @@
 import calendar
 import uuid
 from datetime import date, timedelta
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -480,8 +481,6 @@ class ServiceSubscription(SoftDeleteModel, FileHandlerMixin, models.Model):
         max_length=20,
         choices=PAYMENT_METHOD_CHOICES,
         verbose_name='Método de pago',
-        blank=True,
-        null=True,
     )
 
     file_fields = []
@@ -847,7 +846,7 @@ class InvoiceItem(models.Model):
             )
 
     def save(self, *args, **kwargs):
-        self.importe = self.cantidad * self.precio
+        self.importe = (Decimal(self.cantidad) * Decimal(self.precio)).quantize(Decimal('0.01'))
         self.full_clean()
         super().save(*args, **kwargs)
 

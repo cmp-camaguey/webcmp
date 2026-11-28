@@ -95,6 +95,7 @@ class EnlaceDelCorreoDeCertificadoTests(TestCase):
             price=Decimal('10.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=service,
             start_date=timezone.now() - timedelta(days=1),

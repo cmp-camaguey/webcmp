@@ -403,6 +403,7 @@ class PeriodoDeLoteReadOnlyTests(_FacturacionBase):
     def setUpTestData(cls):
         super().setUpTestData()
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.pronostico,
             start_date=timezone.make_aware(datetime(2026, 5, 15, 8, 0)),
@@ -419,6 +420,7 @@ class PeriodoDeLoteReadOnlyTests(_FacturacionBase):
     def test_el_lote_usa_meses_para_un_servicio_agrometeo(self):
         """La misma línea de código dice "meses" u "ó días" según el servicio."""
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.agro,
             start_date=timezone.make_aware(datetime(2026, 5, 15, 8, 0)),
@@ -654,6 +656,7 @@ class FlashDelPeriodoTests(_FacturacionBase):
 
     def _lote(self, inicio=datetime(2025, 5, 15, 8, 0), cantidad=3, **extra):
         self.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.agro,
             start_date=timezone.make_aware(inicio),
@@ -734,6 +737,7 @@ class BatchSinFechasMuertasTests(_FacturacionBase):
         """El período del contrato es de la suscripción, no de la factura."""
         elegido = timezone.make_aware(datetime(2025, 5, 15, 8, 0))
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.agro,
             start_date=elegido,
@@ -761,6 +765,7 @@ class LoteAgrupadoPorPeriodoTests(_FacturacionBase):
 
     def _sub(self, inicio, cantidad=1, service=None):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=service or self.agro,
             start_date=timezone.make_aware(inicio),

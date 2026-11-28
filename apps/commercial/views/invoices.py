@@ -702,6 +702,7 @@ class InvoiceCreateView(LoginRequiredMixin, PermissionRequiredMixin, FormView):
                         datetime.combine(cd['start_date'], datetime.min.time())
                     ),
                     payment_status='pending',
+                    payment_method='transfer',
                     record_active=True,
                     quantity=cantidad,
                 )

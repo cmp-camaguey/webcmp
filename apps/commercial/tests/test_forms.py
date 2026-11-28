@@ -965,6 +965,7 @@ class ContractFormTests(TestCase):
             price=Decimal('70.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=service,
             start_date=timezone.now(),
@@ -1011,6 +1012,7 @@ class CertificateFormTests(TestCase):
             price=Decimal('80.00'),
         )
         cls.sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             start_date=timezone.now(),
