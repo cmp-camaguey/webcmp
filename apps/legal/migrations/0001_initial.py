@@ -1,3 +1,4 @@
+# data-safety: reviewed: mueve Contract de commercial a legal renombrando tabla y content type; no borra datos
 import django.core.validators
 import django.db.models.deletion
 import uuid

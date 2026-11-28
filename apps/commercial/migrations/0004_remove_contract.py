@@ -1,3 +1,4 @@
+# data-safety: reviewed: elimina Contract del estado de commercial; la tabla fue renombrada a legal_contract en legal.0001, sin pérdida de datos
 from django.db import migrations
 
 
