@@ -1,3 +1,4 @@
+# data-safety: reviewed: backfill payment_method null/vacío a 'transfer' antes de hacerlo obligatorio
 from django.db import migrations, models
 
 
