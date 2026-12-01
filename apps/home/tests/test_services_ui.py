@@ -484,21 +484,6 @@ class CommercialServicesListViewStateScopeTests(TestCase):
         self.assertIn('ti ti-building-store', payment_line)
         self.assertLess(payment_line.index('me-1'), payment_line.index('Pago Presencial'))
 
-    def test_subscription_no_payment_method_omits_line(self):
-        # REQ-05 S6: sin payment_method la línea de método de pago NO se
-        # renderiza; las demás líneas de metadata siguen presentes.
-        self._make_sub('paid', 'sin-pago', payment_method=None)
-        self.client.force_login(self.client_user)
-        html = self.client.get(reverse('home:services_commercial')).content.decode()
-        meta_start = html.index('d-flex flex-column flex-grow-1 text-secondary mb-3')
-        meta_end = html.index('justify-content-end gap-2', meta_start)
-        meta_html = html[meta_start:meta_end]
-        for icon in ('ti-qrcode', 'ti-building-bank', 'ti-building-store', 'ti-credit-card'):
-            self.assertNotIn(icon, meta_html)
-        self.assertIn('ti-calendar', meta_html)
-        self.assertIn('Categoría:', meta_html)
-        self.assertIn('Período:', meta_html)
-
     def test_subscription_commercial_only_price_highlight(self):
         # REQ-05 S7: solo servicios COMMERCIAL muestran precio destacado; una
         # sub cuyo service es PUBLIC no renderiza display-6 pero sí las líneas
@@ -1080,6 +1065,7 @@ class ServiceReRequestUiTests(TestCase):
             'customer': self.customer,
             'service': self.service,
             'start_date': timezone.now() - timedelta(days=1),
+            'payment_method': 'transfer',
         }
         defaults.update(kwargs)
         return ServiceSubscription.objects.create(**defaults)

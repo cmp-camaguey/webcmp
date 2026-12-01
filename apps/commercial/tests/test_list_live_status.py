@@ -86,6 +86,7 @@ class _LiveStatusBase(TestCase):
 
     def _subscription(self, *, customer=None, payment_status='pending', record_active=True):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer or self.customer,
             service=self.service,
             start_date=timezone.now(),

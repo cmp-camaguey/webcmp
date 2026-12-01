@@ -20,7 +20,6 @@ from apps.commercial.management.commands.send_test_invoice import (
     DEMO_USERNAME_PREFIX,
 )
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceItem,
@@ -29,6 +28,7 @@ from apps.commercial.models import (
 )
 from apps.commercial.tests.factories import next_nit, next_reeup
 from apps.commercial.views.invoice_utils import require_pdf_renderer
+from apps.legal.models import Contract
 
 # El comando importa `require_pdf_renderer` por nombre, así que para simular una
 # máquina sin la pila de Pango hay que parchear el símbolo donde se usa (el comando),

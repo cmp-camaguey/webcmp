@@ -14,13 +14,13 @@ from weasyprint import HTML
 
 from apps.commercial.models import (
     MESES,
-    Contract,
     Customer,
     Invoice,
     InvoiceCostAllocation,
     Service,
 )
 from apps.core.models import CompanySettings
+from apps.legal.models import Contract
 
 logger = logging.getLogger(__name__)
 

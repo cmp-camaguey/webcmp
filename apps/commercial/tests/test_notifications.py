@@ -11,7 +11,6 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceItem,
@@ -26,6 +25,7 @@ from apps.commercial.notifications import (
 from apps.commercial.tasks import contratos_por_vencer, facturas_pendientes
 from apps.commercial.tests.factories import natural_customer
 from apps.core.models import Notification, SiteConfiguration
+from apps.legal.models import Contract
 
 
 def _disable_maintenance_mode():
@@ -111,6 +111,7 @@ class SolicitudDeServicioNotificaTests(TestCase):
 
     def test_notificar_dos_veces_la_misma_suscripcion_no_duplica(self):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -165,6 +166,7 @@ class FacturasPendientesTests(TestCase):
 
     def _factura(self, *, status='pending', days=10, cancelled=False, with_item=True):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now() - timedelta(days=days),
@@ -247,6 +249,7 @@ class FacturasPendientesTests(TestCase):
 
     def test_una_factura_con_varias_lineas_pendientes_avisa_una_sola_vez(self):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now() - timedelta(days=10),
@@ -316,6 +319,7 @@ class ClienteDesactivadoTests(TestCase):
 
     def _suscripcion(self, *, status='paid', record_active=True):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),
@@ -413,7 +417,7 @@ class ContratosPorVencerTests(TestCase):
         self.assertIn('C-20', notification.body)
         self.assertIn(self.customer.display_name, notification.body)
         self.assertIn(contrato.end_date.strftime('%d/%m/%Y'), notification.body)
-        self.assertEqual(notification.url, '/commercial/contratos/')
+        self.assertEqual(notification.url, '/legal/contratos/')
 
     def test_un_contrato_lejano_no_avisa(self):
         self._contrato(fin_en_dias=90)
@@ -534,6 +538,7 @@ class AvisosDeClienteTests(TestCase):
 
     def _suscripcion(self, status='requested'):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now(),

@@ -1,0 +1,233 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static %}
+{% block extrastyle %}
+  <link href="{% static 'dist/css/dashboard-console.css' %}" rel="stylesheet">
+  <link href="{% static 'dist/css/dashboard.css' %}" rel="stylesheet">
+{% endblock %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent }}</div>
+      <h2 class="page-title">{{ title }}</h2>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-deck row-cards">
+    <div class="col-12">
+      <div class="card dashboard-console">
+        <div class="card-body">
+          <div class="row g-3 align-items-center">
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="dashboard-eyebrow mb-1">Mis servicios</div>
+              <div class="h1 mb-0 dashboard-figure">{{ client_active_subs|length }}</div>
+              <div class="text-secondary small">Suscripciones activas</div>
+            </div>
+            <div class="col-6 col-xl-4">
+              <div class="dashboard-eyebrow mb-1">Pendientes</div>
+              <div class="h2 mb-0 dashboard-figure text-yellow">{{ client_pending_subs|length }}</div>
+              <div class="text-secondary small">Por pagar</div>
+            </div>
+            <div class="col-6 col-xl-4">
+              <div class="dashboard-eyebrow mb-1">Solicitadas</div>
+              <div class="h2 mb-0 dashboard-figure text-azure">{{ client_requested_subs|length }}</div>
+              <div class="text-secondary small">En solicitud</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if client_pending_subs or client_requested_subs %}
+      <div class="col-12">
+        <div class="card">
+          <div class="card-status-top bg-warning"></div>
+          <div class="card-body py-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"></i></span>
+              <div class="dashboard-eyebrow mb-0">Requiere atención</div>
+            </div>
+            <div class="text-secondary small">
+              {% if client_pending_subs %}
+                Tenés {{ client_pending_subs|length }} suscripción{{ client_pending_subs|length|pluralize:"es" }} pendiente{{ client_pending_subs|length|pluralize }} de pago.
+              {% endif %}
+              {% if client_requested_subs %}
+                Tenés {{ client_requested_subs|length }} suscripción{{ client_requested_subs|length|pluralize:"es" }} solicitada{{ client_requested_subs|length|pluralize }}.
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+    <div class="col-12 col-lg-5">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="dashboard-eyebrow mb-1">Suscripciones</div>
+            <h3 class="card-title mb-0">Estado actual</h3>
+          </div>
+          <div id="clientSubsChart"
+               style="min-height:280px"
+               data-labels='{{ subs_chart_labels }}'
+               data-values='{{ subs_chart_values }}'></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-7">
+      <div class="card h-100">
+        <div class="card-body pb-0">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="dashboard-eyebrow mb-1">Suscripciones</div>
+              <h3 class="card-title mb-0">Mis suscripciones</h3>
+            </div>
+            <a href="{% url 'commercial:suscripcion_list' %}" class="btn btn-sm">Ver todas</a>
+          </div>
+        </div>
+        {% if client_all_subs %}
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th>Servicio</th>
+                  <th>Inicio</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for sub in client_all_subs %}
+                  <tr>
+                    <td class="fw-medium">{{ sub.service.title }}</td>
+                    <td class="text-secondary">
+                      {% if sub.start_date %}{{ sub.start_date|date:'d/m/Y' }}{% else %}-{% endif %}
+                    </td>
+                    <td>
+                      {% if sub.payment_status == 'paid' %}
+                        <span class="badge bg-green-lt">Activa</span>
+                      {% elif sub.payment_status == 'pending' %}
+                        <span class="badge bg-yellow-lt">Pendiente</span>
+                      {% else %}
+                        <span class="badge bg-azure-lt">Solicitada</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if client_subs_count > 10 %}
+            <div class="card-body pt-2">
+              <div class="text-secondary small">Mostrando 10 de {{ client_subs_count }} suscripciones.</div>
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="card-body">
+            <div class="text-secondary">No tenés suscripciones registradas.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card h-100">
+        <div class="card-body pb-0">
+          <div class="mb-3">
+            <div class="dashboard-eyebrow mb-1">Facturación</div>
+            <h3 class="card-title mb-0">Facturas recientes</h3>
+          </div>
+        </div>
+        {% if client_invoices %}
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th>Número</th>
+                  <th>Fecha</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for inv in client_invoices %}
+                  <tr>
+                    <td class="fw-medium">{{ inv.number }}</td>
+                    <td class="text-secondary">{{ inv.issue_date|date:'d/m/Y' }}</td>
+                    <td>{{ inv.amount }}</td>
+                    <td>
+                      {% if inv.is_cancelled %}
+                        <span class="badge bg-red-lt">Anulada</span>
+                      {% else %}
+                        <span class="badge bg-green-lt">Vigente</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body">
+            <div class="text-secondary">No tiene facturas registradas.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="dashboard-eyebrow mb-1">Accesos rápidos</div>
+            <h3 class="card-title mb-0">Mis gestiones</h3>
+          </div>
+          <div class="row g-2">
+            <div class="col-12">
+              <a href="{% url 'commercial:suscripcion_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-repeat"></i></span>
+                    <div class="fw-medium">Mis suscripciones</div>
+                  </div>
+                  <div class="text-secondary small">Ver estado y detalle de tus suscripciones.</div>
+                </div>
+              </a>
+            </div>
+            <div class="col-12">
+              <a href="{% url 'home:services_commercial' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-package"></i></span>
+                    <div class="fw-medium">Servicios comerciales</div>
+                  </div>
+                  <div class="text-secondary small">Explorar y solicitar servicios comerciales.</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block extrajs %}
+  <script src="{% static 'dist/libs/apexcharts/dist/apexcharts.min.js' %}"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('clientSubsChart');
+    if (!el || typeof ApexCharts === 'undefined') return;
+    var labels = JSON.parse(el.dataset.labels || '[]');
+    var values = JSON.parse(el.dataset.values || '[]');
+    var total = values.reduce(function (a, b) { return a + b; }, 0);
+    if (total === 0) { el.innerHTML = '<div class="text-secondary text-center py-5">Sin suscripciones registradas.</div>'; return; }
+    var perc = values.map(function (v) { return total ? Math.round((v / total) * 100) : 0; });
+    new ApexCharts(el, {
+      chart: { type: 'radialBar', height: 280, fontFamily: 'inherit', animations: { enabled: false } },
+      series: perc,
+      labels: labels,
+      colors: ['#2fb344', '#f59f00', '#4299e1'],
+      plotOptions: { radialBar: { dataLabels: { name: { color: 'var(--tblr-body-color)' }, value: { color: 'var(--tblr-body-color)', formatter: function (v) { return v + '%'; } }, total: { show: true, label: 'Total', formatter: function () { return total; }, color: 'var(--tblr-body-color)' } }, track: { background: 'var(--tblr-border-color-lt, #e9ecef)' } } },
+      legend: { show: true, position: 'bottom', labels: { colors: 'var(--tblr-body-color)' } },
+      tooltip: { theme: document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light', y: { formatter: function (v, opts) { return values[opts.seriesIndex] + ' (' + v + '%)'; } } }
+    }).render();
+  });
+  </script>
+{% endblock %}

@@ -90,7 +90,10 @@ class CommercialFilePreviewModalTests(TestCase):
             user=self.user, title='Sub Servicio', summary='s', service_type='public'
         )
         self.subscription = ServiceSubscription.objects.create(
-            customer=self.customer, service=self.sub_service, payment_status='pending'
+            payment_method='transfer',
+            customer=self.customer,
+            service=self.sub_service,
+            payment_status='pending',
         )
 
     def test_servicio_update_no_blank_tab_pdf_and_fslightbox(self):

@@ -1,0 +1,458 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static my_filters %}
+{% block extrastyle %}
+  <link href="{% static 'dist/css/dashboard-console.css' %}" rel="stylesheet">
+  <link href="{% static 'dist/css/dashboard.css' %}" rel="stylesheet">
+{% endblock %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent }}</div>
+      <h2 class="page-title">{{ title }}</h2>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        {% if request.user|has_permission:'commercial.view_invoice' %}
+          <a href="{% url 'commercial:factura_list' %}" class="btn bg-blue-lt">
+            <i class="icon ti ti-file-invoice me-1" aria-hidden="true"></i>Facturas
+          </a>
+        {% endif %}
+        {% if request.user|has_permission:'commercial.view_subscription' %}
+          <a href="{% url 'commercial:suscripcion_list' %}"
+             class="btn bg-green-lt">
+            <i class="icon ti ti-repeat me-1" aria-hidden="true"></i>Suscripciones
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-deck row-cards">
+    <div class="col-12">
+      <div class="card dashboard-console">
+        <div class="card-body">
+          <div class="row g-3 align-items-center">
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="dashboard-eyebrow mb-1">Cobrado este mes</div>
+              <div class="h1 mb-0 dashboard-figure">${{ month_income|floatformat:0 }}</div>
+              <div class="text-secondary small">Ingresos cobrados</div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="dashboard-eyebrow mb-1">Facturado este mes</div>
+              <div class="h2 mb-0 dashboard-figure">${{ month_billed|floatformat:0 }}</div>
+              <div class="text-secondary small">Monto emitido</div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="dashboard-eyebrow mb-1">Pendiente de cobro</div>
+              <div class="h2 mb-0 dashboard-figure text-yellow">${{ month_pending_amount|floatformat:0 }}</div>
+              <div class="text-secondary small">Facturado no cobrado</div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="dashboard-eyebrow mb-1">Suscripciones activas</div>
+              <div class="h2 mb-0 dashboard-figure text-green">{{ active_subs }}</div>
+              <div class="text-secondary small">{{ pending_subs }} pendiente{{ pending_subs|pluralize }} · {{ requested_subs }} solicitada{{ requested_subs|pluralize }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if request.user|has_permission:'commercial.view_customer' or request.user|has_permission:'commercial.view_service' or request.user|has_permission:'legal.view_contract' %}
+      <div class="col-12">
+        <div class="row row-cards">
+          {% if request.user|has_permission:'commercial.view_customer' %}
+            <div class="col-sm-6 col-xl-4">
+              <div class="card card-sm">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="bg-blue-lt avatar"><i class="icon ti ti-users"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="font-weight-medium">{{ active_customers }} cliente{{ active_customers|pluralize }}</div>
+                      <div class="text-secondary small">Activos en comercial</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'commercial.view_service' %}
+            <div class="col-sm-6 col-xl-4">
+              <div class="card card-sm">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="bg-green-lt avatar"><i class="icon ti ti-package"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="font-weight-medium">{{ active_services }} servicio{{ active_services|pluralize }}</div>
+                      <div class="text-secondary small">Comerciales activos</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'legal.view_contract' %}
+            <div class="col-sm-6 col-xl-4">
+              <div class="card card-sm">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="bg-{% if expiring_contracts %}yellow{% else %}azure{% endif %}-lt avatar"><i class="icon ti ti-file-text"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="font-weight-medium">{{ active_contracts }} contrato{{ active_contracts|pluralize }} vigente{{ active_contracts|pluralize }}</div>
+                      <div class="text-secondary small">{% if expiring_contracts %}{{ expiring_contracts }} por vencer en 30 días{% else %}Sin vencimientos próximos{% endif %}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+    <div class="col-12 col-xl-8">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="dashboard-eyebrow mb-1">Ingresos</div>
+              <h3 class="card-title mb-0">Facturado vs cobrado</h3>
+            </div>
+            <div class="dropdown">
+              <a class="dropdown-toggle text-secondary"
+                 href="#"
+                 data-bs-toggle="dropdown"
+                 aria-haspopup="true"
+                 aria-expanded="false">
+                {% if income_range == '1m' %}Último mes
+                {% elif income_range == '3m' %}Últimos 3 meses
+                {% elif income_range == '6m' %}Últimos 6 meses
+                {% elif income_range == 'all' %}Todo el historial
+{% else %}Últimos 12 meses{% endif %}
+  </a>
+  <div class="dropdown-menu dropdown-menu-end">
+    <a class="dropdown-item
+              {% if income_range == '1m' %}active{% endif %}"
+       href="?income_range=1m">Último mes</a>
+    <a class="dropdown-item
+              {% if income_range == '3m' %}active{% endif %}"
+       href="?income_range=3m">Últimos 3 meses</a>
+    <a class="dropdown-item
+              {% if income_range == '6m' %}active{% endif %}"
+       href="?income_range=6m">Últimos 6 meses</a>
+    <a class="dropdown-item
+              {% if income_range == '12m' %}active{% endif %}"
+       href="?income_range=12m">Últimos 12 meses</a>
+    <a class="dropdown-item
+              {% if income_range == 'all' %}active{% endif %}"
+       href="?income_range=all">Todo el historial</a>
+  </div>
+  </div>
+  </div>
+  <div id="incomeChart"
+       class="dashboard-chart dashboard-chart-lg"
+       data-months="{{ income_months }}"
+       data-billed="{{ income_billed_data }}"
+       data-paid="{{ income_paid_data }}"></div>
+  </div>
+  </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="dashboard-eyebrow mb-1">Suscripciones</div>
+          <h3 class="card-title mb-0">Estado actual</h3>
+        </div>
+        <div id="subscriptionsChart"
+             style="min-height:280px"
+             data-labels='{{ subs_chart_labels }}'
+             data-values='{{ subs_chart_values }}'
+             data-active-list="{{ active_subs_list }}"
+             data-pending-list="{{ pending_subs_list }}"
+             data-requested-list="{{ requested_subs_list }}"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="dashboard-eyebrow mb-1">Facturación</div>
+          <h3 class="card-title mb-0">Cobro de facturas</h3>
+        </div>
+        <div id="invoiceStatusChart"
+             style="min-height:280px"
+             data-labels='{{ invoice_chart_labels }}'
+             data-values='{{ invoice_chart_values }}'></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="dashboard-eyebrow mb-1">Pagos</div>
+          <h3 class="card-title mb-0">Métodos de pago</h3>
+        </div>
+        <div id="paymentMethodChart"
+             style="min-height:280px"
+             data-labels='{{ payment_method_labels }}'
+             data-values='{{ payment_method_values }}'></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="dashboard-eyebrow mb-1">Accesos rápidos</div>
+          <h3 class="card-title mb-0">Áreas comerciales</h3>
+        </div>
+        <div class="row g-2">
+          {% if request.user|has_permission:'commercial.view_customer' %}
+            <div class="col-12 col-sm-6 col-xl-12">
+              <a href="{% url 'commercial:cliente_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body py-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users"></i></span>
+                    <div class="fw-medium">Clientes</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'commercial.view_service' %}
+            <div class="col-12 col-sm-6 col-xl-12">
+              <a href="{% url 'commercial:servicio_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body py-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-package"></i></span>
+                    <div class="fw-medium">Servicios</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'commercial.view_subscription' %}
+            <div class="col-12 col-sm-6 col-xl-12">
+              <a href="{% url 'commercial:suscripcion_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body py-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-repeat"></i></span>
+                    <div class="fw-medium">Suscripciones</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'commercial.view_invoice' %}
+            <div class="col-12 col-sm-6 col-xl-12">
+              <a href="{% url 'commercial:factura_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body py-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-file-invoice"></i></span>
+                    <div class="fw-medium">Facturación</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'legal.view_contract' %}
+            <div class="col-12 col-sm-6 col-xl-12">
+              <a href="{% url 'legal:contrato_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body py-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-file-text"></i></span>
+                    <div class="fw-medium">Contratos</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'commercial.view_certificate' %}
+            <div class="col-12 col-sm-6 col-xl-12">
+              <a href="{% url 'commercial:certificado_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body py-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm bg-teal-lt"><i class="icon ti ti-certificate"></i></span>
+                    <div class="fw-medium">Certificados</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="modal modal-blur fade"
+       id="subscriptionsModal"
+       tabindex="-1"
+       role="dialog"
+       aria-hidden="true"
+       data-bs-backdrop="static"
+       data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="subscriptionsModalLabel">Suscripciones</h5>
+          <button type="button"
+                  class="btn-close btn-close-white"
+                  data-bs-dismiss="modal"
+                  aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div id="subscriptionsModalContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block extrajs %}
+  <script src="{% static 'dist/libs/apexcharts/dist/apexcharts.min.js' %}"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var theme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+    function parse(id, attr) {
+      var el = document.getElementById(id);
+      if (!el) return null;
+      try { return JSON.parse(el.dataset[attr] || '[]'); } catch (e) { return []; }
+    }
+    function empty(el, msg) {
+      el.innerHTML = '<div class="text-secondary text-center py-5">' + msg + '</div>';
+    }
+
+    var incomeEl = document.getElementById('incomeChart');
+    if (incomeEl && typeof ApexCharts !== 'undefined') {
+      var months = parse('incomeChart', 'months') || [];
+      var billed = parse('incomeChart', 'billed') || [];
+      var paid = parse('incomeChart', 'paid') || [];
+      new ApexCharts(incomeEl, {
+        chart: { type: 'area', height: 320, fontFamily: 'inherit', toolbar: { show: false }, animations: { enabled: false } },
+        series: [{ name: 'Facturado', data: billed }, { name: 'Cobrado', data: paid }],
+        xaxis: { categories: months, labels: { style: { colors: 'var(--tblr-body-color)' } } },
+        yaxis: { labels: { style: { colors: 'var(--tblr-body-color)' }, formatter: function (v) { return v.toLocaleString('es-CU', { style: 'currency', currency: 'CUP', maximumFractionDigits: 0 }); } } },
+        colors: ['#206bc4', '#2fb344'],
+        stroke: { curve: 'smooth', width: 2 },
+        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.25, opacityTo: 0.02, stops: [0, 90, 100] } },
+        dataLabels: { enabled: false },
+        legend: { position: 'top', labels: { colors: 'var(--tblr-body-color)' } },
+        grid: { strokeDashArray: 4, borderColor: 'var(--tblr-border-color)' },
+        tooltip: { theme: theme, y: { formatter: function (v) { return v.toLocaleString('es-CU', { style: 'currency', currency: 'CUP', maximumFractionDigits: 0 }); } } }
+      }).render();
+    }
+
+    var subsEl = document.getElementById('subscriptionsChart');
+    var subsLists = {
+      0: JSON.parse((subsEl && subsEl.dataset.activeList) || '[]'),
+      1: JSON.parse((subsEl && subsEl.dataset.pendingList) || '[]'),
+      2: JSON.parse((subsEl && subsEl.dataset.requestedList) || '[]')
+    };
+    var subsLabels = ['Activas', 'Pendientes', 'Solicitadas'];
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
+    if (subsEl && typeof ApexCharts !== 'undefined') {
+      var sLabels = JSON.parse(subsEl.dataset.labels || '[]');
+      var sValues = JSON.parse(subsEl.dataset.values || '[]');
+      var sTotal = sValues.reduce(function (a, b) { return a + b; }, 0);
+      if (sTotal === 0) {
+        empty(subsEl, 'Sin suscripciones.');
+      } else {
+        var sPerc = sValues.map(function (v) { return sTotal ? Math.round((v / sTotal) * 100) : 0; });
+        new ApexCharts(subsEl, {
+          chart: {
+            type: 'radialBar', height: 280, fontFamily: 'inherit', animations: { enabled: false },
+            events: { dataPointSelection: function (_e, _c, cfg) {
+              var list = subsLists[cfg.dataPointIndex] || [];
+              var html = '<div class="text-center text-muted py-4">No hay suscripciones en esta categoría</div>';
+              if (list.length) {
+                html = '<div class="table-responsive"><table class="table table-sm table-vcenter mb-0"><thead><tr><th>Cliente</th><th>Servicio</th><th>Período</th><th>Inicio</th><th>Pago</th></tr></thead><tbody>';
+                for (var i = 0; i < list.length; i++) {
+                  var s = list[i];
+                  html += '<tr><td>' + esc(s.customer) + '</td><td>' + esc(s.service) + '</td><td>' + esc(s.period || 'Sin definir') + '</td><td>' + s.start_date + '</td><td>' + esc(s.payment_method || 'Sin definir') + '</td></tr>';
+                }
+                html += '</tbody></table></div>';
+              }
+              document.getElementById('subscriptionsModalLabel').textContent = 'Suscripciones ' + subsLabels[cfg.dataPointIndex];
+              document.getElementById('subscriptionsModalContent').innerHTML = html;
+              new window.tabler.Modal(document.getElementById('subscriptionsModal')).show();
+            }}
+          },
+          series: sPerc,
+          labels: sLabels,
+          colors: ['#2fb344', '#f59f00', '#4299e1'],
+          plotOptions: { radialBar: { dataLabels: { name: { color: 'var(--tblr-body-color)' }, value: { color: 'var(--tblr-body-color)', formatter: function (v) { return v + '%'; } }, total: { show: true, label: 'Total', formatter: function () { return sTotal; }, color: 'var(--tblr-body-color)' } }, track: { background: 'var(--tblr-border-color-lt, #e9ecef)' } } },
+          legend: { show: true, position: 'bottom', labels: { colors: 'var(--tblr-body-color)' } },
+          tooltip: { theme: theme, y: { formatter: function (v, opts) { return sValues[opts.seriesIndex] + ' (' + v + '%)'; } } }
+        }).render();
+      }
+    }
+
+    var invEl = document.getElementById('invoiceStatusChart');
+    if (invEl && typeof ApexCharts !== 'undefined') {
+      var invLabels = JSON.parse(invEl.dataset.labels || '[]');
+      var invValues = JSON.parse(invEl.dataset.values || '[]');
+      var invTotal = invValues.reduce(function (a, b) { return a + b; }, 0);
+      if (invTotal === 0) {
+        empty(invEl, 'Sin facturas para mostrar.');
+      } else {
+        var collected = invValues[0] || 0;
+        var pct = invTotal ? Math.round((collected / invTotal) * 100) : 0;
+        var fmtCUP = function (v) { return Number(v).toLocaleString('es-CU', { style: 'currency', currency: 'CUP', maximumFractionDigits: 0 }); };
+        new ApexCharts(invEl, {
+          chart: { type: 'radialBar', height: 320, fontFamily: 'inherit', animations: { enabled: false } },
+          series: [pct],
+          labels: ['Cobrado'],
+          colors: ['#2fb344'],
+          plotOptions: { radialBar: { startAngle: -135, endAngle: 135, hollow: { size: '62%' }, track: { background: 'var(--tblr-border-color-lt, #e9ecef)' }, dataLabels: { name: { color: 'var(--tblr-body-color)', fontSize: '14px' }, value: { color: 'var(--tblr-body-color)', fontSize: '28px', fontWeight: 700, formatter: function (v) { return v + '%'; } } } } },
+          stroke: { lineCap: 'round' },
+          tooltip: { theme: theme, enabled: false }
+        }).render();
+        var legend = document.createElement('div');
+        legend.className = 'd-flex justify-content-center gap-4 small mt-1';
+        legend.innerHTML = '<div><span class="text-secondary">Cobrado</span> <span class="fw-medium text-green ms-1">' + fmtCUP(collected) + '</span></div>'
+          + '<div><span class="text-secondary">Pendiente</span> <span class="fw-medium text-yellow ms-1">' + fmtCUP(invValues[1] || 0) + '</span></div>';
+        invEl.parentNode.appendChild(legend);
+      }
+    }
+
+    var pmEl = document.getElementById('paymentMethodChart');
+    if (pmEl && typeof ApexCharts !== 'undefined') {
+      var pmLabels = JSON.parse(pmEl.dataset.labels || '[]');
+      var pmValues = JSON.parse(pmEl.dataset.values || '[]');
+      var fL = [], fV = [];
+      for (var i = 0; i < pmLabels.length; i++) {
+        if (pmLabels[i] === 'Sin definir' && pmValues[i] === 0) continue;
+        fL.push(pmLabels[i]); fV.push(pmValues[i]);
+      }
+      var pmTotal = fV.reduce(function (a, b) { return a + b; }, 0);
+      if (pmTotal === 0) {
+        empty(pmEl, 'Sin datos de pago.');
+      } else {
+        new ApexCharts(pmEl, {
+          chart: { type: 'polarArea', height: 280, fontFamily: 'inherit', animations: { enabled: false } },
+          series: fV,
+          labels: fL,
+          colors: ['#206bc4', '#4299e1', '#2fb344'],
+          stroke: { width: 1, colors: ['var(--tblr-bg-surface, #fff)'] },
+          fill: { opacity: 0.9 },
+          legend: { position: 'bottom', labels: { colors: 'var(--tblr-body-color)' } },
+          yaxis: { show: false },
+          tooltip: { theme: theme, y: { formatter: function (v) { return v + ' suscripciones'; } } }
+        }).render();
+      }
+    }
+  });
+  </script>
+{% endblock %}

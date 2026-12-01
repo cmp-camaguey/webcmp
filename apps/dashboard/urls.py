@@ -1,5 +1,7 @@
 from django.urls import path
 
+from apps.dashboard.views.dashboard.client import ClientDashboardView
+from apps.dashboard.views.dashboard.commercial import CommercialDashboardView
 from apps.dashboard.views.dashboard.dashboard import (
     DashboardView,
     TaskMonitoringActionView,
@@ -14,6 +16,8 @@ from apps.dashboard.views.dashboard.database import (
     DatabaseRestoreRequestView,
     DatabaseUploadRestoreView,
 )
+from apps.dashboard.views.dashboard.legal import LegalDashboardView
+from apps.dashboard.views.dashboard.meteo import MeteoDashboardView
 from apps.dashboard.views.dashboard.notifications import (
     NotificationDeleteAllView,
     NotificationDeleteView,
@@ -25,6 +29,7 @@ from apps.dashboard.views.dashboard.site_monitoring import (
     SiteMonitoringDataView,
     SiteMonitoringView,
 )
+from apps.dashboard.views.dashboard.system import SystemDashboardView
 from apps.dashboard.views.dashboard.update import (
     UpdateLogView,
     UpdateRequestView,
@@ -36,6 +41,11 @@ app_name = 'dashboard'
 urlpatterns = [
     # Dashboard
     path('', DashboardView.as_view(), name='index'),
+    path('comercial/', CommercialDashboardView.as_view(), name='commercial'),
+    path('meteorologia/', MeteoDashboardView.as_view(), name='meteorologia'),
+    path('legal/', LegalDashboardView.as_view(), name='legal'),
+    path('sistema/', SystemDashboardView.as_view(), name='sistema'),
+    path('cliente/', ClientDashboardView.as_view(), name='cliente'),
     # Monitoreo de tareas asíncronas (Huey)
     path('tasks/', TaskMonitoringView.as_view(), name='tasks'),
     # Acciones sobre un registro de tarea (reintentar/limpiar)

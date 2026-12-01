@@ -112,6 +112,7 @@ class RepartoPorFacturaEnElLoteTests(TestCase):
 
     def _sub(self, service, dia, cantidad):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=service,
             start_date=timezone.make_aware(datetime(2025, 1, dia)),
@@ -247,6 +248,7 @@ class BorradoDuroLiberaLaSuscripcionTests(TestCase):
             price=Decimal('45.00'),
         )
         sub = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=servicio,
             start_date=timezone.now(),

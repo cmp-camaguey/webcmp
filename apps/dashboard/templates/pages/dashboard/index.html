@@ -1,17 +1,50 @@
 {% extends 'layouts/dashboard.html' %}
 {% load static %}
-{% load my_filters %}
-{% block content %}
-  {% if user.is_superuser %}
-    {% include 'includes/dashboard/superuser_kpis.html' %}
-  {% endif %}
-  {% include 'includes/dashboard/alertas_activas.html' %}
-  {% include 'includes/dashboard/cliente_suscripciones.html' %}
-  {% include 'includes/dashboard/resumen_comercial.html' %}
-  {% include 'includes/dashboard/pronosticos.html' %}
-{% endblock %}
-{% block extrajs %}
+{% block extrastyle %}
+  <link href="{% static 'dist/css/dashboard-console.css' %}" rel="stylesheet">
   <link href="{% static 'dist/css/dashboard.css' %}" rel="stylesheet">
-  <script src="{% static 'dist/libs/apexcharts/dist/apexcharts.min.js' %}"></script>
-  <script src="{% static 'dist/js/dashboard.js' %}"></script>
+{% endblock %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">Inicio</div>
+      <h2 class="page-title">{{ title }}</h2>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-deck row-cards">
+    <div class="col-12">
+      <div class="card dashboard-console">
+        <div class="card-body">
+          <div class="dashboard-eyebrow mb-1">Tus dashboards</div>
+          <h3 class="h2 mb-1 dashboard-figure">Selecciona un perfil</h3>
+          <div class="text-secondary">Accede al dashboard correspondiente a tu rol.</div>
+        </div>
+      </div>
+    </div>
+    {% for d in available_dashboards %}
+      <div class="col-12 col-md-6 col-xl-4">
+        <a href="{% url d.url_name %}"
+           class="card dashboard-card h-100 text-decoration-none">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <span class="avatar bg-blue-lt me-3"><i class="icon ti {{ d.icon }}"></i></span>
+              <div>
+                <div class="fw-medium">{{ d.name }}</div>
+                <div class="text-secondary small">Ver dashboard</div>
+              </div>
+            </div>
+            <div class="text-secondary">{{ d.description }}</div>
+          </div>
+        </a>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body text-secondary">No hay dashboards disponibles para tu perfil.</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
 {% endblock %}

@@ -83,7 +83,8 @@
     <div class="row">
       <div class="col-md-6 mb-3">
         <label class="form-label required">{{ form.reeup.label }}</label>
-        <input type="text"
+        <input data-bs-toggle="tooltip"
+               type="text"
                class="form-control
                       {% if form.reeup.errors %}is-invalid{% endif %}"
                id="{{ form.reeup.id_for_label }}"

@@ -33,7 +33,7 @@ class DashboardSubscriptionOrderTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         SiteConfiguration.objects.get_or_create(defaults={'maintenance_mode': False})
-        cls.url = reverse('dashboard:index')
+        cls.url = reverse('dashboard:commercial')
 
         admin = User.objects.create_superuser('ordenadmin', 'orden@example.com', 'pass')
         service = Service.objects.create(
@@ -50,6 +50,7 @@ class DashboardSubscriptionOrderTests(TestCase):
 
         for customer in (empresa, natural):
             ServiceSubscription.objects.create(
+                payment_method='transfer',
                 customer=customer,
                 service=service,
                 payment_status='paid',

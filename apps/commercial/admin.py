@@ -2,7 +2,6 @@ from django.contrib import admin
 
 from apps.commercial.models import (
     Certificate,
-    Contract,
     Customer,
     Invoice,
     InvoiceItem,
@@ -36,11 +35,6 @@ class InvoiceItemInline(admin.TabularInline):
 class InvoiceAdmin(admin.ModelAdmin):
     inlines = [InvoiceItemInline]
     list_display = ('number', 'customer', 'amount', 'issue_date')
-
-
-@admin.register(Contract)
-class ContractAdmin(admin.ModelAdmin):
-    list_display = ('number', 'customer', 'start_date', 'end_date')
 
 
 @admin.register(Certificate)

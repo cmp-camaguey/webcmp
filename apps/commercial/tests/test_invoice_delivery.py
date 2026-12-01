@@ -252,6 +252,7 @@ class SaludoDelCorreoTests(TestCase):
             )
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=Service.objects.create(
                 user=cls.customer.user,

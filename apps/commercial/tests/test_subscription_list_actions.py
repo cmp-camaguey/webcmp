@@ -52,6 +52,7 @@ class SubscriptionListActionsTests(TestCase):
 
     def _subscription(self, payment_status, record_active=True):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now().date(),
@@ -222,6 +223,7 @@ class LatestInvoicePdfReadyAnnotationTests(TestCase):
         for pdf_status, pdf, esperado in combinaciones:
             with self.subTest(pdf_status=pdf_status, pdf=pdf):
                 subscription = ServiceSubscription.objects.create(
+                    payment_method='transfer',
                     customer=self.customer,
                     service=self.service,
                     start_date=timezone.now().date(),
@@ -263,6 +265,7 @@ class LatestInvoicePdfReadyAnnotationTests(TestCase):
     def test_la_anotacion_ignora_las_facturas_anuladas(self):
         """La factura anulada no cuenta: la suscripción queda sin PDF listo."""
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.customer,
             service=self.service,
             start_date=timezone.now().date(),

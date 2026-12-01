@@ -68,7 +68,7 @@ class ActiveTodayLocaldateTests(TestCase):
             self.assertEqual(timezone.localdate(), self.LOCAL_DATE)
             self.assertNotEqual(timezone.localdate(), self.UTC_DATE)
 
-            response = self.client.get(reverse('dashboard:index'))
+            response = self.client.get(reverse('dashboard:sistema'))
 
         self.assertEqual(response.status_code, 200)
         stats = response.context['user_stats']
@@ -104,7 +104,7 @@ class ActiveTodayLocaldateTests(TestCase):
             # Guard the premise: the frozen instant really is in this window.
             self.assertEqual(timezone.localdate(), self.LOCAL_DATE)
 
-            response = self.client.get(reverse('dashboard:index'))
+            response = self.client.get(reverse('dashboard:sistema'))
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['user_stats']['active_today'], 2)
@@ -121,7 +121,7 @@ class ActiveTodayLocaldateTests(TestCase):
         with patch('django.utils.timezone.now', return_value=self.FIXED_UTC):
             self.client.force_login(self.staff)
             with CaptureQueriesContext(connection) as capturadas:
-                self.client.get(reverse('dashboard:index'))
+                self.client.get(reverse('dashboard:sistema'))
 
         consultas = [q['sql'] for q in capturadas.captured_queries]
         del_conteo = [sql for sql in consultas if 'last_login' in sql]

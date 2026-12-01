@@ -3,7 +3,8 @@
 {% block title_actions %}
   <div class="col-12 col-md-auto order-md-last">
     <div class="d-flex justify-content-center gap-2">
-      <a href="{% url 'meteo:excel_template' %}"
+      <a data-bs-toggle="tooltip"
+         href="{% url 'meteo:excel_template' %}"
          class="btn bg-azure-lt"
          title="Descargar plantilla para llenar"
          aria-label="Descargar plantilla">

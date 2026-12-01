@@ -3,8 +3,8 @@
   --chart-temperature-color-1: #4299e1;
   --chart-temperature-color-2: #2fb344;
   --chart-temperature-color-3: #51cf66;
-  --chart-temperature-color-4: #ae3ec9;
-  --chart-temperature-color-5: #cc5de8;
+  --chart-temperature-color-4: #f76707;
+  --chart-temperature-color-5: #fd7e14;
   --chart-grid-light: rgba(0, 0, 0, 0.07);
   --chart-grid-dark: rgba(255, 255, 255, 0.07);
 }
@@ -14,8 +14,8 @@
   --chart-temperature-color-1: #66b3ff;
   --chart-temperature-color-2: #40c057;
   --chart-temperature-color-3: #69db7c;
-  --chart-temperature-color-4: #cc5de8;
-  --chart-temperature-color-5: #e599f7;
+  --chart-temperature-color-4: #ff922b;
+  --chart-temperature-color-5: #ffa94d;
 }
 
 .alert-card {

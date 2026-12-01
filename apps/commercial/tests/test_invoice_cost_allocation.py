@@ -39,7 +39,6 @@ from django.utils import timezone
 
 from apps.commercial.forms.invoice import InvoiceCostAllocationFormSet
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceCostAllocation,
@@ -53,6 +52,7 @@ from apps.commercial.views.invoice_utils import (
     generate_invoice_pdf_standalone,
 )
 from apps.core.models import CompanySettings, SiteConfiguration
+from apps.legal.models import Contract
 from config.huey import huey
 
 HTML = 'apps.commercial.views.invoice_utils.HTML'
@@ -406,6 +406,7 @@ class InvoiceCostAllocationVistaTests(TestCase):
             price=Decimal('45.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             quantity=10,
@@ -669,6 +670,7 @@ class AjaxPendingSubscriptionsTests(TestCase):
             price=Decimal('45.00'),
         )
         self.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=service,
             quantity=10,
@@ -699,6 +701,7 @@ class AjaxPendingSubscriptionsTests(TestCase):
             price=Decimal('80.00'),
         )
         ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.subscription.customer,
             service=otro,
             quantity=2,
@@ -722,6 +725,7 @@ class AjaxPendingSubscriptionsTests(TestCase):
             price=Decimal('20.00'),
         )
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=self.subscription.customer,
             service=servicio,
             quantity=1,

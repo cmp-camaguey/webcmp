@@ -1,7 +1,7 @@
 {% load my_filters %}
-{% if request.user|has_permission:'core.view_datasubjectrequest' or request.user|has_permission:'core.view_publicinformationrequest' or request.user|has_permission:'core.view_termschangenotice' or request.user|has_permission:'core.view_budgetperiod' or request.user|has_permission:'core.view_accountabilityreport' or request.user|has_permission:'core.view_complianceprocedure' or request.user|has_permission:'core.view_institutionalpage' %}
+{% if request.user|has_permission:'legal.view_contract' or request.user|has_permission:'core.view_datasubjectrequest' or request.user|has_permission:'core.view_publicinformationrequest' or request.user|has_permission:'core.view_termschangenotice' or request.user|has_permission:'core.view_budgetperiod' or request.user|has_permission:'core.view_accountabilityreport' or request.user|has_permission:'core.view_complianceprocedure' or request.user|has_permission:'core.view_institutionalpage' %}
   <li class="nav-item dropdown
-             {% if 'data_subject_request' in segment or 'public_information_request' in segment or 'terms_change_notice' in segment or 'budget_period' in segment or 'accountability_report' in segment or 'compliance_procedure' in segment or 'institutional_page' in segment %}active{% endif %}">
+             {% if 'contratos' in segment or 'data_subject_request' in segment or 'public_information_request' in segment or 'terms_change_notice' in segment or 'budget_period' in segment or 'accountability_report' in segment or 'compliance_procedure' in segment or 'institutional_page' in segment %}active{% endif %}">
     <a class="nav-link dropdown-toggle"
        href="#navbar-legal"
        data-bs-toggle="dropdown"
@@ -12,7 +12,7 @@
       <span class="nav-link-title">Legal</span>
     </a>
     <div class="dropdown-menu
-                {% if 'data_subject_request' in segment or 'public_information_request' in segment or 'terms_change_notice' in segment or 'budget_period' in segment or 'accountability_report' in segment or 'compliance_procedure' in segment or 'institutional_page' in segment %}show{% endif %}">
+                {% if 'contratos' in segment or 'data_subject_request' in segment or 'public_information_request' in segment or 'terms_change_notice' in segment or 'budget_period' in segment or 'accountability_report' in segment or 'compliance_procedure' in segment or 'institutional_page' in segment %}show{% endif %}">
       <div class="dropdown-menu-columns">
         <div class="dropdown-menu-column">
           {% if request.user|has_permission:'core.view_datasubjectrequest' or request.user|has_permission:'core.view_publicinformationrequest' %}
@@ -35,6 +35,11 @@
                 {% endif %}
               </div>
             </div>
+          {% endif %}
+          {% if request.user|has_permission:'legal.view_contract' %}
+            <a class="dropdown-item
+                      {% if 'contratos' in segment %}active{% endif %}"
+               href="{% url 'legal:contrato_list' %}">Contratos</a>
           {% endif %}
           {% if request.user|has_permission:'core.view_termschangenotice' %}
             <a class="dropdown-item

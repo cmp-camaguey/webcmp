@@ -56,6 +56,7 @@ ALLOWED_PREFIXES = _MANAGE_PREFIXES
 # Módulos alineados con las secciones del menú lateral. ``apps`` toma todos los
 # modelos de la app; ``models`` una lista explícita; ``exclude`` los descarta.
 LEGAL_MODELS = (
+    'legal.contract',
     'core.datasubjectrequest',
     'core.publicinformationrequest',
     'core.termschangenotice',

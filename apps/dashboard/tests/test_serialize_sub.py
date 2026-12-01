@@ -33,6 +33,7 @@ class SerializeSubCustomerTests(TestCase):
 
     def _sub(self, customer):
         return ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=self.service,
             start_date=timezone.now(),

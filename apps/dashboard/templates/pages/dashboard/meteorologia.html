@@ -1,0 +1,429 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static my_filters %}
+{% block extrastyle %}
+  <link href="{% static 'dist/css/dashboard-console.css' %}" rel="stylesheet">
+  <link href="{% static 'dist/css/dashboard.css' %}" rel="stylesheet">
+{% endblock %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent }}</div>
+      <h2 class="page-title">{{ title }}</h2>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        {% if request.user|has_permission:'meteo.view_forecast' %}
+          <a href="{% url 'meteo:pronostico_list' %}" class="btn bg-blue-lt">
+            <i class="icon ti ti-cloud me-1" aria-hidden="true"></i>Pronósticos
+          </a>
+        {% endif %}
+        {% if request.user|has_permission:'meteo.view_warning' %}
+          <a href="{% url 'meteo:alerta_temprana_list' %}"
+             class="btn bg-yellow-lt">
+            <i class="icon ti ti-alert-triangle me-1" aria-hidden="true"></i>Avisos
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-deck row-cards">
+    <div class="col-12">
+      <div class="card dashboard-console">
+        <div class="card-body">
+          <div class="row g-3 align-items-center">
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="dashboard-eyebrow mb-1">Estado operativo</div>
+              <div class="h1 mb-0 dashboard-figure">
+                {% if latest_forecast %}{{ latest_forecast.date|date:"d/m/Y" }}{% else %}Sin pronóstico{% endif %}
+              </div>
+              <div class="text-secondary small">
+                {% if latest_forecast %}
+                  {% if forecast_is_current %}
+                    Pronóstico emitido hoy
+                  {% else %}
+                    Último pronóstico · hace {{ forecast_age_days }} día{{ forecast_age_days|pluralize }}
+                  {% endif %}
+                {% else %}
+                  No hay pronósticos registrados
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="dashboard-eyebrow mb-1">Índice UV</div>
+              <div class="h2 mb-0 dashboard-figure">
+                {% if latest_forecast %}{{ latest_forecast.uv_index }}{% else %}-{% endif %}
+              </div>
+              <div class="text-secondary small">{% if latest_forecast %}Radiación ultravioleta{% else %}Sin datos{% endif %}</div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="dashboard-eyebrow mb-1">Sol</div>
+              <div class="h2 mb-0 dashboard-figure">
+                {% if latest_forecast %}{{ latest_forecast.sunrise|time:"H:i" }}–{{ latest_forecast.sunset|time:"H:i" }}{% else %}-{% endif %}
+              </div>
+              <div class="text-secondary small">Salida y puesta</div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="dashboard-eyebrow mb-1">Fase lunar</div>
+              <div class="h2 mb-0 dashboard-figure" style="font-size:1.25rem">
+                {% if latest_forecast %}{{ latest_forecast.lp }}{% else %}-{% endif %}
+              </div>
+              <div class="text-secondary small">{% if latest_forecast %}{{ latest_forecast.nlp }} {{ latest_forecast.nlpd|date:"d/m" }}{% else %}Sin datos{% endif %}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if request.user|has_permission:'meteo.view_forecast' or request.user|has_permission:'meteo.view_warning' or request.user|has_permission:'meteo.view_observation' or request.user|has_permission:'meteo.view_station' %}
+      <div class="col-12">
+        <div class="row row-cards">
+          {% if request.user|has_permission:'meteo.view_forecast' %}
+            <div class="col-sm-6 col-lg-4 col-xl">
+              <a href="{% url 'meteo:pronostico_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body"><div class="row align-items-center"><div class="col-auto"><span class="bg-blue-lt avatar"><i class="icon ti ti-cloud"></i></span></div><div class="col"><div class="font-weight-medium">Pronósticos</div><div class="text-secondary small">{% if forecast_is_current %}Al día{% elif latest_forecast %}Atrasado{% else %}Sin datos{% endif %}</div></div></div></div>
+              </a>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'meteo.view_warning' %}
+            <div class="col-sm-6 col-lg-4 col-xl">
+              <a href="{% url 'meteo:alerta_temprana_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="bg-yellow-lt avatar"><i class="icon ti ti-alert-triangle"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="font-weight-medium">Avisos</div>
+                      <div class="text-secondary small">{{ active_alerts_count }} activo{{ active_alerts_count|pluralize }}</div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'meteo.view_observation' %}
+            <div class="col-sm-6 col-lg-4 col-xl">
+              <a href="{% url 'meteo:observacion_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="bg-teal-lt avatar"><i class="icon ti ti-eye"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="font-weight-medium">Observaciones</div>
+                      <div class="text-secondary small">{{ observations_today }} hoy / {{ observations_total }} total</div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+          {% if request.user|has_permission:'meteo.view_station' %}
+            <div class="col-sm-6 col-lg-4 col-xl">
+              <a href="{% url 'meteo:estacion_list' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <span class="bg-azure-lt avatar"><i class="icon ti ti-map-pin"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="font-weight-medium">Estaciones</div>
+                      <div class="text-secondary small">{{ stations_count }} estación{{ stations_count|pluralize:"es" }}</div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+    {% if not forecast_is_current or active_alerts_count %}
+      <div class="col-12">
+        <div class="card">
+          <div class="card-status-top
+                      {% if not latest_forecast or active_alerts_count %}bg-warning{% else %}bg-yellow{% endif %}">
+          </div>
+          <div class="card-body py-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"></i></span>
+              <div class="dashboard-eyebrow mb-0">Requiere atención</div>
+            </div>
+            <div class="row g-2">
+              {% if not forecast_is_current %}
+                <div class="col-12 col-md-6">
+                  <div class="text-secondary small">
+                    Pronóstico no actualizado hoy.
+                    {% if latest_forecast %}Último: {{ latest_forecast.date|date:"d/m/Y" }}.{% else %}No existe pronóstico registrado.{% endif %}
+                  </div>
+                </div>
+              {% endif %}
+              {% if active_alerts_count %}
+                <div class="col-12 col-md-6">
+                  <div class="text-secondary small">
+                    {{ active_alerts_count }} aviso{{ active_alerts_count|pluralize }} activo{{ active_alerts_count|pluralize }}: tempranas {{ early_count }}, tropicales {{ cyclone_count }}, tormentas {{ storm_count }}.
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+    <div class="col-12 col-lg-5">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="dashboard-eyebrow mb-1">Avisos</div>
+              <h3 class="card-title mb-0">Alertas Activas</h3>
+            </div>
+            {% if active_alerts_count %}
+              <span class="badge bg-yellow-lt">{{ active_alerts_count }} activa{{ active_alerts_count|pluralize }}</span>
+            {% else %}
+              <span class="badge bg-green-lt">Sin avisos</span>
+            {% endif %}
+          </div>
+          {% if active_alerts_count %}
+            <div id="alertTypesChart"
+                 class="mt-3 mx-auto w-100"
+                 style="min-height:260px;
+                        max-width:320px"
+                 data-labels='["Tempranas","Tropicales","Tormentas"]'
+                 data-values='[{{ early_count }},{{ cyclone_count }},{{ storm_count }}]'></div>
+            <div class="list-group list-group-flush mt-auto pt-2">
+              {% for w in latest_alerts.early_warnings %}
+                <a href="{% if w.file %}{% url 'meteo:alerta_download' w.uuid %}{% else %}{% url 'meteo:alerta_temprana_list' %}{% endif %}"
+                   class="list-group-item list-group-item-action px-0 py-2">
+                  <div class="d-flex align-items-center">
+                    <span class="avatar avatar-sm bg-blue-lt me-3"><i class="icon ti ti-alert-circle"></i></span>
+                    <div class="flex-fill">
+                      <div class="fw-medium">Alerta temprana</div>
+                      <div class="text-secondary small">Válida hasta {{ w.valid_until|date:"d/m/Y H:i" }}{% if not w.file %} · Sin PDF{% endif %}</div>
+                    </div>
+                    <span class="badge bg-blue-lt">Activa</span>
+                  </div>
+                </a>
+              {% endfor %}
+              {% for w in latest_alerts.tropical_cyclones %}
+                <a href="{% if w.file %}{% url 'meteo:alerta_download' w.uuid %}{% else %}{% url 'meteo:ciclon_tropical_list' %}{% endif %}"
+                   class="list-group-item list-group-item-action px-0 py-2">
+                  <div class="d-flex align-items-center">
+                    <span class="avatar avatar-sm bg-red-lt me-3"><i class="icon ti ti-wind"></i></span>
+                    <div class="flex-fill">
+                      <div class="fw-medium">Ciclón tropical</div>
+                      <div class="text-secondary small">Válida hasta {{ w.valid_until|date:"d/m/Y H:i" }}{% if not w.file %} · Sin PDF{% endif %}</div>
+                    </div>
+                    <span class="badge bg-red-lt">Activa</span>
+                  </div>
+                </a>
+              {% endfor %}
+              {% for w in latest_alerts.storm_warnings %}
+                <a href="{% if w.file %}{% url 'meteo:alerta_download' w.uuid %}{% else %}{% url 'meteo:tormenta_list' %}{% endif %}"
+                   class="list-group-item list-group-item-action px-0 py-2">
+                  <div class="d-flex align-items-center">
+                    <span class="avatar avatar-sm bg-orange-lt me-3"><i class="icon ti ti-cloud-storm"></i></span>
+                    <div class="flex-fill">
+                      <div class="fw-medium">Tormenta</div>
+                      <div class="text-secondary small">Válida hasta {{ w.valid_until|date:"d/m/Y H:i" }}{% if not w.file %} · Sin PDF{% endif %}</div>
+                    </div>
+                    <span class="badge bg-orange-lt">Activa</span>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center text-secondary py-4 flex-grow-1 d-flex flex-column justify-content-center align-items-center">
+              <img src="{% static 'dist/img/webp/shield.webp' %}"
+                   alt="Sin avisos activos"
+                   style="max-height:180px"
+                   class="mb-3">
+              <div class="fw-medium text-body">Sin avisos activos</div>
+              <div class="small mt-1">
+                {% if latest_warning_any %}
+                  Último aviso: {{ latest_warning_any.get_warning_type_display|default:latest_warning_any.warning_type }} · {{ latest_warning_any.date|date:"d/m/Y H:i" }}
+                {% else %}
+                  No hay avisos registrados.
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-7 d-flex flex-column gap-3">
+      <div class="card" style="height:auto !important">
+        <div class="card-body pb-0">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="dashboard-eyebrow mb-1">Pronóstico</div>
+              <h3 class="card-title mb-0">Resumen por regiones</h3>
+            </div>
+            <div class="text-secondary small">
+              {% if latest_forecast %}{{ latest_forecast.date|date:"d/m/Y" }}{% else %}Sin datos{% endif %}
+            </div>
+          </div>
+        </div>
+        {% if latest_forecast %}
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th>Región</th>
+                  <th>Mañana</th>
+                  <th>Tarde</th>
+                  <th>Noche</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% with m=latest_forecast.north.morning a=latest_forecast.north.afternoon n=latest_forecast.north.night %}
+                  <tr>
+                    <td class="fw-medium">Costa Norte</td>
+                    <td>{% if m %}<div class="d-flex align-items-center gap-1"><img src="{{ m.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ m.temp }}°C</span> <span class="text-secondary small">{{ m.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                    <td>{% if a %}<div class="d-flex align-items-center gap-1"><img src="{{ a.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ a.temp }}°C</span> <span class="text-secondary small">{{ a.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                    <td>{% if n %}<div class="d-flex align-items-center gap-1"><img src="{{ n.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ n.temp }}°C</span> <span class="text-secondary small">{{ n.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                  </tr>
+                {% endwith %}
+                {% with m=latest_forecast.interior.morning a=latest_forecast.interior.afternoon n=latest_forecast.interior.night %}
+                  <tr>
+                    <td class="fw-medium">Interior</td>
+                    <td>{% if m %}<div class="d-flex align-items-center gap-1"><img src="{{ m.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ m.temp }}°C</span> <span class="text-secondary small">{{ m.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                    <td>{% if a %}<div class="d-flex align-items-center gap-1"><img src="{{ a.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ a.temp }}°C</span> <span class="text-secondary small">{{ a.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                    <td>{% if n %}<div class="d-flex align-items-center gap-1"><img src="{{ n.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ n.temp }}°C</span> <span class="text-secondary small">{{ n.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                  </tr>
+                {% endwith %}
+                {% with m=latest_forecast.south.morning a=latest_forecast.south.afternoon n=latest_forecast.south.night %}
+                  <tr>
+                    <td class="fw-medium">Costa Sur</td>
+                    <td>{% if m %}<div class="d-flex align-items-center gap-1"><img src="{{ m.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ m.temp }}°C</span> <span class="text-secondary small">{{ m.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                    <td>{% if a %}<div class="d-flex align-items-center gap-1"><img src="{{ a.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ a.temp }}°C</span> <span class="text-secondary small">{{ a.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                    <td>{% if n %}<div class="d-flex align-items-center gap-1"><img src="{{ n.weather_icon }}" alt="" style="height:22px"><span><span class="fw-semibold">{{ n.temp }}°C</span> <span class="text-secondary small">{{ n.weather|get_tiempo_description }}</span></span></div>{% else %}-{% endif %}</td>
+                  </tr>
+                {% endwith %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body">
+            <div class="empty">
+              <div class="empty-icon">
+                <i class="icon ti ti-cloud-off"></i>
+              </div>
+              <p class="empty-title">Sin pronóstico disponible</p>
+              <p class="empty-subtitle text-secondary">Cuando se registre un pronóstico, aparecerá aquí el resumen por regiones.</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      {% if latest_forecast %}
+        {% with ext_days=latest_forecast.extended_days.all %}
+          {% if ext_days %}
+            <div class="card">
+              <div class="card-body">
+                <div class="dashboard-eyebrow mb-1">Pronóstico extendido</div>
+                <h3 class="card-title mb-3">Próximos días</h3>
+                <div class="row g-2">
+                  {% for day in ext_days %}
+                    <div class="col-6 col-sm-4 col-md">
+                      <div class="border rounded p-2 text-center h-100">
+                        <div class="small text-secondary">{{ day.date|date:"D d/m" }}</div>
+                        <img src="{{ day.weather_icon }}"
+                             alt="{{ day.weather|get_tiempo_description }}"
+                             style="height:34px"
+                             class="my-1">
+                        <div class="small fw-medium">{{ day.max_temp }}° / {{ day.min_temp }}°</div>
+                        <div class="text-secondary"
+                             style="font-size:11px">{{ day.weather|get_tiempo_description }}</div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endwith %}
+      {% endif %}
+    </div>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="dashboard-eyebrow mb-1">Tendencia</div>
+              <h3 class="card-title mb-0">Temperaturas por región</h3>
+            </div>
+            <div class="dropdown">
+              <a class="dropdown-toggle text-secondary"
+                 href="#"
+                 data-bs-toggle="dropdown"
+                 aria-haspopup="true"
+                 aria-expanded="false">
+                {% if selected_range == '30d' %}Últimos 30 días{% elif selected_range == '3m' %}Últimos 3 meses{% else %}Últimos 7 días{% endif %}
+              </a>
+              <div class="dropdown-menu dropdown-menu-end">
+                <a class="dropdown-item
+                          {% if selected_range == '7d' %}active{% endif %}"
+                   href="?range=7d">Últimos 7 días</a>
+                <a class="dropdown-item
+                          {% if selected_range == '30d' %}active{% endif %}"
+                   href="?range=30d">Últimos 30 días</a>
+                <a class="dropdown-item
+                          {% if selected_range == '3m' %}active{% endif %}"
+                   href="?range=3m">Últimos 3 meses</a>
+              </div>
+            </div>
+          </div>
+          {% if has_forecasts %}
+            <div id="temperatureTrendChart"
+                 class="dashboard-chart dashboard-chart-lg"
+                 data-labels="{{ temperature_labels }}"
+                 data-series-north-max="{{ max_temperatures_north }}"
+                 data-series-north-min="{{ min_temperatures_north }}"
+                 data-series-inland-max="{{ max_temperatures_inland }}"
+                 data-series-inland-min="{{ min_temperatures_inland }}"
+                 data-series-south-max="{{ max_temperatures_south }}"
+                 data-series-south-min="{{ min_temperatures_south }}"></div>
+          {% else %}
+            <div class="text-center text-secondary py-5">
+              <i class="icon icon-lg mb-2 ti ti-temperature"></i>
+              <div>No hay datos de temperatura para el rango seleccionado.</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block extrajs %}
+  <script src="{% static 'dist/libs/apexcharts/dist/apexcharts.min.js' %}"></script>
+  <script src="{% static 'dist/js/dashboard.js' %}"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('alertTypesChart');
+    if (!el || typeof ApexCharts === 'undefined') return;
+    var labels = JSON.parse(el.dataset.labels || '[]');
+    var values = JSON.parse(el.dataset.values || '[]');
+    var total = values.reduce(function (a, b) { return a + b; }, 0);
+    if (total === 0) {
+      el.innerHTML = '<div class="text-secondary text-center py-4">Sin alertas activas.</div>';
+      return;
+    }
+    new ApexCharts(el, {
+      chart: { type: 'polarArea', height: 260, fontFamily: 'inherit', animations: { enabled: false } },
+      series: values,
+      labels: labels,
+      colors: ['#4299e1', '#d63939', '#f76707'],
+      stroke: { width: 1, colors: ['var(--tblr-bg-surface, #fff)'] },
+      fill: { opacity: 0.9 },
+      legend: { position: 'bottom', labels: { colors: 'var(--tblr-body-color)' } },
+      yaxis: { show: false },
+      tooltip: { theme: document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light' }
+    }).render();
+  });
+  </script>
+{% endblock %}

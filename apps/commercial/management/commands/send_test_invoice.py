@@ -27,7 +27,6 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceItem,
@@ -35,6 +34,7 @@ from apps.commercial.models import (
     ServiceSubscription,
 )
 from apps.commercial.views.invoice_utils import require_pdf_renderer
+from apps.legal.models import Contract
 
 # Backends que no entregan a nadie: escriben y devuelven éxito igual. Con estos,
 # `email_status='sent'` no significa que el correo saliera.

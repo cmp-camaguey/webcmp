@@ -931,7 +931,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        response = self.client.get(reverse('dashboard:index'))
+        response = self.client.get(reverse('dashboard:sistema'))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'update-navbar')
@@ -957,7 +957,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
 
         self.assertNotIn('{#', html)
 
@@ -970,7 +970,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
 
         # Se mira la clase del elemento exacto: el resto de la pagina tiene
         # otros badge `-lt` que no son parte de este cambio.
@@ -991,7 +991,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        response = self.client.get(reverse('dashboard:index'))
+        response = self.client.get(reverse('dashboard:sistema'))
 
         self.assertContains(response, 'update-navbar-commits')
 
@@ -1003,7 +1003,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
 
         self.assertIn('id="update-navbar-progress"', html)
         self.assertIn('id="update-navbar-progress-bar"', html)
@@ -1018,7 +1018,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
 
         self.assertIn('id="update-navbar-version"', html)
 
@@ -1030,7 +1030,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
 
         self.assertIn('id="update-navbar-spinner"', html)
         self.assertIn('spinner-border spinner-border-sm', html)
@@ -1046,7 +1046,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
         # Hasta el modal siguiente: el de confirmacion si lleva footer, y es
         # otro modal, no el del log.
         modal = html.split('id="update-log-modal"', 1)[1].split('id="update-confirm-modal"', 1)[0]
@@ -1063,7 +1063,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
         modal = html.split('id="update-log-modal"', 1)[1].split('<!-- Tema Claro|Oscuro -->', 1)[0]
 
         self.assertNotIn('bg-dark text-light', modal)
@@ -1080,7 +1080,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
         modal = html.split('id="update-log-modal"', 1)[1].split('id="update-confirm-modal"', 1)[0]
 
         self.assertIn('data-bs-backdrop="static"', modal)
@@ -1093,7 +1093,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
 
         self.assertIn('id="update-log-attempt"', html)
         self.assertIn('update-console-attempt', html)
@@ -1105,7 +1105,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
 
         self.assertIn('id="update-navbar-sync"', html)
         self.assertIn('id="update-navbar-sync-text"', html)
@@ -1117,7 +1117,7 @@ class DashboardNavbarTest(UpdateTestCase):
         self.set_remote()
         self.client.force_login(self.admin)
 
-        html = self.client.get(reverse('dashboard:index')).content.decode()
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
 
         self.assertIn('id="update-confirm-modal"', html)
         self.assertIn('id="update-confirm-deploy"', html)
@@ -1725,7 +1725,9 @@ class DashboardUpdateScriptTest(TestCase):
                 'apps/commercial/templates/pages/commercial/certificate/list.html',
                 'confirmDeleteModal',
             ),
-            ('apps/commercial/templates/pages/commercial/contract/list.html', 'confirmDeleteModal'),
+            ('apps/legal/templates/pages/legal/contract/detail.html', 'confirmDeleteModal'),
+            ('apps/legal/templates/pages/legal/contract/detail.html', 'confirmHardDeleteModal'),
+            ('apps/legal/templates/pages/legal/contract/list.html', 'confirmDeleteModal'),
             ('apps/commercial/templates/pages/commercial/customer/list.html', 'confirmDeleteModal'),
             (
                 'apps/commercial/templates/pages/commercial/invoice/create.html',

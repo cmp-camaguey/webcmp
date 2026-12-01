@@ -32,7 +32,6 @@ from django.test import TestCase
 from django.utils import timezone
 
 from apps.commercial.models import (
-    Contract,
     Customer,
     Invoice,
     InvoiceItem,
@@ -42,6 +41,7 @@ from apps.commercial.models import (
 from apps.commercial.tests.factories import natural_customer, next_nit, next_reeup
 from apps.commercial.views.invoice_utils import generate_invoice_pdf_standalone
 from apps.core.models import CompanySettings
+from apps.legal.models import Contract
 
 # El parche va donde se usa (el modulo bajo prueba), no donde se llama.
 HTML = 'apps.commercial.views.invoice_utils.HTML'
@@ -181,6 +181,7 @@ class BloqueProveedorTests(TestCase):
             price=Decimal('100.00'),
         )
         cls.subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=cls.customer,
             service=cls.service,
             start_date=timezone.now(),
@@ -320,6 +321,7 @@ class BloqueClienteTests(TestCase):
 
     def _generar(self, customer, numero):
         subscription = ServiceSubscription.objects.create(
+            payment_method='transfer',
             customer=customer,
             service=self.service,
             start_date=timezone.now(),
