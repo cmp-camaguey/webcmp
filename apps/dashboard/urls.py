@@ -16,6 +16,7 @@ from apps.dashboard.views.dashboard.database import (
     DatabaseRestoreRequestView,
     DatabaseUploadRestoreView,
 )
+from apps.dashboard.views.dashboard.legal import LegalDashboardView
 from apps.dashboard.views.dashboard.meteo import MeteoDashboardView
 from apps.dashboard.views.dashboard.notifications import (
     NotificationDeleteAllView,
@@ -42,6 +43,7 @@ urlpatterns = [
     path('', DashboardView.as_view(), name='index'),
     path('comercial/', CommercialDashboardView.as_view(), name='commercial'),
     path('meteorologia/', MeteoDashboardView.as_view(), name='meteorologia'),
+    path('legal/', LegalDashboardView.as_view(), name='legal'),
     path('sistema/', SystemDashboardView.as_view(), name='sistema'),
     path('cliente/', ClientDashboardView.as_view(), name='cliente'),
     # Monitoreo de tareas asíncronas (Huey)

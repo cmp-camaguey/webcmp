@@ -17,6 +17,7 @@ from apps.dashboard.services.commercial_dashboard import (
     has_commercial_dashboard_access,
 )
 from apps.dashboard.services.commercial_dashboard import serialize_sub as serialize_sub
+from apps.dashboard.services.legal_dashboard import has_legal_dashboard_access
 from apps.dashboard.services.meteo_dashboard import (
     build_alerts_block as _build_alerts_block,
 )
@@ -79,6 +80,7 @@ class DashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
             for name, ok in (
                 ('dashboard:commercial', has_commercial_dashboard_access(user)),
                 ('dashboard:meteorologia', has_meteo_dashboard_access(user)),
+                ('dashboard:legal', has_legal_dashboard_access(user)),
                 ('dashboard:sistema', has_system_dashboard_access(user)),
             )
             if ok
@@ -124,6 +126,15 @@ class DashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
                     'url_name': 'dashboard:meteorologia',
                     'icon': 'ti-cloud',
                     'description': 'Pronósticos, alertas y estado operativo meteorológico.',
+                }
+            )
+        if has_legal_dashboard_access(user):
+            dashboards.append(
+                {
+                    'name': 'Legal',
+                    'url_name': 'dashboard:legal',
+                    'icon': 'ti-scale',
+                    'description': 'Contratos y solicitudes legales pendientes.',
                 }
             )
         if has_system_dashboard_access(user):
