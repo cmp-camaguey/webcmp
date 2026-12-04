@@ -6,9 +6,11 @@ nombres de grupo ni comparar permisos a mano.
 
 Fase 0: el alcance se resuelve desde los grupos existentes
 (``apps.user_auth.roles`` y ``apps.meteo.station_roles``). La fase 1 sumó los
-grants activos como segunda fuente de permisos; ``module_grants`` y
-``station_grants`` siguen leyendo grupos hasta que la fase 3 mueva el alcance a
-los grants y verifique paridad.
+grants activos como segunda fuente de permisos y la fase 3 los sumó al alcance:
+``module_grants`` y ``station_grants`` leen grupos y grants activos, y el grant
+más alto manda. Los grupos siguen entregando permisos; retirarlos es una
+operación aparte (``retire_role_groups``) que solo quita membresías ya cubiertas
+por un grant.
 
 Los nombres distinguen lo que autorizan: ``can_manage_grants`` habilita tocar
 permisos dentro del alcance; ``can_manage_profile`` exige controlar *todo* el
@@ -54,8 +56,8 @@ def _is_authenticated(user) -> bool:
     return bool(getattr(user, 'is_authenticated', False))
 
 
-def module_grants(user) -> dict[str, str]:
-    """Nivel más alto que el usuario tiene en cada módulo."""
+def _group_module_grants(user) -> dict[str, str]:
+    """Nivel más alto que otorgan los grupos de rol del usuario."""
     if not _is_authenticated(user):
         return {}
 
@@ -69,11 +71,50 @@ def module_grants(user) -> dict[str, str]:
     return grants
 
 
-def station_grants(user) -> dict[int, set[str]]:
-    """Estaciones del usuario con los roles que tiene en cada una."""
+def _group_station_grants(user) -> dict[int, set[str]]:
+    """Roles que otorgan los grupos de estación del usuario."""
     if not _is_authenticated(user):
         return {}
     return user_station_roles(user)
+
+
+def module_grants(user) -> dict[str, str]:
+    """Nivel más alto del usuario en cada módulo.
+
+    Suma los grupos de rol y los grants activos: un grant recién migrado y una
+    membresía vieja describen el mismo acceso, y el nivel más alto gana.
+    """
+    if not _is_authenticated(user):
+        return {}
+
+    grants = _group_module_grants(user)
+    from apps.user_auth.models import ModuleGrant
+
+    for module, level in ModuleGrant.objects.filter(
+        grantee=user, revoked_at__isnull=True
+    ).values_list('module', 'level'):
+        current = grants.get(module)
+        if current is None or LEVELS.index(level) > LEVELS.index(current):
+            grants[module] = level
+    return grants
+
+
+def station_grants(user) -> dict[int, set[str]]:
+    """Estaciones del usuario con los roles que tiene en cada una.
+
+    Suma los grupos de estación y los grants activos.
+    """
+    if not _is_authenticated(user):
+        return {}
+
+    stations = _group_station_grants(user)
+    from apps.user_auth.models import StationGrant
+
+    for number, role in StationGrant.objects.filter(
+        grantee=user, revoked_at__isnull=True
+    ).values_list('station__number', 'role'):
+        stations.setdefault(number, set()).add(role)
+    return stations
 
 
 def _existing_permissions(pairs: set[tuple[str, str]]) -> set[str]:
@@ -101,16 +142,16 @@ def _existing_permissions(pairs: set[tuple[str, str]]) -> set[str]:
 def _group_permissions(user) -> set[tuple[str, str]]:
     """Pares que otorgan los grupos de rol y estación del usuario."""
     pairs = set()
-    for module, level in module_grants(user).items():
+    for module, level in _group_module_grants(user).items():
         pairs.update(role_permissions(module, level))
-    for roles in station_grants(user).values():
+    for roles in _group_station_grants(user).values():
         for role in roles:
             pairs.update(('meteo', code) for code in ROLE_PERMISSION_CODES[role])
     return pairs
 
 
 def _grant_permissions(user) -> set[tuple[str, str]]:
-    """Pares que otorgan los grants activos, todavía en sombra de los grupos."""
+    """Pares que otorgan los grants activos."""
     from apps.user_auth.models import ModuleGrant, StationGrant
 
     pairs = set()
@@ -192,6 +233,27 @@ def delegable_station_roles(user, station_number) -> set[str]:
     if not can_delegate_station(user, station_number):
         return set()
     return set(CHIEF_DELEGABLE_ROLES)
+
+
+def can_edit_station(user, station) -> bool:
+    """¿Puede editar la ficha de la estación?
+
+    El superusuario y quien tiene ``meteo.change_station`` administran todas;
+    un jefe edita la suya. Observadores y revisores operan observaciones, no la
+    ficha de la estación.
+    """
+    if not _is_authenticated(user):
+        return False
+    if user.is_superuser or user.has_perm('meteo.change_station'):
+        return True
+    return ROLE_CHIEF in station_grants(user).get(station.number, set())
+
+
+def editable_station_numbers(user) -> set[int]:
+    """Estaciones que el usuario edita como jefe (sin contar el permiso global)."""
+    if not _is_authenticated(user):
+        return set()
+    return {number for number, roles in station_grants(user).items() if ROLE_CHIEF in roles}
 
 
 def is_user_admin(user) -> bool:

@@ -25,7 +25,7 @@
 
 ## Fase 3 — retiro y propiedad de estación
 
-- [ ] 4.1 Cambiar `scopes.py` a leer grants y correr la suite completa.
-- [ ] 4.2 Verificar paridad grants/grupos y quitar membresías de rol/estación.
-- [ ] 4.3 `StationGrant` define la edición de la ficha; `StationListView` filtra y `StationUpdateView` deja de usar `station.user`.
-- [ ] 4.4 Verificación final: `check`, suite completa, `ruff`, `djlint`, `makemigrations --check --dry-run`.
+- [x] 4.1 Sumar los grants activos al alcance en `scopes.py` (grupos ∪ grants, gana el más alto) y correr la suite completa.
+- [x] 4.2 Comandos de paridad/retiro (`retire_role_groups`, dry-run por defecto) y rollback (`regenerate_role_groups_from_grants`), con tests.
+- [x] 4.3 `StationGrant`/rol `Jefe` define la edición de la ficha; `StationListView` filtra y `StationUpdateView` deja de usar `station.user`.
+- [x] 4.4 Verificación final: `check`, suite completa, `ruff`, `djlint`, `makemigrations --check --dry-run`.

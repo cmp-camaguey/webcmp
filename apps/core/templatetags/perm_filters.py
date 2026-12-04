@@ -16,6 +16,24 @@ def has_permission(user, perm):
 
 
 @register.filter
+def can_view_stations(user):
+    """¿Ve el listado de estaciones?
+
+    Quien tiene ``meteo.view_station`` ve todas; un jefe de estación ve la
+    suya aunque no tenga el permiso global. La decisión de alcance vive en
+    ``apps.user_auth.scopes``.
+    """
+    if not getattr(user, 'is_authenticated', False):
+        return False
+    if user.is_superuser or user.has_perm('meteo.view_station'):
+        return True
+
+    from apps.user_auth import scopes
+
+    return bool(scopes.granted_station_numbers(user))
+
+
+@register.filter
 def group_permissions(user):
     if user.is_superuser:
         return []

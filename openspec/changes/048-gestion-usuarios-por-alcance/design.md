@@ -77,7 +77,13 @@ Restricciones: un grant activo por `(grantee, module)` y por `(grantee, station)
 - `has_perm` consulta ese conjunto.
 - Se agrega en **ambas** ramas de `AUTHENTICATION_BACKENDS` (con y sin LDAP).
 
-Durante la transición `granted_permissions` suma grupos y grants activos. Un grant nunca quita acceso y retirar los grupos de rol no deja a nadie afuera; la fase 3 elimina la rama de grupos.
+Durante la transición `granted_permissions` suma grupos y grants activos. Un
+grant nunca quita acceso y retirar los grupos de rol no deja a nadie afuera.
+La fase 3 suma los grants también al **alcance** (`module_grants` y
+`station_grants` leen grupos y grants, y el nivel/rol más alto gana), de modo
+que ambos describen el mismo acceso. Los grupos siguen entregando permisos; el
+retiro es una operación aparte (`retire_role_groups`) que solo quita membresías
+ya cubiertas por un grant.
 
 Comando `migrate_role_groups_to_grants`:
 
@@ -101,11 +107,16 @@ Comando `migrate_role_groups_to_grants`:
 
 1. Crear tablas y backend; nadie pierde acceso (los grants se suman a los grupos).
 2. Migrar grupos → grants con `--dry-run`, revisar divergencias y ejecutar.
-3. Cambiar `scopes.py` a leer grants; correr la suite completa.
-4. Verificar paridad grants/grupos y recién entonces quitar membresías de rol/estación.
-5. Arreglar la propiedad de estación: `StationGrant` define quién edita la ficha; `StationListView` filtra y `StationUpdateView` deja de referenciar `station.user`.
+3. Sumar los grants al alcance (`module_grants`/`station_grants`); correr la suite completa. Los grupos siguen como respaldo y entrega de permisos.
+4. `retire_role_groups` verifica paridad y, con `--apply`, quita solo las membresías que un grant activo ya cubre. Las que no tienen grant se informan y se conservan. `regenerate_role_groups_from_grants` es el rollback.
+5. Arreglar la propiedad de estación: `StationGrant`/rol `Jefe` define quién edita la ficha; `StationListView` filtra por estación, la entrada «Estaciones» del menú usa `can_view_stations` y `StationUpdateView` deja de referenciar `station.user`.
 
-Rollback: regenerar membresías desde los grants activos es mecánico y está cubierto por el comando inverso.
+Retirar los grupos mientras el admin de usuarios todavía asigna grupos deja el
+formulario sin ver el alcance del usuario. El retiro es opt-in hasta que el
+alcance se administre por grants.
+
+Rollback: `regenerate_role_groups_from_grants` reconstruye las membresías desde
+los grants activos.
 
 ## Riesgos
 

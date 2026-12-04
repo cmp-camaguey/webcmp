@@ -52,8 +52,24 @@
 - Grupos y Perfiles de permisos siguen siendo superusuario-only.
 - Las acciones no permitidas no se ofrecen y, si se intentan, responden 403/404.
 
-## S8 - Verificación
+## S8 - Grants y grupos durante la transición
 
-- `granted_permissions(user)` coincide con `user.get_all_permissions()` para usuarios con grupos de rol en fase 0.
+- `module_grants` y `station_grants` leen grupos y grants activos; el nivel o rol más alto gana.
+- Un grant activo otorga alcance aunque el usuario no tenga el grupo correspondiente.
+- Un grant revocado no otorga alcance.
+- `granted_permissions` suma grupos y grants: un grant nunca quita acceso.
+- `retire_role_groups` verifica paridad y, con `--apply`, quita solo las membresías que un grant activo ya cubre; sin `--apply` no escribe nada.
+- `regenerate_role_groups_from_grants` reconstruye las membresías desde los grants activos (rollback).
+
+## S9 - Propiedad de estación
+
+- Quien tiene `meteo.change_station` o es superusuario edita cualquier estación.
+- Un `Jefe` de la estación N edita solo la ficha de N.
+- `StationListView` muestra todas las estaciones a quien tiene `meteo.view_station` o es superusuario; el resto ve solo las estaciones de su alcance.
+- Las acciones de editar y eliminar se ofrecen solo a quien puede ejecutarlas.
+
+## S10 - Verificación
+
+- `granted_permissions(user)` coincide con `user.get_all_permissions()` para usuarios con grupos de rol.
 - `scoped_observations` conserva su comportamiento actual.
-- `check`, `test apps.user_auth apps.meteo`, suite completa, `ruff` y `djlint` en verde.
+- `check`, suite completa, `ruff`, `djlint` y `makemigrations --check --dry-run` en verde.

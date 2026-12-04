@@ -17,6 +17,7 @@ from apps.meteo.station_roles import (
     group_name as station_group_name,
 )
 from apps.user_auth import scopes
+from apps.user_auth.models import ModuleGrant, StationGrant
 from apps.user_auth.roles import MODULES, group_name
 
 
@@ -276,3 +277,70 @@ class DelegationHelpersTests(ScopeTestCase):
         self.assertFalse(scopes.can_manage_grants(self.editor, self.manager))
         self.assertFalse(scopes.can_manage_profile(self.editor, self.manager))
         self.assertFalse(scopes.can_delete_user(self.editor, self.manager))
+
+
+class GrantScopeTests(ScopeTestCase):
+    """Fase 3: los grants suman alcance sin depender de los grupos."""
+
+    def test_module_grant_adds_scope_without_group(self):
+        user = User.objects.create_user('grantonly', password='x')
+        ModuleGrant.objects.create(grantee=user, module='Comercial', level='Gestionar')
+
+        self.assertEqual(scopes.module_grants(user), {'Comercial': 'Gestionar'})
+        self.assertEqual(scopes.delegable_modules(user), {'Comercial'})
+
+    def test_station_grant_adds_scope_without_group(self):
+        station = _station(12345)
+        user = User.objects.create_user('stationgrant', password='x')
+        StationGrant.objects.create(grantee=user, station=station, role=ROLE_CHIEF)
+
+        self.assertEqual(scopes.station_grants(user), {12345: {ROLE_CHIEF}})
+        self.assertEqual(scopes.delegable_station_numbers(user), {12345})
+
+    def test_grant_and_group_take_highest_level(self):
+        user = User.objects.create_user('mixedlevel', password='x')
+        user.groups.add(_role_group('Comercial', 'Ver'))
+        ModuleGrant.objects.create(grantee=user, module='Comercial', level='Gestionar')
+
+        self.assertEqual(scopes.module_grants(user), {'Comercial': 'Gestionar'})
+
+    def test_revoked_grant_does_not_add_scope(self):
+        user = User.objects.create_user('revokedscope', password='x')
+        grant = ModuleGrant.objects.create(grantee=user, module='Comercial', level='Gestionar')
+        grant.revoked_at = grant.created_at
+        grant.save(update_fields=['revoked_at'])
+
+        self.assertEqual(scopes.module_grants(user), {})
+
+
+class CanEditStationTests(ScopeTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.station = _station(12345)
+        cls.other = _station(54321)
+        cls.chief = User.objects.create_user('chief', password='x')
+        cls.chief.groups.add(_station_group(12345, ROLE_CHIEF))
+        cls.observer = User.objects.create_user('observer', password='x')
+        cls.observer.groups.add(_station_group(12345, ROLE_OBSERVER))
+        cls.manager = User.objects.create_user('manager', password='x')
+        cls.manager.groups.add(_role_group('Meteorologia', 'Editar'))
+        cls.superuser = User.objects.create_superuser('root', 'root@example.com', 'x')
+
+    def test_superuser_edits_any_station(self):
+        self.assertTrue(scopes.can_edit_station(self.superuser, self.station))
+        self.assertTrue(scopes.can_edit_station(self.superuser, self.other))
+
+    def test_meteo_manager_edits_any_station(self):
+        self.assertTrue(scopes.can_edit_station(self.manager, self.station))
+        self.assertTrue(scopes.can_edit_station(self.manager, self.other))
+
+    def test_chief_edits_only_his_station(self):
+        self.assertTrue(scopes.can_edit_station(self.chief, self.station))
+        self.assertFalse(scopes.can_edit_station(self.chief, self.other))
+
+    def test_observer_cannot_edit_station(self):
+        self.assertFalse(scopes.can_edit_station(self.observer, self.station))
+
+    def test_anonymous_cannot_edit_station(self):
+        self.assertFalse(scopes.can_edit_station(AnonymousUser(), self.station))
