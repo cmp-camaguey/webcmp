@@ -1,32 +1,64 @@
 from django.contrib import messages
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION
 from django.contrib.auth import login
-from django.contrib.auth.mixins import (
-    LoginRequiredMixin,
-    PermissionRequiredMixin,
-    UserPassesTestMixin,
-)
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q, Value
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, View
 
 from apps.commercial.models import Customer
 from apps.core.utils import log_action
+from apps.user_auth import scopes
 from apps.user_auth.forms.users import CustomerSignUpForm, UserForm, UserUpdateForm
 from apps.user_auth.models import Profile
 
 CLIENTES_GROUP_NAME = 'Clientes'
 
 
-class UserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+class DelegatedUserAdminMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Base del admin de usuarios: sesión y alcance, nunca ``auth.*`` directo.
+
+    Cada vista define su ``test_func``; el alcance vive en ``scopes``, que es la
+    única interfaz que interpreta grupos y grants. Así un manager delegado sin
+    permisos ``auth`` puede entrar y uno con ``auth.view_user`` pero sin alcance
+    no puede editar.
+    """
+
+
+class UserListView(DelegatedUserAdminMixin, ListView):
     model = User
     template_name = 'pages/user_auth/users/list.html'
-    permission_required = 'auth.view_user'
+
+    def test_func(self):
+        return scopes.is_user_viewer(self.request.user)
 
     def get_queryset(self):
-        return User.objects.select_related('profile').prefetch_related('groups')
+        actor = self.request.user
+        queryset = User.objects.select_related('profile').prefetch_related('groups')
+
+        # `out_of_scope` decide en la plantilla si se ofrece el borrado: un
+        # manager parcial no puede borrar a quien tiene grupos fuera de su
+        # alcance, y preguntarlo por fila costaría dos consultas por usuario.
+        if scopes.can_view_all_users(actor):
+            return queryset.annotate(out_of_scope=Value(0))
+
+        names = scopes.assignable_group_names(actor)
+        if not names:
+            return queryset.none()
+        # El filtro va por subconsulta: mezclar `filter(groups__...)` con un
+        # `Count('groups', filter=...)` en el mismo queryset reutiliza el JOIN y
+        # el conteo puede salir siempre 0. Solo cuentan los grupos de alcance:
+        # un grupo como `Clientes` se conserva pero no bloquea el borrado.
+        scoped = User.objects.filter(groups__name__in=names).values('pk')
+        out_of_scope_names = scopes.scope_group_names() - names
+        return queryset.filter(pk__in=scoped).annotate(
+            out_of_scope=Count(
+                'groups', filter=Q(groups__name__in=out_of_scope_names), distinct=True
+            )
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -34,26 +66,38 @@ class UserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
         context['btn'] = 'Añadir Usuario'
-        context['url_create'] = reverse_lazy('user_auth:user_create')
+        if scopes.can_create_users(self.request.user):
+            context['url_create'] = reverse_lazy('user_auth:user_create')
         context['url_list'] = reverse_lazy('user_auth:users_list')
         context['is_superuser'] = self.request.user.is_superuser
+        # Un `Usuarios - Ver` puro no borra: sin este flag vería botones que
+        # terminan en 403. El alcance por fila lo resuelve `out_of_scope`.
+        context['show_delete'] = scopes.can_create_users(self.request.user)
         context['objects'] = self.object_list
         return context
 
 
-class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+class UserCreateView(DelegatedUserAdminMixin, CreateView):
     model = User
     form_class = UserForm
     template_name = 'pages/user_auth/users/create.html'
-    permission_required = 'auth.add_user'
     success_url = reverse_lazy('user_auth:users_list')
     url_redirect = success_url
+
+    def test_func(self):
+        return scopes.can_create_users(self.request.user)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['actor'] = self.request.user
+        return kwargs
 
     def form_valid(self, form):
         with transaction.atomic():
             user = form.save(commit=False)
             user.is_active = True
             user.save()
+            form.save_m2m()
             # El Profile lo crea la señal post_save del modelo User
             # (apps/user_auth/models.py); aquí solo se lee.
             profile = user.profile
@@ -65,6 +109,14 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
                 message=f'Se creó un nuevo usuario {user.username}.',
                 request=self.request,
             )
+            for group in form.cleaned_data.get('groups', []):
+                log_action(
+                    user=self.request.user,
+                    obj=user,
+                    action_flag=ADDITION,
+                    message=f'Se otorgó el grupo {group.name} a {user.username}.',
+                    request=self.request,
+                )
 
         messages.success(self.request, 'El usuario ha sido creado con éxito.', extra_tags='success')
         return redirect('user_auth:user_update', uuid=profile.uuid)
@@ -78,11 +130,10 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         return context
 
 
-class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin, UpdateView):
+class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
     model = User
     form_class = UserUpdateForm
     template_name = 'pages/user_auth/users/update.html'
-    permission_required = 'auth.change_user'
     success_url = reverse_lazy('user_auth:users_list')
     url_redirect = success_url
 
@@ -94,6 +145,7 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTest
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['instance'] = self.get_object()
+        kwargs['actor'] = self.request.user
         return kwargs
 
     def get_form(self, form_class=None):
@@ -109,7 +161,9 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTest
     def form_valid(self, form):
         user = self.get_object()
         old_group_names = {g.name for g in user.groups.all()}
-        new_group_names = {g.name for g in form.cleaned_data.get('groups', [])}
+        submitted_names = {g.name for g in form.cleaned_data.get('groups', [])}
+        preserved_names = {g.name for g in form.out_of_scope_groups}
+        new_group_names = submitted_names | preserved_names
 
         if (
             CLIENTES_GROUP_NAME in old_group_names
@@ -128,6 +182,23 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTest
 
         response = super().form_valid(form)
         user = self.object
+
+        for name in sorted(submitted_names - old_group_names):
+            log_action(
+                user=self.request.user,
+                obj=user,
+                action_flag=CHANGE,
+                message=f'Se otorgó el grupo {name} a {user.username}.',
+                request=self.request,
+            )
+        for name in sorted((old_group_names - submitted_names) - preserved_names):
+            log_action(
+                user=self.request.user,
+                obj=user,
+                action_flag=CHANGE,
+                message=f'Se retiró el grupo {name} de {user.username}.',
+                request=self.request,
+            )
 
         if (
             CLIENTES_GROUP_NAME not in old_group_names
@@ -168,15 +239,19 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTest
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
         context['url_list'] = self.success_url
+        context['can_manage_profile'] = scopes.can_manage_profile(
+            self.request.user, self.get_object()
+        )
         return context
 
     def test_func(self):
-        user = self.get_object()
-        return self.request.user.is_superuser or user == self.request.user
+        return scopes.can_manage_grants(self.request.user, self.get_object())
 
 
-class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, View):
-    permission_required = 'auth.delete_user'
+class UserDeleteView(DelegatedUserAdminMixin, View):
+    def test_func(self):
+        target = get_object_or_404(User, profile__uuid=self.kwargs.get('uuid'))
+        return scopes.can_delete_user(self.request.user, target)
 
     def post(self, request, uuid):
         profile = get_object_or_404(Profile, uuid=uuid)

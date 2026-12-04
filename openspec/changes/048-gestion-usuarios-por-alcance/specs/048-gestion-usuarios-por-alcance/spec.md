@@ -29,6 +29,7 @@
 - No puede editar superusuarios ni usuarios staff.
 - `is_active` y borrado requieren controlar todo el alcance del destino.
 - Nadie se edita ni se borra a sí mismo por esta vía; el superusuario puede administrar a cualquiera pero no borrarse.
+- Tener `Usuarios - Editar` o `Usuarios - Gestionar` sin alcance delegado no habilita a editar a otros: solo el superusuario administra sin límite de alcance.
 - Cada alta y cada otorgamiento queda auditado con actor, destino, alcance y nivel.
 
 ## S5 - Alcance cruzado
@@ -46,7 +47,7 @@
 
 ## S7 - UI
 
-- Autenticación → Usuarios aparece para superusuario o actor con alcance de delegación.
+- Autenticación → Usuarios aparece para superusuario, `Usuarios - Ver` o actor con alcance de delegación.
 - El formulario solo muestra los módulos y estaciones que el actor puede repartir.
 - Grupos y Perfiles de permisos siguen siendo superusuario-only.
 - Las acciones no permitidas no se ofrecen y, si se intentan, responden 403/404.

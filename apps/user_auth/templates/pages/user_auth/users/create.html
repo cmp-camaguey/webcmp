@@ -48,4 +48,29 @@
   </div>
   </div>
   </div>
+  {% include 'includes/dashboard/form_card.html' with card_title='Permisos y alcance' %}
+  <div class="row g-2">
+    {% for group in form.groups %}
+      <div class="col-md-4">
+        <label class="form-selectgroup-item">
+          <input type="checkbox"
+                 class="form-selectgroup-input"
+                 name="{{ group.data.name }}"
+                 value="{{ group.data.value }}"
+                 id="{{ group.data.attrs.id }}"
+                 {% if group.data.selected %}checked{% endif %}>
+          <span class="form-selectgroup-label">{{ group.data.label }}</span>
+        </label>
+      </div>
+    {% endfor %}
+  </div>
+  {% if form.groups.help_text %}
+    <span class="form-hint mt-2">{{ form.groups.help_text }}</span>
+  {% endif %}
+  {% if form.groups.errors %}
+    <div class="invalid-feedback d-block">{{ form.groups.errors.0 }}</div>
+  {% endif %}
+  </div>
+  </div>
+  </div>
 {% endblock %}

@@ -66,15 +66,17 @@
        data-bs-original-title="Editar">
       <i class="icon ti ti-edit"></i>
     </a>
-    <button type="button"
-            class="btn btn-icon bg-red-lt btn-sm action-btn"
-            data-uuid="{{ object.profile.uuid }}"
-            data-bs-toggle="tooltip"
-            data-bs-placement="bottom"
-            aria-label="Eliminar"
-            data-bs-original-title="Eliminar">
-      <i class="icon ti ti-trash"></i>
-    </button>
+    {% if show_delete and not object.out_of_scope and not object.is_staff and not object.is_superuser %}
+      <button type="button"
+              class="btn btn-icon bg-red-lt btn-sm action-btn"
+              data-uuid="{{ object.profile.uuid }}"
+              data-bs-toggle="tooltip"
+              data-bs-placement="bottom"
+              aria-label="Eliminar"
+              data-bs-original-title="Eliminar">
+        <i class="icon ti ti-trash"></i>
+      </button>
+    {% endif %}
   </td>
 {% endblock %}
 {% block modal %}

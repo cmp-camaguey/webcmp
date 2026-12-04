@@ -90,12 +90,12 @@ Comando `migrate_role_groups_to_grants`:
 
 - `DelegatedUserAdminMixin` reemplaza `PermissionRequiredMixin` en `UserListView`, `UserCreateView` y `UserUpdateView`. Permite superusuario o actor con alcance no vacío. No otorga `auth.*`. El cambio de contraseña administrativo sigue siendo superusuario-only.
 - `UserListView.get_queryset` filtra a usuarios que comparten alcance con el actor.
-- `UserUpdateForm(actor=...)`: `groups`/grants acotados; `clean_*` valida cada id contra el alcance; `save()` toca solo lo que el actor administra y preserva el resto.
+- `UserUpdateForm(actor=...)`: el queryset de `groups` limita los ids válidos al alcance; `save()` toca solo lo que el actor administra y preserva el resto.
 - **Perfil y credenciales**: solo `can_manage_profile` habilita `username`, `email`, `first_name`, `last_name` e `is_active`. Un manager parcial solo edita grants dentro de su alcance. Sin esta regla, un manager comercial podría cambiarle el email a un usuario con acceso a Meteorología y tomar la cuenta por el reset de contraseña.
 - `UserDeleteView` exige `can_delete_user`.
 - El cambio de contraseña administrativo sigue siendo superusuario-only: un manager no necesita impersonar a nadie y el reset por email es un vector de toma de cuenta.
-- Cada alta y cada otorgamiento escribe `log_action` con actor, destino, módulo/estación y nivel.
-- El menú Autenticación → Usuarios se muestra con `delegable_modules or delegable_station_numbers`; Grupos y Permisos siguen superusuario-only.
+- Cada alta y cada otorgamiento escribe `log_action` con actor, destino y el grupo otorgado (que codifica módulo/estación y nivel).
+- El menú Autenticación → Usuarios se muestra con `is_user_viewer` (alcance delegado o `Usuarios - Ver`); Grupos y Permisos siguen superusuario-only.
 
 ## Migración y retiro
 

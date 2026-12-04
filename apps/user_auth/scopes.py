@@ -5,8 +5,10 @@ puede repartir y sobre qué estación. El resto del código no debe interpretar
 nombres de grupo ni comparar permisos a mano.
 
 Fase 0: el alcance se resuelve desde los grupos existentes
-(``apps.user_auth.roles`` y ``apps.meteo.station_roles``). Cuando el alcance
-pase a vivir en tablas propias, solo cambia este módulo.
+(``apps.user_auth.roles`` y ``apps.meteo.station_roles``). La fase 1 sumó los
+grants activos como segunda fuente de permisos; ``module_grants`` y
+``station_grants`` siguen leyendo grupos hasta que la fase 3 mueva el alcance a
+los grants y verifique paridad.
 
 Los nombres distinguen lo que autorizan: ``can_manage_grants`` habilita tocar
 permisos dentro del alcance; ``can_manage_profile`` exige controlar *todo* el
@@ -24,7 +26,11 @@ from apps.meteo.station_roles import (
     ROLE_OBSERVER,
     ROLE_PERMISSION_CODES,
     ROLE_REVIEWER,
+    parse_group_name,
     user_station_roles,
+)
+from apps.meteo.station_roles import (
+    group_name as station_group_name,
 )
 from apps.user_auth.roles import (
     LEVEL_MANAGE,
@@ -188,16 +194,101 @@ def delegable_station_roles(user, station_number) -> set[str]:
     return set(CHIEF_DELEGABLE_ROLES)
 
 
-def _target_scopes(user) -> set[tuple[str, str]]:
-    return {('module', module) for module in module_grants(user)} | {
-        ('station', str(number)) for number in station_grants(user)
-    }
+def is_user_admin(user) -> bool:
+    """¿Administra usuarios sin límite de alcance? Solo el superusuario.
+
+    ``Usuarios`` no se delega: tener ``auth.change_user`` no alcanza para
+    repartir permisos ni para tocar el perfil de otro usuario. Quien no es
+    superusuario administra solo dentro del alcance que recibió.
+    """
+    return bool(_is_authenticated(user) and user.is_superuser)
 
 
-def _delegable_scopes(user) -> set[tuple[str, str]]:
-    return {('module', module) for module in delegable_modules(user)} | {
-        ('station', str(number)) for number in delegable_station_numbers(user)
-    }
+def can_create_users(user) -> bool:
+    """¿Puede dar de alta usuarios? El superusuario o alguien con alcance."""
+    if not _is_authenticated(user):
+        return False
+    return is_user_admin(user) or bool(delegable_modules(user) or delegable_station_numbers(user))
+
+
+def is_user_viewer(user) -> bool:
+    """¿Puede entrar al listado de usuarios?"""
+    if not _is_authenticated(user):
+        return False
+    return bool(user.has_perm('auth.view_user') or can_create_users(user))
+
+
+def can_view_all_users(user) -> bool:
+    """¿Ve el padrón completo, sin filtro de alcance?
+
+    Es el superusuario o quien tiene ``Usuarios - Ver``. Ese grupo existe para
+    consultar sin editar; limitarlo a los grupos que puede repartir lo dejaría
+    viendo una lista vacía.
+    """
+    if not _is_authenticated(user):
+        return False
+    return is_user_admin(user) or bool(user.has_perm('auth.view_user'))
+
+
+def scope_group_names() -> set[str]:
+    """Nombres de los grupos que representan alcance (módulo o estación).
+
+    Un grupo como ``Clientes`` no reparte permisos de un módulo ni pertenece a
+    una estación: se conserva al editar, pero no cuenta como alcance ajeno.
+    """
+    from django.contrib.auth.models import Group
+
+    names = {group_name(module, level) for module in MODULES for level in LEVELS}
+    for name in Group.objects.values_list('name', flat=True):
+        if parse_group_name(name):
+            names.add(name)
+    return names
+
+
+def assignable_group_names(user) -> set[str]:
+    """Nombres de grupo que el actor puede repartir.
+
+    El administrador ve todos: es el mismo poder que ya tiene sobre la pantalla
+    de Grupos. Un manager delegado ve solo los niveles de sus módulos y los
+    roles que puede otorgar en sus estaciones.
+    """
+    if not _is_authenticated(user):
+        return set()
+    if is_user_admin(user):
+        from django.contrib.auth.models import Group
+
+        return set(Group.objects.values_list('name', flat=True))
+
+    names = {group_name(module, level) for module in delegable_modules(user) for level in LEVELS}
+    for number in delegable_station_numbers(user):
+        for role in delegable_station_roles(user, number):
+            names.add(station_group_name(number, role))
+    return names
+
+
+def _shared_scope(actor, target) -> bool:
+    """¿El actor comparte al menos un alcance con el destino?"""
+    for module in module_grants(target):
+        if module in delegable_modules(actor):
+            return True
+    for number, roles in station_grants(target).items():
+        if roles & delegable_station_roles(actor, number):
+            return True
+    return False
+
+
+def _covers_scope(actor, target) -> bool:
+    """¿Todo el alcance del destino entra en el alcance del actor?"""
+    target_modules = set(module_grants(target))
+    if not target_modules <= delegable_modules(actor):
+        return False
+
+    target_stations = station_grants(target)
+    for number, roles in target_stations.items():
+        if not roles <= delegable_station_roles(actor, number):
+            return False
+
+    return bool(target_modules or target_stations)
 
 
 def _out_of_reach(target) -> bool:
@@ -217,7 +308,7 @@ def can_manage_grants(actor, target) -> bool:
         return False
     if _out_of_reach(target):
         return False
-    return bool(_target_scopes(target) & _delegable_scopes(actor))
+    return _shared_scope(actor, target)
 
 
 def can_manage_profile(actor, target) -> bool:
@@ -233,8 +324,7 @@ def can_manage_profile(actor, target) -> bool:
         return False
     if _out_of_reach(target):
         return False
-    scopes = _target_scopes(target)
-    return bool(scopes) and scopes <= _delegable_scopes(actor)
+    return _covers_scope(actor, target)
 
 
 def can_delete_user(actor, target) -> bool:

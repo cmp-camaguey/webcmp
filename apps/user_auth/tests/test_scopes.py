@@ -218,3 +218,61 @@ class StationManageUserTests(ScopeTestCase):
         self.assertFalse(scopes.can_manage_grants(self.chief, self.other))
         self.assertFalse(scopes.can_manage_profile(self.chief, self.other))
         self.assertFalse(scopes.can_delete_user(self.chief, self.other))
+
+
+class DelegationHelpersTests(ScopeTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.manager = User.objects.create_user('manager', password='x')
+        cls.manager.groups.add(_role_group('Comercial', 'Gestionar'))
+        cls.chief = User.objects.create_user('chief', password='x')
+        cls.chief.groups.add(_station_group(12345, ROLE_CHIEF))
+        cls.viewer = User.objects.create_user('viewer', password='x')
+        cls.viewer.groups.add(_role_group('Usuarios', 'Ver'))
+        cls.editor = User.objects.create_user('editor', password='x')
+        cls.editor.groups.add(_role_group('Usuarios', 'Editar'))
+        cls.plain = User.objects.create_user('plain', password='x')
+
+    def test_module_manager_assigns_every_level_of_his_module(self):
+        names = scopes.assignable_group_names(self.manager)
+
+        self.assertIn(group_name('Comercial', 'Ver'), names)
+        self.assertIn(group_name('Comercial', 'Editar'), names)
+        self.assertIn(group_name('Comercial', 'Gestionar'), names)
+        self.assertNotIn(group_name('Meteorologia', 'Ver'), names)
+        self.assertNotIn(group_name('Usuarios', 'Ver'), names)
+
+    def test_chief_assigns_only_observer_and_reviewer_of_his_station(self):
+        names = scopes.assignable_group_names(self.chief)
+
+        self.assertEqual(
+            names,
+            {
+                station_group_name(12345, ROLE_OBSERVER),
+                station_group_name(12345, ROLE_REVIEWER),
+            },
+        )
+
+    def test_viewer_sees_everyone_but_creates_nobody(self):
+        self.assertTrue(scopes.is_user_viewer(self.viewer))
+        self.assertTrue(scopes.can_view_all_users(self.viewer))
+        self.assertFalse(scopes.can_create_users(self.viewer))
+
+    def test_manager_creates_and_sees_only_his_scope(self):
+        self.assertTrue(scopes.is_user_viewer(self.manager))
+        self.assertTrue(scopes.can_create_users(self.manager))
+        self.assertFalse(scopes.can_view_all_users(self.manager))
+
+    def test_plain_user_has_no_user_scope(self):
+        self.assertFalse(scopes.is_user_viewer(self.plain))
+        self.assertFalse(scopes.can_create_users(self.plain))
+        self.assertFalse(scopes.can_view_all_users(self.plain))
+        self.assertEqual(scopes.assignable_group_names(self.plain), set())
+
+    def test_usuarios_editor_is_not_a_global_admin(self):
+        self.assertTrue(scopes.can_view_all_users(self.editor))
+        self.assertFalse(scopes.can_create_users(self.editor))
+        self.assertFalse(scopes.can_manage_grants(self.editor, self.manager))
+        self.assertFalse(scopes.can_manage_profile(self.editor, self.manager))
+        self.assertFalse(scopes.can_delete_user(self.editor, self.manager))

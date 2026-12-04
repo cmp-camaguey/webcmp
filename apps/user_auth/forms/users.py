@@ -6,13 +6,42 @@ from django.core.exceptions import ValidationError
 
 from apps.commercial.models import Customer, ServiceSubscription
 from apps.core.validators import validate_account, validate_nit, validate_phones, validate_reeup
+from apps.user_auth import scopes
 from apps.user_auth.models import Profile
+
+GROUP_HELP_TEXT = (
+    'Grupos a los que pertenece el usuario. Los permisos de estos grupos se aplican '
+    'automáticamente. Un manager delegado solo ve los grupos de su alcance.'
+)
+
+
+def _assignable_groups(actor):
+    """Grupos que el actor puede repartir, o ninguno si no hay actor."""
+    if actor is None:
+        return Group.objects.none()
+    return Group.objects.filter(name__in=scopes.assignable_group_names(actor)).order_by('name')
 
 
 class UserForm(UserCreationForm):
+    groups = forms.ModelMultipleChoiceField(
+        queryset=Group.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        label='Permisos y alcance',
+        required=False,
+        help_text=GROUP_HELP_TEXT,
+    )
+
     class Meta:
         model = User
-        fields = ['username', 'password1', 'password2']
+        fields = ['username', 'password1', 'password2', 'groups']
+
+    def __init__(self, *args, actor=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.actor = actor
+        self.fields['groups'].queryset = _assignable_groups(actor)
+        # Un manager delegado no puede crear un usuario sin alcance: no podría
+        # volver a administrarlo después (no comparte ningún grupo con él).
+        self.fields['groups'].required = actor is not None and not scopes.is_user_admin(actor)
 
 
 class UserUpdateForm(UserChangeForm):
@@ -23,14 +52,11 @@ class UserUpdateForm(UserChangeForm):
         widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
     )
     groups = forms.ModelMultipleChoiceField(
-        queryset=Group.objects.all(),
+        queryset=Group.objects.none(),
         widget=forms.CheckboxSelectMultiple,
-        label='Grupos',
+        label='Permisos y alcance',
         required=False,
-        help_text=(
-            'Grupos a los que pertenece el usuario. Los permisos de estos grupos '
-            'se aplican automáticamente.'
-        ),
+        help_text=GROUP_HELP_TEXT,
     )
 
     class Meta:
@@ -46,16 +72,39 @@ class UserUpdateForm(UserChangeForm):
             'groups',
         ]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, actor=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.actor = actor
+        self.out_of_scope_groups = Group.objects.none()
+        self.fields['groups'].queryset = _assignable_groups(actor)
+
+        if actor is None or not self.instance.pk:
+            return
+
+        assignable = self.fields['groups'].queryset
+        self.out_of_scope_groups = self.instance.groups.exclude(pk__in=assignable.values('pk'))
+
+        if not scopes.can_manage_profile(actor, self.instance):
+            # Sin control total del alcance no se toca el perfil ni is_active:
+            # cambiar el email habilita la toma de cuenta por reset de contraseña.
+            for name in ('username', 'first_name', 'last_name', 'email', 'is_active'):
+                if name in self.fields:
+                    self.fields[name].disabled = True
+
         if self.instance.pk:
             profile, _ = Profile.objects.get_or_create(user=self.instance)
             self.fields['newsletter'].initial = profile.newsletter
 
     def save(self, commit=True):
-        user = super().save(commit=commit)
+        user = super().save(commit=False)
         newsletter = self.cleaned_data.get('newsletter', False)
         if commit:
+            user.save()
+            # `set()` reemplazaría todas las membresías: se reinyectan los
+            # grupos fuera del alcance del actor para no borrar trabajo ajeno.
+            submitted = set(self.cleaned_data.get('groups', []))
+            user.groups.set(set(self.out_of_scope_groups) | submitted)
+
             profile, _ = Profile.objects.get_or_create(user=user)
             profile.newsletter = newsletter
             profile.save()

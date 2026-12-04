@@ -171,4 +171,16 @@ def menu_notifications(request):
     context.setdefault('tropical_cyclone_count', 0)
     context.setdefault('storm_warning_count', 0)
 
+    # La entrada «Usuarios» del menú de Autenticación no depende de un permiso
+    # de `auth`: un manager delegado no recibe `auth.*`. La decisión vive en
+    # `scopes`, que es la única interfaz de alcance.
+    context['can_manage_users'] = False
+    if user is not None and user.is_authenticated:
+        try:
+            from apps.user_auth import scopes
+
+            context['can_manage_users'] = scopes.is_user_viewer(user)
+        except Exception as e:
+            logger.warning('User scope check failed: %s', e)
+
     return context

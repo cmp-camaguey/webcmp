@@ -16,12 +16,12 @@
 
 ## Fase 2 — admin de usuarios acotado
 
-- [ ] 3.1 `DelegatedUserAdminMixin` + guardas de destino en listado, alta, edición, borrado y contraseña.
-- [ ] 3.2 `UserUpdateForm` acotado que preserva el alcance ajeno; validación server-side de ids.
-- [ ] 3.3 `is_active` y borrado solo con `can_manage_profile` / `can_delete_user`.
-- [ ] 3.4 Auditoría con `log_action` de altas y otorgamientos.
-- [ ] 3.5 Menú Autenticación → Usuarios por alcance; Grupos y Permisos siguen superusuario-only.
-- [ ] 3.6 Tests de escalada: POST con módulo/estación fuera de alcance, superusuario, staff, usuario mixto.
+- [x] 3.1 `DelegatedUserAdminMixin` + guardas de destino en listado, alta, edición, borrado y contraseña.
+- [x] 3.2 `UserUpdateForm` acotado que preserva el alcance ajeno; validación server-side de ids.
+- [x] 3.3 `is_active` y borrado solo con `can_manage_profile` / `can_delete_user`.
+- [x] 3.4 Auditoría con `log_action` de altas y otorgamientos.
+- [x] 3.5 Menú Autenticación → Usuarios por alcance; Grupos y Permisos siguen superusuario-only.
+- [x] 3.6 Tests de escalada: POST con módulo/estación fuera de alcance, superusuario, staff, usuario mixto.
 
 ## Fase 3 — retiro y propiedad de estación
 

@@ -37,33 +37,44 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Credenciales de Acceso' %}
   <div class="mb-3">
     <label class="form-label required">{{ form.username.label }}</label>
-    <input type="text"
-           class="form-control
-                  {% if form.username.errors %}is-invalid{% endif %}"
-           id="{{ form.username.id_for_label }}"
-           name="{{ form.username.name }}"
-           placeholder="Usuario"
-           value="{{ form.username.value|default:'' }}"
-           autofocus
-           required>
+    {% if can_manage_profile %}
+      <input type="text"
+             class="form-control
+                    {% if form.username.errors %}is-invalid{% endif %}"
+             id="{{ form.username.id_for_label }}"
+             name="{{ form.username.name }}"
+             placeholder="Usuario"
+             value="{{ form.username.value|default:'' }}"
+             autofocus
+             required>
+    {% else %}
+      <input type="text"
+             class="form-control"
+             value="{{ object.username }}"
+             disabled>
+      <span class="form-hint mt-2">Solo un administrador de usuarios puede cambiar el nombre de usuario.</span>
+    {% endif %}
     {% if form.username.errors %}
       <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
     {% endif %}
   </div>
-  <div class="alert alert-info" role="alert">
-    <div class="d-flex">
-      <div>
-        <i class="icon ti ti-lock me-2"></i>
-      </div>
-      <div>
-        <h4 class="alert-title">Contraseña</h4>
-        <div class="text-secondary">
-          Las contraseñas no se almacenan en bruto, así que no hay manera de verla.
-          Puedes cambiarla mediante
-          <a href="{% url 'user_auth:admin_password_change' object.profile.uuid %}">este formulario</a>.
+  {% if request.user.is_superuser %}
+    <div class="alert alert-info" role="alert">
+      <div class="d-flex">
+        <div>
+          <i class="icon ti ti-lock me-2"></i>
+        </div>
+        <div>
+          <h4 class="alert-title">Contraseña</h4>
+          <div class="text-secondary">
+            Las contraseñas no se almacenan en bruto, así que no hay manera de verla.
+            Puedes cambiarla mediante
+            <a href="{% url 'user_auth:admin_password_change' object.profile.uuid %}">este formulario</a>.
+          </div>
         </div>
       </div>
     </div>
+  {% endif %}
   </div>
   </div>
   </div>
@@ -72,41 +83,60 @@
   <div class="row">
     <div class="col-md-6 mb-3">
       <label class="form-label required">{{ form.first_name.label }}</label>
-      <input type="text"
-             class="form-control
-                    {% if form.first_name.errors %}is-invalid{% endif %}"
-             id="{{ form.first_name.id_for_label }}"
-             name="{{ form.first_name.name }}"
-             placeholder="Nombre"
-             value="{{ form.first_name.value|default:'' }}"
-             required>
+      {% if can_manage_profile %}
+        <input type="text"
+               class="form-control
+                      {% if form.first_name.errors %}is-invalid{% endif %}"
+               id="{{ form.first_name.id_for_label }}"
+               name="{{ form.first_name.name }}"
+               placeholder="Nombre"
+               value="{{ form.first_name.value|default:'' }}"
+               required>
+      {% else %}
+        <input type="text"
+               class="form-control"
+               value="{{ object.first_name }}"
+               disabled>
+      {% endif %}
       {% if form.first_name.errors %}
         <div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>
       {% endif %}
     </div>
     <div class="col-md-6 mb-3">
       <label class="form-label">{{ form.last_name.label }}</label>
-      <input type="text"
-             class="form-control
-                    {% if form.last_name.errors %}is-invalid{% endif %}"
-             id="{{ form.last_name.id_for_label }}"
-             name="{{ form.last_name.name }}"
-             placeholder="Apellidos"
-             value="{{ form.last_name.value|default:'' }}">
+      {% if can_manage_profile %}
+        <input type="text"
+               class="form-control
+                      {% if form.last_name.errors %}is-invalid{% endif %}"
+               id="{{ form.last_name.id_for_label }}"
+               name="{{ form.last_name.name }}"
+               placeholder="Apellidos"
+               value="{{ form.last_name.value|default:'' }}">
+      {% else %}
+        <input type="text"
+               class="form-control"
+               value="{{ object.last_name }}"
+               disabled>
+      {% endif %}
       {% if form.last_name.errors %}
         <div class="invalid-feedback d-block">{{ form.last_name.errors.0 }}</div>
       {% endif %}
     </div>
     <div class="col-12 mb-3">
       <label class="form-label required">{{ form.email.label }}</label>
-      <input type="email"
-             class="form-control
-                    {% if form.email.errors %}is-invalid{% endif %}"
-             id="{{ form.email.id_for_label }}"
-             name="{{ form.email.name }}"
-             placeholder="Dirección de correo"
-             value="{{ form.email.value|default:'' }}"
-             required>
+      {% if can_manage_profile %}
+        <input type="email"
+               class="form-control
+                      {% if form.email.errors %}is-invalid{% endif %}"
+               id="{{ form.email.id_for_label }}"
+               name="{{ form.email.name }}"
+               placeholder="Dirección de correo"
+               value="{{ form.email.value|default:'' }}"
+               required>
+      {% else %}
+        <input type="email" class="form-control" value="{{ object.email }}" disabled>
+        <span class="form-hint mt-2">El correo habilita el restablecimiento de contraseña. Solo se cambia desde el alcance completo del usuario.</span>
+      {% endif %}
       {% if form.email.errors %}
         <div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>
       {% endif %}
@@ -124,7 +154,8 @@
                type="checkbox"
                id="{{ form.is_active.id_for_label }}"
                name="is_active"
-               {% if form.is_active.value %}checked{% endif %}>
+               {% if form.is_active.value %}checked{% endif %}
+               {% if not can_manage_profile %}disabled{% endif %}>
         <span class="form-check-label">Activo</span>
         <span class="form-check-description">
           Indica si el usuario debe ser tratado como activo. Desmarque esta opción en lugar de borrar la cuenta.
@@ -190,6 +221,14 @@
   </div>
   {% if form.groups.help_text %}
     <span class="form-hint mt-2">{{ form.groups.help_text }}</span>
+  {% endif %}
+  {% if form.out_of_scope_groups %}
+    <div class="alert alert-secondary mt-3" role="alert">
+      <div class="text-secondary">
+        También pertenece a grupos fuera de tu alcance, que se conservan:
+        {% for group in form.out_of_scope_groups %}<span class="badge bg-secondary-lt">{{ group.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+      </div>
+    </div>
   {% endif %}
   {% if form.groups.errors %}
     <div class="invalid-feedback d-block">{{ form.groups.errors.0 }}</div>
