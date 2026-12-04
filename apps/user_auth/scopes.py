@@ -70,22 +70,14 @@ def station_grants(user) -> dict[int, set[str]]:
     return user_station_roles(user)
 
 
-def granted_permissions(user) -> set[str]:
-    """Permisos que otorgan los grupos de rol y estación del usuario.
+def _existing_permissions(pairs: set[tuple[str, str]]) -> set[str]:
+    """Filtra pares ``(app_label, codename)`` a los que existen en la base.
 
-    Se contrastan con las filas de ``Permission`` que existen: ``roles.py`` se
-    deriva de ``Model._meta`` e incluye modelos que solo viven en las pruebas.
+    ``roles.py`` se deriva de ``Model._meta`` e incluye modelos que solo viven en
+    las pruebas: sin este filtro, un permiso inexistente entraría al conjunto y
+    ``has_perm`` lo rechazaría igual, pero el contrato de fase 0 dejaría de
+    coincidir con ``get_all_permissions()``.
     """
-    if not _is_authenticated(user):
-        return set()
-
-    pairs = set()
-    for module, level in module_grants(user).items():
-        pairs.update(role_permissions(module, level))
-    for roles in station_grants(user).values():
-        for role in roles:
-            pairs.update(('meteo', code) for code in ROLE_PERMISSION_CODES[role])
-
     if not pairs:
         return set()
 
@@ -98,6 +90,42 @@ def granted_permissions(user) -> set[str]:
         for app_label, codename in existing
         if (app_label, codename) in pairs
     }
+
+
+def _group_permissions(user) -> set[tuple[str, str]]:
+    """Pares que otorgan los grupos de rol y estación del usuario."""
+    pairs = set()
+    for module, level in module_grants(user).items():
+        pairs.update(role_permissions(module, level))
+    for roles in station_grants(user).values():
+        for role in roles:
+            pairs.update(('meteo', code) for code in ROLE_PERMISSION_CODES[role])
+    return pairs
+
+
+def _grant_permissions(user) -> set[tuple[str, str]]:
+    """Pares que otorgan los grants activos, todavía en sombra de los grupos."""
+    from apps.user_auth.models import ModuleGrant, StationGrant
+
+    pairs = set()
+    active_modules = ModuleGrant.objects.filter(grantee=user, revoked_at__isnull=True)
+    for module, level in active_modules.values_list('module', 'level'):
+        pairs.update(role_permissions(module, level))
+    active_stations = StationGrant.objects.filter(grantee=user, revoked_at__isnull=True)
+    for role in active_stations.values_list('role', flat=True):
+        pairs.update(('meteo', code) for code in ROLE_PERMISSION_CODES[role])
+    return pairs
+
+
+def granted_permissions(user) -> set[str]:
+    """Permisos que otorgan los grupos y los grants activos del usuario.
+
+    Mientras dure la transición se suman las dos fuentes: un grant nunca quita
+    acceso, y retirar los grupos de rol no deja a nadie afuera.
+    """
+    if not _is_authenticated(user):
+        return set()
+    return _existing_permissions(_group_permissions(user) | _grant_permissions(user))
 
 
 def granted_station_numbers(user) -> set[int]:

@@ -588,6 +588,10 @@ def resolve_ldap_enabled(environ):
 
 LDAP_ENABLED = resolve_ldap_enabled(os.environ)
 
+# `GrantBackend` solo resuelve permisos (no autentica), así que va después del
+# backend que autentica. Sin LDAP hay que declarar la lista igual: el default de
+# Django es solo `ModelBackend` y los grants quedarían fuera.
+AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
 if LDAP_ENABLED:
     AUTHENTICATION_BACKENDS = [
         'apps.user_auth.backends.LDAP3Backend',
@@ -597,6 +601,8 @@ if LDAP_ENABLED:
     logger = logging.getLogger('ldap3_auth')
     logger.addHandler(logging.StreamHandler())
     logger.setLevel(logging.INFO)
+
+AUTHENTICATION_BACKENDS.append('apps.user_auth.backends.GrantBackend')
 
 # Logging
 LOGGING = {

@@ -73,9 +73,11 @@ Restricciones: un grant activo por `(grantee, module)` y por `(grantee, station)
 `GrantBackend`:
 
 - `authenticate` y `get_user` devuelven `None`.
-- `get_all_permissions` devuelve los pares `app.codename` de los grants activos, cacheado en la instancia del usuario por request.
+- `get_all_permissions` devuelve `scopes.granted_permissions(user)`, cacheado en la instancia del usuario por request.
 - `has_perm` consulta ese conjunto.
 - Se agrega en **ambas** ramas de `AUTHENTICATION_BACKENDS` (con y sin LDAP).
+
+Durante la transición `granted_permissions` suma grupos y grants activos. Un grant nunca quita acceso y retirar los grupos de rol no deja a nadie afuera; la fase 3 elimina la rama de grupos.
 
 Comando `migrate_role_groups_to_grants`:
 

@@ -9,10 +9,10 @@
 
 ## Fase 1 — datos y backend
 
-- [ ] 2.1 Modelos `ModuleGrant` y `StationGrant` + migración + índices únicos parciales.
-- [ ] 2.2 `GrantBackend` permissions-only y `AUTHENTICATION_BACKENDS` en ambas ramas.
-- [ ] 2.3 Comando `migrate_role_groups_to_grants` con `--dry-run`, idempotente y con reporte de divergencias.
-- [ ] 2.4 Tests de backend (superusuario, inactivo, staff, LDAP) y del comando.
+- [x] 2.1 Modelos `ModuleGrant` y `StationGrant` + migración + índices únicos parciales.
+- [x] 2.2 `GrantBackend` permissions-only y `AUTHENTICATION_BACKENDS` en ambas ramas.
+- [x] 2.3 Comando `migrate_role_groups_to_grants` con `--dry-run`, idempotente y con reporte de divergencias.
+- [x] 2.4 Tests de backend (superusuario, inactivo, staff, LDAP) y del comando.
 
 ## Fase 2 — admin de usuarios acotado
 
