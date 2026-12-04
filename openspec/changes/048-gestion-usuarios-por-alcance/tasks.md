@@ -2,7 +2,7 @@
 
 ## Fase 0 — interfaz de alcance (sin cambios de comportamiento)
 
-- [x] 1.1 Crear `apps/user_auth/scopes.py` con `module_grants`, `station_grants`, `granted_permissions`, `granted_station_numbers`, `delegable_modules`, `delegable_station_numbers`, `can_delegate_module`, `can_delegate_station`, `can_manage_user`, `can_fully_manage_user`.
+- [x] 1.1 Crear `apps/user_auth/scopes.py` con `module_grants`, `station_grants`, `granted_permissions`, `granted_station_numbers`, `delegable_modules`, `delegable_station_numbers`, `delegable_station_roles`, `can_delegate_module`, `can_delegate_station`, `can_manage_grants`, `can_manage_profile`, `can_delete_user`.
 - [x] 1.2 Migrar `scoped_observations` y `ObservationForm` a `granted_station_numbers`; quitar el uso directo de `user_station_numbers`.
 - [x] 1.3 Tests de contrato (`granted_permissions == get_all_permissions`), niveles acumulativos, exclusión de `Usuarios`, jefe de estación y guardas de alcance.
 - [x] 1.4 Verificación: `manage.py check`, `test apps.user_auth apps.meteo`, `ruff`.
@@ -18,7 +18,7 @@
 
 - [ ] 3.1 `DelegatedUserAdminMixin` + guardas de destino en listado, alta, edición, borrado y contraseña.
 - [ ] 3.2 `UserUpdateForm` acotado que preserva el alcance ajeno; validación server-side de ids.
-- [ ] 3.3 `is_active` y borrado solo con `can_fully_manage_user`.
+- [ ] 3.3 `is_active` y borrado solo con `can_manage_profile` / `can_delete_user`.
 - [ ] 3.4 Auditoría con `log_action` de altas y otorgamientos.
 - [ ] 3.5 Menú Autenticación → Usuarios por alcance; Grupos y Permisos siguen superusuario-only.
 - [ ] 3.6 Tests de escalada: POST con módulo/estación fuera de alcance, superusuario, staff, usuario mixto.

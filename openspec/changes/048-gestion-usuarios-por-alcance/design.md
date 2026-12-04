@@ -25,18 +25,24 @@ granted_permissions(user)  # {'commercial.view_customer', ...}
 granted_station_numbers(user)  # {12345}
 delegable_modules(user)  # {'Comercial'} (Gestionar, sin 'Usuarios')
 delegable_station_numbers(user)  # {12345} (solo Jefe)
+delegable_station_roles(user, number)  # {'Observador', 'Revisor'}
 can_delegate_module(user, module)
 can_delegate_station(user, number)
-can_manage_user(actor, target)
-can_fully_manage_user(actor, target)
+can_manage_grants(actor, target)
+can_manage_profile(actor, target)
+can_delete_user(actor, target)
 ```
 
 Reglas:
 
-- `delegable_modules` exige `Gestionar` completo y excluye `Usuarios`.
-- `delegable_station_numbers` exige `Jefe`.
-- `can_manage_user`: el destino no es superusuario ni staff y comparte al menos un alcance con el actor.
-- `can_fully_manage_user`: el alcance del destino es subconjunto del alcance del actor. Habilita `is_active` y borrado.
+- `delegable_modules` exige `Gestionar` completo y excluye `Usuarios`. El superusuario ve todos los módulos delegables salvo `Usuarios`, para que el formulario no necesite un branch especial.
+- `delegable_station_numbers` exige `Jefe`; el superusuario ve todas las estaciones.
+- `delegable_station_roles` devuelve `Observador` y `Revisor`: un jefe no crea jefes. El superusuario puede otorgar cualquiera.
+- `can_manage_grants`: el destino no es superusuario ni staff, no es el propio actor y comparte al menos un alcance. Habilita editar permisos dentro del alcance.
+- `can_manage_profile`: todo el alcance del destino está dentro del alcance del actor. Habilita `username`, `email`, nombres e `is_active`.
+- `can_delete_user`: `can_manage_profile` y el destino no es el propio actor.
+
+Los nombres son parte del contrato: `can_manage_grants` no autoriza el perfil y `can_manage_profile` no autoriza un alcance parcial. Un predicado único llamado `can_manage_user` invita a usarlo para el campo `email`, que es el vector de toma de cuenta por reset de contraseña.
 
 Consumidores de fase 0: `scoped_observations` y `ObservationForm` usan `granted_station_numbers`. El resultado es idéntico al de `user_station_numbers`.
 
@@ -80,11 +86,11 @@ Comando `migrate_role_groups_to_grants`:
 
 ## Fase 2 — admin de usuarios acotado
 
-- `DelegatedUserAdminMixin` reemplaza `PermissionRequiredMixin` en `UserListView`, `UserCreateView`, `UserUpdateView`, `UserDeleteView` y el cambio de contraseña. Permite superusuario o actor con alcance no vacío. No otorga `auth.*`.
+- `DelegatedUserAdminMixin` reemplaza `PermissionRequiredMixin` en `UserListView`, `UserCreateView` y `UserUpdateView`. Permite superusuario o actor con alcance no vacío. No otorga `auth.*`. El cambio de contraseña administrativo sigue siendo superusuario-only.
 - `UserListView.get_queryset` filtra a usuarios que comparten alcance con el actor.
 - `UserUpdateForm(actor=...)`: `groups`/grants acotados; `clean_*` valida cada id contra el alcance; `save()` toca solo lo que el actor administra y preserva el resto.
-- **Perfil y credenciales**: solo `can_fully_manage_user` habilita `username`, `email`, `first_name`, `last_name` e `is_active`. Un manager parcial solo edita grants dentro de su alcance. Sin esta regla, un manager comercial podría cambiarle el email a un usuario con acceso a Meteorología y tomar la cuenta por el reset de contraseña.
-- `UserDeleteView` exige `can_fully_manage_user`.
+- **Perfil y credenciales**: solo `can_manage_profile` habilita `username`, `email`, `first_name`, `last_name` e `is_active`. Un manager parcial solo edita grants dentro de su alcance. Sin esta regla, un manager comercial podría cambiarle el email a un usuario con acceso a Meteorología y tomar la cuenta por el reset de contraseña.
+- `UserDeleteView` exige `can_delete_user`.
 - El cambio de contraseña administrativo sigue siendo superusuario-only: un manager no necesita impersonar a nadie y el reset por email es un vector de toma de cuenta.
 - Cada alta y cada otorgamiento escribe `log_action` con actor, destino, módulo/estación y nivel.
 - El menú Autenticación → Usuarios se muestra con `delegable_modules or delegable_station_numbers`; Grupos y Permisos siguen superusuario-only.
@@ -101,7 +107,7 @@ Rollback: regenerar membresías desde los grants activos es mecánico y está cu
 
 ## Riesgos
 
-- **Seguridad**: es la superficie de administración de usuarios. Tests de escalada obligatorios (POST manipulado, alcance cruzado, superusuario/staff/inactivo). El cambio de email es un vector de toma de cuenta vía reset de contraseña: por eso el perfil completo exige `can_fully_manage_user`.
+- **Seguridad**: es la superficie de administración de usuarios. Tests de escalada obligatorios (POST manipulado, alcance cruzado, superusuario/staff/inactivo). El cambio de email es un vector de toma de cuenta vía reset de contraseña: por eso el perfil completo exige `can_manage_profile` y nadie se borra a sí mismo.
 - **Migración de datos**: un grupo con permisos extra puede otorgar más de lo que su nivel declara. El comando reporta y no borra nada en la primera pasada.
 - **Rendimiento**: el backend debe cachear por request para no consultar grants en cada `has_perm`.
 - **LDAP**: el backend nuevo no autentica; solo resuelve permisos. No debe alterar el login.

@@ -6,6 +6,7 @@ from django.contrib.auth.models import AnonymousUser, Group, Permission, User
 from django.core.management import call_command
 from django.test import TestCase
 
+from apps.meteo.models import Station
 from apps.meteo.station_roles import (
     ROLE_CHIEF,
     ROLE_OBSERVER,
@@ -16,7 +17,7 @@ from apps.meteo.station_roles import (
     group_name as station_group_name,
 )
 from apps.user_auth import scopes
-from apps.user_auth.roles import group_name
+from apps.user_auth.roles import MODULES, group_name
 
 
 def _role_group(module, level):
@@ -32,6 +33,15 @@ def _station_group(number, role):
         )
     )
     return group
+
+
+def _station(number):
+    return Station.objects.create(
+        name=f'Estacion {number}',
+        number=number,
+        latitude=21.0,
+        longitude=-77.0,
+    )
 
 
 class ScopeTestCase(TestCase):
@@ -60,11 +70,17 @@ class ModuleGrantTests(ScopeTestCase):
         self.assertEqual(scopes.delegable_modules(manage), {'Comercial'})
 
     def test_usuarios_is_never_delegable(self):
-        user = User.objects.create_user('root', password='x')
+        user = User.objects.create_user('admin', password='x')
         user.groups.add(_role_group('Usuarios', 'Gestionar'))
 
         self.assertEqual(scopes.delegable_modules(user), set())
         self.assertFalse(scopes.can_delegate_module(user, 'Usuarios'))
+
+    def test_superuser_sees_every_module_except_usuarios(self):
+        root = User.objects.create_superuser('root', 'root@example.com', 'x')
+
+        self.assertEqual(scopes.delegable_modules(root), set(MODULES) - {'Usuarios'})
+        self.assertFalse(scopes.can_delegate_module(root, 'Usuarios'))
 
 
 class StationGrantTests(ScopeTestCase):
@@ -77,12 +93,34 @@ class StationGrantTests(ScopeTestCase):
         self.assertFalse(scopes.can_delegate_station(chief, 54321))
         self.assertEqual(scopes.delegable_modules(chief), set())
 
+    def test_chief_cannot_create_another_chief(self):
+        chief = User.objects.create_user('chief', password='x')
+        chief.groups.add(_station_group(12345, ROLE_CHIEF))
+
+        self.assertEqual(
+            scopes.delegable_station_roles(chief, 12345),
+            {ROLE_OBSERVER, ROLE_REVIEWER},
+        )
+        self.assertEqual(scopes.delegable_station_roles(chief, 54321), set())
+
     def test_observer_and_reviewer_do_not_delegate(self):
         for role in (ROLE_OBSERVER, ROLE_REVIEWER):
             user = User.objects.create_user(f'user-{role}', password='x')
             user.groups.add(_station_group(12345, role))
 
             self.assertEqual(scopes.delegable_station_numbers(user), set(), role)
+            self.assertEqual(scopes.delegable_station_roles(user, 12345), set(), role)
+
+    def test_superuser_delegates_every_station_and_role(self):
+        _station(12345)
+        _station(54321)
+        root = User.objects.create_superuser('root', 'root@example.com', 'x')
+
+        self.assertEqual(scopes.delegable_station_numbers(root), {12345, 54321})
+        self.assertEqual(
+            scopes.delegable_station_roles(root, 12345),
+            {ROLE_CHIEF, ROLE_OBSERVER, ROLE_REVIEWER},
+        )
 
 
 class GrantedPermissionsTests(ScopeTestCase):
@@ -104,6 +142,8 @@ class GrantedPermissionsTests(ScopeTestCase):
         self.assertEqual(scopes.module_grants(anonymous), {})
         self.assertEqual(scopes.granted_station_numbers(anonymous), set())
         self.assertEqual(scopes.delegable_modules(anonymous), set())
+        self.assertEqual(scopes.delegable_station_numbers(anonymous), set())
+        self.assertEqual(scopes.delegable_station_roles(anonymous, 12345), set())
         self.assertFalse(scopes.can_delegate_station(anonymous, 12345))
 
 
@@ -123,20 +163,39 @@ class ManageUserTests(ScopeTestCase):
         cls.staff = User.objects.create_user('staff', password='x', is_staff=True)
         cls.staff.groups.add(_role_group('Comercial', 'Ver'))
 
-    def test_manager_manages_his_scope(self):
-        self.assertTrue(scopes.can_manage_user(self.manager, self.commercial))
+    def test_manager_edits_grants_in_his_scope(self):
+        self.assertTrue(scopes.can_manage_grants(self.manager, self.commercial))
+        self.assertTrue(scopes.can_manage_grants(self.manager, self.mixed))
 
-    def test_manager_cannot_manage_other_module(self):
-        self.assertFalse(scopes.can_manage_user(self.manager, self.meteo))
+    def test_manager_cannot_touch_other_module(self):
+        self.assertFalse(scopes.can_manage_grants(self.manager, self.meteo))
+        self.assertFalse(scopes.can_manage_profile(self.manager, self.meteo))
 
-    def test_manager_cannot_manage_superuser_or_staff(self):
-        self.assertFalse(scopes.can_manage_user(self.manager, self.superuser))
-        self.assertFalse(scopes.can_manage_user(self.manager, self.staff))
+    def test_manager_cannot_touch_superuser_or_staff(self):
+        self.assertFalse(scopes.can_manage_grants(self.manager, self.superuser))
+        self.assertFalse(scopes.can_manage_profile(self.manager, self.superuser))
+        self.assertFalse(scopes.can_manage_grants(self.manager, self.staff))
+        self.assertFalse(scopes.can_manage_profile(self.manager, self.staff))
 
-    def test_full_manage_requires_whole_scope(self):
-        self.assertTrue(scopes.can_fully_manage_user(self.manager, self.commercial))
-        self.assertFalse(scopes.can_fully_manage_user(self.manager, self.mixed))
-        self.assertFalse(scopes.can_fully_manage_user(self.manager, self.meteo))
+    def test_profile_requires_whole_scope(self):
+        self.assertTrue(scopes.can_manage_profile(self.manager, self.commercial))
+        self.assertFalse(scopes.can_manage_profile(self.manager, self.mixed))
+
+    def test_delete_requires_profile_control(self):
+        self.assertTrue(scopes.can_delete_user(self.manager, self.commercial))
+        self.assertFalse(scopes.can_delete_user(self.manager, self.mixed))
+        self.assertFalse(scopes.can_delete_user(self.manager, self.meteo))
+
+    def test_nobody_deletes_self(self):
+        self.assertFalse(scopes.can_manage_grants(self.manager, self.manager))
+        self.assertFalse(scopes.can_manage_profile(self.manager, self.manager))
+        self.assertFalse(scopes.can_delete_user(self.manager, self.manager))
+
+    def test_superuser_manages_anyone_but_not_self_delete(self):
+        self.assertTrue(scopes.can_manage_grants(self.superuser, self.meteo))
+        self.assertTrue(scopes.can_manage_profile(self.superuser, self.mixed))
+        self.assertTrue(scopes.can_delete_user(self.superuser, self.mixed))
+        self.assertFalse(scopes.can_delete_user(self.superuser, self.superuser))
 
 
 class StationManageUserTests(ScopeTestCase):
@@ -151,9 +210,11 @@ class StationManageUserTests(ScopeTestCase):
         cls.other.groups.add(_station_group(54321, ROLE_OBSERVER))
 
     def test_chief_manages_his_station(self):
-        self.assertTrue(scopes.can_manage_user(self.chief, self.observer))
-        self.assertTrue(scopes.can_fully_manage_user(self.chief, self.observer))
+        self.assertTrue(scopes.can_manage_grants(self.chief, self.observer))
+        self.assertTrue(scopes.can_manage_profile(self.chief, self.observer))
+        self.assertTrue(scopes.can_delete_user(self.chief, self.observer))
 
     def test_chief_cannot_manage_other_station(self):
-        self.assertFalse(scopes.can_manage_user(self.chief, self.other))
-        self.assertFalse(scopes.can_fully_manage_user(self.chief, self.other))
+        self.assertFalse(scopes.can_manage_grants(self.chief, self.other))
+        self.assertFalse(scopes.can_manage_profile(self.chief, self.other))
+        self.assertFalse(scopes.can_delete_user(self.chief, self.other))

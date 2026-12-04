@@ -7,6 +7,12 @@ nombres de grupo ni comparar permisos a mano.
 Fase 0: el alcance se resuelve desde los grupos existentes
 (``apps.user_auth.roles`` y ``apps.meteo.station_roles``). Cuando el alcance
 pase a vivir en tablas propias, solo cambia este módulo.
+
+Los nombres distinguen lo que autorizan: ``can_manage_grants`` habilita tocar
+permisos dentro del alcance; ``can_manage_profile`` exige controlar *todo* el
+alcance del destino y habilita el perfil completo, ``is_active`` y el borrado.
+Mezclar ambas cosas en un solo predicado es cómo se termina habilitando el
+cambio de email de un usuario que también opera otro módulo.
 """
 
 from __future__ import annotations
@@ -15,7 +21,9 @@ from django.contrib.auth.models import Permission
 
 from apps.meteo.station_roles import (
     ROLE_CHIEF,
+    ROLE_OBSERVER,
     ROLE_PERMISSION_CODES,
+    ROLE_REVIEWER,
     user_station_roles,
 )
 from apps.user_auth.roles import (
@@ -27,13 +35,22 @@ from apps.user_auth.roles import (
 )
 
 # El módulo ``Usuarios`` cubre ``auth`` y ``user_auth`` completos: quien lo
-# recibe puede tocar superusuarios. No se delega nunca.
+# recibe puede tocar superusuarios. No se delega nunca, ni siquiera al
+# superusuario desde este formulario.
 NON_DELEGABLE_MODULES = ('Usuarios',)
+
+# Un jefe reparte trabajo operativo, no jerarquía: puede sumar observadores y
+# revisores, no otro jefe. Nombrar jefe es una decisión del superusuario.
+CHIEF_DELEGABLE_ROLES = (ROLE_OBSERVER, ROLE_REVIEWER)
+
+
+def _is_authenticated(user) -> bool:
+    return bool(getattr(user, 'is_authenticated', False))
 
 
 def module_grants(user) -> dict[str, str]:
     """Nivel más alto que el usuario tiene en cada módulo."""
-    if not getattr(user, 'is_authenticated', False):
+    if not _is_authenticated(user):
         return {}
 
     names = set(user.groups.values_list('name', flat=True))
@@ -48,7 +65,7 @@ def module_grants(user) -> dict[str, str]:
 
 def station_grants(user) -> dict[int, set[str]]:
     """Estaciones del usuario con los roles que tiene en cada una."""
-    if not getattr(user, 'is_authenticated', False):
+    if not _is_authenticated(user):
         return {}
     return user_station_roles(user)
 
@@ -59,7 +76,7 @@ def granted_permissions(user) -> set[str]:
     Se contrastan con las filas de ``Permission`` que existen: ``roles.py`` se
     deriva de ``Model._meta`` e incluye modelos que solo viven en las pruebas.
     """
-    if not getattr(user, 'is_authenticated', False):
+    if not _is_authenticated(user):
         return set()
 
     pairs = set()
@@ -89,12 +106,19 @@ def granted_station_numbers(user) -> set[int]:
 
 
 def delegable_modules(user) -> set[str]:
-    """Módulos que el usuario puede administrar (``Gestionar`` completo)."""
-    return {
-        module
-        for module, level in module_grants(user).items()
-        if level == LEVEL_MANAGE and module not in NON_DELEGABLE_MODULES
-    }
+    """Módulos cuyos permisos el usuario puede repartir.
+
+    El superusuario ve todos los módulos delegables: el formulario de fase 2 no
+    necesita un branch especial y ``Usuarios`` queda fuera en ambos casos.
+    """
+    if not _is_authenticated(user):
+        return set()
+
+    if user.is_superuser:
+        modules = set(MODULES)
+    else:
+        modules = {module for module, level in module_grants(user).items() if level == LEVEL_MANAGE}
+    return modules - set(NON_DELEGABLE_MODULES)
 
 
 def can_delegate_module(user, module: str) -> bool:
@@ -103,7 +127,16 @@ def can_delegate_module(user, module: str) -> bool:
 
 
 def delegable_station_numbers(user) -> set[int]:
-    """Estaciones donde el usuario es jefe y puede repartir roles."""
+    """Estaciones donde el usuario puede repartir roles."""
+    if not _is_authenticated(user):
+        return set()
+
+    if user.is_superuser:
+        # Import diferido: `user_auth` no debe depender del app registry al
+        # cargarse, y este branch solo se ejecuta en el panel.
+        from apps.meteo.models import Station
+
+        return set(Station.objects.values_list('number', flat=True))
     return {number for number, roles in station_grants(user).items() if ROLE_CHIEF in roles}
 
 
@@ -112,9 +145,24 @@ def can_delegate_station(user, station_number) -> bool:
     return int(station_number) in delegable_station_numbers(user)
 
 
-def _scopes(modules: dict[str, str], stations: dict[int, set[str]]) -> set[tuple[str, str]]:
-    return {('module', module) for module in modules} | {
-        ('station', str(number)) for number in stations
+def delegable_station_roles(user, station_number) -> set[str]:
+    """Roles que el usuario puede otorgar en esa estación.
+
+    Un jefe no crea jefes: solo observadores y revisores. El superusuario puede
+    otorgar cualquiera, porque ya puede hacerlo por la pantalla de Grupos.
+    """
+    if not _is_authenticated(user):
+        return set()
+    if user.is_superuser:
+        return {ROLE_CHIEF, *CHIEF_DELEGABLE_ROLES}
+    if not can_delegate_station(user, station_number):
+        return set()
+    return set(CHIEF_DELEGABLE_ROLES)
+
+
+def _target_scopes(user) -> set[tuple[str, str]]:
+    return {('module', module) for module in module_grants(user)} | {
+        ('station', str(number)) for number in station_grants(user)
     }
 
 
@@ -124,26 +172,43 @@ def _delegable_scopes(user) -> set[tuple[str, str]]:
     }
 
 
-def can_manage_user(actor, target) -> bool:
-    """¿El actor puede editar el perfil y los grants del destino?"""
-    if actor.is_superuser:
+def _out_of_reach(target) -> bool:
+    """Destinos que ningún manager delegado administra."""
+    return target.is_superuser or target.is_staff
+
+
+def can_manage_grants(actor, target) -> bool:
+    """¿El actor puede editar los permisos del destino dentro de su alcance?
+
+    Basta con compartir un alcance. El formulario de fase 2 es responsable de
+    dejar el perfil de solo lectura cuando ``can_manage_profile`` es falso.
+    """
+    if getattr(actor, 'is_superuser', False):
         return True
-    if target.is_superuser or target.is_staff:
+    if actor == target or not _is_authenticated(actor):
         return False
-    target_scopes = _scopes(module_grants(target), station_grants(target))
-    return bool(target_scopes & _delegable_scopes(actor))
+    if _out_of_reach(target):
+        return False
+    return bool(_target_scopes(target) & _delegable_scopes(actor))
 
 
-def can_fully_manage_user(actor, target) -> bool:
+def can_manage_profile(actor, target) -> bool:
     """¿El actor controla *todo* el alcance del destino?
 
-    Habilita las operaciones destructivas (``is_active`` y borrado). Un manager
-    que solo cubre una parte no puede desactivar ni borrar a alguien que también
-    opera otro módulo o estación.
+    Habilita ``username``, ``email``, nombres e ``is_active``. Un manager
+    parcial no puede tocar el email de alguien que también opera otro módulo:
+    el reset de contraseña permitiría tomar esa cuenta.
     """
-    if actor.is_superuser:
+    if getattr(actor, 'is_superuser', False):
         return True
-    if target.is_superuser or target.is_staff:
+    if actor == target or not _is_authenticated(actor):
         return False
-    target_scopes = _scopes(module_grants(target), station_grants(target))
-    return bool(target_scopes) and target_scopes <= _delegable_scopes(actor)
+    if _out_of_reach(target):
+        return False
+    scopes = _target_scopes(target)
+    return bool(scopes) and scopes <= _delegable_scopes(actor)
+
+
+def can_delete_user(actor, target) -> bool:
+    """¿El actor puede borrar al destino? Nadie se borra a sí mismo."""
+    return actor != target and can_manage_profile(actor, target)
