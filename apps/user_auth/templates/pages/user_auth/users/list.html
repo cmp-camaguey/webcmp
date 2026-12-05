@@ -36,7 +36,8 @@
       <span class="badge bg-green-lt">Superuser</span>
     {% else %}
       {% for group in object.groups.all %}
-        <span class="badge bg-blue-lt">{{ group.name }}</span>{% if not forloop.last %}, {% endif %}
+        <span class="badge
+                     {% if 'Estacion ' in group.name %}bg-purple-lt{% else %}bg-blue-lt{% endif %}">{{ group.name }}</span>{% if not forloop.last %} {% endif %}
       {% empty %}
         <span class="text-secondary">—</span>
       {% endfor %}
@@ -57,16 +58,18 @@
     {% endif %}
   </td>
   <td class="text-end">
-    <a href="{% url 'user_auth:user_update' object.profile.uuid %}"
-       type="button"
-       class="btn btn-icon bg-orange-lt btn-sm"
-       data-bs-toggle="tooltip"
-       data-bs-placement="bottom"
-       aria-label="Editar"
-       data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
-    </a>
-    {% if show_delete and not object.out_of_scope and not object.is_staff and not object.is_superuser %}
+    {% if object.can_edit %}
+      <a href="{% url 'user_auth:user_update' object.profile.uuid %}"
+         type="button"
+         class="btn btn-icon bg-orange-lt btn-sm"
+         data-bs-toggle="tooltip"
+         data-bs-placement="bottom"
+         aria-label="Editar"
+         data-bs-original-title="Editar">
+        <i class="icon ti ti-edit"></i>
+      </a>
+    {% endif %}
+    {% if object.can_delete %}
       <button type="button"
               class="btn btn-icon bg-red-lt btn-sm action-btn"
               data-uuid="{{ object.profile.uuid }}"

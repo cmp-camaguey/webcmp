@@ -9,6 +9,7 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
 from apps.core.context_processors import menu_notifications
+from apps.meteo.models import Station
 from apps.meteo.station_roles import (
     ROLE_CHIEF,
     ROLE_OBSERVER,
@@ -17,6 +18,7 @@ from apps.meteo.station_roles import (
 from apps.meteo.station_roles import (
     group_name as station_group_name,
 )
+from apps.user_auth import scopes
 from apps.user_auth.roles import group_name
 
 PASSWORD = 'ComplexPass123!'  # pragma: allowlist secret
@@ -41,10 +43,21 @@ def _station_group(number, role):
     return group
 
 
+def _station(number):
+    return Station.objects.create(
+        name=f'Estacion {number}',
+        number=number,
+        latitude=21.0,
+        longitude=-77.0,
+    )
+
+
 class ScopedAdminTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command('create_role_groups', stdout=StringIO())
+        cls.station_a = _station(12345)
+        cls.station_b = _station(54321)
 
     def login(self, user):
         self.client.force_login(user)
@@ -194,7 +207,7 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertFalse(User.objects.filter(pk=target.pk).exists())
 
-    def test_create_user_with_his_module_group(self):
+    def test_create_is_credentials_only_and_records_the_creator(self):
         self.login(self.manager)
         response = self.client.post(
             reverse('user_auth:user_create'),
@@ -202,43 +215,37 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
                 'username': 'newcommercial',
                 'password1': PASSWORD,
                 'password2': PASSWORD,
+                # El alta no acepta permisos: se asignan en el paso de edición.
                 'groups': [_role_group('Comercial', 'Ver').pk],
             },
         )
 
         self.assertEqual(response.status_code, 302)
         created = User.objects.get(username='newcommercial')
-        self.assertTrue(created.groups.filter(name=group_name('Comercial', 'Ver')).exists())
-
-    def test_create_requires_at_least_one_group(self):
-        self.login(self.manager)
-        response = self.client.post(
-            reverse('user_auth:user_create'),
-            {
-                'username': 'nobody',
-                'password1': PASSWORD,
-                'password2': PASSWORD,
-                'groups': [],
-            },
+        self.assertEqual(created.profile.created_by, self.manager)
+        self.assertFalse(created.groups.exists())
+        self.assertRedirects(
+            response,
+            reverse('user_auth:user_update', args=[created.profile.uuid]),
+            fetch_redirect_response=False,
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(User.objects.filter(username='nobody').exists())
-
-    def test_create_rejects_out_of_scope_group(self):
+    def test_creator_can_finish_the_new_user_without_scope(self):
+        created = _make_user('pending')
+        created.profile.created_by = self.manager
+        created.profile.save(update_fields=['created_by'])
         self.login(self.manager)
-        response = self.client.post(
-            reverse('user_auth:user_create'),
-            {
-                'username': 'sneaky',
-                'password1': PASSWORD,
-                'password2': PASSWORD,
-                'groups': [_role_group('Usuarios', 'Ver').pk],
-            },
-        )
 
+        response = self.client.get(self.update_url(created))
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(User.objects.filter(username='sneaky').exists())
+
+        target_group = _role_group('Comercial', 'Ver')
+        response = self.client.post(
+            self.update_url(created),
+            self.update_data(created, groups=[target_group]),
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(created.groups.filter(pk=target_group.pk).exists())
 
 
 class StationChiefAdminTests(ScopedAdminTestCase):
@@ -267,36 +274,69 @@ class StationChiefAdminTests(ScopedAdminTestCase):
 
     def test_cannot_grant_chief_role(self):
         self.login(self.chief)
-        chief_group = _station_group(12345, ROLE_CHIEF)
         response = self.client.post(
             self.update_url(self.observer),
-            self.update_data(self.observer, groups=[chief_group]),
+            self.update_data(self.observer, station_role=ROLE_CHIEF),
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(self.observer.groups.filter(pk=chief_group.pk).exists())
+        self.assertTrue(
+            self.observer.groups.filter(pk=_station_group(12345, ROLE_OBSERVER).pk).exists()
+        )
+        self.assertFalse(
+            self.observer.groups.filter(pk=_station_group(12345, ROLE_CHIEF).pk).exists()
+        )
 
-    def test_can_grant_reviewer_role(self):
+    def test_can_change_role_inside_his_station(self):
         self.login(self.chief)
-        reviewer = _station_group(12345, ROLE_REVIEWER)
         response = self.client.post(
             self.update_url(self.observer),
-            self.update_data(self.observer, groups=[reviewer]),
+            self.update_data(self.observer, station_role=ROLE_REVIEWER),
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(self.observer.groups.filter(pk=reviewer.pk).exists())
+        self.assertTrue(
+            self.observer.groups.filter(pk=_station_group(12345, ROLE_REVIEWER).pk).exists()
+        )
+        self.assertFalse(
+            self.observer.groups.filter(pk=_station_group(12345, ROLE_OBSERVER).pk).exists()
+        )
+        self.assertEqual(
+            scopes.station_grants(self.observer),
+            {12345: {ROLE_REVIEWER}},
+        )
 
-    def test_cannot_grant_role_in_other_station(self):
+    def test_chief_cannot_move_a_member_to_another_station(self):
         self.login(self.chief)
-        foreign = _station_group(54321, ROLE_OBSERVER)
         response = self.client.post(
             self.update_url(self.observer),
-            self.update_data(self.observer, groups=[foreign]),
+            self.update_data(
+                self.observer,
+                station=self.station_b.pk,
+                station_role=ROLE_OBSERVER,
+            ),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(scopes.station_grants(self.observer), {12345: {ROLE_OBSERVER}})
+
+    def test_cannot_assign_a_station_outside_his_scope(self):
+        pending = _make_user('pendingstation')
+        pending.profile.created_by = self.chief
+        pending.profile.save(update_fields=['created_by'])
+        self.login(self.chief)
+
+        response = self.client.post(
+            self.update_url(pending),
+            self.update_data(
+                pending,
+                station=self.station_b.pk,
+                station_role=ROLE_OBSERVER,
+            ),
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(self.observer.groups.filter(pk=foreign.pk).exists())
+        self.assertEqual(scopes.station_grants(pending), {})
 
 
 class GlobalViewerTests(ScopedAdminTestCase):

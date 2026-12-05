@@ -29,3 +29,14 @@
 - [x] 4.2 Comandos de paridad/retiro (`retire_role_groups`, dry-run por defecto) y rollback (`regenerate_role_groups_from_grants`), con tests.
 - [x] 4.3 `StationGrant`/rol `Jefe` define la edición de la ficha; `StationListView` filtra y `StationUpdateView` deja de usar `station.user`.
 - [x] 4.4 Verificación final: `check`, suite completa, `ruff`, `djlint`, `makemigrations --check --dry-run`.
+
+## Fase 4 — UX de administración de usuarios
+
+- [x] 5.1 El alta pide solo credenciales; permisos y estación viven en el paso de edición. `Profile.created_by` conserva la tutoría del creador mientras el usuario no tiene alcance.
+- [x] 5.2 Una card por módulo con sus niveles; `Observaciones` deja de ser módulo y sus permisos salen solo del rol de estación.
+- [x] 5.3 Card única de estación: una estación y un rol por usuario. Un jefe conserva la estación y cambia el rol; mover de estación es del superusuario.
+- [x] 5.4 Al guardar se sincronizan `ModuleGrant` y `StationGrant` y se revocan los reemplazados, para que un grant viejo no re-otorgue permisos.
+- [x] 5.5 Migración de datos: retira grupos y grants de `Observaciones` y normaliza a un `StationGrant` activo por usuario.
+- [x] 5.6 `migrate_role_groups_to_grants` resuelve la estación múltiple con el rol más alto y avisa; `check_station_membership` reporta conflictos.
+- [x] 5.7 Tests de alta por credenciales, tutoría del creador, rol de estación, una sola estación y campos protegidos.
+- [ ] 5.8 Verificación final y prueba manual/visual con base limpia.

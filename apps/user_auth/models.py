@@ -27,6 +27,14 @@ class Profile(FileHandlerMixin, models.Model):
     )
     is_ldap = models.BooleanField(default=False, verbose_name='Usuario LDAP')
     newsletter = models.BooleanField(default=False, verbose_name='Recibir boletín')
+    created_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='created_profiles',
+        verbose_name='Creado por',
+    )
 
     class Meta:
         verbose_name = 'Perfil'
@@ -238,7 +246,7 @@ class StationGrant(GrantBase):
         default_permissions = ()
         constraints = [
             models.UniqueConstraint(
-                fields=('grantee', 'station'),
+                fields=('grantee',),
                 condition=Q(revoked_at__isnull=True),
                 name='unique_active_station_grant',
             ),

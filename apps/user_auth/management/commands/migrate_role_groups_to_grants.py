@@ -48,7 +48,10 @@ class Command(BaseCommand):
         migrated = migrated_model_keys()
 
         module_plan: dict[tuple[int, str], str] = {}
-        station_plan: dict[tuple[int, int], str] = {}
+        # Un usuario pertenece a una sola estación. Si sus grupos dicen otra
+        # cosa, se conserva el rol más alto y se reporta el conflicto: el
+        # comando no puede adivinar cuál estación debe ganar.
+        station_plan: dict[int, tuple[int, str]] = {}
         warnings = 0
 
         for module in MODULES:
@@ -77,10 +80,23 @@ class Command(BaseCommand):
                 group.name,
             )
             for user_id in group.user_set.values_list('id', flat=True):
-                key = (user_id, number)
-                current = station_plan.get(key)
-                if current is None or ROLE_RANK[role] > ROLE_RANK[current]:
-                    station_plan[key] = role
+                current = station_plan.get(user_id)
+                if current is None:
+                    station_plan[user_id] = (number, role)
+                    continue
+                if current[0] == number:
+                    if ROLE_RANK[role] > ROLE_RANK[current[1]]:
+                        station_plan[user_id] = (number, role)
+                    continue
+                warnings += 1
+                self.stderr.write(
+                    self.style.WARNING(
+                        f'Usuario {user_id}: grupos en las estaciones {current[0]} y '
+                        f'{number}; se conserva el rol más alto.'
+                    )
+                )
+                if ROLE_RANK[role] > ROLE_RANK[current[1]]:
+                    station_plan[user_id] = (number, role)
 
         created_modules, skipped_modules = self._apply_module_plan(module_plan, dry_run)
         created_stations, skipped_stations = self._apply_station_plan(station_plan, dry_run)
@@ -135,13 +151,13 @@ class Command(BaseCommand):
             ModuleGrant.objects.create(grantee_id=user_id, module=module, level=level)
         return created, skipped
 
-    def _apply_station_plan(self, plan: dict[tuple[int, int], str], dry_run: bool):
+    def _apply_station_plan(self, plan: dict[int, tuple[int, str]], dry_run: bool):
         created = skipped = 0
-        numbers = {number for _, number in plan}
+        numbers = {number for number, _ in plan.values()}
         stations = {
             station.number: station for station in Station.objects.filter(number__in=numbers)
         }
-        for (user_id, number), role in sorted(plan.items()):
+        for user_id, (number, role) in sorted(plan.items()):
             station = stations.get(number)
             if station is None:
                 self.stderr.write(
@@ -151,15 +167,16 @@ class Command(BaseCommand):
                 )
                 continue
             existing = StationGrant.objects.filter(
-                grantee_id=user_id, station=station, revoked_at__isnull=True
+                grantee_id=user_id, revoked_at__isnull=True
             ).first()
             if existing is not None:
                 skipped += 1
-                if existing.role != role:
+                if (existing.station_id, existing.role) != (station.pk, role):
                     self.stderr.write(
                         self.style.WARNING(
-                            f'Usuario {user_id} · estación {number}: grant activo '
-                            f'{existing.role}, el grupo dice {role}; se conserva el grant.'
+                            f'Usuario {user_id}: grant activo en la estación '
+                            f'{existing.station.number} ({existing.role}); '
+                            f'el grupo pide {number} ({role}); se conserva el grant.'
                         )
                     )
                 continue

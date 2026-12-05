@@ -52,7 +52,7 @@
              class="form-control"
              value="{{ object.username }}"
              disabled>
-      <span class="form-hint mt-2">Solo un administrador de usuarios puede cambiar el nombre de usuario.</span>
+      <span class="form-hint mt-2">Solo quien controla todo el alcance del usuario puede cambiar el nombre de usuario.</span>
     {% endif %}
     {% if form.username.errors %}
       <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
@@ -75,7 +75,6 @@
       </div>
     </div>
   {% endif %}
-  </div>
   </div>
   </div>
   </div>
@@ -203,36 +202,95 @@
   </div>
   </div>
   </div>
-  {% include 'includes/dashboard/form_card.html' with card_title='Grupos' %}
-  <div class="row g-2">
-    {% for group in form.groups %}
-      <div class="col-md-4">
-        <label class="form-selectgroup-item">
-          <input type="checkbox"
-                 class="form-selectgroup-input"
-                 name="{{ group.data.name }}"
-                 value="{{ group.data.value }}"
-                 id="{{ group.data.attrs.id }}"
-                 {% if group.data.selected %}checked{% endif %}>
-          <span class="form-selectgroup-label">{{ group.data.label }}</span>
-        </label>
+  {% if form.group_sections %}
+    {% for section in form.group_sections %}
+      {% include 'includes/dashboard/form_card.html' with card_title=section.module %}
+      <div class="row g-2">
+        {% for group in section.groups %}
+          <div class="col-md-4">
+            <label class="form-check">
+              <input type="checkbox"
+                     class="form-check-input"
+                     name="{{ group.name }}"
+                     value="{{ group.value }}"
+                     id="{{ group.id }}"
+                     {% if group.selected %}checked{% endif %}>
+              <span class="form-check-label">{{ group.level }}</span>
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+      </div>
+      </div>
       </div>
     {% endfor %}
-  </div>
-  {% if form.groups.help_text %}
-    <span class="form-hint mt-2">{{ form.groups.help_text }}</span>
+  {% else %}
+    {% include 'includes/dashboard/form_card.html' with card_title='Permisos por Módulo' %}
+    <p class="text-secondary mb-0">
+      No puede asignar permisos de módulo. Los permisos de su alcance se administran desde la estación.
+    </p>
+    </div>
+    </div>
+    </div>
   {% endif %}
-  {% if form.out_of_scope_groups %}
-    <div class="alert alert-secondary mt-3" role="alert">
-      <div class="text-secondary">
-        También pertenece a grupos fuera de tu alcance, que se conservan:
-        {% for group in form.out_of_scope_groups %}<span class="badge bg-secondary-lt">{{ group.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+  {% if form.other_groups %}
+    <div class="col-12">
+      <div class="alert alert-secondary" role="alert">
+        <div class="text-secondary">
+          También pertenece a grupos que no son de módulo ni de estación y se conservan:
+          {% for group in form.other_groups %}<span class="badge bg-secondary-lt">{{ group.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+        </div>
       </div>
     </div>
   {% endif %}
-  {% if form.groups.errors %}
-    <div class="invalid-feedback d-block">{{ form.groups.errors.0 }}</div>
+  {% if form.out_of_scope_groups %}
+    <div class="col-12">
+      <div class="alert alert-secondary" role="alert">
+        <div class="text-secondary">
+          También pertenece a grupos fuera de tu alcance, que se conservan:
+          {% for group in form.out_of_scope_groups %}<span class="badge bg-secondary-lt">{{ group.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+        </div>
+      </div>
+    </div>
   {% endif %}
+  {% include 'includes/dashboard/form_card.html' with card_title='Estación' %}
+  {% if form.multiple_stations %}
+    <div class="alert alert-warning" role="alert">
+      <div class="text-secondary">
+        El usuario pertenece a más de una estación, un estado inválido. Elija una sola para corregirlo.
+      </div>
+    </div>
+  {% endif %}
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label" for="{{ form.station.id_for_label }}">{{ form.station.label }}</label>
+      {{ form.station }}
+      {% if not form.can_edit_station %}
+        <span class="form-hint mt-2">
+          {% if form.multiple_stations %}
+            Solo el superusuario puede resolver una pertenencia múltiple.
+          {% elif object_is_station_member %}
+            Solo el superusuario puede mover de estación a un usuario que ya pertenece a una.
+          {% else %}
+            Su alcance no incluye estaciones.
+          {% endif %}
+        </span>
+      {% elif form.station_locked %}
+        <span class="form-hint mt-2">La estación queda fija; puede cambiar el rol del usuario en ella.</span>
+      {% endif %}
+      {% if form.station.errors %}
+        <div class="invalid-feedback d-block">{{ form.station.errors.0 }}</div>
+      {% endif %}
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label" for="{{ form.station_role.id_for_label }}">{{ form.station_role.label }}</label>
+      {{ form.station_role }}
+      <span class="form-hint mt-2">Un jefe solo puede otorgar Observador o Revisor.</span>
+      {% if form.station_role.errors %}
+        <div class="invalid-feedback d-block">{{ form.station_role.errors.0 }}</div>
+      {% endif %}
+    </div>
+  </div>
   </div>
   </div>
   </div>

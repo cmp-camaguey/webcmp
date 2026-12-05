@@ -66,9 +66,11 @@ LEGAL_MODELS = (
     'core.institutionalpage',
 )
 
+# ``meteo.observation`` queda fuera de todos los módulos a propósito: sus
+# permisos los entrega el rol de estación (``apps.meteo.station_roles``), no un
+# nivel global. Un ``Meteorologia - Gestionar`` no puede borrar observaciones.
 MODULES = {
     'Meteorologia': {'apps': ('meteo',), 'exclude': ('meteo.observation',)},
-    'Observaciones': {'models': ('meteo.observation',)},
     'Comercial': {'apps': ('commercial',)},
     'Publicaciones': {'apps': ('publications',)},
     'Configuracion': {'apps': ('core',), 'exclude': LEGAL_MODELS},
@@ -186,3 +188,8 @@ def group_name(module: str, level: str) -> str:
     if level not in LEVELS:
         raise ValueError(f'Nivel inválido: {level!r}. Use uno de: {LEVELS}')
     return f'{module} - {level}'
+
+
+def module_group_names() -> set[str]:
+    """Nombres de todos los grupos de módulo, sin consultar la base."""
+    return {group_name(module, level) for module in MODULES for level in LEVELS}

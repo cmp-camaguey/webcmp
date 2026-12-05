@@ -46,15 +46,22 @@ class UserListView(DelegatedUserAdminMixin, ListView):
             return queryset.annotate(out_of_scope=Value(0))
 
         names = scopes.assignable_group_names(actor)
-        if not names:
-            return queryset.none()
+        scope_names = scopes.scope_group_names()
         # El filtro va por subconsulta: mezclar `filter(groups__...)` con un
         # `Count('groups', filter=...)` en el mismo queryset reutiliza el JOIN y
         # el conteo puede salir siempre 0. Solo cuentan los grupos de alcance:
         # un grupo como `Clientes` se conserva pero no bloquea el borrado.
         scoped = User.objects.filter(groups__name__in=names).values('pk')
-        out_of_scope_names = scopes.scope_group_names() - names
-        return queryset.filter(pk__in=scoped).annotate(
+        # El alta deja al usuario sin alcance: el creador lo sigue viendo para
+        # completar el paso de edición. En cuanto recibe un grupo de alcance,
+        # manda la regla normal de alcance compartido.
+        created = (
+            User.objects.filter(profile__created_by=actor)
+            .exclude(groups__name__in=scope_names)
+            .values('pk')
+        )
+        out_of_scope_names = scope_names - names
+        return queryset.filter(Q(pk__in=scoped) | Q(pk__in=created)).annotate(
             out_of_scope=Count(
                 'groups', filter=Q(groups__name__in=out_of_scope_names), distinct=True
             )
@@ -62,18 +69,24 @@ class UserListView(DelegatedUserAdminMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        actor = self.request.user
+        objects = list(self.object_list)
+        # La plantilla decide por fila: un manager puede ver a alguien y no
+        # poder editarlo (staff, superusuario, fuera de alcance) o no poder
+        # borrarlo (alcance parcial). Evita ofrecer botones que terminan en 403.
+        for obj in objects:
+            obj.can_edit = scopes.can_manage_grants(actor, obj)
+            obj.can_delete = scopes.can_delete_user(actor, obj)
+
         context['title'] = 'Listado de Usuarios'
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
         context['btn'] = 'Añadir Usuario'
-        if scopes.can_create_users(self.request.user):
+        if scopes.can_create_users(actor):
             context['url_create'] = reverse_lazy('user_auth:user_create')
         context['url_list'] = reverse_lazy('user_auth:users_list')
-        context['is_superuser'] = self.request.user.is_superuser
-        # Un `Usuarios - Ver` puro no borra: sin este flag vería botones que
-        # terminan en 403. El alcance por fila lo resuelve `out_of_scope`.
-        context['show_delete'] = scopes.can_create_users(self.request.user)
-        context['objects'] = self.object_list
+        context['is_superuser'] = actor.is_superuser
+        context['objects'] = objects
         return context
 
 
@@ -101,6 +114,10 @@ class UserCreateView(DelegatedUserAdminMixin, CreateView):
             # El Profile lo crea la señal post_save del modelo User
             # (apps/user_auth/models.py); aquí solo se lee.
             profile = user.profile
+            # El alta es solo credenciales: el creador conserva la tutoría del
+            # usuario hasta que reciba alcance en el paso de edición.
+            profile.created_by = self.request.user
+            profile.save(update_fields=['created_by'])
 
             log_action(
                 user=self.request.user,
@@ -109,14 +126,6 @@ class UserCreateView(DelegatedUserAdminMixin, CreateView):
                 message=f'Se creó un nuevo usuario {user.username}.',
                 request=self.request,
             )
-            for group in form.cleaned_data.get('groups', []):
-                log_action(
-                    user=self.request.user,
-                    obj=user,
-                    action_flag=ADDITION,
-                    message=f'Se otorgó el grupo {group.name} a {user.username}.',
-                    request=self.request,
-                )
 
         messages.success(self.request, 'El usuario ha sido creado con éxito.', extra_tags='success')
         return redirect('user_auth:user_update', uuid=profile.uuid)
@@ -161,13 +170,16 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
     def form_valid(self, form):
         user = self.get_object()
         old_group_names = {g.name for g in user.groups.all()}
-        submitted_names = {g.name for g in form.cleaned_data.get('groups', [])}
-        preserved_names = {g.name for g in form.out_of_scope_groups}
-        new_group_names = submitted_names | preserved_names
+        # `planned_groups` es la foto final: módulos enviados, grupos ajenos
+        # preservados y el grupo de estación elegido. Comparar contra los
+        # enviados por el formulario reportaría como retirados grupos que en
+        # realidad se conservan.
+        planned_groups = list(form.planned_groups())
+        planned_names = {group.name for group in planned_groups}
 
         if (
             CLIENTES_GROUP_NAME in old_group_names
-            and CLIENTES_GROUP_NAME not in new_group_names
+            and CLIENTES_GROUP_NAME not in planned_names
             and hasattr(user, 'commercial_customer')
         ):
             form.add_error(
@@ -183,7 +195,7 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
         response = super().form_valid(form)
         user = self.object
 
-        for name in sorted(submitted_names - old_group_names):
+        for name in sorted(planned_names - old_group_names):
             log_action(
                 user=self.request.user,
                 obj=user,
@@ -191,7 +203,7 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
                 message=f'Se otorgó el grupo {name} a {user.username}.',
                 request=self.request,
             )
-        for name in sorted((old_group_names - submitted_names) - preserved_names):
+        for name in sorted(old_group_names - planned_names):
             log_action(
                 user=self.request.user,
                 obj=user,
@@ -202,7 +214,7 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
 
         if (
             CLIENTES_GROUP_NAME not in old_group_names
-            and CLIENTES_GROUP_NAME in new_group_names
+            and CLIENTES_GROUP_NAME in planned_names
             and not hasattr(user, 'commercial_customer')
         ):
             log_action(
@@ -239,9 +251,9 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
         context['url_list'] = self.success_url
-        context['can_manage_profile'] = scopes.can_manage_profile(
-            self.request.user, self.get_object()
-        )
+        target = self.get_object()
+        context['can_manage_profile'] = scopes.can_manage_profile(self.request.user, target)
+        context['object_is_station_member'] = bool(scopes.station_grants(target))
         return context
 
     def test_func(self):

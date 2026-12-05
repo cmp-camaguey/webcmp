@@ -73,3 +73,13 @@
 - `granted_permissions(user)` coincide con `user.get_all_permissions()` para usuarios con grupos de rol.
 - `scoped_observations` conserva su comportamiento actual.
 - `check`, suite completa, `ruff`, `djlint` y `makemigrations --check --dry-run` en verde.
+
+## S11 - Alta en dos pasos y estación única
+
+- El alta crea solo credenciales (usuario y contraseña). Los permisos y la estación se asignan al editar el usuario.
+- `Profile.created_by` guarda quién dio el alta. El creador administra a ese usuario mientras no tenga módulo ni estación; al recibir alcance manda la regla de alcance compartido.
+- Un usuario pertenece a lo sumo a una estación, con un rol. Su pertenencia es independiente de los permisos de módulo: puede tener ambos.
+- Un jefe de estación conserva a su personal en su estación y puede cambiarle el rol; solo el superusuario mueve a un usuario de una estación a otra.
+- `Observaciones` no es un módulo de permisos: los permisos de `meteo.Observation` salen únicamente del rol de estación.
+- El formulario agrupa los niveles por módulo y muestra una sola card de estación; no ofrece acciones que el actor no puede ejecutar.
+- Al guardar, los `ModuleGrant` y `StationGrant` se alinean con lo elegido y los reemplazados quedan revocados.

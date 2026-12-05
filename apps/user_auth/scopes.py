@@ -41,6 +41,9 @@ from apps.user_auth.roles import (
     group_name,
     role_permissions,
 )
+from apps.user_auth.roles import (
+    module_group_names as _module_group_names,
+)
 
 # El módulo ``Usuarios`` cubre ``auth`` y ``user_auth`` completos: quien lo
 # recibe puede tocar superusuarios. No se delega nunca, ni siquiera al
@@ -235,6 +238,42 @@ def delegable_station_roles(user, station_number) -> set[str]:
     return set(CHIEF_DELEGABLE_ROLES)
 
 
+def module_group_names() -> set[str]:
+    """Nombres de los grupos de módulo del contrato vigente."""
+    return _module_group_names()
+
+
+def assignable_module_group_names(user) -> set[str]:
+    """Grupos de módulo que el actor puede repartir.
+
+    El superusuario ve todos, incluido ``Usuarios``: es el mismo poder que ya
+    tiene por la pantalla de Grupos. Un manager delegado ve solo los niveles de
+    los módulos que administra.
+    """
+    if not _is_authenticated(user):
+        return set()
+    if is_user_admin(user):
+        return module_group_names()
+    return {group_name(module, level) for module in delegable_modules(user) for level in LEVELS}
+
+
+def can_assign_station(actor, target) -> bool:
+    """¿El actor puede elegir la estación del destino?
+
+    Solo el superusuario mueve de estación a alguien que ya pertenece a una.
+    Un jefe de estación puede sumar a un usuario sin estación a la suya; para
+    cambiar el rol de su propio personal no necesita moverlo, y el formulario
+    deja la estación fija mientras permite editar el rol.
+    """
+    if not _is_authenticated(actor):
+        return False
+    if actor.is_superuser:
+        return True
+    if station_grants(target):
+        return False
+    return bool(delegable_station_numbers(actor))
+
+
 def can_edit_station(user, station) -> bool:
     """¿Puede editar la ficha de la estación?
 
@@ -358,6 +397,25 @@ def _out_of_reach(target) -> bool:
     return target.is_superuser or target.is_staff
 
 
+def is_managed_by_creator(actor, target) -> bool:
+    """¿El actor creó al destino y este sigue sin alcance?
+
+    El alta crea credenciales y deja los permisos para el paso de edición. El
+    creador conserva la tutoría mientras el usuario no tenga ningún módulo ni
+    estación; en cuanto recibe alcance manda la regla de alcance compartido.
+    """
+    if actor is None or target is None or actor == target:
+        return False
+    if not _is_authenticated(actor):
+        return False
+    if _out_of_reach(target):
+        return False
+    if module_grants(target) or station_grants(target):
+        return False
+    profile = getattr(target, 'profile', None)
+    return profile is not None and profile.created_by_id == actor.pk
+
+
 def can_manage_grants(actor, target) -> bool:
     """¿El actor puede editar los permisos del destino dentro de su alcance?
 
@@ -368,6 +426,8 @@ def can_manage_grants(actor, target) -> bool:
         return True
     if actor == target or not _is_authenticated(actor):
         return False
+    if is_managed_by_creator(actor, target):
+        return True
     if _out_of_reach(target):
         return False
     return _shared_scope(actor, target)
@@ -384,11 +444,19 @@ def can_manage_profile(actor, target) -> bool:
         return True
     if actor == target or not _is_authenticated(actor):
         return False
+    if is_managed_by_creator(actor, target):
+        return True
     if _out_of_reach(target):
         return False
     return _covers_scope(actor, target)
 
 
 def can_delete_user(actor, target) -> bool:
-    """¿El actor puede borrar al destino? Nadie se borra a sí mismo."""
+    """¿El actor puede borrar al destino? Nadie se borra a sí mismo.
+
+    Las cuentas superusuario quedan protegidas: se administran por shell, no
+    desde el panel. Un superusuario sí puede borrar a otros usuarios staff.
+    """
+    if target.is_superuser:
+        return False
     return actor != target and can_manage_profile(actor, target)

@@ -3,45 +3,95 @@ from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.contrib.auth.models import Group, Permission, User
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from apps.commercial.models import Customer, ServiceSubscription
 from apps.core.validators import validate_account, validate_nit, validate_phones, validate_reeup
+from apps.meteo.models import Station
+from apps.meteo.station_roles import (
+    ROLE_ORDER,
+    ensure_station_groups,
+    parse_group_name,
+)
 from apps.user_auth import scopes
-from apps.user_auth.models import Profile
+from apps.user_auth.models import ModuleGrant, Profile, StationGrant
+from apps.user_auth.roles import LEVELS, MODULES
 
 GROUP_HELP_TEXT = (
-    'Grupos a los que pertenece el usuario. Los permisos de estos grupos se aplican '
-    'automáticamente. Un manager delegado solo ve los grupos de su alcance.'
+    'Niveles por módulo. Los permisos se acumulan dentro de cada módulo y no '
+    'entre módulos. La estación se asigna aparte, en la card «Estación».'
 )
 
 
-def _assignable_groups(actor):
-    """Grupos que el actor puede repartir, o ninguno si no hay actor."""
-    if actor is None:
-        return Group.objects.none()
-    return Group.objects.filter(name__in=scopes.assignable_group_names(actor)).order_by('name')
+def _module_of_group_name(name: str) -> tuple[str, str] | None:
+    """``(módulo, nivel)`` de un grupo de módulo, o ``None`` si no lo es."""
+    for module in MODULES:
+        prefix = f'{module} - '
+        if not name.startswith(prefix):
+            continue
+        level = name[len(prefix) :]
+        if level in LEVELS:
+            return module, level
+        return None
+    return None
+
+
+def _posted_pks(data, key):
+    """Valores enviados para un campo múltiple, con o sin ``QueryDict``."""
+    if hasattr(data, 'getlist'):
+        return set(data.getlist(key))
+    value = data.get(key)
+    if value is None:
+        return set()
+    if isinstance(value, (list, tuple, set)):
+        return {str(item) for item in value}
+    return {str(value)}
+
+
+def _module_sections(groups, selected_pks, field_name='groups'):
+    """Los checkboxes, agrupados por módulo y en el orden del contrato.
+
+    Se arma desde la lista de grupos y no desde el campo enlazado: iterar los
+    subwidgets de un ``BoundField`` lee ``field.errors``, que dispara
+    ``full_clean()`` durante ``__init__``. En ese momento los campos todavía no
+    están deshabilitados y el formulario queda validado con los valores del
+    POST, incluidos los que el actor no puede cambiar.
+    """
+    by_module: dict[str, list[dict]] = {}
+    for index, group in enumerate(groups):
+        parsed = _module_of_group_name(group.name)
+        if parsed is None:
+            continue
+        module, level = parsed
+        by_module.setdefault(module, []).append(
+            {
+                'name': field_name,
+                'value': group.pk,
+                'id': f'id_{field_name}_{index}',
+                'selected': str(group.pk) in selected_pks,
+                'level': level,
+                'label': group.name,
+            }
+        )
+    sections = []
+    for module in MODULES:
+        if module not in by_module:
+            continue
+        entries = sorted(by_module[module], key=lambda item: LEVELS.index(item['level']))
+        sections.append({'module': module, 'groups': entries})
+    return sections
 
 
 class UserForm(UserCreationForm):
-    groups = forms.ModelMultipleChoiceField(
-        queryset=Group.objects.none(),
-        widget=forms.CheckboxSelectMultiple,
-        label='Permisos y alcance',
-        required=False,
-        help_text=GROUP_HELP_TEXT,
-    )
+    """Alta de credenciales. Los permisos se asignan en el paso de edición."""
 
     class Meta:
         model = User
-        fields = ['username', 'password1', 'password2', 'groups']
+        fields = ['username']
 
     def __init__(self, *args, actor=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.actor = actor
-        self.fields['groups'].queryset = _assignable_groups(actor)
-        # Un manager delegado no puede crear un usuario sin alcance: no podría
-        # volver a administrarlo después (no comparte ningún grupo con él).
-        self.fields['groups'].required = actor is not None and not scopes.is_user_admin(actor)
 
 
 class UserUpdateForm(UserChangeForm):
@@ -57,6 +107,19 @@ class UserUpdateForm(UserChangeForm):
         label='Permisos y alcance',
         required=False,
         help_text=GROUP_HELP_TEXT,
+    )
+    station = forms.ModelChoiceField(
+        queryset=Station.objects.none(),
+        required=False,
+        label='Estación',
+        empty_label='Sin estación',
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    station_role = forms.ChoiceField(
+        choices=(),
+        required=False,
+        label='Rol en la estación',
+        widget=forms.Select(attrs={'class': 'form-select'}),
     )
 
     class Meta:
@@ -76,13 +139,41 @@ class UserUpdateForm(UserChangeForm):
         super().__init__(*args, **kwargs)
         self.actor = actor
         self.out_of_scope_groups = Group.objects.none()
-        self.fields['groups'].queryset = _assignable_groups(actor)
+        self.other_groups = []
+        self.preserved_station_groups = []
+        self.multiple_stations = {}
+        self.can_edit_station = False
+        self.station_locked = False
+
+        assignable_names = scopes.assignable_module_group_names(actor) if actor else set()
+        assignable = list(Group.objects.filter(name__in=assignable_names).order_by('name'))
+        self.fields['groups'].queryset = Group.objects.filter(
+            pk__in=[group.pk for group in assignable]
+        )
+        if self.is_bound:
+            selected_pks = _posted_pks(self.data, self.add_prefix('groups'))
+        elif self.instance.pk:
+            selected_pks = {str(pk) for pk in self.instance.groups.values_list('pk', flat=True)}
+        else:
+            selected_pks = set()
+        self.group_sections = _module_sections(assignable, selected_pks)
+        self._configure_station_fields()
 
         if actor is None or not self.instance.pk:
             return
 
-        assignable = self.fields['groups'].queryset
-        self.out_of_scope_groups = self.instance.groups.exclude(pk__in=assignable.values('pk'))
+        module_names = scopes.module_group_names()
+        self.out_of_scope_groups = self.instance.groups.filter(name__in=module_names).exclude(
+            pk__in=[group.pk for group in assignable]
+        )
+        self.other_groups = [
+            group
+            for group in self.instance.groups.all()
+            if group.name not in module_names and parse_group_name(group.name) is None
+        ]
+        self.preserved_station_groups = [
+            group for group in self.instance.groups.all() if parse_group_name(group.name)
+        ]
 
         if not scopes.can_manage_profile(actor, self.instance):
             # Sin control total del alcance no se toca el perfil ni is_active:
@@ -95,15 +186,218 @@ class UserUpdateForm(UserChangeForm):
             profile, _ = Profile.objects.get_or_create(user=self.instance)
             self.fields['newsletter'].initial = profile.newsletter
 
+    def _configure_station_fields(self):
+        actor = self.actor
+        current = scopes.station_grants(self.instance) if self.instance.pk else {}
+        if len(current) > 1:
+            self.multiple_stations = current
+
+        is_admin = bool(actor and actor.is_superuser)
+        allowed_numbers = scopes.delegable_station_numbers(actor) if actor else set()
+        self.fields['station'].queryset = Station.objects.filter(
+            number__in=allowed_numbers
+        ).order_by('number')
+
+        if not actor or not self.instance.pk:
+            self.can_edit_station = False
+        elif is_admin:
+            self.can_edit_station = True
+        elif len(current) > 1:
+            # El dato está inconsistente: solo el superusuario lo resuelve.
+            self.can_edit_station = False
+        elif current:
+            # Un jefe conserva al miembro en su estación y puede cambiarle el
+            # rol, pero moverlo de estación es una decisión del superusuario.
+            numbers_ok = set(current) <= allowed_numbers
+            roles_ok = all(
+                role in scopes.delegable_station_roles(actor, number)
+                for number, roles in current.items()
+                for role in roles
+            )
+            self.can_edit_station = numbers_ok and roles_ok
+            self.station_locked = self.can_edit_station
+        else:
+            self.can_edit_station = scopes.can_assign_station(actor, self.instance)
+
+        if not self.can_edit_station:
+            self.fields['station'].disabled = True
+            self.fields['station_role'].disabled = True
+        elif self.station_locked:
+            self.fields['station'].disabled = True
+
+        if is_admin:
+            roles = list(ROLE_ORDER)
+        elif allowed_numbers:
+            available = {
+                role
+                for number in allowed_numbers
+                for role in scopes.delegable_station_roles(actor, number)
+            }
+            roles = [role for role in ROLE_ORDER if role in available]
+        else:
+            roles = []
+        self.fields['station_role'].choices = [('', '—')] + [(role, role) for role in roles]
+
+        if len(current) == 1:
+            number, roles_in_station = next(iter(current.items()))
+            station = Station.objects.filter(number=number).first()
+            if station is not None and (station.number in allowed_numbers or is_admin):
+                self.initial['station'] = station.pk
+                rank = {role: index for index, role in enumerate(ROLE_ORDER)}
+                current_role = max(roles_in_station, key=lambda role: rank.get(role, -1))
+                if current_role in {role for role, _ in self.fields['station_role'].choices[1:]}:
+                    self.initial['station_role'] = current_role
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.actor is not None and not scopes.can_manage_profile(self.actor, self.instance):
+            # Los campos protegidos se deshabilitan en ``__init__`` y Django los
+            # vuelve a leer desde el initial. Reafirmarlos acá cierra el paso a
+            # cualquier ``full_clean()`` adelantado: el correo habilita el reset
+            # de contraseña y no puede quedar en manos de un manager parcial.
+            protected = {
+                'username': self.instance.username,
+                'first_name': self.instance.first_name,
+                'last_name': self.instance.last_name,
+                'email': self.instance.email,
+                'is_active': self.instance.is_active,
+            }
+            for name, value in protected.items():
+                if name in self.fields and name in cleaned:
+                    cleaned[name] = value
+        if not self.can_edit_station:
+            return cleaned
+
+        station = cleaned.get('station')
+        role = cleaned.get('station_role')
+
+        if station and not role:
+            self.add_error('station_role', 'Seleccione un rol para la estación.')
+        if role and not station:
+            self.add_error('station', 'Seleccione la estación del rol.')
+        if station and role:
+            if role not in scopes.delegable_station_roles(self.actor, station.number):
+                self.add_error('station_role', 'No puede otorgar ese rol en esa estación.')
+            if station.number not in scopes.delegable_station_numbers(self.actor):
+                self.add_error('station', 'No puede asignar esa estación.')
+        if self.multiple_stations and not station:
+            self.add_error(
+                'station',
+                'El usuario pertenece a más de una estación; elija una sola para corregirlo.',
+            )
+        return cleaned
+
+    def planned_station_groups(self):
+        """Grupo de estación que quedará tras guardar."""
+        if not self.instance.pk:
+            return set()
+        if not self.can_edit_station:
+            return set(self.preserved_station_groups)
+
+        station = self.cleaned_data.get('station')
+        role = self.cleaned_data.get('station_role')
+        if not station or not role:
+            return set()
+        return {ensure_station_groups(station)[role]}
+
+    def planned_groups(self):
+        """Membresías finales: módulos enviados + lo ajeno preservado + estación."""
+        groups = set(self.cleaned_data.get('groups', ()))
+        groups.update(self.out_of_scope_groups)
+        groups.update(self.other_groups)
+        groups.update(self.planned_station_groups())
+        return groups
+
+    def _sync_module_grants(self, user, now):
+        """Alinea los ``ModuleGrant`` de los módulos que el actor administra.
+
+        Los grants y los grupos describen el mismo acceso: si el formulario
+        cambiara solo la membresía, un grant migrado seguiría entregando
+        permisos que el actor acaba de quitar. Los módulos fuera del alcance del
+        actor no se tocan.
+        """
+        if self.actor is None:
+            return
+
+        controlled = (
+            set(MODULES) if self.actor.is_superuser else scopes.delegable_modules(self.actor)
+        )
+        selected: dict[str, str] = {}
+        for group in self.planned_groups():
+            parsed = _module_of_group_name(group.name)
+            if parsed is None:
+                continue
+            module, level = parsed
+            if module not in controlled:
+                continue
+            current = selected.get(module)
+            if current is None or LEVELS.index(level) > LEVELS.index(current):
+                selected[module] = level
+
+        for module in controlled:
+            active = ModuleGrant.objects.filter(
+                grantee=user, module=module, revoked_at__isnull=True
+            )
+            level = selected.get(module)
+            if level is None:
+                active.update(revoked_at=now)
+                continue
+
+            grant = active.first()
+            if grant is None:
+                ModuleGrant.objects.create(
+                    grantee=user, module=module, level=level, granted_by=self.actor
+                )
+                continue
+
+            changed = False
+            if grant.level != level:
+                grant.level = level
+                changed = True
+            if grant.granted_by_id != self.actor.pk:
+                grant.granted_by = self.actor
+                changed = True
+            if changed:
+                grant.save(update_fields=['level', 'granted_by'])
+            active.exclude(pk=grant.pk).update(revoked_at=now)
+
+    def _sync_station_grant(self, user, now):
+        """Deja un único ``StationGrant`` activo, o ninguno si no hay estación."""
+        if not self.can_edit_station:
+            return
+
+        station = self.cleaned_data.get('station')
+        role = self.cleaned_data.get('station_role')
+        active = StationGrant.objects.filter(grantee=user, revoked_at__isnull=True)
+
+        if not station or not role:
+            active.update(revoked_at=now)
+            return
+
+        grant = active.first()
+        if grant is not None and grant.station_id == station.pk and grant.role == role:
+            if grant.granted_by_id != self.actor.pk:
+                grant.granted_by = self.actor
+                grant.save(update_fields=['granted_by'])
+            active.exclude(pk=grant.pk).update(revoked_at=now)
+            return
+
+        active.update(revoked_at=now)
+        StationGrant.objects.create(grantee=user, station=station, role=role, granted_by=self.actor)
+
     def save(self, commit=True):
         user = super().save(commit=False)
         newsletter = self.cleaned_data.get('newsletter', False)
         if commit:
             user.save()
-            # `set()` reemplazaría todas las membresías: se reinyectan los
-            # grupos fuera del alcance del actor para no borrar trabajo ajeno.
-            submitted = set(self.cleaned_data.get('groups', []))
-            user.groups.set(set(self.out_of_scope_groups) | submitted)
+            # `set()` reemplaza todas las membresías. `planned_groups` reinyecta
+            # los grupos fuera del alcance del actor y los que no son de rol
+            # (``Clientes``), para no borrar trabajo ajeno.
+            user.groups.set(self.planned_groups())
+
+            now = timezone.now()
+            self._sync_module_grants(user, now)
+            self._sync_station_grant(user, now)
 
             profile, _ = Profile.objects.get_or_create(user=user)
             profile.newsletter = newsletter
