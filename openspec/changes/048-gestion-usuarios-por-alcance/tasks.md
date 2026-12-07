@@ -40,4 +40,4 @@
 - [x] 5.6 `migrate_role_groups_to_grants` resuelve la estación múltiple con el rol más alto y avisa; `check_station_membership` reporta conflictos.
 - [x] 5.7 Tests de alta por credenciales, tutoría del creador, rol de estación, una sola estación y campos protegidos.
 - [x] 5.9 Card «Cliente del portal» solo para superusuario: crea el `Customer` vía `cliente_create_for_user` o enlaza el existente; `Clientes` no se ofrece como permiso.
-- [ ] 5.8 Verificación final y prueba manual/visual con base limpia.
+- [x] 5.8 Verificación final y prueba manual/visual con base limpia.
