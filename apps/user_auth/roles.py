@@ -25,9 +25,8 @@ corrida, así un modelo nuevo queda cubierto sin editar este archivo. Un permiso
 que no sigue los cuatro prefijos se informa en lugar de quedar fuera en
 silencio.
 
-Los grupos ``Clientes`` (portal del cliente) y ``Estacion <número> - <rol>``
-(alcance por estación, ver ``apps.meteo.station_roles``) son de otro contrato y
-este módulo no los toca.
+Los grupos ``Estacion <número> - <rol>`` (alcance por estación, ver
+``apps.meteo.station_roles``) son de otro contrato y este módulo no los toca.
 """
 
 from __future__ import annotations

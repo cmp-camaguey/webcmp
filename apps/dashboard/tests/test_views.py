@@ -1,7 +1,7 @@
 import json
 from datetime import time
 
-from django.contrib.auth.models import ContentType, Group, User
+from django.contrib.auth.models import ContentType, User
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -89,8 +89,6 @@ class DashboardContextTests(TestCase):
 
     def test_client_redirects_to_client_dashboard(self):
         client = _make_user('clientdb')
-        group = Group.objects.get_or_create(name='Clientes')[0]
-        client.groups.add(group)
         Customer.objects.create(
             client_type='natural',
             user=client,
@@ -106,8 +104,6 @@ class DashboardContextTests(TestCase):
 
     def test_client_with_data_sees_subs_and_invoices(self):
         client = _make_user('clientdb2')
-        group = Group.objects.get_or_create(name='Clientes')[0]
-        client.groups.add(group)
         customer = Customer.objects.create(
             client_type='natural',
             user=client,

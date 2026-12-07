@@ -7,7 +7,6 @@ from django.contrib.auth.mixins import (
     PermissionRequiredMixin,
     UserPassesTestMixin,
 )
-from django.contrib.auth.models import Group
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, View
@@ -52,13 +51,6 @@ class CustomerCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
     def form_valid(self, form):
         response = super().form_valid(form)
         customer = self.object
-
-        try:
-            clientes_group = Group.objects.get(name='Clientes')
-            customer.user.groups.add(clientes_group)
-        except Group.DoesNotExist:
-            clientes_group = Group.objects.create(name='Clientes')
-            customer.user.groups.add(clientes_group)
 
         log_action(
             user=self.request.user,
@@ -202,13 +194,6 @@ class CustomerCreateForUserView(LoginRequiredMixin, PermissionRequiredMixin, Cre
     def form_valid(self, form):
         response = super().form_valid(form)
         customer = self.object
-
-        try:
-            clientes_group = Group.objects.get(name='Clientes')
-            customer.user.groups.add(clientes_group)
-        except Group.DoesNotExist:
-            clientes_group = Group.objects.create(name='Clientes')
-            customer.user.groups.add(clientes_group)
 
         log_action(
             user=self.request.user,

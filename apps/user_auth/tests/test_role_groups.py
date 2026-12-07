@@ -99,12 +99,12 @@ class CreateRoleGroupsCommandTests(TestCase):
         self.assertIn(extra, group.permissions.all())
 
     def test_leaves_existing_groups_alone(self):
-        Group.objects.create(name='Clientes')
+        Group.objects.create(name='Grupo ajeno')
         Group.objects.create(name='Estacion 00001 - Jefe')
 
         self.run_command()
 
-        self.assertFalse(Group.objects.get(name='Clientes').permissions.exists())
+        self.assertFalse(Group.objects.get(name='Grupo ajeno').permissions.exists())
         self.assertEqual(Group.objects.filter(name__startswith='Estacion').count(), 1)
 
     def test_dry_run_writes_nothing(self):

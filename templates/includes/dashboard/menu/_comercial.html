@@ -1,5 +1,5 @@
 {% load my_filters %}
-{% if request.user|has_permission:'commercial.view_customer' or request.user|has_permission:'commercial.view_service' or request.user|has_permission:'commercial.view_subscription' or request.user|has_group:'Clientes' or request.user|has_permission:'commercial.view_invoice' or request.user|has_permission:'commercial.view_certificate' %}
+{% if request.user|has_permission:'commercial.view_customer' or request.user|has_permission:'commercial.view_service' or request.user|has_permission:'commercial.view_subscription' or request.user|is_client or request.user|has_permission:'commercial.view_invoice' or request.user|has_permission:'commercial.view_certificate' %}
   <li class="nav-item dropdown
              {% if 'cliente' in segment or 'servicio' in segment or 'suscripciones' in segment or 'facturas' in segment or 'certificados' in segment %}active{% endif %}">
     <a class="nav-link dropdown-toggle"
@@ -25,7 +25,7 @@
                       {% if 'servicio' in segment %}active{% endif %}"
                href="{% url 'commercial:servicio_list' %}">Servicios</a>
           {% endif %}
-          {% if request.user|has_permission:'commercial.view_subscription' or request.user|has_group:'Clientes' %}
+          {% if request.user|has_permission:'commercial.view_subscription' or request.user|is_client %}
             <a class="dropdown-item
                       {% if 'suscripciones' in segment %}active{% endif %}"
                href="{% url 'commercial:suscripcion_list' %}">

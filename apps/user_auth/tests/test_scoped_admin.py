@@ -265,9 +265,9 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
         self.assertTrue(self.mixed.is_active)
 
     def test_non_scope_group_does_not_block_deletion(self):
-        clientes, _ = Group.objects.get_or_create(name='Clientes')
+        ajeno, _ = Group.objects.get_or_create(name='Grupo ajeno')
         target = _make_user('customeruser')
-        target.groups.add(_role_group('Comercial', 'Ver'), clientes)
+        target.groups.add(_role_group('Comercial', 'Ver'), ajeno)
         self.login(self.manager)
 
         response = self.client.get(reverse('user_auth:users_list'))

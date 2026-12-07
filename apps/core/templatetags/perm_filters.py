@@ -2,12 +2,20 @@ from collections import defaultdict
 
 from django import template
 
+from apps.commercial.scope import is_client as _is_client
+
 register = template.Library()
 
 
 @register.filter
 def has_group(user, group_name):
     return user.groups.filter(name=group_name).exists()
+
+
+@register.filter
+def is_client(user):
+    """True si el usuario tiene perfil comercial (`Customer`)."""
+    return _is_client(user)
 
 
 @register.filter

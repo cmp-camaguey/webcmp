@@ -334,7 +334,7 @@ def can_view_all_users(user) -> bool:
 def scope_group_names() -> set[str]:
     """Nombres de los grupos que representan alcance (módulo o estación).
 
-    Un grupo como ``Clientes`` no reparte permisos de un módulo ni pertenece a
+    Un grupo ajeno al esquema no reparte permisos de un módulo ni pertenece a
     una estación: se conserva al editar, pero no cuenta como alcance ajeno.
     """
     from django.contrib.auth.models import Group

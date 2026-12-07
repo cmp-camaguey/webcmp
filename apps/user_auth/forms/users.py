@@ -1,11 +1,10 @@
 from django import forms
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
-from django.contrib.auth.models import Group, Permission, User
-from django.contrib.contenttypes.models import ContentType
+from django.contrib.auth.models import Group, User
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from apps.commercial.models import Customer, ServiceSubscription
+from apps.commercial.models import Customer
 from apps.core.validators import validate_account, validate_nit, validate_phones, validate_reeup
 from apps.meteo.models import Station
 from apps.meteo.station_roles import (
@@ -414,8 +413,8 @@ class UserUpdateForm(UserChangeForm):
         if commit:
             user.save()
             # `set()` reemplaza todas las membresías. `planned_groups` reinyecta
-            # los grupos fuera del alcance del actor y los que no son de rol
-            # (``Clientes``), para no borrar trabajo ajeno.
+            # los grupos fuera del alcance del actor y los que no son de rol,
+            # para no borrar trabajo ajeno.
             user.groups.set(self.planned_groups())
 
             now = timezone.now()
@@ -596,15 +595,6 @@ class CustomerSignUpForm(UserCreationForm):
             profile, _ = Profile.objects.get_or_create(user=user)
             profile.newsletter = self.cleaned_data.get('newsletter', False)
             profile.save()
-
-            clientes_group, created = Group.objects.get_or_create(name='Clientes')
-            if created:
-                subscription_content_type = ContentType.objects.get_for_model(ServiceSubscription)
-                view_perm = Permission.objects.get(
-                    content_type=subscription_content_type, codename='view_subscription'
-                )
-                clientes_group.permissions.add(view_perm)
-            user.groups.add(clientes_group)
 
             Customer.objects.create(
                 user=user,

@@ -1,5 +1,5 @@
 {% load my_filters %}
-{% if request.user.is_staff or request.user|has_group:'Clientes' %}
+{% if request.user.is_staff or request.user|is_client %}
   <li class="nav-item {% if 'dashboard' in segment %}active{% endif %}">
     <a class="nav-link" href="{% url 'dashboard:index' %}">
       <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="icon ti ti-dashboard"></i></span>

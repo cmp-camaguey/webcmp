@@ -6,6 +6,7 @@ import json
 
 from django.utils import timezone
 
+from apps.commercial.scope import is_client
 from apps.meteo.models import Forecasts, Observation, Station, Warning, WeatherReport
 
 VALID_RANGES = ('7d', '30d', '3m')
@@ -15,7 +16,7 @@ DEFAULT_RANGE = '7d'
 def has_meteo_dashboard_access(user) -> bool:
     if not user or not user.is_authenticated:
         return False
-    if user.groups.filter(name='Clientes').exists() and not user.is_superuser:
+    if is_client(user) and not user.is_superuser:
         return False
     return bool(
         user.is_superuser

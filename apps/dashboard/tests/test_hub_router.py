@@ -1,8 +1,9 @@
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
 from apps.commercial.models import ServiceSubscription
+from apps.commercial.tests.factories import natural_customer
 from apps.core.models import SiteConfiguration
 from apps.meteo.models import Forecasts
 
@@ -35,8 +36,7 @@ class DashboardHubRouterTests(TestCase):
 
     def test_client_redirects_to_client_dashboard(self):
         user = User.objects.create_user('hcli', 'hcli@x.com', 'pass', first_name='A', last_name='B')
-        group, _ = Group.objects.get_or_create(name='Clientes')
-        user.groups.add(group)
+        natural_customer(user=user)
         self.client.force_login(user)
         response = self.client.get(self.url)
         self.assertRedirects(response, reverse('dashboard:cliente'), fetch_redirect_response=False)

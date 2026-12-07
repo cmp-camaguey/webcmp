@@ -317,9 +317,9 @@ def enviar_correo_factura(invoice, customer, request=None, base_url=None):
         base_url = settings.SITE_URL
 
     # El cliente no tiene `view_invoice` (facturación le queda en 403), así que
-    # el enlace apunta a «Mis Suscripciones», cubierta por `view_subscription`
-    # —el permiso que sí tiene el grupo `Clientes`—. La clave del contexto se
-    # mantiene: las tres plantillas de correo la leen con ese nombre.
+    # el enlace apunta a «Mis Suscripciones», que abre por ser titular de un
+    # `Customer`. La clave del contexto se mantiene: las tres plantillas de
+    # correo la leen con ese nombre.
     listado_url = base_url + reverse('commercial:suscripcion_list').lstrip('/')
 
     context = {

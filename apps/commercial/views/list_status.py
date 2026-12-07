@@ -9,12 +9,16 @@ los mismos partials que usan los listados.
 import uuid
 
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Prefetch
 from django.http import JsonResponse
 from django.template.loader import render_to_string
 
 from apps.commercial.models import Invoice, InvoiceItem
-from apps.commercial.views.subscriptions import queryset_de_suscripciones_con_estado
+from apps.commercial.views.subscriptions import (
+    can_view_subscriptions,
+    queryset_de_suscripciones_con_estado,
+)
 
 MAX_UUIDS = 500
 
@@ -88,10 +92,11 @@ def ajax_invoice_status(request):
 
 
 @login_required
-@permission_required('commercial.view_subscription')
 def ajax_subscription_status(request):
-    # Mismo filtro por rol que `SubscriptionListView`: un usuario del grupo
-    # `Clientes` nunca recibe estado de suscripciones ajenas.
+    # Mismo filtro que `SubscriptionListView`: el permiso del staff o la
+    # titularidad, y el queryset acota al cliente a sus propias suscripciones.
+    if not can_view_subscriptions(request.user):
+        raise PermissionDenied
     suscripciones = queryset_de_suscripciones_con_estado(request.user).filter(
         uuid__in=_uuids_consultados(request)
     )

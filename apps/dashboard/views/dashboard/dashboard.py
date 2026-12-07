@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views.generic import TemplateView, View
 
+from apps.commercial.scope import is_client
 from apps.core.cache_utils import safe_cache_get, safe_cache_set
 from apps.core.models import TaskExecutionLog
 from apps.dashboard.services.commercial_dashboard import (
@@ -66,7 +67,7 @@ class DashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
 
     def dispatch(self, request, *args, **kwargs):
         user = request.user
-        if not (user.is_staff or user.groups.filter(name='Clientes').exists()):
+        if not (user.is_staff or is_client(user)):
             return self.handle_no_permission()
         profile_redirect = self._profile_dashboard_redirect(user, request)
         if profile_redirect:
@@ -88,7 +89,7 @@ class DashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
 
     @classmethod
     def _profile_dashboard_redirect(cls, user, request):
-        if user.groups.filter(name='Clientes').exists() and not user.is_superuser:
+        if is_client(user) and not user.is_superuser:
             target = 'dashboard:cliente'
         elif user.is_superuser:
             target = 'dashboard:sistema'
@@ -104,7 +105,7 @@ class DashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
 
     def test_func(self):
         user = self.request.user
-        return user.is_staff or user.groups.filter(name='Clientes').exists()
+        return user.is_staff or is_client(user)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

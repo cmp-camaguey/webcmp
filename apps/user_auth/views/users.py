@@ -48,7 +48,7 @@ class UserListView(DelegatedUserAdminMixin, ListView):
         # El filtro va por subconsulta: mezclar `filter(groups__...)` con un
         # `Count('groups', filter=...)` en el mismo queryset reutiliza el JOIN y
         # el conteo puede salir siempre 0. Solo cuentan los grupos de alcance:
-        # un grupo como `Clientes` se conserva pero no bloquea el borrado.
+        # un grupo ajeno al esquema se conserva pero no bloquea el borrado.
         scoped = User.objects.filter(groups__name__in=names).values('pk')
         # El alta deja al usuario sin alcance: el creador lo sigue viendo para
         # completar el paso de edición. En cuanto recibe un grupo de alcance,

@@ -21,14 +21,21 @@ from apps.commercial.emails import enviar_correo_anulacion
 from apps.commercial.forms.subscription import CertificateUploadForm, SubscriptionForm
 from apps.commercial.models import (
     Certificate,
-    Customer,
     Invoice,
     ServiceSubscription,
 )
 from apps.commercial.notifications import notificar_estado_suscripcion
+from apps.commercial.scope import client_customer, is_client
 from apps.core.utils import log_action
 
 logger = logging.getLogger(__name__)
+
+
+def can_view_subscriptions(user) -> bool:
+    """Staff con el permiso, o el titular de un `Customer`."""
+    return bool(
+        user.is_authenticated and (user.has_perm('commercial.view_subscription') or is_client(user))
+    )
 
 
 def queryset_de_suscripciones_con_estado(user):
@@ -36,11 +43,11 @@ def queryset_de_suscripciones_con_estado(user):
 
     Compartida por `SubscriptionListView` y `ajax_subscription_status`: el
     endpoint no puede filtrar distinto que la vista de listado, o el polling
-    expondría filas ajenas al grupo `Clientes`.
+    expondría filas ajenas al titular.
 
-    Sin grupo `Clientes` también entra el titular de un Customer (los correos
+    El cliente del portal entra por ser titular de un `Customer` (los correos
     de factura y certificado enlazan al listado), siempre acotado a sus propias
-    filas; sin Customer ni grupo es `PermissionDenied`.
+    filas; sin Customer ni permiso de staff es `PermissionDenied`.
     """
     qs = ServiceSubscription.objects.select_related('customer', 'service')
     # El vínculo por línea es el que siempre existe: la factura de un lote o
@@ -77,22 +84,9 @@ def queryset_de_suscripciones_con_estado(user):
     )
     if user.is_superuser or user.is_staff:
         return qs.order_by('-start_date')
-    elif user.groups.filter(name='Clientes').exists():
-        try:
-            customer = user.commercial_customer
-            return qs.filter(customer=customer, record_active=True).order_by('-start_date')
-        except Customer.DoesNotExist:
-            return qs.none()
-    # Sin grupo `Clientes`: sólo el titular de un Customer puede entrar. Los
-    # correos de factura y certificado enlazan «Ver en línea» a este listado y
-    # el grupo no siempre existe con el permiso (los caminos del dashboard lo
-    # crean vacío), así que la titularidad —no el grupo— es el criterio. Sigue
-    # viendo sólo sus propias suscripciones: mismo filtro que la rama del
-    # grupo, con `record_active=True`.
-    try:
-        customer = user.commercial_customer
-    except Customer.DoesNotExist:
-        raise PermissionDenied from None
+    customer = client_customer(user)
+    if customer is None:
+        raise PermissionDenied
     return qs.filter(customer=customer, record_active=True).order_by('-start_date')
 
 
@@ -106,17 +100,11 @@ class SubscriptionListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
         """Staff con el permiso, o el cliente titular de un Customer.
 
         Los correos de factura y certificado enlazan «Ver en línea» a este
-        listado, pero el cliente titular no siempre tiene
-        ``commercial.view_subscription``: el grupo ``Clientes`` sólo lo otorga
-        si el registro público lo creó primero, y los caminos del dashboard lo
-        crean vacío. El alcance no se amplía: `get_queryset` acota al titular
-        a sus propias suscripciones.
+        listado, así que el titular entra sin ``commercial.view_subscription``.
+        El alcance no se amplía: `get_queryset` acota al titular a sus propias
+        suscripciones.
         """
-        if super().has_permission():
-            return True
-        # `hasattr` es falso sin Customer: el OneToOne inverso lanza
-        # RelatedObjectDoesNotExist, que es subclase de AttributeError.
-        return hasattr(self.request.user, 'commercial_customer')
+        return can_view_subscriptions(self.request.user)
 
     def get_queryset(self):
         return queryset_de_suscripciones_con_estado(self.request.user)

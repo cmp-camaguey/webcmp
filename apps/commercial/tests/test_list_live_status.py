@@ -8,13 +8,13 @@ endpoints que alimentan ese refresco:
 - Devuelven JSON con el fragmento ya renderizado de cada celda (una sola fuente
   de verdad: el partial que también usa el listado).
 - Heredan los permisos de las vistas de listado y, en suscripciones, el mismo
-  filtro por rol: un usuario del grupo `Clientes` no recibe filas ajenas.
+  filtro por rol: el cliente titular no recibe filas ajenas.
 - `pending` sólo es verdadero mientras la fila siga en estado transitorio.
 """
 
 from decimal import Decimal
 
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
@@ -117,13 +117,11 @@ class _LiveStatusBase(TestCase):
         return invoice
 
     def _grant_view_subscription(self, user):
-        """Da `view_subscription` por grupo `Clientes` (el camino no-staff)."""
-        group, _ = Group.objects.get_or_create(name='Clientes')
+        """Da `view_subscription` directo al usuario (camino staff no-superuser)."""
         perm = ContentType.objects.get_for_model(ServiceSubscription).permission_set.get(
             codename='view_subscription'
         )
-        group.permissions.add(perm)
-        user.groups.add(group)
+        user.user_permissions.add(perm)
         return user
 
 
@@ -204,13 +202,14 @@ class SubscriptionStatusEndpointTests(_LiveStatusBase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
 
-    def test_staff_without_view_subscription_is_redirected_to_login(self):
-        # Idem invoice: el decorador sin `raise_exception` redirige al login.
+    def test_staff_without_view_subscription_gets_403(self):
+        # El endpoint comparte la autoridad del listado: sin permiso ni
+        # titularidad responde 403, no un redirect que el JS inyectaría como
+        # HTML en la tabla.
         staff = _user('nosubperm', is_staff=True)
         self.client.force_login(staff)
         response = self.client.get(self.url, {'uuids': str(self.sub.uuid)})
-        self.assertEqual(response.status_code, 302)
-        self.assertIn('/accounts/login/', response['Location'])
+        self.assertEqual(response.status_code, 403)
 
     def test_pending_subscription_without_pdf_hides_approve_and_reports_pending(self):
         # "Sin PDF" es con factura emitida y PDF aún generándose: sin factura no
@@ -234,19 +233,11 @@ class SubscriptionStatusEndpointTests(_LiveStatusBase):
         self.assertFalse(row['pending'])
         self.assertIn('title="Aprobar Pago"', row['actions_html'])
 
-    def test_client_group_only_receives_own_subscriptions(self):
+    def test_owner_only_receives_own_subscriptions(self):
         other_customer = natural_customer(username='liveother')
         other_sub = self._subscription(customer=other_customer, payment_status='pending')
 
-        client_user = self.customer.user
-        group, _ = Group.objects.get_or_create(name='Clientes')
-        perm = ContentType.objects.get_for_model(ServiceSubscription).permission_set.get(
-            codename='view_subscription'
-        )
-        group.permissions.add(perm)
-        client_user.groups.add(group)
-
-        self.client.force_login(client_user)
+        self.client.force_login(self.customer.user)
         response = self.client.get(self.url, {'uuids': f'{self.sub.uuid},{other_sub.uuid}'})
         self.assertEqual(response.status_code, 200)
         uuids = [row['uuid'] for row in response.json()['rows']]
@@ -285,7 +276,7 @@ class SubscriptionStatusEndpointTests(_LiveStatusBase):
         response = self.client.get(self.url, {'uuids': str(paid.uuid)})
         self.assertNotIn('title="Aprobar Pago"', response.json()['rows'][0]['actions_html'])
 
-    def test_non_staff_without_client_group_is_denied(self):
+    def test_non_staff_without_customer_is_denied(self):
         user = _user('liveoutsider')
         perm = ContentType.objects.get_for_model(ServiceSubscription).permission_set.get(
             codename='view_subscription'

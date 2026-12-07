@@ -19,8 +19,7 @@ Y lo que el cliente ve al abrir ese correo:
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
-from django.contrib.auth.models import Group, User
-from django.contrib.contenttypes.models import ContentType
+from django.contrib.auth.models import User
 from django.contrib.staticfiles import finders
 from django.core import mail
 from django.template.loader import render_to_string
@@ -420,8 +419,7 @@ class CorreoVisibleAlClienteTests(TestCase):
       el `cid:` no resolvía y el cliente veía el texto del `alt`.
     - «Ver en línea» apuntaba a facturación, que exige `view_invoice`, un
       permiso que el cliente no tiene; la página que sí puede abrir es
-      «Mis Suscripciones» (`view_subscription`, el permiso del grupo
-      `Clientes`).
+      «Mis Suscripciones», por ser el titular de un `Customer`.
     """
 
     @classmethod
@@ -483,15 +481,6 @@ class CorreoVisibleAlClienteTests(TestCase):
         enviado = enviar_correo_factura(invoice, customer, base_url=self.base_url)
         self.assertTrue(enviado, 'el correo debe enviarse para poder inspeccionarlo')
         return mail.outbox[-1]
-
-    def _dar_permiso_clientes(self):
-        """`view_subscription` por el grupo `Clientes`, el camino no-staff."""
-        grupo, _ = Group.objects.get_or_create(name='Clientes')
-        permiso = ContentType.objects.get_for_model(ServiceSubscription).permission_set.get(
-            codename='view_subscription'
-        )
-        grupo.permissions.add(permiso)
-        self.user.groups.add(grupo)
 
     def test_el_asunto_de_una_persona_natural_lleva_su_nombre_y_no_none(self):
         mensaje = self._enviar(self.invoice_plana)
@@ -598,8 +587,8 @@ class CorreoVisibleAlClienteTests(TestCase):
                 self.assertNotIn(facturacion, mensaje.body)
 
     def test_el_cliente_puede_abrir_el_listado_que_el_correo_enlaza(self):
-        """`view_subscription` sí lo tiene el grupo `Clientes`; `view_invoice`,
-        no. El enlace del correo tiene que caer del lado alcanzable."""
+        """`view_invoice` no lo tiene; «Mis Suscripciones» lo abre por titularidad.
+        El enlace del correo tiene que caer del lado alcanzable."""
         self.client.force_login(self.user)
         facturacion = reverse('commercial:factura_list')
         self.assertIn(
@@ -608,7 +597,6 @@ class CorreoVisibleAlClienteTests(TestCase):
             'sin view_invoice el cliente no puede abrir facturación',
         )
 
-        self._dar_permiso_clientes()
         suscripciones = reverse('commercial:suscripcion_list')
         respuesta = self.client.get(suscripciones)
         self.assertEqual(
