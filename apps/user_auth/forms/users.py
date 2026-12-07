@@ -17,10 +17,13 @@ from apps.user_auth import scopes
 from apps.user_auth.models import ModuleGrant, Profile, StationGrant
 from apps.user_auth.roles import LEVELS, MODULES
 
-GROUP_HELP_TEXT = (
-    'Niveles por módulo. Los permisos se acumulan dentro de cada módulo y no '
-    'entre módulos. La estación se asigna aparte, en la card «Estación».'
-)
+NO_ACCESS = ''
+NO_ACCESS_LABEL = 'Sin acceso'
+
+
+def module_field_name(module: str) -> str:
+    """Nombre del radio que elige el nivel de un módulo."""
+    return f'module_{module}'
 
 
 def _module_of_group_name(name: str) -> tuple[str, str] | None:
@@ -36,50 +39,15 @@ def _module_of_group_name(name: str) -> tuple[str, str] | None:
     return None
 
 
-def _posted_pks(data, key):
-    """Valores enviados para un campo múltiple, con o sin ``QueryDict``."""
-    if hasattr(data, 'getlist'):
-        return set(data.getlist(key))
-    value = data.get(key)
-    if value is None:
-        return set()
-    if isinstance(value, (list, tuple, set)):
-        return {str(item) for item in value}
-    return {str(value)}
-
-
-def _module_sections(groups, selected_pks, field_name='groups'):
-    """Los checkboxes, agrupados por módulo y en el orden del contrato.
-
-    Se arma desde la lista de grupos y no desde el campo enlazado: iterar los
-    subwidgets de un ``BoundField`` lee ``field.errors``, que dispara
-    ``full_clean()`` durante ``__init__``. En ese momento los campos todavía no
-    están deshabilitados y el formulario queda validado con los valores del
-    POST, incluidos los que el actor no puede cambiar.
-    """
-    by_module: dict[str, list[dict]] = {}
-    for index, group in enumerate(groups):
-        parsed = _module_of_group_name(group.name)
-        if parsed is None:
+def _highest_group(entries, selected_pks):
+    """El grupo de mayor nivel entre los seleccionados de un módulo."""
+    chosen = None
+    for group, level in entries:
+        if str(group.pk) not in selected_pks:
             continue
-        module, level = parsed
-        by_module.setdefault(module, []).append(
-            {
-                'name': field_name,
-                'value': group.pk,
-                'id': f'id_{field_name}_{index}',
-                'selected': str(group.pk) in selected_pks,
-                'level': level,
-                'label': group.name,
-            }
-        )
-    sections = []
-    for module in MODULES:
-        if module not in by_module:
-            continue
-        entries = sorted(by_module[module], key=lambda item: LEVELS.index(item['level']))
-        sections.append({'module': module, 'groups': entries})
-    return sections
+        if chosen is None or LEVELS.index(level) > LEVELS.index(chosen[1]):
+            chosen = (group, level)
+    return chosen
 
 
 class UserForm(UserCreationForm):
@@ -100,13 +68,6 @@ class UserUpdateForm(UserChangeForm):
         required=False,
         label='Recibe novedades por correo',
         widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-    )
-    groups = forms.ModelMultipleChoiceField(
-        queryset=Group.objects.none(),
-        widget=forms.CheckboxSelectMultiple,
-        label='Permisos y alcance',
-        required=False,
-        help_text=GROUP_HELP_TEXT,
     )
     station = forms.ModelChoiceField(
         queryset=Station.objects.none(),
@@ -132,7 +93,6 @@ class UserUpdateForm(UserChangeForm):
             'is_staff',
             'is_active',
             'is_superuser',
-            'groups',
         ]
 
     def __init__(self, *args, actor=None, **kwargs):
@@ -144,19 +104,16 @@ class UserUpdateForm(UserChangeForm):
         self.multiple_stations = {}
         self.can_edit_station = False
         self.station_locked = False
+        self.module_groups = set()
+        self.module_sections = []
 
         assignable_names = scopes.assignable_module_group_names(actor) if actor else set()
         assignable = list(Group.objects.filter(name__in=assignable_names).order_by('name'))
-        self.fields['groups'].queryset = Group.objects.filter(
-            pk__in=[group.pk for group in assignable]
-        )
-        if self.is_bound:
-            selected_pks = _posted_pks(self.data, self.add_prefix('groups'))
-        elif self.instance.pk:
+        if self.instance.pk:
             selected_pks = {str(pk) for pk in self.instance.groups.values_list('pk', flat=True)}
         else:
             selected_pks = set()
-        self.group_sections = _module_sections(assignable, selected_pks)
+        self._build_module_fields(assignable, selected_pks)
         self._configure_station_fields()
 
         if actor is None or not self.instance.pk:
@@ -185,6 +142,62 @@ class UserUpdateForm(UserChangeForm):
         if self.instance.pk:
             profile, _ = Profile.objects.get_or_create(user=self.instance)
             self.fields['newsletter'].initial = profile.newsletter
+
+    def _build_module_fields(self, groups, selected_pks):
+        """Declara un radio por módulo, con un solo nivel elegible.
+
+        Los niveles son acumulativos: ``Editar`` incluye ``Ver`` y ``Gestionar``
+        incluye ambos, así que marcar varios no suma permisos. El radio expresa
+        el dominio real y evita combinaciones que el guardado después colapsa.
+        Se arma desde la lista de grupos y no desde un campo enlazado para no
+        disparar ``full_clean()`` durante ``__init__``.
+        """
+        by_module: dict[str, list] = {}
+        for group in groups:
+            parsed = _module_of_group_name(group.name)
+            if parsed is None:
+                continue
+            module, level = parsed
+            by_module.setdefault(module, []).append((group, level))
+
+        for module in MODULES:
+            entries = by_module.get(module)
+            if not entries:
+                continue
+            entries.sort(key=lambda item: LEVELS.index(item[1]))
+
+            field_name = module_field_name(module)
+            choices = [(NO_ACCESS, NO_ACCESS_LABEL)]
+            choices += [(str(group.pk), level) for group, level in entries]
+
+            if self.is_bound:
+                selected_value = self.data.get(self.add_prefix(field_name)) or NO_ACCESS
+                if selected_value not in {value for value, _ in choices}:
+                    selected_value = NO_ACCESS
+            else:
+                chosen = _highest_group(entries, selected_pks)
+                selected_value = str(chosen[0].pk) if chosen else NO_ACCESS
+
+            self.fields[field_name] = forms.ChoiceField(
+                choices=choices,
+                required=False,
+                widget=forms.RadioSelect,
+                label=module,
+            )
+            self.module_sections.append(
+                {
+                    'module': module,
+                    'field_name': field_name,
+                    'options': [
+                        {
+                            'value': value,
+                            'label': label,
+                            'selected': value == selected_value,
+                        }
+                        for value, label in choices
+                    ],
+                }
+            )
 
     def _configure_station_fields(self):
         actor = self.actor
@@ -265,6 +278,16 @@ class UserUpdateForm(UserChangeForm):
             for name, value in protected.items():
                 if name in self.fields and name in cleaned:
                     cleaned[name] = value
+
+        # Los radios se consolidan en grupos de Django: el resto del formulario
+        # (grants, alcance ajeno, estación) trabaja sobre membresías y no sobre
+        # el nombre del campo.
+        self.module_groups = set()
+        for section in self.module_sections:
+            value = cleaned.get(section['field_name']) or NO_ACCESS
+            if value != NO_ACCESS:
+                self.module_groups.add(Group.objects.get(pk=value))
+
         if not self.can_edit_station:
             return cleaned
 
@@ -302,7 +325,7 @@ class UserUpdateForm(UserChangeForm):
 
     def planned_groups(self):
         """Membresías finales: módulos enviados + lo ajeno preservado + estación."""
-        groups = set(self.cleaned_data.get('groups', ()))
+        groups = set(self.module_groups)
         groups.update(self.out_of_scope_groups)
         groups.update(self.other_groups)
         groups.update(self.planned_station_groups())

@@ -81,5 +81,13 @@
 - Un usuario pertenece a lo sumo a una estación, con un rol. Su pertenencia es independiente de los permisos de módulo: puede tener ambos.
 - Un jefe de estación conserva a su personal en su estación y puede cambiarle el rol; solo el superusuario mueve a un usuario de una estación a otra.
 - `Observaciones` no es un módulo de permisos: los permisos de `meteo.Observation` salen únicamente del rol de estación.
-- El formulario agrupa los niveles por módulo y muestra una sola card de estación; no ofrece acciones que el actor no puede ejecutar.
+- El formulario elige un solo nivel por módulo (`Sin acceso`, `Ver`, `Editar` o `Gestionar`) en una única card de permisos; no ofrece combinaciones redundantes ni acciones que el actor no puede ejecutar.
+- La estación se elige en una card separada; el formulario no la mezcla con los permisos de módulo.
+
+## S12 - Cliente del portal
+
+- Ser cliente no es un permiso de módulo ni de estación: es tener un `Customer`.
+- La edición de usuario muestra al superusuario una card «Cliente del portal»: «Crear cliente» si no tiene perfil, o el enlace al cliente existente si ya lo tiene.
+- Crear el perfil desde esa card reusa `commercial:cliente_create_for_user`, que crea el `Customer` y asigna el grupo `Clientes`.
+- El formulario no ofrece `Clientes` como permiso; un usuario que ya pertenece al grupo lo conserva.
 - Al guardar, los `ModuleGrant` y `StationGrant` se alinean con lo elegido y los reemplazados quedan revocados.

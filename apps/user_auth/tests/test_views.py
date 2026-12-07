@@ -174,7 +174,6 @@ class UserUpdateViewTests(TestCase):
             'email': self.target.email,
             'first_name': self.target.first_name,
             'last_name': self.target.last_name,
-            'groups': [],
         }
         data.update(extra)
         return self.client.post(self.url, data, follow=True)
@@ -202,7 +201,7 @@ class UserUpdateViewTests(TestCase):
                 'first_name': scoped.first_name,
                 'last_name': scoped.last_name,
                 'is_active': 'on',
-                'groups': [ver.pk],
+                'module_Comercial': str(ver.pk),
                 'is_staff': 'on',
                 'is_superuser': 'on',
             },

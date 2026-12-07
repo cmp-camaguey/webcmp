@@ -202,28 +202,40 @@
   </div>
   </div>
   </div>
-  {% if form.group_sections %}
-    {% for section in form.group_sections %}
-      {% include 'includes/dashboard/form_card.html' with card_title=section.module %}
-      <div class="row g-2">
-        {% for group in section.groups %}
-          <div class="col-md-4">
-            <label class="form-check">
-              <input type="checkbox"
-                     class="form-check-input"
-                     name="{{ group.name }}"
-                     value="{{ group.value }}"
-                     id="{{ group.id }}"
-                     {% if group.selected %}checked{% endif %}>
-              <span class="form-check-label">{{ group.level }}</span>
-            </label>
-          </div>
-        {% endfor %}
-      </div>
-      </div>
-      </div>
-      </div>
-    {% endfor %}
+  {% if form.module_sections %}
+    {% include 'includes/dashboard/form_card.html' with card_title='Permisos por Módulo' %}
+    <p class="text-secondary">
+      Cada módulo tiene un solo nivel. Los permisos se acumulan dentro del módulo: <strong>Editar</strong> incluye <strong>Ver</strong> y <strong>Gestionar</strong> incluye ambos.
+    </p>
+    <div class="d-flex flex-column gap-3">
+      {% for section in form.module_sections %}
+        {% with field_errors=form.errors|get_item:section.field_name %}
+          <fieldset class="row align-items-center g-2">
+            <legend class="col-md-3 col-form-label py-0 fw-medium">{{ section.module }}</legend>
+            <div class="col-md-9">
+              <div class="form-selectgroup form-selectgroup-pills">
+                {% for option in section.options %}
+                  <label class="form-selectgroup-item">
+                    <input type="radio"
+                           class="form-selectgroup-input"
+                           name="{{ section.field_name }}"
+                           value="{{ option.value }}"
+                           {% if option.selected %}checked{% endif %}>
+                    <span class="form-selectgroup-label">{{ option.label }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              {% if field_errors %}
+                <div class="invalid-feedback d-block">{{ field_errors.0 }}</div>
+              {% endif %}
+            </div>
+          </fieldset>
+        {% endwith %}
+      {% endfor %}
+    </div>
+    </div>
+    </div>
+    </div>
   {% else %}
     {% include 'includes/dashboard/form_card.html' with card_title='Permisos por Módulo' %}
     <p class="text-secondary mb-0">
@@ -294,4 +306,29 @@
   </div>
   </div>
   </div>
+  {% if show_client_card %}
+    {% include 'includes/dashboard/form_card.html' with card_title='Cliente del portal' %}
+    {% if client_customer %}
+      <p class="text-secondary">
+        Este usuario ya tiene perfil de cliente. Los datos comerciales se editan desde el listado de clientes.
+        {% if not client_customer.record_active %}<span class="badge bg-red-lt ms-1">Cliente desactivado</span>{% endif %}
+      </p>
+      <a href="{% url 'commercial:cliente_update' client_customer.uuid %}"
+         class="btn bg-blue-lt">
+        <i class="icon ti ti-external-link"></i> Ver cliente
+      </a>
+    {% else %}
+      <p class="text-secondary">
+        Ser cliente es tener un perfil comercial, no un permiso. Cree el perfil para completar los datos
+        del cliente; el acceso al portal se asigna solo.
+      </p>
+      <a href="{% url 'commercial:cliente_create_for_user' object.profile.uuid %}"
+         class="btn bg-blue-lt">
+        <i class="icon ti ti-user-plus"></i> Crear cliente
+      </a>
+    {% endif %}
+    </div>
+    </div>
+    </div>
+  {% endif %}
 {% endblock form %}

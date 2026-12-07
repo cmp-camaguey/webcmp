@@ -15,8 +15,6 @@ from apps.user_auth import scopes
 from apps.user_auth.forms.users import CustomerSignUpForm, UserForm, UserUpdateForm
 from apps.user_auth.models import Profile
 
-CLIENTES_GROUP_NAME = 'Clientes'
-
 
 class DelegatedUserAdminMixin(LoginRequiredMixin, UserPassesTestMixin):
     """Base del admin de usuarios: sesión y alcance, nunca ``auth.*`` directo.
@@ -177,21 +175,6 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
         planned_groups = list(form.planned_groups())
         planned_names = {group.name for group in planned_groups}
 
-        if (
-            CLIENTES_GROUP_NAME in old_group_names
-            and CLIENTES_GROUP_NAME not in planned_names
-            and hasattr(user, 'commercial_customer')
-        ):
-            form.add_error(
-                'groups',
-                (
-                    f'No puede quitar el grupo "{CLIENTES_GROUP_NAME}" a un usuario que tiene '
-                    'perfil de cliente. Desactive el cliente desde el listado de clientes '
-                    'si es necesario.'
-                ),
-            )
-            return self.form_invalid(form)
-
         response = super().form_valid(form)
         user = self.object
 
@@ -211,26 +194,6 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
                 message=f'Se retiró el grupo {name} de {user.username}.',
                 request=self.request,
             )
-
-        if (
-            CLIENTES_GROUP_NAME not in old_group_names
-            and CLIENTES_GROUP_NAME in planned_names
-            and not hasattr(user, 'commercial_customer')
-        ):
-            log_action(
-                user=self.request.user,
-                obj=user,
-                action_flag=CHANGE,
-                message=(
-                    f'Se asignó el grupo {CLIENTES_GROUP_NAME} a {user.username}. '
-                    'Redirigiendo a completar datos.'
-                ),
-                request=self.request,
-            )
-            messages.info(
-                self.request, 'Complete los datos del cliente para este usuario.', extra_tags='info'
-            )
-            return redirect('commercial:cliente_create_for_user', user_uuid=user.profile.uuid)
 
         log_action(
             user=self.request.user,
@@ -254,6 +217,13 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
         target = self.get_object()
         context['can_manage_profile'] = scopes.can_manage_profile(self.request.user, target)
         context['object_is_station_member'] = bool(scopes.station_grants(target))
+        # El cliente del portal no es un permiso que se otorgue desde acá: es el
+        # `Customer` del usuario. Solo el superusuario ve el acceso directo a
+        # crearlo o a editar el existente.
+        context['show_client_card'] = self.request.user.is_superuser
+        context['client_customer'] = (
+            Customer.objects.filter(user=target).first() if self.request.user.is_superuser else None
+        )
         return context
 
     def test_func(self):

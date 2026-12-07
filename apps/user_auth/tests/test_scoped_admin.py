@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
+from apps.commercial.models import Customer
 from apps.core.context_processors import menu_notifications
 from apps.meteo.models import Station
 from apps.meteo.station_roles import (
@@ -75,8 +76,12 @@ class ScopedAdminTestCase(TestCase):
             'first_name': user.first_name,
             'last_name': user.last_name,
             'is_active': 'on',
-            'groups': [group.pk for group in groups],
         }
+        # Cada módulo es un único radio `module_<Módulo>`: el grupo elegido
+        # representa el nivel y los demás niveles del módulo quedan fuera.
+        for group in groups:
+            module, _level = group.name.split(' - ', 1)
+            data[f'module_{module}'] = str(group.pk)
         data.update(extra)
         return data
 
@@ -93,7 +98,9 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
         cls.meteo.groups.add(_role_group('Meteorologia', 'Ver'))
         cls.mixed = _make_user('mixed')
         cls.mixed.groups.add(_role_group('Comercial', 'Ver'), _station_group(12345, ROLE_OBSERVER))
-        cls.superuser = User.objects.create_superuser('root', 'root@example.com', PASSWORD)
+        cls.superuser = User.objects.create_superuser(
+            'root', 'root@example.com', PASSWORD, first_name='Root', last_name='User'
+        )
 
     def test_list_shows_only_users_in_his_scope(self):
         self.login(self.manager)
@@ -140,16 +147,98 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(self.commercial.groups.filter(pk=target_group.pk).exists())
 
+    def test_update_renders_one_radio_group_per_module(self):
+        self.login(self.manager)
+        response = self.client.get(self.update_url(self.commercial))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="module_Comercial"')
+        self.assertContains(response, 'Sin acceso')
+        # Los tres niveles son opciones del mismo radio, no checkboxes.
+        for level in ('Ver', 'Editar', 'Gestionar'):
+            self.assertContains(response, f'value="{_role_group("Comercial", level).pk}"')
+        self.assertNotContains(response, 'name="groups"')
+        # El manager solo administra Comercial: no se ofrecen otros módulos.
+        self.assertNotContains(response, 'name="module_Meteorologia"')
+
+    def test_selecting_a_level_replaces_the_previous_one(self):
+        self.login(self.manager)
+        edit = _role_group('Comercial', 'Editar')
+        response = self.client.post(
+            self.update_url(self.commercial),
+            self.update_data(self.commercial, groups=[edit]),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.commercial.groups.filter(pk=edit.pk).exists())
+        self.assertFalse(
+            self.commercial.groups.filter(name=group_name('Comercial', 'Ver')).exists()
+        )
+
+    def test_no_access_removes_module_permissions(self):
+        self.login(self.manager)
+        response = self.client.post(
+            self.update_url(self.commercial),
+            self.update_data(self.commercial, groups=[]),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(self.commercial.groups.filter(name__startswith='Comercial - ').exists())
+
     def test_cannot_grant_other_module(self):
         self.login(self.manager)
         other = _role_group('Meteorologia', 'Ver')
         response = self.client.post(
             self.update_url(self.commercial),
-            self.update_data(self.commercial, groups=[other]),
+            self.update_data(
+                self.commercial,
+                groups=[_role_group('Comercial', 'Ver'), other],
+            ),
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 302)
         self.assertFalse(self.commercial.groups.filter(pk=other.pk).exists())
+
+    def test_superuser_sees_every_module_including_users(self):
+        self.login(self.superuser)
+        response = self.client.get(self.update_url(self.commercial))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="module_Comercial"')
+        self.assertContains(response, 'name="module_Meteorologia"')
+        self.assertContains(response, 'name="module_Usuarios"')
+
+    def test_superuser_can_create_the_client_profile(self):
+        self.login(self.superuser)
+        response = self.client.get(self.update_url(self.commercial))
+
+        self.assertContains(
+            response,
+            reverse('commercial:cliente_create_for_user', args=[self.commercial.profile.uuid]),
+        )
+        self.assertContains(response, 'Crear cliente')
+
+    def test_superuser_sees_the_existing_client_profile(self):
+        customer = Customer.objects.create(
+            user=self.commercial,
+            client_type=Customer.ClientType.NATURAL,
+            identity_document='90010112345',
+            account='1234567890123456',
+            address='Calle 1',
+            phone='55555555',
+        )
+        self.login(self.superuser)
+        response = self.client.get(self.update_url(self.commercial))
+
+        self.assertContains(response, reverse('commercial:cliente_update', args=[customer.uuid]))
+        self.assertNotContains(response, 'Crear cliente')
+
+    def test_delegated_manager_does_not_see_the_client_card(self):
+        self.login(self.manager)
+        response = self.client.get(self.update_url(self.commercial))
+
+        self.assertNotContains(response, 'Crear cliente')
+        self.assertNotContains(response, 'Cliente del portal')
 
     def test_partial_manager_cannot_change_email_or_drop_out_of_scope_groups(self):
         self.login(self.manager)
@@ -271,6 +360,13 @@ class StationChiefAdminTests(ScopedAdminTestCase):
         self.login(self.chief)
         self.assertEqual(self.client.get(self.update_url(self.observer)).status_code, 200)
         self.assertEqual(self.client.get(self.update_url(self.other)).status_code, 403)
+
+    def test_chief_sees_no_module_permissions(self):
+        self.login(self.chief)
+        response = self.client.get(self.update_url(self.observer))
+
+        self.assertContains(response, 'No puede asignar permisos de módulo')
+        self.assertNotContains(response, 'name="module_')
 
     def test_cannot_grant_chief_role(self):
         self.login(self.chief)
