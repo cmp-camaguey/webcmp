@@ -13,10 +13,9 @@ archivo fija:
 2. Que el preflight corra antes de escribir, así una máquina sin la pila de
    Pango/Harfbuzz no deja una factura con un PDF a medio escribir.
 
-Historia: acá antes renderizaba `pdfkit`, un wrapper del binario `wkhtmltopdf`,
-y el preflight se limitaba a `shutil.which`. Con WeasyPrint el chequeo prueba el
-render real (ver `require_pdf_renderer`), porque el fallo de una pila de sistema
-ausente es un error profundo y no un `ImportError`.
+El preflight de `require_pdf_renderer` prueba un render real en vez de buscar un
+binario en el `PATH`: sin la pila de Pango el fallo es un error profundo, no un
+`ImportError`.
 
 El render se parchea en el módulo bajo prueba (`invoice_utils.HTML`) para no
 depender de la pila de Pango en el test; lo que se fija acá es el HTML, no la
