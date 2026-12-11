@@ -207,20 +207,14 @@ class CommercialDashboardViewTests(TestCase):
 
     def test_client_without_commercial_perm_gets_403(self):
         user = make_user('clientnocomm', first_name='A', last_name='B')
-        from django.contrib.auth.models import Group
-
-        group = Group.objects.get_or_create(name='Clientes')[0]
-        user.groups.add(group)
+        natural_customer(user=user)
         self.client.force_login(user)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 403)
 
     def test_client_with_commercial_perm_gets_403(self):
         user = make_user('clientwithcomm', first_name='A', last_name='B')
-        from django.contrib.auth.models import Group
-
-        group = Group.objects.get_or_create(name='Clientes')[0]
-        user.groups.add(group)
+        natural_customer(user=user)
         _grant(ServiceSubscription, user, 'view_subscription')
         self.client.force_login(user)
         response = self.client.get(self.url)
@@ -277,10 +271,6 @@ class DashboardIndexRoutingTests(TestCase):
 
     def test_client_redirects_to_client_dashboard(self):
         user = make_user('idxclient', first_name='A', last_name='B')
-        from django.contrib.auth.models import Group
-
-        group = Group.objects.get_or_create(name='Clientes')[0]
-        user.groups.add(group)
         natural_customer(user=user)
         self.client.force_login(user)
         response = self.client.get(self.url)

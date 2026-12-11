@@ -4,6 +4,7 @@ import uuid as uuid_lib
 
 from django.contrib.auth.models import Group, User
 from django.db import models
+from django.db.models import Q
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.templatetags.static import static
@@ -11,6 +12,8 @@ from PIL import Image
 
 from apps.core.models import FileHandlerMixin, image_upload_path
 from apps.core.validators import strict_pillow
+from apps.meteo.station_roles import ROLES as STATION_ROLES
+from apps.user_auth.roles import LEVELS, MODULES
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +27,14 @@ class Profile(FileHandlerMixin, models.Model):
     )
     is_ldap = models.BooleanField(default=False, verbose_name='Usuario LDAP')
     newsletter = models.BooleanField(default=False, verbose_name='Recibir boletín')
+    created_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='created_profiles',
+        verbose_name='Creado por',
+    )
 
     class Meta:
         verbose_name = 'Perfil'
@@ -143,6 +154,106 @@ class GroupProfile(models.Model):
 
     def __str__(self):
         return f'Perfil de {self.group.name}'
+
+
+class GrantBase(models.Model):
+    """Base de un otorgamiento de alcance.
+
+    Es el registro de *quién* otorgó *qué* a *quién* y desde cuándo. La
+    revocación es lógica (``revoked_at``): un grant revocado sigue explicando
+    quién tuvo acceso y cuándo, que es justo lo que un grupo de Django no puede
+    responder.
+    """
+
+    uuid = models.UUIDField(primary_key=True, default=uuid_lib.uuid4, editable=False)
+    granted_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='+',
+        verbose_name='Otorgado por',
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Creado')
+    revoked_at = models.DateTimeField(null=True, blank=True, verbose_name='Revocado')
+
+    class Meta:
+        abstract = True
+
+
+class ModuleGrant(GrantBase):
+    """Nivel de un módulo otorgado a un usuario."""
+
+    grantee = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='module_grants',
+        verbose_name='Beneficiario',
+    )
+    module = models.CharField(
+        max_length=50,
+        choices=[(module, module) for module in MODULES],
+        verbose_name='Módulo',
+    )
+    level = models.CharField(
+        max_length=20,
+        choices=[(level, level) for level in LEVELS],
+        verbose_name='Nivel',
+    )
+
+    class Meta:
+        verbose_name = 'Otorgamiento de módulo'
+        verbose_name_plural = 'Otorgamientos de módulo'
+        ordering = ('module', 'level')
+        default_permissions = ()
+        constraints = [
+            models.UniqueConstraint(
+                fields=('grantee', 'module'),
+                condition=Q(revoked_at__isnull=True),
+                name='unique_active_module_grant',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.grantee} · {self.module} · {self.level}'
+
+
+class StationGrant(GrantBase):
+    """Rol de una estación otorgado a un usuario."""
+
+    grantee = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='station_grants',
+        verbose_name='Beneficiario',
+    )
+    station = models.ForeignKey(
+        'meteo.Station',
+        on_delete=models.CASCADE,
+        related_name='grants',
+        verbose_name='Estación',
+    )
+    role = models.CharField(
+        max_length=20,
+        choices=[(role, role) for role in STATION_ROLES],
+        verbose_name='Rol',
+    )
+
+    class Meta:
+        verbose_name = 'Otorgamiento de estación'
+        verbose_name_plural = 'Otorgamientos de estación'
+        ordering = ('station__number', 'role')
+        default_permissions = ()
+        constraints = [
+            models.UniqueConstraint(
+                fields=('grantee',),
+                condition=Q(revoked_at__isnull=True),
+                name='unique_active_station_grant',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.grantee} · Estación {self.station.number} · {self.role}'
 
 
 @receiver(post_save, sender=User)

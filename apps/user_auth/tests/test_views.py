@@ -174,7 +174,6 @@ class UserUpdateViewTests(TestCase):
             'email': self.target.email,
             'first_name': self.target.first_name,
             'last_name': self.target.last_name,
-            'groups': [],
         }
         data.update(extra)
         return self.client.post(self.url, data, follow=True)
@@ -187,14 +186,30 @@ class UserUpdateViewTests(TestCase):
         self.assertTrue(self.target.is_superuser)
 
     def test_non_superuser_cannot_escalate_to_staff_or_superuser(self):
-        ct = ContentType.objects.get_for_model(User)
-        perm = Permission.objects.get(codename='change_user', content_type=ct)
-        self.target.user_permissions.add(perm)
-        self.client.force_login(self.target)
-        self._post_update(is_staff='on', is_superuser='on')
-        self.target.refresh_from_db()
-        self.assertFalse(self.target.is_staff)
-        self.assertFalse(self.target.is_superuser)
+        manager = _make_user('scopemanager')
+        manager.groups.add(Group.objects.create(name='Comercial - Gestionar'))
+        scoped = _make_user('scopedtarget')
+        ver = Group.objects.create(name='Comercial - Ver')
+        scoped.groups.add(ver)
+        self.client.force_login(manager)
+        url = reverse('user_auth:user_update', args=[scoped.profile.uuid])
+        self.client.post(
+            url,
+            {
+                'username': scoped.username,
+                'email': scoped.email,
+                'first_name': scoped.first_name,
+                'last_name': scoped.last_name,
+                'is_active': 'on',
+                'module_Comercial': str(ver.pk),
+                'is_staff': 'on',
+                'is_superuser': 'on',
+            },
+            follow=True,
+        )
+        scoped.refresh_from_db()
+        self.assertFalse(scoped.is_staff)
+        self.assertFalse(scoped.is_superuser)
 
 
 class ProfileDetailViewTests(TestCase):

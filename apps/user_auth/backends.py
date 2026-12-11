@@ -218,3 +218,31 @@ class LDAP3Backend(BaseBackend):
             return user_model.objects.get(pk=user_id)
         except ObjectDoesNotExist:
             return None
+
+
+class GrantBackend(BaseBackend):
+    """Proyecta los grants de alcance sobre ``has_perm``.
+
+    Solo resuelve permisos: ``authenticate`` y ``get_user`` devuelven ``None``
+    para no competir con ``ModelBackend`` ni con LDAP. Se suma al backend que ya
+    exista; Django une los permisos de todos los backends configurados, así que
+    un grant nunca quita un permiso que un grupo ya otorgaba.
+    """
+
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        return None
+
+    def get_user(self, user_id):
+        return None
+
+    def get_all_permissions(self, user_obj, obj=None):
+        if not getattr(user_obj, 'is_active', False):
+            return set()
+
+        cached = getattr(user_obj, '_grant_perm_cache', None)
+        if cached is None:
+            from apps.user_auth import scopes
+
+            cached = scopes.granted_permissions(user_obj)
+            user_obj._grant_perm_cache = cached
+        return cached

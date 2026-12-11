@@ -23,7 +23,7 @@ from apps.core.utils import log_action
 from apps.meteo.forms.observation import ObservationForm
 from apps.meteo.models import Observation
 from apps.meteo.services.observations import delete_observation_telegram
-from apps.meteo.station_roles import user_station_numbers
+from apps.user_auth.scopes import granted_station_numbers
 
 AUTOMATIC_MODE_MESSAGE = (
     'Las observaciones se reciben automáticamente por FTP. Para cargarlas desde '
@@ -37,7 +37,7 @@ def scoped_observations(user):
     queryset = Observation.objects.select_related('station', 'user')
     if user.is_superuser:
         return queryset
-    return queryset.filter(station__number__in=user_station_numbers(user))
+    return queryset.filter(station__number__in=granted_station_numbers(user))
 
 
 class AutomaticModeMixin:

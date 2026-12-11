@@ -194,7 +194,7 @@
                             {% if login_user.is_staff %}
                               <span class="badge bg-blue-lt">Staff</span>
                             {% endif %}
-                            {% if login_user|has_group:'Clientes' %}
+                            {% if login_user|is_client %}
                               <span class="badge bg-azure-lt">Cliente</span>
                             {% endif %}
                           </div>

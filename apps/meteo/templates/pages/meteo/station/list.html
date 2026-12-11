@@ -15,24 +15,28 @@
   <td>{{ object.latitude|floatformat:4 }}</td>
   <td>{{ object.longitude|floatformat:4 }}</td>
   <td class="text-end">
-    <a href="{% url 'meteo:estacion_update' object.uuid %}"
-       type="button"
-       class="btn btn-icon bg-orange-lt btn-sm"
-       data-bs-toggle="tooltip"
-       data-bs-placement="bottom"
-       aria-label="Editar"
-       data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
-    </a>
-    <button type="button"
-            class="btn btn-icon bg-red-lt btn-sm action-btn"
-            data-uuid="{{ object.uuid }}"
-            data-bs-toggle="tooltip"
-            data-bs-placement="bottom"
-            aria-label="Eliminar"
-            data-bs-original-title="Eliminar">
-      <i class="icon ti ti-trash"></i>
-    </button>
+    {% if can_edit_all_stations or object.number in editable_numbers %}
+      <a href="{% url 'meteo:estacion_update' object.uuid %}"
+         type="button"
+         class="btn btn-icon bg-orange-lt btn-sm"
+         data-bs-toggle="tooltip"
+         data-bs-placement="bottom"
+         aria-label="Editar"
+         data-bs-original-title="Editar">
+        <i class="icon ti ti-edit"></i>
+      </a>
+    {% endif %}
+    {% if perms.meteo.delete_station %}
+      <button type="button"
+              class="btn btn-icon bg-red-lt btn-sm action-btn"
+              data-uuid="{{ object.uuid }}"
+              data-bs-toggle="tooltip"
+              data-bs-placement="bottom"
+              aria-label="Eliminar"
+              data-bs-original-title="Eliminar">
+        <i class="icon ti ti-trash"></i>
+      </button>
+    {% endif %}
   </td>
 {% endblock %}
 {% block modal %}

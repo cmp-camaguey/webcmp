@@ -729,10 +729,8 @@ class SubscriptionListOwnerAccessTests(TestCase):
     """El titular de un Customer entra a "Mis Suscripciones" sin el permiso.
 
     Los correos de factura y certificado enlazan «Ver en línea» a
-    ``commercial:suscripcion_list``, pero el cliente titular no siempre tiene
-    ``commercial.view_subscription``: el grupo ``Clientes`` sólo lo otorga si
-    el registro público lo creó primero, mientras que los caminos del dashboard
-    crean el grupo vacío. El titular debe entrar y ver sólo sus suscripciones.
+    ``commercial:suscripcion_list``. El titular debe entrar y ver sólo sus
+    suscripciones, sin pertenecer a ningún grupo.
     """
 
     @classmethod
@@ -783,20 +781,7 @@ class SubscriptionListOwnerAccessTests(TestCase):
         self.assertNotIn(self.other_service.title, html)
         self.assertNotIn(f'data-uuid="{self.other_sub.uuid}"', html)
 
-    def test_titular_without_permission_or_group_sees_only_his_subscriptions(self):
-        self.assertFalse(self.owner.groups.filter(name='Clientes').exists())
-        self.client.force_login(self.owner)
-        self._assert_solo_lo_suyo(self.client.get(self.url))
-
-    def test_titular_in_clientes_group_without_permission_sees_only_his(self):
-        # Camino del dashboard: el grupo `Clientes` existe pero quedó vacío
-        # (sin `view_subscription`), como lo crean CustomerCreateView y
-        # CustomerFromUserView.
-        from django.contrib.auth.models import Group
-
-        group, _ = Group.objects.get_or_create(name='Clientes')
-        self.owner.groups.add(group)
-        self.assertFalse(self.owner.has_perm('commercial.view_subscription'))
+    def test_titular_without_permission_sees_only_his_subscriptions(self):
         self.client.force_login(self.owner)
         self._assert_solo_lo_suyo(self.client.get(self.url))
 
@@ -815,9 +800,9 @@ class SubscriptionListOwnerAccessTests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 403)
 
-    def test_clientes_group_without_customer_still_sees_empty_list(self):
-        # La rama del grupo `Clientes` sin Customer queda intacta: lista vacía
-        # con 200, no un 403 (comportamiento previo que este cambio no toca).
+    def test_clientes_group_does_not_grant_access(self):
+        # El grupo `Clientes` ya no existe como fuente de acceso: sin Customer
+        # el listado responde 403 aunque el grupo tenga el permiso.
         from django.contrib.auth.models import Group
 
         ct = ContentType.objects.get_for_model(ServiceSubscription)
@@ -827,10 +812,7 @@ class SubscriptionListOwnerAccessTests(TestCase):
         user.groups.add(group)
         self.client.force_login(user)
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        html = response.content.decode()
-        self.assertNotIn(self.service.title, html)
-        self.assertNotIn(self.other_service.title, html)
+        self.assertEqual(response.status_code, 403)
 
     def test_superuser_still_sees_every_subscription(self):
         self.client.force_login(_make_superuser('ownerlistadmin'))
@@ -1924,12 +1906,6 @@ class ResendCertificateOwnerAccessTests(TestCase):
         )
         cls.url = reverse('commercial:certificado_resend', args=[cls.sub.uuid])
         cls.list_url = reverse('commercial:suscripcion_list')
-        # El grupo Clientes otorga view_subscription y habilita la rama cliente
-        # del SubscriptionListView; se añade para el follow del redirect.
-        from django.contrib.auth.models import Group
-
-        clientes, _ = Group.objects.get_or_create(name='Clientes')
-        cls.clientes = clientes
 
     def test_owner_client_can_resend(self):
         self.client.force_login(self.owner)
@@ -2082,7 +2058,6 @@ class ClientPendingInvoiceButtonsTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         disable_maintenance_mode()
-        from django.contrib.auth.models import Group
 
         cls.customer = _make_customer('clicust')
         cls.user = cls.customer.user
@@ -2159,12 +2134,10 @@ class ClientPendingInvoiceButtonsTests(TestCase):
             quantity=1,
             payment_status='pending',
         )
-        group, _ = Group.objects.get_or_create(name='Clientes')
         perm = ContentType.objects.get_for_model(ServiceSubscription).permission_set.get(
             codename='view_subscription'
         )
-        group.permissions.add(perm)
-        cls.user.groups.add(group)
+        cls.user.user_permissions.add(perm)
 
     def setUp(self):
         self.url = reverse('commercial:suscripcion_list')

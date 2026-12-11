@@ -29,6 +29,9 @@ ROLE_REVIEWER = 'Revisor'
 ROLE_OBSERVER = 'Observador'
 ROLES = (ROLE_CHIEF, ROLE_REVIEWER, ROLE_OBSERVER)
 
+# Orden de presentación: de menor a mayor responsabilidad.
+ROLE_ORDER = (ROLE_OBSERVER, ROLE_REVIEWER, ROLE_CHIEF)
+
 # Permisos que otorga cada rol sobre meteo.Observation.
 ROLE_PERMISSION_CODES = {
     ROLE_OBSERVER: ('view_observation', 'add_observation'),
@@ -90,3 +93,31 @@ def has_station_role(user, station_number: int, roles) -> bool:
     if isinstance(roles, str):
         roles = (roles,)
     return bool(user_station_roles(user).get(int(station_number), set()) & set(roles))
+
+
+def ensure_station_groups(station) -> dict[str, object]:
+    """Crea o repara los tres grupos de rol de una estación.
+
+    Idempotente y sin ``set``: agrega los permisos del rol y conserva los que
+    alguien haya sumado a mano. Lo usan la señal de ``Station``, el comando
+    ``create_observation_groups`` y el formulario de usuarios, para que una
+    estación siempre sea asignable sin un paso manual extra.
+    """
+    from django.contrib.auth.models import Group, Permission
+
+    codenames = {code for codes in ROLE_PERMISSION_CODES.values() for code in codes}
+    permissions = {
+        permission.codename: permission
+        for permission in Permission.objects.filter(
+            content_type__app_label='meteo', codename__in=codenames
+        )
+    }
+
+    groups = {}
+    for role, codes in ROLE_PERMISSION_CODES.items():
+        group, _ = Group.objects.get_or_create(name=group_name(station.number, role))
+        available = [permissions[code] for code in codes if code in permissions]
+        if available:
+            group.permissions.add(*available)
+        groups[role] = group
+    return groups

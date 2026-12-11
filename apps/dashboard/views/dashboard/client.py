@@ -6,6 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView
 
 from apps.commercial.models import Customer, Invoice, ServiceSubscription
+from apps.commercial.scope import is_client
 
 
 class ClientDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
@@ -13,7 +14,7 @@ class ClientDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
 
     def test_func(self):
         user = self.request.user
-        return user.groups.filter(name='Clientes').exists() and not user.is_superuser
+        return is_client(user) and not user.is_superuser
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

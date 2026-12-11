@@ -12,6 +12,7 @@ from django.db.models import Count
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
+from apps.commercial.scope import is_client
 from apps.core.models import SiteConfiguration, TaskExecutionLog
 from apps.core.utils import local_day_window
 from apps.dashboard.services import backup as backup_service
@@ -24,7 +25,7 @@ STALE_TASK_MINUTES = 5
 def has_system_dashboard_access(user) -> bool:
     if not user or not user.is_authenticated:
         return False
-    if user.groups.filter(name='Clientes').exists() and not user.is_superuser:
+    if is_client(user) and not user.is_superuser:
         return False
     return bool(user.is_superuser or user.has_perm('core.view_activitylog'))
 
