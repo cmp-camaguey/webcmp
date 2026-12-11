@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.contrib.auth.models import Group, User
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils import timezone
 
 from apps.commercial.models import Customer
@@ -12,9 +13,12 @@ from apps.meteo.station_roles import (
     ensure_station_groups,
     parse_group_name,
 )
+from apps.meteo.station_roles import (
+    group_name as station_group_name,
+)
 from apps.user_auth import scopes
 from apps.user_auth.models import ModuleGrant, Profile, StationGrant
-from apps.user_auth.roles import LEVELS, MODULES
+from apps.user_auth.roles import LEVELS, MODULES, group_name
 
 NO_ACCESS = ''
 NO_ACCESS_LABEL = 'Sin acceso'
@@ -105,6 +109,15 @@ class UserUpdateForm(UserChangeForm):
         self.station_locked = False
         self.module_groups = set()
         self.module_sections = []
+        self._module_field_names = []
+        self.target_customer = None
+        self.client_blocks_scope = False
+        self.scope_revoked = False
+        # El correo se trata aparte del resto del perfil: cambiarlo habilita el
+        # reset de contraseña y sobre una cuenta con alcance interno solo lo
+        # hace el superusuario. Sin actor, el campo queda como lo dejó el
+        # formulario base.
+        self.can_change_email = True
 
         assignable_names = scopes.assignable_module_group_names(actor) if actor else set()
         assignable = list(Group.objects.filter(name__in=assignable_names).order_by('name'))
@@ -119,6 +132,7 @@ class UserUpdateForm(UserChangeForm):
             return
 
         module_names = scopes.module_group_names()
+        self.target_customer = Customer.objects.filter(user=self.instance).first()
         self.out_of_scope_groups = self.instance.groups.filter(name__in=module_names).exclude(
             pk__in=[group.pk for group in assignable]
         )
@@ -131,12 +145,18 @@ class UserUpdateForm(UserChangeForm):
             group for group in self.instance.groups.all() if parse_group_name(group.name)
         ]
 
+        if self.target_customer is not None:
+            self._apply_client_lock()
+
         if not scopes.can_manage_profile(actor, self.instance):
-            # Sin control total del alcance no se toca el perfil ni is_active:
-            # cambiar el email habilita la toma de cuenta por reset de contraseña.
-            for name in ('username', 'first_name', 'last_name', 'email', 'is_active'):
+            # Sin control total del alcance no se toca el perfil ni is_active.
+            for name in ('username', 'first_name', 'last_name', 'is_active'):
                 if name in self.fields:
                     self.fields[name].disabled = True
+
+        self.can_change_email = scopes.can_change_email(actor, self.instance)
+        if not self.can_change_email and 'email' in self.fields:
+            self.fields['email'].disabled = True
 
         if self.instance.pk:
             profile, _ = Profile.objects.get_or_create(user=self.instance)
@@ -183,6 +203,7 @@ class UserUpdateForm(UserChangeForm):
                 widget=forms.RadioSelect,
                 label=module,
             )
+            self._module_field_names.append(field_name)
             self.module_sections.append(
                 {
                     'module': module,
@@ -198,9 +219,80 @@ class UserUpdateForm(UserChangeForm):
                 }
             )
 
+    def _apply_client_lock(self):
+        """Un cliente del portal no recibe alcance interno.
+
+        Se retira el alcance de la interfaz y se bloquea la estación. ``clean``
+        rechaza igual un POST que traiga niveles: la guarda no puede depender de
+        que el navegador no pinte los radios.
+        """
+        self.client_blocks_scope = True
+        for name in self._module_field_names:
+            self.fields.pop(name, None)
+        self.module_sections = []
+        self.module_groups = set()
+        self.can_edit_station = False
+        self.station_locked = False
+        self.fields['station'].disabled = True
+        self.fields['station_role'].disabled = True
+        self.fields['station_role'].choices = [('', '—')]
+
+    def _attempted_scope(self) -> str:
+        """Alcance que trae el POST, para nombrarlo en el rechazo."""
+        if not self.is_bound:
+            return ''
+        prefix = self.add_prefix('')
+        if any(
+            key.startswith(f'{prefix}module_') and value and value != NO_ACCESS
+            for key, value in self.data.items()
+        ):
+            return 'módulos'
+        if self.data.get(f'{prefix}station') or self.data.get(f'{prefix}station_role'):
+            return 'una estación'
+        return ''
+
+    def _resulting_is_staff(self) -> bool:
+        """``is_staff`` que quedará guardado.
+
+        El switch solo existe para el superusuario; si el actor no lo ve, el
+        valor es el de la base.
+        """
+        if 'is_staff' in self.fields:
+            return bool(self.cleaned_data.get('is_staff'))
+        return bool(self.instance.is_staff)
+
+    def current_scope_labels(self) -> list[str]:
+        """Alcance que el usuario tiene hoy y que se pierde al apagar staff.
+
+        Suma grupos y grants: un trabajador con ``ModuleGrant`` o
+        ``StationGrant`` y sin la membresía vieja también pierde acceso, y el
+        aviso tiene que nombrarlo.
+        """
+        if not self.instance.pk:
+            return []
+        module_names = scopes.module_group_names()
+        labels = {
+            group.name
+            for group in self.instance.groups.all()
+            if group.name in module_names or parse_group_name(group.name) is not None
+        }
+        labels |= {
+            group_name(module, level)
+            for module, level in scopes.stored_module_grants(self.instance).items()
+        }
+        labels |= {
+            station_group_name(number, role)
+            for number, roles in scopes.stored_station_grants(self.instance).items()
+            for role in roles
+        }
+        return sorted(labels)
+
     def _configure_station_fields(self):
         actor = self.actor
-        current = scopes.station_grants(self.instance) if self.instance.pk else {}
+        # Se lee lo guardado: el formulario describe la ficha tal como está, y una
+        # cuenta que perdió el staff sigue teniendo estación (la ve el
+        # superusuario, único que puede administrarla).
+        current = scopes.stored_station_grants(self.instance) if self.instance.pk else {}
         if len(current) > 1:
             self.multiple_stations = current
 
@@ -262,21 +354,25 @@ class UserUpdateForm(UserChangeForm):
 
     def clean(self):
         cleaned = super().clean()
-        if self.actor is not None and not scopes.can_manage_profile(self.actor, self.instance):
-            # Los campos protegidos se deshabilitan en ``__init__`` y Django los
-            # vuelve a leer desde el initial. Reafirmarlos acá cierra el paso a
-            # cualquier ``full_clean()`` adelantado: el correo habilita el reset
-            # de contraseña y no puede quedar en manos de un manager parcial.
-            protected = {
-                'username': self.instance.username,
-                'first_name': self.instance.first_name,
-                'last_name': self.instance.last_name,
-                'email': self.instance.email,
-                'is_active': self.instance.is_active,
-            }
-            for name, value in protected.items():
-                if name in self.fields and name in cleaned:
-                    cleaned[name] = value
+        if self.actor is not None:
+            if not scopes.can_manage_profile(self.actor, self.instance):
+                # Los campos protegidos se deshabilitan en ``__init__`` y Django
+                # los vuelve a leer desde el initial. Reafirmarlos acá cierra el
+                # paso a cualquier ``full_clean()`` adelantado.
+                protected = {
+                    'username': self.instance.username,
+                    'first_name': self.instance.first_name,
+                    'last_name': self.instance.last_name,
+                    'is_active': self.instance.is_active,
+                }
+                for name, value in protected.items():
+                    if name in self.fields and name in cleaned:
+                        cleaned[name] = value
+
+            if not self.can_change_email and 'email' in cleaned:
+                # El correo habilita el reset de contraseña: no puede quedar en
+                # manos de quien no es superusuario sobre una cuenta con alcance.
+                cleaned['email'] = self.instance.email
 
         # Los radios se consolidan en grupos de Django: el resto del formulario
         # (grants, alcance ajeno, estación) trabaja sobre membresías y no sobre
@@ -286,6 +382,22 @@ class UserUpdateForm(UserChangeForm):
             value = cleaned.get(section['field_name']) or NO_ACCESS
             if value != NO_ACCESS:
                 self.module_groups.add(Group.objects.get(pk=value))
+
+        if self.client_blocks_scope:
+            attempted = self._attempted_scope()
+            if attempted:
+                self.add_error(
+                    None,
+                    f'Un cliente del portal no puede tener alcance interno. '
+                    f'Revocá su perfil de cliente antes de asignarle {attempted}.',
+                )
+            return cleaned
+
+        if 'is_staff' in self.fields and self.instance.pk:
+            # Apagar el switch revoca el alcance: el cliente no es un trabajador
+            # y un alcance que revive solo al volver a encenderlo es peor que uno
+            # que hay que asignar de nuevo.
+            self.scope_revoked = bool(self.instance.is_staff) and not self._resulting_is_staff()
 
         if not self.can_edit_station:
             return cleaned
@@ -324,11 +436,21 @@ class UserUpdateForm(UserChangeForm):
 
     def planned_groups(self):
         """Membresías finales: módulos enviados + lo ajeno preservado + estación."""
-        groups = set(self.module_groups)
-        groups.update(self.out_of_scope_groups)
+        groups = set()
+        if not self.scope_revoked:
+            groups.update(self.module_groups)
+            groups.update(self.out_of_scope_groups)
+            groups.update(self.planned_station_groups())
         groups.update(self.other_groups)
-        groups.update(self.planned_station_groups())
         return groups
+
+    def keeps_internal_scope(self) -> bool:
+        """¿El guardado deja al destino con alcance de módulo o de estación?"""
+        module_names = scopes.module_group_names()
+        return any(
+            group.name in module_names or parse_group_name(group.name) is not None
+            for group in self.planned_groups()
+        )
 
     def _sync_module_grants(self, user, now):
         """Alinea los ``ModuleGrant`` de los módulos que el actor administra.
@@ -385,7 +507,7 @@ class UserUpdateForm(UserChangeForm):
 
     def _sync_station_grant(self, user, now):
         """Deja un único ``StationGrant`` activo, o ninguno si no hay estación."""
-        if not self.can_edit_station:
+        if not self.can_edit_station or self.scope_revoked:
             return
 
         station = self.cleaned_data.get('station')
@@ -410,20 +532,40 @@ class UserUpdateForm(UserChangeForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         newsletter = self.cleaned_data.get('newsletter', False)
+        if self.instance.pk and not self.client_blocks_scope and self.keeps_internal_scope():
+            # La otra cara de S1: el alcance que la interfaz ofrece tiene que
+            # servir. Asignar un módulo a alguien sin staff le daba un permiso
+            # que el backend no proyecta; el guardado enciende el switch.
+            # Un cliente con alcance heredado no se toca acá: su precedencia es
+            # el dashboard de cliente y este formulario no le asigna alcance.
+            user.is_staff = True
         if commit:
-            user.save()
-            # `set()` reemplaza todas las membresías. `planned_groups` reinyecta
-            # los grupos fuera del alcance del actor y los que no son de rol,
-            # para no borrar trabajo ajeno.
-            user.groups.set(self.planned_groups())
+            # Membresías, grants y perfil describen el mismo permiso: o cambian
+            # todos o ninguno. Sin esto, un fallo a mitad deja un grupo sin su
+            # grant (o al revés) y el alcance se lee distinto por cada camino.
+            with transaction.atomic():
+                user.save()
+                # `set()` reemplaza todas las membresías. `planned_groups` reinyecta
+                # los grupos fuera del alcance del actor y los que no son de rol,
+                # para no borrar trabajo ajeno.
+                user.groups.set(self.planned_groups())
 
-            now = timezone.now()
-            self._sync_module_grants(user, now)
-            self._sync_station_grant(user, now)
+                now = timezone.now()
+                self._sync_module_grants(user, now)
+                self._sync_station_grant(user, now)
+                if self.scope_revoked:
+                    # `_sync_*` recorre el alcance del actor; acá se revoca todo el
+                    # del destino, sin importar qué módulos administra quien guarda.
+                    ModuleGrant.objects.filter(grantee=user, revoked_at__isnull=True).update(
+                        revoked_at=now
+                    )
+                    StationGrant.objects.filter(grantee=user, revoked_at__isnull=True).update(
+                        revoked_at=now
+                    )
 
-            profile, _ = Profile.objects.get_or_create(user=user)
-            profile.newsletter = newsletter
-            profile.save()
+                profile, _ = Profile.objects.get_or_create(user=user)
+                profile.newsletter = newsletter
+                profile.save()
         return user
 
 

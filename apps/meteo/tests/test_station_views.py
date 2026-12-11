@@ -30,6 +30,9 @@ def _make_user(username):
         first_name='Test',
         last_name='User',
         email=f'{username}@example.com',
+        # 050: el alcance de módulo y de estación sólo se proyecta con
+        # `is_staff`; todo usuario de prueba que opera la panel lo lleva.
+        is_staff=True,
     )
 
 
@@ -108,6 +111,26 @@ class StationScopeViewTests(TestCase):
     def test_chief_cannot_open_other_station(self):
         self.login(self.chief)
         self.assertEqual(self.client.get(self.update_url(self.other)).status_code, 403)
+
+    def _without_staff(self, user):
+        user.is_staff = False
+        user.save(update_fields=['is_staff'])
+        return User.objects.get(pk=user.pk)
+
+    def test_non_staff_chief_cannot_list_or_edit_the_station(self):
+        # 050: el rol de jefe solo se proyecta con staff. La compuerta tiene que
+        # valer también para las vistas que deciden con `scopes`, no sólo para
+        # `has_perm`.
+        self.login(self._without_staff(self.chief))
+
+        self.assertEqual(self.client.get(reverse('meteo:estacion_list')).status_code, 403)
+        self.assertEqual(self.client.get(self.update_url(self.station)).status_code, 403)
+
+    def test_menu_filter_hides_stations_without_staff(self):
+        from apps.core.templatetags.perm_filters import can_view_stations
+
+        self.assertTrue(can_view_stations(self.chief))
+        self.assertFalse(can_view_stations(self._without_staff(self.chief)))
 
     def test_observer_cannot_edit_station(self):
         self.login(self.observer)

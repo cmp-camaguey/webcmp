@@ -51,13 +51,13 @@ class GrantBackendTests(BackendTestCase):
         self.assertIsNone(backend.get_user(1))
 
     def test_module_grant_grants_permissions_without_group(self):
-        user = User.objects.create_user('solo-grant', password='x')
+        user = User.objects.create_user('solo-grant', password='x', is_staff=True)
         ModuleGrant.objects.create(grantee=user, module='Comercial', level='Ver')
 
         self.assertTrue(self._fresh('solo-grant').has_perm('commercial.view_customer'))
 
     def test_station_grant_grants_observation_permissions(self):
-        user = User.objects.create_user('station-grant', password='x')
+        user = User.objects.create_user('station-grant', password='x', is_staff=True)
         StationGrant.objects.create(grantee=user, station=self.station, role=ROLE_CHIEF)
 
         fresh = self._fresh('station-grant')
@@ -65,7 +65,7 @@ class GrantBackendTests(BackendTestCase):
         self.assertTrue(fresh.has_perm('meteo.view_observation'))
 
     def test_revoked_grant_grants_nothing(self):
-        user = User.objects.create_user('revoked', password='x')
+        user = User.objects.create_user('revoked', password='x', is_staff=True)
         grant = ModuleGrant.objects.create(grantee=user, module='Comercial', level='Ver')
         grant.revoked_at = grant.created_at
         grant.save(update_fields=['revoked_at'])
@@ -73,13 +73,13 @@ class GrantBackendTests(BackendTestCase):
         self.assertFalse(self._fresh('revoked').has_perm('commercial.view_customer'))
 
     def test_inactive_user_gets_nothing_from_grants(self):
-        user = User.objects.create_user('inactive', password='x', is_active=False)
+        user = User.objects.create_user('inactive', password='x', is_staff=True, is_active=False)
         ModuleGrant.objects.create(grantee=user, module='Comercial', level='Gestionar')
 
         self.assertEqual(GrantBackend().get_all_permissions(self._fresh('inactive')), set())
 
     def test_group_and_grant_are_added(self):
-        user = User.objects.create_user('mixed', password='x')
+        user = User.objects.create_user('mixed', password='x', is_staff=True)
         user.groups.add(_role_group('Comercial', 'Ver'))
         ModuleGrant.objects.create(grantee=user, module='Meteorologia', level='Ver')
 

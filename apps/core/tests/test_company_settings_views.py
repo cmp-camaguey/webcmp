@@ -52,6 +52,7 @@ class CompanySettingsAjaxViewTests(TestCase):
             'password',
             first_name='Admin',
             last_name='Company',
+            is_staff=True,
         )
         user.user_permissions.add(*self._permissions('core', 'change_companysettings'))
         self.client.force_login(user)
@@ -66,6 +67,7 @@ class CompanySettingsAjaxViewTests(TestCase):
             'password',
             first_name='Admin',
             last_name='Company',
+            is_staff=True,
         )
         user.user_permissions.add(*self._permissions('core', 'change_companysettings'))
         self.client.force_login(user)

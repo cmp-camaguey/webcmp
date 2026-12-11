@@ -45,12 +45,12 @@ class HasCommercialDashboardAccessTests(TestCase):
         self.assertTrue(has_commercial_dashboard_access(user))
 
     def test_view_subscription_has_access(self):
-        user = make_user('comsub', first_name='A', last_name='B')
+        user = make_user('comsub', first_name='A', last_name='B', is_staff=True)
         _grant(ServiceSubscription, user, 'view_subscription')
         self.assertTrue(has_commercial_dashboard_access(user))
 
     def test_view_invoice_has_access(self):
-        user = make_user('cominv', first_name='A', last_name='B')
+        user = make_user('cominv', first_name='A', last_name='B', is_staff=True)
         _grant(Invoice, user, 'view_invoice')
         self.assertTrue(has_commercial_dashboard_access(user))
 

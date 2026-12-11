@@ -46,6 +46,8 @@ class UserListViewTests(TestCase):
         self.assertContains(response, 'Listado de Usuarios')
 
     def test_user_with_permission_can_access(self):
+        self.user.is_staff = True
+        self.user.save(update_fields=['is_staff'])
         ct = ContentType.objects.get_for_model(User)
         perm = Permission.objects.get(codename='view_user', content_type=ct)
         self.user.user_permissions.add(perm)
@@ -193,6 +195,9 @@ class UserUpdateViewTests(TestCase):
         scoped.groups.add(ver)
         self.client.force_login(manager)
         url = reverse('user_auth:user_update', args=[scoped.profile.uuid])
+        # Sin tocar el alcance: asignar un módulo sí enciende `is_staff` (050,
+        # S1), porque el permiso no se proyecta sin él. Lo que se prueba acá es
+        # que los checkboxes no sirven para escalar.
         self.client.post(
             url,
             {
@@ -201,7 +206,6 @@ class UserUpdateViewTests(TestCase):
                 'first_name': scoped.first_name,
                 'last_name': scoped.last_name,
                 'is_active': 'on',
-                'module_Comercial': str(ver.pk),
                 'is_staff': 'on',
                 'is_superuser': 'on',
             },
@@ -247,7 +251,7 @@ class CustomerRegisterViewTests(TestCase):
 
     @override_settings(
         AUTHENTICATION_BACKENDS=[
-            'django.contrib.auth.backends.ModelBackend',
+            'apps.user_auth.backends.StaffModelBackend',
             'django.contrib.auth.backends.AllowAllUsersModelBackend',
         ]
     )

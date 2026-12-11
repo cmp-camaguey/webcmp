@@ -38,7 +38,9 @@ class MeteoDashboardServiceTests(TestCase):
             'msu', 'msu@x.com', 'pass', first_name='A', last_name='B'
         )
         self.assertTrue(has_meteo_dashboard_access(su))
-        u = User.objects.create_user('mu', 'mu@x.com', 'pass', first_name='A', last_name='B')
+        u = User.objects.create_user(
+            'mu', 'mu@x.com', 'pass', first_name='A', last_name='B', is_staff=True
+        )
         self.assertFalse(has_meteo_dashboard_access(u))
         _grant(Forecasts, u, 'view_forecast')
         u = User.objects.get(pk=u.pk)

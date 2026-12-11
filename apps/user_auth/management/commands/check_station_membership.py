@@ -26,7 +26,9 @@ class Command(BaseCommand):
         conflicts = 0
         users = User.objects.prefetch_related('groups', 'station_grants').order_by('username')
         for user in users:
-            stations = scopes.station_grants(user)
+            # Se audita lo guardado: una cuenta sin staff conserva sus filas y el
+            # conflicto de estaciones sigue siendo un problema de datos.
+            stations = scopes.stored_station_grants(user)
             if len(stations) <= 1:
                 continue
             conflicts += 1

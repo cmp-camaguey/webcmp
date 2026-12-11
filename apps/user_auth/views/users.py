@@ -70,8 +70,8 @@ class UserListView(DelegatedUserAdminMixin, ListView):
         actor = self.request.user
         objects = list(self.object_list)
         # La plantilla decide por fila: un manager puede ver a alguien y no
-        # poder editarlo (staff, superusuario, fuera de alcance) o no poder
-        # borrarlo (alcance parcial). Evita ofrecer botones que terminan en 403.
+        # poder editarlo (superusuario o fuera de alcance) o no poder borrarlo
+        # (alcance parcial). Evita ofrecer botones que terminan en 403.
         for obj in objects:
             obj.can_edit = scopes.can_manage_grants(actor, obj)
             obj.can_delete = scopes.can_delete_user(actor, obj)
@@ -216,14 +216,21 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
         context['url_list'] = self.success_url
         target = self.get_object()
         context['can_manage_profile'] = scopes.can_manage_profile(self.request.user, target)
-        context['object_is_station_member'] = bool(scopes.station_grants(target))
+        # El correo tiene su propio permiso: cambiarlo habilita el reset de
+        # contraseña y sobre una cuenta con alcance interno solo lo hace el
+        # superusuario. Se lee del formulario para que la plantilla y el
+        # guardado no puedan discrepar.
+        context['can_change_email'] = context['form'].can_change_email
+        context['object_is_station_member'] = bool(scopes.stored_station_grants(target))
         # El cliente del portal no es un permiso que se otorgue desde acá: es el
-        # `Customer` del usuario. Solo el superusuario ve el acceso directo a
-        # crearlo o a editar el existente.
-        context['show_client_card'] = self.request.user.is_superuser
-        context['client_customer'] = (
-            Customer.objects.filter(user=target).first() if self.request.user.is_superuser else None
-        )
+        # `Customer` del usuario. La card informa siempre que la cuenta sea de un
+        # cliente — sin ella, el formulario se queda sin sección de permisos y sin
+        # explicación. Crear o abrir el perfil sigue siendo solo del superusuario:
+        # `CustomerUpdateView` rechaza a cualquier otro actor.
+        target_customer = Customer.objects.filter(user=target).first()
+        context['client_customer'] = target_customer
+        context['show_client_card'] = self.request.user.is_superuser or target_customer is not None
+        context['client_card_actions'] = self.request.user.is_superuser
         return context
 
     def test_func(self):
@@ -284,7 +291,7 @@ class CustomerRegisterView(CreateView):
         login(
             self.request,
             user,
-            backend='django.contrib.auth.backends.ModelBackend',
+            backend='apps.user_auth.backends.StaffModelBackend',
         )
 
         customer = None

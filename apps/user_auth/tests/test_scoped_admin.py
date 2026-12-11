@@ -26,10 +26,13 @@ PASSWORD = 'ComplexPass123!'  # pragma: allowlist secret
 
 
 def _make_user(username, **kwargs):
+    # Todo usuario del panel es staff desde 050: sin `is_staff` no hay permisos
+    # de módulo ni de estación, así que un trabajador con alcance siempre lo es.
     data = {
         'first_name': 'Test',
         'last_name': 'User',
         'email': f'{username}@example.com',
+        'is_staff': True,
     }
     data.update(kwargs)
     return User.objects.create_user(username, **data)
@@ -216,7 +219,7 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
             response,
             reverse('commercial:cliente_create_for_user', args=[self.commercial.profile.uuid]),
         )
-        self.assertContains(response, 'Crear cliente')
+        self.assertContains(response, 'Crear perfil de cliente')
 
     def test_superuser_sees_the_existing_client_profile(self):
         customer = Customer.objects.create(
@@ -231,14 +234,32 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
         response = self.client.get(self.update_url(self.commercial))
 
         self.assertContains(response, reverse('commercial:cliente_update', args=[customer.uuid]))
-        self.assertNotContains(response, 'Crear cliente')
+        self.assertNotContains(response, 'Crear perfil de cliente')
 
     def test_delegated_manager_does_not_see_the_client_card(self):
         self.login(self.manager)
         response = self.client.get(self.update_url(self.commercial))
 
-        self.assertNotContains(response, 'Crear cliente')
+        self.assertNotContains(response, 'Crear perfil de cliente')
         self.assertNotContains(response, 'Cliente del portal')
+
+    def test_delegated_manager_reads_the_client_card_without_actions(self):
+        Customer.objects.create(
+            user=self.commercial,
+            client_type=Customer.ClientType.NATURAL,
+            identity_document='90010112345',
+            account='1234567890123456',
+            address='Calle 1',
+            phone='55555555',
+        )
+        self.login(self.manager)
+        response = self.client.get(self.update_url(self.commercial))
+
+        # La card explica por qué no hay permisos ni estación, y nada más:
+        # `CustomerUpdateView` sólo deja abrir el cliente al superusuario.
+        self.assertContains(response, 'Tiene perfil de cliente')
+        self.assertNotContains(response, 'Ver cliente')
+        self.assertNotContains(response, 'Crear perfil de cliente')
 
     def test_partial_manager_cannot_change_email_or_drop_out_of_scope_groups(self):
         self.login(self.manager)
@@ -264,7 +285,7 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
         self.mixed.refresh_from_db()
         self.assertTrue(self.mixed.is_active)
 
-    def test_non_scope_group_does_not_block_deletion(self):
+    def test_non_scope_group_does_not_count_as_out_of_scope(self):
         ajeno, _ = Group.objects.get_or_create(name='Grupo ajeno')
         target = _make_user('customeruser')
         target.groups.add(_role_group('Comercial', 'Ver'), ajeno)
@@ -274,9 +295,35 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
         by_name = {user.username: user for user in response.context['objects']}
         self.assertEqual(by_name['customeruser'].out_of_scope, 0)
 
-        delete_response = self.client.post(self.delete_url(target))
-        self.assertEqual(delete_response.status_code, 302)
-        self.assertFalse(User.objects.filter(pk=target.pk).exists())
+    def test_manager_cannot_change_a_worker_email(self):
+        self.login(self.manager)
+
+        page = self.client.get(self.update_url(self.commercial))
+        self.assertFalse(page.context['can_change_email'])
+
+        response = self.client.post(
+            self.update_url(self.commercial),
+            self.update_data(
+                self.commercial,
+                groups=[_role_group('Comercial', 'Ver')],
+                email='attacker@example.com',
+            ),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.commercial.refresh_from_db()
+        self.assertEqual(self.commercial.email, 'commercial@example.com')
+
+    def test_manager_still_deactivates_a_worker_he_covers(self):
+        self.login(self.manager)
+        data = self.update_data(self.commercial, groups=[_role_group('Comercial', 'Ver')])
+        data.pop('is_active')
+
+        response = self.client.post(self.update_url(self.commercial), data)
+
+        self.assertEqual(response.status_code, 302)
+        self.commercial.refresh_from_db()
+        self.assertFalse(self.commercial.is_active)
 
     def test_cannot_delete_out_of_scope_user(self):
         self.login(self.manager)
@@ -286,9 +333,20 @@ class ModuleManagerAdminTests(ScopedAdminTestCase):
         self.assertTrue(User.objects.filter(pk=self.meteo.pk).exists())
         self.assertTrue(User.objects.filter(pk=self.mixed.pk).exists())
 
-    def test_can_delete_in_scope_user(self):
+    def test_manager_cannot_delete_a_worker_with_scope(self):
+        # 050: borrar no es administrar alcance. El manager cubre todo el
+        # alcance del trabajador, pero la cuenta sólo la borra el superusuario.
+        self.login(self.manager)
+
+        response = self.client.post(self.delete_url(self.commercial))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=self.commercial.pk).exists())
+
+    def test_manager_deletes_a_user_he_created_without_scope(self):
         target = _make_user('deletable')
-        target.groups.add(_role_group('Comercial', 'Ver'))
+        target.profile.created_by = self.manager
+        target.profile.save(update_fields=['created_by'])
         self.login(self.manager)
 
         response = self.client.post(self.delete_url(target))

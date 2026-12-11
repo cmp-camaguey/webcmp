@@ -21,7 +21,12 @@ class CustomerListFiscalDataTests(TestCase):
 
         SiteConfiguration.objects.get_or_create(defaults={'maintenance_mode': False})
         cls.staff_user = User.objects.create_user(
-            'staff.fiscal', 'staff.fiscal@example.com', 'pass', first_name='Sta', last_name='F'
+            'staff.fiscal',
+            'staff.fiscal@example.com',
+            'pass',
+            first_name='Sta',
+            last_name='F',
+            is_staff=True,
         )
         ct = ContentType.objects.get_for_model(Customer)
         cls.staff_user.user_permissions.add(ct.permission_set.get(codename='view_customer'))

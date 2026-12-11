@@ -19,7 +19,12 @@ class ContractDetailTemplateTests(TestCase):
 
         SiteConfiguration.objects.get_or_create(defaults={'maintenance_mode': False})
         cls.staff_user = User.objects.create_user(
-            'staff.contrato', 'staff.contrato@example.com', 'pass', first_name='Sta', last_name='F'
+            'staff.contrato',
+            'staff.contrato@example.com',
+            'pass',
+            first_name='Sta',
+            last_name='F',
+            is_staff=True,
         )
         ct = ContentType.objects.get_for_model(Contract)
         cls.staff_user.user_permissions.add(ct.permission_set.get(codename='view_contract'))
