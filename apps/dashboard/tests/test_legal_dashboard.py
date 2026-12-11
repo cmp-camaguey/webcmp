@@ -1,11 +1,12 @@
 from datetime import timedelta
 
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.commercial.tests.factories import natural_customer
 from apps.core.models import DataSubjectRequest, PublicInformationRequest, SiteConfiguration
 from apps.legal.models import Contract
 
@@ -53,8 +54,7 @@ class LegalDashboardAccessTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_client_group_denied_even_with_perm(self):
-        group, _ = Group.objects.get_or_create(name='Clientes')
-        self.user.groups.add(group)
+        natural_customer(user=self.user)
         grant(Contract, self.user, 'view_contract')
         self.client.force_login(self.user)
         response = self.client.get(reverse('dashboard:legal'))

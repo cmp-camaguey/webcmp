@@ -1,7 +1,11 @@
 from django.contrib import messages
 from django.contrib.admin.models import CHANGE
 from django.contrib.auth import update_session_auth_hash
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UserPassesTestMixin,
+)
 from django.contrib.auth.models import User
 from django.contrib.auth.views import PasswordResetView
 from django.shortcuts import get_object_or_404, redirect
@@ -60,11 +64,18 @@ class PasswordChangeView(LoginRequiredMixin, FormView):
         return context
 
 
-class AdminPasswordChangeView(LoginRequiredMixin, PermissionRequiredMixin, FormView):
+class AdminPasswordChangeView(
+    LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin, FormView
+):
     template_name = 'pages/user_auth/password/admin_change.html'
     form_class = AdminPasswordChangeForm
     permission_required = 'auth.change_user'
     success_url = reverse_lazy('user_auth:users_list')
+
+    def test_func(self):
+        # Cambiar la contraseña de otro es impersonarlo. Un manager delegado no
+        # lo necesita: el reset por email ya es un vector de toma de cuenta.
+        return self.request.user.is_superuser
 
     def dispatch(self, request, *args, **kwargs):
         user = get_object_or_404(User, profile__uuid=self.kwargs.get('uuid'))

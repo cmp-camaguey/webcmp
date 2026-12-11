@@ -145,11 +145,34 @@ class ServiceDetailView(LoginRequiredMixin, FormView):
         kwargs['billing_period'] = self.service.get_billing_period_display()
         return kwargs
 
+    def _client_customer(self) -> Customer | None:
+        """`Customer` del usuario, o ``None`` si no es cliente.
+
+        La relación existe aunque el cliente esté dado de baja: la baja es
+        comercial y no borra el historial.
+        """
+        if not self.request.user.is_authenticated:
+            return None
+        if not hasattr(self.request.user, 'commercial_customer'):
+            return None
+        return self.request.user.commercial_customer
+
     def post(self, request, *args, **kwargs):
-        if not (request.user.is_authenticated and hasattr(request.user, 'commercial_customer')):
+        customer = self._client_customer()
+        if customer is None:
             messages.error(request, 'Debes ser un cliente registrado para solicitar servicios.')
             login_url = reverse('user_auth:login')
             return redirect(f'{login_url}?next={quote(request.path)}')
+        if not customer.record_active:
+            # Ver el historial se autoriza por titularidad y sobrevive a la baja;
+            # contratar uno nuevo no. Sin esta guarda, `hasattr(...)` dejaba
+            # solicitar servicios a un cliente dado de baja.
+            messages.error(
+                request,
+                'Tu perfil de cliente está dado de baja: podés consultar tus '
+                'servicios, pero no solicitar uno nuevo.',
+            )
+            return redirect('commercial:suscripcion_list')
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):

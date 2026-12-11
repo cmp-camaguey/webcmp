@@ -18,7 +18,7 @@ from apps.api.data.SynopTelegram import INTERMEDIATE, SYNOPTIC, hours_for
 from apps.api.data.Tablas import Tablas
 from apps.meteo.models import Observation, Station
 from apps.meteo.services.observations import observation_telegram, write_observation_telegram
-from apps.meteo.station_roles import user_station_numbers
+from apps.user_auth.scopes import granted_station_numbers
 
 OCTAS_CHOICES = [
     (0, '0 — Despejado'),
@@ -234,11 +234,11 @@ class ObservationForm(forms.ModelForm):
 
         stations = Station.objects.order_by('name')
         if user is not None and not user.is_superuser:
-            stations = stations.filter(number__in=user_station_numbers(user))
+            stations = stations.filter(number__in=granted_station_numbers(user))
         self.fields['station'].queryset = stations
 
         if not self.editing and user is not None and not user.is_superuser:
-            numbers = user_station_numbers(user)
+            numbers = granted_station_numbers(user)
             if len(numbers) == 1:
                 self.fields['station'].initial = stations.filter(number=next(iter(numbers))).first()
 

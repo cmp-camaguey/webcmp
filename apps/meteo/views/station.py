@@ -12,22 +12,44 @@ from django.views.generic import CreateView, ListView, UpdateView, View
 from apps.core.utils import log_action
 from apps.meteo.forms.station import StationForm
 from apps.meteo.models import Station
+from apps.user_auth import scopes
 
 
-class StationListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+class StationListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     template_name = 'pages/meteo/station/list.html'
     model = Station
-    permission_required = 'meteo.view_station'
+
+    def test_func(self):
+        user = self.request.user
+        return (
+            user.is_superuser
+            or user.has_perm('meteo.view_station')
+            or bool(scopes.granted_station_numbers(user))
+        )
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        user = self.request.user
+        # Quien administra el módulo ve todas; un jefe ve solo las suyas.
+        if user.is_superuser or user.has_perm('meteo.view_station'):
+            return queryset
+        return queryset.filter(number__in=scopes.granted_station_numbers(user))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        user = self.request.user
+        can_edit_all = user.is_superuser or user.has_perm('meteo.change_station')
         context['title'] = 'Listado de Estaciones'
         context['parent'] = ''
         context['segment'] = 'estacion'
         context['btn'] = 'Añadir Estación'
         context['url_create'] = reverse_lazy('meteo:estacion_create')
         context['url_list'] = reverse_lazy('meteo:estacion_list')
-        context['is_superuser'] = self.request.user.is_superuser
+        context['is_superuser'] = user.is_superuser
+        context['can_edit_all_stations'] = can_edit_all
+        context['editable_numbers'] = (
+            set() if can_edit_all else scopes.editable_station_numbers(user)
+        )
         context['objects'] = self.get_queryset().select_related('province')
         return context
 
@@ -62,13 +84,10 @@ class StationCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView)
         return context
 
 
-class StationUpdateView(
-    LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin, UpdateView
-):
+class StationUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Station
     form_class = StationForm
     template_name = 'pages/meteo/station/update.html'
-    permission_required = 'meteo.change_station'
     success_url = reverse_lazy('meteo:estacion_list')
     url_redirect = success_url
 
@@ -98,8 +117,7 @@ class StationUpdateView(
         return context
 
     def test_func(self):
-        station = self.get_object()
-        return self.request.user.is_superuser or station.user == self.request.user
+        return scopes.can_edit_station(self.request.user, self.get_object())
 
 
 class StationDeleteView(LoginRequiredMixin, PermissionRequiredMixin, View):

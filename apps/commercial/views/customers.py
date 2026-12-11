@@ -7,7 +7,6 @@ from django.contrib.auth.mixins import (
     PermissionRequiredMixin,
     UserPassesTestMixin,
 )
-from django.contrib.auth.models import Group
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, View
@@ -20,6 +19,7 @@ from apps.commercial.forms.customer import (
 from apps.commercial.models import Customer, ServiceSubscription
 from apps.commercial.notifications import notificar_cliente_desactivado
 from apps.core.utils import log_action
+from apps.user_auth import scopes
 from apps.user_auth.models import Profile
 
 
@@ -52,13 +52,6 @@ class CustomerCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
     def form_valid(self, form):
         response = super().form_valid(form)
         customer = self.object
-
-        try:
-            clientes_group = Group.objects.get(name='Clientes')
-            customer.user.groups.add(clientes_group)
-        except Group.DoesNotExist:
-            clientes_group = Group.objects.create(name='Clientes')
-            customer.user.groups.add(clientes_group)
 
         log_action(
             user=self.request.user,
@@ -187,12 +180,43 @@ class CustomerCreateForUserView(LoginRequiredMixin, PermissionRequiredMixin, Cre
     url_redirect = success_url
 
     def dispatch(self, request, *args, **kwargs):
+        # El aviso de abajo nombra el alcance del destino: sin el permiso no hay
+        # mensaje, y un anónimo va al login sin que se resuelva el perfil.
+        if not (request.user.is_superuser or request.user.has_perm('commercial.add_customer')):
+            return super().dispatch(request, *args, **kwargs)
         uuid = self.kwargs.get('user_uuid')
         self.user = get_object_or_404(Profile, uuid=uuid).user
         if hasattr(self.user, 'commercial_customer'):
             messages.warning(request, 'Este usuario ya tiene un perfil de cliente.')
             return redirect('commercial:cliente_list')
+        labels = self._internal_scope_labels()
+        if labels:
+            messages.error(
+                request,
+                'Este usuario ya tiene alcance interno '
+                f'({", ".join(labels)}). Un cliente del portal '
+                'no puede tener permisos de trabajo: revocá su alcance antes de crear '
+                'el perfil de cliente.',
+            )
+            return redirect('commercial:cliente_list')
         return super().dispatch(request, *args, **kwargs)
+
+    def _internal_scope_labels(self):
+        """Módulos y estaciones guardados que hacen del usuario un trabajador.
+
+        Mira lo guardado, no lo proyectado: un trabajador que perdió el staff
+        conserva sus filas y sigue sin poder ser cliente del portal.
+        """
+        labels = [
+            f'{module} - {level}'
+            for module, level in sorted(scopes.stored_module_grants(self.user).items())
+        ]
+        labels += [
+            f'Estacion {number} - {role}'
+            for number, roles in sorted(scopes.stored_station_grants(self.user).items())
+            for role in sorted(roles)
+        ]
+        return labels
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -202,13 +226,6 @@ class CustomerCreateForUserView(LoginRequiredMixin, PermissionRequiredMixin, Cre
     def form_valid(self, form):
         response = super().form_valid(form)
         customer = self.object
-
-        try:
-            clientes_group = Group.objects.get(name='Clientes')
-            customer.user.groups.add(clientes_group)
-        except Group.DoesNotExist:
-            clientes_group = Group.objects.create(name='Clientes')
-            customer.user.groups.add(clientes_group)
 
         log_action(
             user=self.request.user,

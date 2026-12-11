@@ -42,8 +42,8 @@ def notificar_factura_emitida(invoice):
     Es un aviso de cliente (`source='invoice'`): `notify_audience` deja entrar al
     titular de la factura, y el admin lo sigue viendo porque toda fuente alcanza
     a los superusuarios. El enlace es «Mis Suscripciones» y no la factura: el
-    cliente no tiene `view_invoice`, así que la lista de facturación le da 403 y
-    el permiso que sí tiene es `view_subscription`.
+    cliente no tiene `view_invoice`, así que la lista de facturación le da 403,
+    y el listado de suscripciones lo abre por ser el titular.
 
     La clave es la factura, no la fecha de emisión: reemitir el PDF o reenviar el
     correo no crea otro aviso.

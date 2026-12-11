@@ -32,6 +32,7 @@ class SiteConfigurationViewTests(TestCase):
             'password',
             first_name='Worker',
             last_name='User',
+            is_staff=True,
         )
 
     def _permissions(self, app_label, codename):
@@ -57,6 +58,7 @@ class SiteConfigurationViewTests(TestCase):
             'password',
             first_name='Admin',
             last_name='Site',
+            is_staff=True,
         )
         user.user_permissions.add(*self._permissions('core', 'change_siteconfiguration'))
         self.client.force_login(user)
@@ -70,6 +72,7 @@ class SiteConfigurationViewTests(TestCase):
             'password',
             first_name='Admin',
             last_name='Site',
+            is_staff=True,
         )
         user.user_permissions.add(*self._permissions('core', 'change_siteconfiguration'))
         self.client.force_login(user)
@@ -92,6 +95,7 @@ class SiteConfigurationViewTests(TestCase):
             'password',
             first_name='Admin',
             last_name='Site',
+            is_staff=True,
         )
         user.user_permissions.add(*self._permissions('core', 'change_siteconfiguration'))
         self.client.force_login(user)
@@ -108,6 +112,7 @@ class SiteConfigurationViewTests(TestCase):
             'password',
             first_name='Admin',
             last_name='Site',
+            is_staff=True,
         )
         user.user_permissions.add(*self._permissions('core', 'change_siteconfiguration'))
         self.client.force_login(user)
@@ -133,6 +138,7 @@ class SiteConfigurationViewTests(TestCase):
             'password',
             first_name='Worker',
             last_name='Perm',
+            is_staff=True,
         )
         user.user_permissions.add(*self._permissions('core', 'change_siteconfiguration'))
         self.client.force_login(user)

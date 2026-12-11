@@ -1,5 +1,5 @@
 {% load my_filters %}
-{% if request.user|has_permission:'meteo.view_province' or request.user|has_permission:'meteo.view_town' or request.user|has_permission:'meteo.view_station' or request.user|has_permission:'meteo.view_forecast' or request.user|has_permission:'meteo.view_weather_report' or request.user|has_permission:'meteo.view_warning' or request.user|has_permission:'meteo.view_observation' %}
+{% if request.user|can_view_stations or request.user|has_permission:'meteo.view_province' or request.user|has_permission:'meteo.view_town' or request.user|has_permission:'meteo.view_forecast' or request.user|has_permission:'meteo.view_weather_report' or request.user|has_permission:'meteo.view_warning' or request.user|has_permission:'meteo.view_observation' %}
   <li class="nav-item dropdown
              {% if 'provincia' in segment or 'municipio' in segment or 'town' in segment or 'estacion' in segment or 'pronostico' in segment or 'observacion' in segment or 'tiempo' in parent or 'comentario' in parent or 'avisos' in parent or 'dashboard_meteo' in segment %}active{% endif %}">
     <a class="nav-link dropdown-toggle"
@@ -15,7 +15,7 @@
                 {% if 'provincia' in segment or 'municipio' in segment or 'town' in segment or 'estacion' in segment or 'pronostico' in segment or 'observacion' in segment or 'tiempo' in parent or 'comentario' in parent or 'avisos' in parent or 'dashboard_meteo' in segment %}show{% endif %}">
       <div class="dropdown-menu-columns">
         <div class="dropdown-menu-column">
-          {% if request.user|has_permission:'meteo.view_province' or request.user|has_permission:'meteo.view_town' or request.user|has_permission:'meteo.view_station' %}
+          {% if request.user|can_view_stations or request.user|has_permission:'meteo.view_province' or request.user|has_permission:'meteo.view_town' %}
             <div class="dropend">
               <a class="dropdown-item dropdown-toggle"
                  href="#"
@@ -33,7 +33,7 @@
                             {% if 'municipio' in segment or 'town' in segment %}active{% endif %}"
                      href="{% url 'meteo:municipio_list' %}">Municipios</a>
                 {% endif %}
-                {% if request.user|has_permission:'meteo.view_station' %}
+                {% if request.user|can_view_stations %}
                   <a class="dropdown-item
                             {% if 'estacion' in segment %}active{% endif %}"
                      href="{% url 'meteo:estacion_list' %}">Estaciones</a>

@@ -3,7 +3,7 @@ import os
 
 import ldap3
 from django.contrib.auth import get_user_model
-from django.contrib.auth.backends import BaseBackend
+from django.contrib.auth.backends import BaseBackend, ModelBackend
 from django.core.exceptions import ObjectDoesNotExist
 from ldap3.core.exceptions import LDAPException
 
@@ -218,3 +218,62 @@ class LDAP3Backend(BaseBackend):
             return user_model.objects.get(pk=user_id)
         except ObjectDoesNotExist:
             return None
+
+
+class StaffModelBackend(ModelBackend):
+    """``ModelBackend`` que no concede permisos a quien no es staff.
+
+    ``create_role_groups`` escribe ``Permission`` reales en los grupos de módulo
+    y de estación, así que sin esta guarda un usuario con el grupo
+    ``Comercial - Ver`` y ``is_staff=False`` abría las listas del panel por URL:
+    ``is_staff`` solo se consultaba en el dashboard y en el login.
+
+    ``is_staff`` decide permisos, no la posibilidad de iniciar sesión: el
+    ``authenticate`` heredado queda intacto.
+    """
+
+    def _is_staff(self, user_obj) -> bool:
+        return bool(getattr(user_obj, 'is_staff', False))
+
+    def get_all_permissions(self, user_obj, obj=None):
+        if not self._is_staff(user_obj):
+            return set()
+        return super().get_all_permissions(user_obj, obj)
+
+    def get_group_permissions(self, user_obj, obj=None):
+        if not self._is_staff(user_obj):
+            return set()
+        return super().get_group_permissions(user_obj, obj)
+
+
+class GrantBackend(BaseBackend):
+    """Proyecta los grants de alcance sobre ``has_perm``.
+
+    Solo resuelve permisos: ``authenticate`` y ``get_user`` devuelven ``None``
+    para no competir con ``ModelBackend`` ni con LDAP. Se suma al backend que ya
+    exista; Django une los permisos de todos los backends configurados, así que
+    un grant nunca quita un permiso que un grupo ya otorgaba.
+
+    El alcance interno existe solo para trabajadores: sin ``is_staff`` no hay
+    permiso de módulo ni de estación, ni siquiera con el grant guardado.
+    """
+
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        return None
+
+    def get_user(self, user_id):
+        return None
+
+    def get_all_permissions(self, user_obj, obj=None):
+        if not getattr(user_obj, 'is_active', False):
+            return set()
+        if not getattr(user_obj, 'is_staff', False):
+            return set()
+
+        cached = getattr(user_obj, '_grant_perm_cache', None)
+        if cached is None:
+            from apps.user_auth import scopes
+
+            cached = scopes.granted_permissions(user_obj)
+            user_obj._grant_perm_cache = cached
+        return cached

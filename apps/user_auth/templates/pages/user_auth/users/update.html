@@ -1,13 +1,20 @@
 {% extends 'layouts/form.html' %}
 {% load my_filters %}
 {% block form %}
-  {% include 'includes/dashboard/form_card.html' with card_title='Información del Usuario' %}
-  <div class="d-flex align-items-center gap-3">
+  {% include 'includes/dashboard/form_card.html' with card_title='Usuario' %}
+  <div class="d-flex flex-wrap align-items-center gap-3">
     <span class="avatar rounded-circle avatar-xl"
-          style="background-image: url({{ object.profile.get_avatar }})"></span>
-    <div>
-      <div class="d-flex align-items-center flex-wrap gap-1">
-        <h3 class="mb-1">{{ object.username }}</h3>
+          role="img"
+          aria-label="Avatar de {{ object.get_full_name|default:object.username }}"
+          style="background-image: url('{{ object.profile.get_avatar }}')"></span>
+    <div class="flex-fill">
+      <div class="h2 mb-1">{{ object.get_full_name|default:object.username }}</div>
+      <div class="text-secondary">
+        @{{ object.username }}
+        <span class="mx-1">·</span>
+        {{ object.email|default:'Sin correo' }}
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-1 mt-2">
         {% if object.profile.is_ldap %}
           <span class="badge bg-purple-lt"
                 data-bs-toggle="tooltip"
@@ -18,95 +25,136 @@
           <span class="badge bg-green-lt">Superusuario</span>
         {% elif object.is_staff %}
           <span class="badge bg-blue-lt">Staff</span>
+        {% else %}
+          <span class="badge bg-azure-lt">Sin acceso al panel</span>
         {% endif %}
         {% if not object.is_active %}
           <span class="badge bg-red-lt">Inactivo</span>
         {% endif %}
       </div>
-      <div class="text-secondary">
-        {{ object.email|default:'—' }}
-        {% if object.last_login %}
-          · Último acceso: {{ object.last_login|local_datetime:"d/m/Y" }}
-        {% endif %}
-      </div>
     </div>
+    {% if object.last_login %}
+      <div class="text-end">
+        <div class="text-secondary small">Último acceso</div>
+        <div class="fw-medium">{{ object.last_login|local_datetime }}</div>
+      </div>
+    {% endif %}
   </div>
   </div>
   </div>
   </div>
-  {% include 'includes/dashboard/form_card.html' with card_title='Credenciales de Acceso' %}
+  {% include 'includes/dashboard/form_card.html' with card_title='Credenciales de Acceso' card_col_class='col-12 col-xl-6' %}
   <div class="mb-3">
-    <label class="form-label required">{{ form.username.label }}</label>
-    <input type="text"
-           class="form-control
-                  {% if form.username.errors %}is-invalid{% endif %}"
-           id="{{ form.username.id_for_label }}"
-           name="{{ form.username.name }}"
-           placeholder="Usuario"
-           value="{{ form.username.value|default:'' }}"
-           autofocus
-           required>
+    <label class="form-label required" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+    {% if can_manage_profile %}
+      <input type="text"
+             class="form-control
+                    {% if form.username.errors %}is-invalid{% endif %}"
+             id="{{ form.username.id_for_label }}"
+             name="{{ form.username.name }}"
+             placeholder="Usuario"
+             value="{{ form.username.value|default:'' }}"
+             autocomplete="username"
+             autofocus
+             required>
+    {% else %}
+      <input type="text"
+             class="form-control"
+             value="{{ object.username }}"
+             aria-describedby="username-hint"
+             disabled>
+      <span class="form-hint mt-2"
+            id="username-hint">Solo quien controla todo el alcance del usuario puede cambiar el nombre de usuario.</span>
+    {% endif %}
     {% if form.username.errors %}
       <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
     {% endif %}
   </div>
-  <div class="alert alert-info" role="alert">
-    <div class="d-flex">
-      <div>
-        <i class="icon ti ti-lock me-2"></i>
-      </div>
-      <div>
-        <h4 class="alert-title">Contraseña</h4>
-        <div class="text-secondary">
-          Las contraseñas no se almacenan en bruto, así que no hay manera de verla.
-          Puedes cambiarla mediante
-          <a href="{% url 'user_auth:admin_password_change' object.profile.uuid %}">este formulario</a>.
+  {% if request.user.is_superuser %}
+    <div class="alert alert-info mb-0" role="alert">
+      <div class="d-flex">
+        <div>
+          <i class="icon ti ti-lock me-2"></i>
+        </div>
+        <div>
+          <h4 class="alert-title">Contraseña</h4>
+          <div class="text-secondary">
+            Las contraseñas no se almacenan en bruto, así que no hay manera de verla.
+            Puede cambiarla mediante
+            <a href="{% url 'user_auth:admin_password_change' object.profile.uuid %}">este formulario</a>.
+          </div>
         </div>
       </div>
     </div>
+  {% endif %}
   </div>
   </div>
   </div>
-  </div>
-  {% include 'includes/dashboard/form_card.html' with card_title='Información Personal' %}
+  {% include 'includes/dashboard/form_card.html' with card_title='Información Personal' card_col_class='col-12 col-xl-6' %}
   <div class="row">
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.first_name.label }}</label>
-      <input type="text"
-             class="form-control
-                    {% if form.first_name.errors %}is-invalid{% endif %}"
-             id="{{ form.first_name.id_for_label }}"
-             name="{{ form.first_name.name }}"
-             placeholder="Nombre"
-             value="{{ form.first_name.value|default:'' }}"
-             required>
+      <label class="form-label required" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+      {% if can_manage_profile %}
+        <input type="text"
+               class="form-control
+                      {% if form.first_name.errors %}is-invalid{% endif %}"
+               id="{{ form.first_name.id_for_label }}"
+               name="{{ form.first_name.name }}"
+               placeholder="Nombre"
+               value="{{ form.first_name.value|default:'' }}"
+               autocomplete="given-name"
+               required>
+      {% else %}
+        <input type="text"
+               class="form-control"
+               value="{{ object.first_name }}"
+               disabled>
+      {% endif %}
       {% if form.first_name.errors %}
         <div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>
       {% endif %}
     </div>
     <div class="col-md-6 mb-3">
-      <label class="form-label">{{ form.last_name.label }}</label>
-      <input type="text"
-             class="form-control
-                    {% if form.last_name.errors %}is-invalid{% endif %}"
-             id="{{ form.last_name.id_for_label }}"
-             name="{{ form.last_name.name }}"
-             placeholder="Apellidos"
-             value="{{ form.last_name.value|default:'' }}">
+      <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+      {% if can_manage_profile %}
+        <input type="text"
+               class="form-control
+                      {% if form.last_name.errors %}is-invalid{% endif %}"
+               id="{{ form.last_name.id_for_label }}"
+               name="{{ form.last_name.name }}"
+               placeholder="Apellidos"
+               value="{{ form.last_name.value|default:'' }}"
+               autocomplete="family-name">
+      {% else %}
+        <input type="text"
+               class="form-control"
+               value="{{ object.last_name }}"
+               disabled>
+      {% endif %}
       {% if form.last_name.errors %}
         <div class="invalid-feedback d-block">{{ form.last_name.errors.0 }}</div>
       {% endif %}
     </div>
     <div class="col-12 mb-3">
-      <label class="form-label required">{{ form.email.label }}</label>
-      <input type="email"
-             class="form-control
-                    {% if form.email.errors %}is-invalid{% endif %}"
-             id="{{ form.email.id_for_label }}"
-             name="{{ form.email.name }}"
-             placeholder="Dirección de correo"
-             value="{{ form.email.value|default:'' }}"
-             required>
+      <label class="form-label required" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+      {% if can_change_email %}
+        <input type="email"
+               class="form-control
+                      {% if form.email.errors %}is-invalid{% endif %}"
+               id="{{ form.email.id_for_label }}"
+               name="{{ form.email.name }}"
+               placeholder="Dirección de correo"
+               value="{{ form.email.value|default:'' }}"
+               autocomplete="email"
+               required>
+      {% else %}
+        <input type="email"
+               class="form-control"
+               value="{{ object.email }}"
+               aria-describedby="email-hint"
+               disabled>
+        <span class="form-hint mt-2" id="email-hint">El correo habilita el restablecimiento de contraseña. Sobre una cuenta con permisos de trabajo solo lo cambia el superusuario.</span>
+      {% endif %}
       {% if form.email.errors %}
         <div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>
       {% endif %}
@@ -116,85 +164,253 @@
   </div>
   </div>
   {% include 'includes/dashboard/form_card.html' with card_title='Estado de la Cuenta' %}
-  <div class="row">
-    <div class="col-md-4 mb-3">
-      <label class="form-check form-switch">
-        <input class="form-check-input
-                      {% if form.is_active.errors %}is-invalid{% endif %}"
-               type="checkbox"
-               id="{{ form.is_active.id_for_label }}"
-               name="is_active"
-               {% if form.is_active.value %}checked{% endif %}>
-        <span class="form-check-label">Activo</span>
-        <span class="form-check-description">
-          Indica si el usuario debe ser tratado como activo. Desmarque esta opción en lugar de borrar la cuenta.
-        </span>
-      </label>
-      {% if form.is_active.errors %}
-        <div class="invalid-feedback d-block">{{ form.is_active.errors.0 }}</div>
-      {% endif %}
-    </div>
-    {% if request.user.is_superuser %}
-      <div class="col-md-4 mb-3">
-        <label class="form-check form-switch">
+  <div class="row g-3">
+    <div class="{% if request.user.is_superuser %}col-12 col-lg-4{% else %}col-12{% endif %}">
+      <div class="border rounded-3 p-3 h-100">
+        <label class="form-check form-switch mb-0">
           <input class="form-check-input
-                        {% if form.is_staff.errors %}is-invalid{% endif %}"
+                        {% if form.is_active.errors %}is-invalid{% endif %}"
                  type="checkbox"
-                 id="{{ form.is_staff.id_for_label }}"
-                 name="is_staff"
-                 {% if form.is_staff.value %}checked{% endif %}>
-          <span class="form-check-label">Staff</span>
-          <span class="form-check-description">Indica si el usuario puede entrar en este sitio de administración.</span>
-        </label>
-        {% if form.is_staff.errors %}
-          <div class="invalid-feedback d-block">{{ form.is_staff.errors.0 }}</div>
-        {% endif %}
-      </div>
-      <div class="col-md-4 mb-3">
-        <label class="form-check form-switch">
-          <input class="form-check-input
-                        {% if form.is_superuser.errors %}is-invalid{% endif %}"
-                 type="checkbox"
-                 id="{{ form.is_superuser.id_for_label }}"
-                 name="is_superuser"
-                 {% if form.is_superuser.value %}checked{% endif %}>
-          <span class="form-check-label">Superusuario</span>
+                 id="{{ form.is_active.id_for_label }}"
+                 name="is_active"
+                 {% if form.is_active.value %}checked{% endif %}
+                 {% if not can_manage_profile %}disabled{% endif %}>
+          <span class="form-check-label">Activo</span>
           <span class="form-check-description">
-            Indica que este usuario tiene todos los permisos sin asignárselos explícitamente.
+            Indica si el usuario debe ser tratado como activo. Desmarque esta opción en lugar de borrar la cuenta.
           </span>
         </label>
-        {% if form.is_superuser.errors %}
-          <div class="invalid-feedback d-block">{{ form.is_superuser.errors.0 }}</div>
+        {% if form.is_active.errors %}
+          <div class="invalid-feedback d-block">{{ form.is_active.errors.0 }}</div>
         {% endif %}
+      </div>
+    </div>
+    {% if request.user.is_superuser %}
+      <div class="col-12 col-lg-4">
+        <div class="border rounded-3 p-3 h-100">
+          <label class="form-check form-switch mb-0">
+            <input class="form-check-input
+                          {% if form.is_staff.errors %}is-invalid{% endif %}"
+                   type="checkbox"
+                   id="{{ form.is_staff.id_for_label }}"
+                   name="is_staff"
+                   {% if form.is_staff.value %}checked{% endif %}>
+            <span class="form-check-label">Staff</span>
+            <span class="form-check-description">Habilita el acceso al panel y los permisos de módulo y estación. Sin Staff, el usuario no puede trabajar en el centro.</span>
+          </label>
+          {% if form.is_staff.errors %}
+            <div class="invalid-feedback d-block">{{ form.is_staff.errors.0 }}</div>
+          {% endif %}
+          {% if form.current_scope_labels %}
+            <div id="scope-revoke-warning" class="d-none mt-3">
+              <div class="alert alert-warning mb-0" role="alert">
+                <div class="d-flex gap-2">
+                  <i class="icon ti ti-alert-triangle"></i>
+                  <div class="text-secondary small">
+                    Al guardar sin Staff se revoca el alcance interno:
+                    {% for label in form.current_scope_labels %}<span class="badge bg-yellow-lt">{{ label }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+                    Para devolvérselo habrá que asignarlo de nuevo.
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="border rounded-3 p-3 h-100">
+          <label class="form-check form-switch mb-0">
+            <input class="form-check-input
+                          {% if form.is_superuser.errors %}is-invalid{% endif %}"
+                   type="checkbox"
+                   id="{{ form.is_superuser.id_for_label }}"
+                   name="is_superuser"
+                   {% if form.is_superuser.value %}checked{% endif %}>
+            <span class="form-check-label">Superusuario</span>
+            <span class="form-check-description">
+              Indica que este usuario tiene todos los permisos sin asignárselos explícitamente.
+            </span>
+          </label>
+          {% if form.is_superuser.errors %}
+            <div class="invalid-feedback d-block">{{ form.is_superuser.errors.0 }}</div>
+          {% endif %}
+        </div>
       </div>
     {% endif %}
   </div>
   </div>
   </div>
   </div>
-  {% include 'includes/dashboard/form_card.html' with card_title='Grupos' %}
-  <div class="row g-2">
-    {% for group in form.groups %}
-      <div class="col-md-4">
-        <label class="form-selectgroup-item">
-          <input type="checkbox"
-                 class="form-selectgroup-input"
-                 name="{{ group.data.name }}"
-                 value="{{ group.data.value }}"
-                 id="{{ group.data.attrs.id }}"
-                 {% if group.data.selected %}checked{% endif %}>
-          <span class="form-selectgroup-label">{{ group.data.label }}</span>
-        </label>
+  {% if form.other_groups or form.out_of_scope_groups %}
+    <div class="col-12">
+      <div class="alert alert-secondary mb-0" role="alert">
+        <div class="d-flex gap-2">
+          <i class="icon ti ti-info-circle"></i>
+          <div class="text-secondary small">
+            {% if form.other_groups %}
+              <div>
+                También pertenece a grupos que no son de módulo ni de estación y se conservan:
+                {% for group in form.other_groups %}<span class="badge bg-secondary-lt">{{ group.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+              </div>
+            {% endif %}
+            {% if form.out_of_scope_groups %}
+              <div>
+                También pertenece a grupos fuera de su alcance, que se conservan:
+                {% for group in form.out_of_scope_groups %}<span class="badge bg-secondary-lt">{{ group.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
       </div>
-    {% endfor %}
-  </div>
-  {% if form.groups.help_text %}
-    <span class="form-hint mt-2">{{ form.groups.help_text }}</span>
+    </div>
   {% endif %}
-  {% if form.groups.errors %}
-    <div class="invalid-feedback d-block">{{ form.groups.errors.0 }}</div>
+  {% if form.module_sections %}
+    {% include 'includes/dashboard/form_card.html' with card_title='Permisos por Módulo' card_col_id='module-scope-card' %}
+    <p class="text-secondary small">
+      Cada módulo tiene un solo nivel. Los permisos se acumulan dentro del módulo: <strong>Editar</strong> incluye <strong>Ver</strong> y <strong>Gestionar</strong> incluye ambos.
+    </p>
+    {% if form.module_sections|length > 1 %}
+      <div class="row g-3 row-cols-1 row-cols-xl-2">
+    {% else %}
+      <div class="row g-3 row-cols-1">
+    {% endif %}
+      {% for section in form.module_sections %}
+        <div class="col">
+          {% with field_errors=form.errors|get_item:section.field_name %}
+            <fieldset class="border rounded-3 p-3 h-100 d-flex flex-column">
+              <legend class="form-label mb-2">{{ section.module }}</legend>
+              <div class="form-selectgroup form-selectgroup-pills">
+                {% for option in section.options %}
+                  <label class="form-selectgroup-item">
+                    <input type="radio"
+                           class="form-selectgroup-input"
+                           name="{{ section.field_name }}"
+                           value="{{ option.value }}"
+                           {% if option.selected %}checked{% endif %}>
+                    <span class="form-selectgroup-label">{{ option.label }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              {% if field_errors %}
+                <div class="invalid-feedback d-block">{{ field_errors.0 }}</div>
+              {% endif %}
+            </fieldset>
+          {% endwith %}
+        </div>
+      {% endfor %}
+    </div>
+    </div>
+    </div>
+    </div>
+  {% else %}
+    {% include 'includes/dashboard/form_card.html' with card_title='Permisos por Módulo' card_col_id='module-scope-card' %}
+    {% if form.client_blocks_scope %}
+      <p class="text-secondary mb-0">
+        Un cliente del portal no tiene módulos: entra a su cuenta con sus suscripciones, facturas y certificados. Para darle permisos de trabajo hay que revocar antes su perfil de cliente.
+      </p>
+    {% else %}
+      <p class="text-secondary mb-0">
+        No puede asignar permisos de módulo. Los permisos de su alcance se administran desde la estación.
+      </p>
+    {% endif %}
+    </div>
+    </div>
+    </div>
   {% endif %}
+  {% include 'includes/dashboard/form_card.html' with card_title='Estación' card_col_id='station-scope-card' card_col_class='col-12 col-xl-6' %}
+  {% if form.multiple_stations %}
+    <div class="alert alert-warning" role="alert">
+      <div class="text-secondary">
+        El usuario pertenece a más de una estación, un estado inválido. Elija una sola para corregirlo.
+      </div>
+    </div>
+  {% endif %}
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label" for="{{ form.station.id_for_label }}">{{ form.station.label }}</label>
+      {{ form.station }}
+      {% if not form.can_edit_station %}
+        <span class="form-hint mt-2">
+          {% if form.multiple_stations %}
+            Solo el superusuario puede resolver una pertenencia múltiple.
+          {% elif object_is_station_member %}
+            Solo el superusuario puede mover de estación a un usuario que ya pertenece a una.
+          {% else %}
+            Su alcance no incluye estaciones.
+          {% endif %}
+        </span>
+      {% elif form.station_locked %}
+        <span class="form-hint mt-2">La estación queda fija; puede cambiar el rol del usuario en ella.</span>
+      {% endif %}
+      {% if form.station.errors %}
+        <div class="invalid-feedback d-block">{{ form.station.errors.0 }}</div>
+      {% endif %}
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label" for="{{ form.station_role.id_for_label }}">{{ form.station_role.label }}</label>
+      {{ form.station_role }}
+      <span class="form-hint mt-2">Un jefe solo puede otorgar Observador o Revisor.</span>
+      {% if form.station_role.errors %}
+        <div class="invalid-feedback d-block">{{ form.station_role.errors.0 }}</div>
+      {% endif %}
+    </div>
   </div>
   </div>
   </div>
+  </div>
+  {% if show_client_card %}
+    {% include 'includes/dashboard/form_card.html' with card_title='Cliente del portal' card_col_class='col-12 col-xl-6' %}
+    {% if client_customer %}
+      <div class="fw-medium mb-1">
+        Tiene perfil de cliente
+        {% if not client_customer.record_active %}<span class="badge bg-red-lt ms-1">Dado de baja</span>{% endif %}
+      </div>
+      {% if client_card_actions %}
+        <p class="text-secondary small mb-3">Los datos comerciales se editan desde Clientes.</p>
+        <a href="{% url 'commercial:cliente_update' client_customer.uuid %}"
+           class="btn btn-sm bg-blue-lt">
+          <i class="icon ti ti-external-link"></i> Ver cliente
+        </a>
+      {% else %}
+        <p class="text-secondary small mb-0">
+          Un cliente del portal no tiene módulos ni estación: solo accede a sus servicios.
+        </p>
+      {% endif %}
+    {% else %}
+      <div class="fw-medium mb-1">Sin perfil de cliente</div>
+      <p class="text-secondary small mb-3">Es quien compra en el portal. No lleva módulos ni estación.</p>
+      <a href="{% url 'commercial:cliente_create_for_user' object.profile.uuid %}"
+         class="btn btn-sm bg-blue-lt">
+        <i class="icon ti ti-user-plus"></i> Crear perfil de cliente
+      </a>
+    {% endif %}
+    </div>
+    </div>
+    </div>
+  {% endif %}
 {% endblock form %}
+{% block extrajs %}
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var staff = document.getElementById('id_is_staff');
+    if (!staff) return;
+    var scopeCards = ['module-scope-card', 'station-scope-card']
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+    var warning = document.getElementById('scope-revoke-warning');
+
+    function sync() {
+      var off = !staff.checked;
+      scopeCards.forEach(function (card) {
+        card.classList.toggle('d-none', off);
+      });
+      if (warning) {
+        warning.classList.toggle('d-none', !off);
+      }
+    }
+
+    staff.addEventListener('change', sync);
+    sync();
+  });
+  </script>
+{% endblock extrajs %}

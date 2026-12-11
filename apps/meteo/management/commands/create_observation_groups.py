@@ -9,7 +9,7 @@ from django.contrib.auth.models import Group, Permission
 from django.core.management.base import BaseCommand
 
 from apps.meteo.models import Station
-from apps.meteo.station_roles import ROLE_PERMISSION_CODES, group_name
+from apps.meteo.station_roles import ROLE_PERMISSION_CODES, ensure_station_groups
 
 
 class Command(BaseCommand):
@@ -48,9 +48,16 @@ class Command(BaseCommand):
 
         created_count = 0
         for station in stations:
-            for role, codenames in ROLE_PERMISSION_CODES.items():
-                group, created = Group.objects.get_or_create(name=group_name(station.number, role))
-                group.permissions.add(*[permissions[codename] for codename in codenames])
+            existing = set(
+                Group.objects.filter(
+                    name__in=[
+                        f'Estacion {station.number} - {role}' for role in ROLE_PERMISSION_CODES
+                    ]
+                ).values_list('name', flat=True)
+            )
+            groups = ensure_station_groups(station)
+            for group in groups.values():
+                created = group.name not in existing
                 created_count += int(created)
                 state = 'creado' if created else 'actualizado'
                 self.stdout.write(f'  · {group.name} ({state})')

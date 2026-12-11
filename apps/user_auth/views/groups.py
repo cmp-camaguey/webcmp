@@ -208,11 +208,6 @@ class GroupUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTes
         return context
 
     def test_func(self):
-        group = self.get_object()
-        if group.name == 'Clientes' and 'Clientes' in self.request.user.groups.values_list(
-            'name', flat=True
-        ):
-            return False
         return self.request.user.is_superuser or self.request.user.has_perm('auth.change_group')
 
 

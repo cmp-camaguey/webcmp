@@ -19,6 +19,7 @@ from apps.commercial.models import (
     Service,
     ServiceSubscription,
 )
+from apps.commercial.scope import is_client
 from apps.legal.models import Contract
 
 VALID_INCOME_RANGES = ('1m', '3m', '6m', '12m', 'all')
@@ -44,7 +45,7 @@ paid_via_items = Exists(
 def has_commercial_dashboard_access(user) -> bool:
     if not user or not user.is_authenticated:
         return False
-    if user.groups.filter(name='Clientes').exists() and not user.is_superuser:
+    if is_client(user) and not user.is_superuser:
         return False
     return bool(
         user.is_superuser

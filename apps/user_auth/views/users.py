@@ -1,62 +1,121 @@
 from django.contrib import messages
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION
 from django.contrib.auth import login
-from django.contrib.auth.mixins import (
-    LoginRequiredMixin,
-    PermissionRequiredMixin,
-    UserPassesTestMixin,
-)
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q, Value
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, View
 
 from apps.commercial.models import Customer
 from apps.core.utils import log_action
+from apps.user_auth import scopes
 from apps.user_auth.forms.users import CustomerSignUpForm, UserForm, UserUpdateForm
 from apps.user_auth.models import Profile
 
-CLIENTES_GROUP_NAME = 'Clientes'
+
+class DelegatedUserAdminMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Base del admin de usuarios: sesión y alcance, nunca ``auth.*`` directo.
+
+    Cada vista define su ``test_func``; el alcance vive en ``scopes``, que es la
+    única interfaz que interpreta grupos y grants. Así un manager delegado sin
+    permisos ``auth`` puede entrar y uno con ``auth.view_user`` pero sin alcance
+    no puede editar.
+    """
 
 
-class UserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+class UserListView(DelegatedUserAdminMixin, ListView):
     model = User
     template_name = 'pages/user_auth/users/list.html'
-    permission_required = 'auth.view_user'
+
+    def test_func(self):
+        return scopes.is_user_viewer(self.request.user)
 
     def get_queryset(self):
-        return User.objects.select_related('profile').prefetch_related('groups')
+        actor = self.request.user
+        queryset = User.objects.select_related('profile').prefetch_related('groups')
+
+        # `out_of_scope` decide en la plantilla si se ofrece el borrado: un
+        # manager parcial no puede borrar a quien tiene grupos fuera de su
+        # alcance, y preguntarlo por fila costaría dos consultas por usuario.
+        if scopes.can_view_all_users(actor):
+            return queryset.annotate(out_of_scope=Value(0))
+
+        names = scopes.assignable_group_names(actor)
+        scope_names = scopes.scope_group_names()
+        # El filtro va por subconsulta: mezclar `filter(groups__...)` con un
+        # `Count('groups', filter=...)` en el mismo queryset reutiliza el JOIN y
+        # el conteo puede salir siempre 0. Solo cuentan los grupos de alcance:
+        # un grupo ajeno al esquema se conserva pero no bloquea el borrado.
+        scoped = User.objects.filter(groups__name__in=names).values('pk')
+        # El alta deja al usuario sin alcance: el creador lo sigue viendo para
+        # completar el paso de edición. En cuanto recibe un grupo de alcance,
+        # manda la regla normal de alcance compartido.
+        created = (
+            User.objects.filter(profile__created_by=actor)
+            .exclude(groups__name__in=scope_names)
+            .values('pk')
+        )
+        out_of_scope_names = scope_names - names
+        return queryset.filter(Q(pk__in=scoped) | Q(pk__in=created)).annotate(
+            out_of_scope=Count(
+                'groups', filter=Q(groups__name__in=out_of_scope_names), distinct=True
+            )
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        actor = self.request.user
+        objects = list(self.object_list)
+        # La plantilla decide por fila: un manager puede ver a alguien y no
+        # poder editarlo (superusuario o fuera de alcance) o no poder borrarlo
+        # (alcance parcial). Evita ofrecer botones que terminan en 403.
+        for obj in objects:
+            obj.can_edit = scopes.can_manage_grants(actor, obj)
+            obj.can_delete = scopes.can_delete_user(actor, obj)
+
         context['title'] = 'Listado de Usuarios'
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
         context['btn'] = 'Añadir Usuario'
-        context['url_create'] = reverse_lazy('user_auth:user_create')
+        if scopes.can_create_users(actor):
+            context['url_create'] = reverse_lazy('user_auth:user_create')
         context['url_list'] = reverse_lazy('user_auth:users_list')
-        context['is_superuser'] = self.request.user.is_superuser
-        context['objects'] = self.object_list
+        context['is_superuser'] = actor.is_superuser
+        context['objects'] = objects
         return context
 
 
-class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+class UserCreateView(DelegatedUserAdminMixin, CreateView):
     model = User
     form_class = UserForm
     template_name = 'pages/user_auth/users/create.html'
-    permission_required = 'auth.add_user'
     success_url = reverse_lazy('user_auth:users_list')
     url_redirect = success_url
+
+    def test_func(self):
+        return scopes.can_create_users(self.request.user)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['actor'] = self.request.user
+        return kwargs
 
     def form_valid(self, form):
         with transaction.atomic():
             user = form.save(commit=False)
             user.is_active = True
             user.save()
+            form.save_m2m()
             # El Profile lo crea la señal post_save del modelo User
             # (apps/user_auth/models.py); aquí solo se lee.
             profile = user.profile
+            # El alta es solo credenciales: el creador conserva la tutoría del
+            # usuario hasta que reciba alcance en el paso de edición.
+            profile.created_by = self.request.user
+            profile.save(update_fields=['created_by'])
 
             log_action(
                 user=self.request.user,
@@ -78,11 +137,10 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         return context
 
 
-class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin, UpdateView):
+class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
     model = User
     form_class = UserUpdateForm
     template_name = 'pages/user_auth/users/update.html'
-    permission_required = 'auth.change_user'
     success_url = reverse_lazy('user_auth:users_list')
     url_redirect = success_url
 
@@ -94,6 +152,7 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTest
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['instance'] = self.get_object()
+        kwargs['actor'] = self.request.user
         return kwargs
 
     def get_form(self, form_class=None):
@@ -109,45 +168,32 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTest
     def form_valid(self, form):
         user = self.get_object()
         old_group_names = {g.name for g in user.groups.all()}
-        new_group_names = {g.name for g in form.cleaned_data.get('groups', [])}
-
-        if (
-            CLIENTES_GROUP_NAME in old_group_names
-            and CLIENTES_GROUP_NAME not in new_group_names
-            and hasattr(user, 'commercial_customer')
-        ):
-            form.add_error(
-                'groups',
-                (
-                    f'No puede quitar el grupo "{CLIENTES_GROUP_NAME}" a un usuario que tiene '
-                    'perfil de cliente. Desactive el cliente desde el listado de clientes '
-                    'si es necesario.'
-                ),
-            )
-            return self.form_invalid(form)
+        # `planned_groups` es la foto final: módulos enviados, grupos ajenos
+        # preservados y el grupo de estación elegido. Comparar contra los
+        # enviados por el formulario reportaría como retirados grupos que en
+        # realidad se conservan.
+        planned_groups = list(form.planned_groups())
+        planned_names = {group.name for group in planned_groups}
 
         response = super().form_valid(form)
         user = self.object
 
-        if (
-            CLIENTES_GROUP_NAME not in old_group_names
-            and CLIENTES_GROUP_NAME in new_group_names
-            and not hasattr(user, 'commercial_customer')
-        ):
+        for name in sorted(planned_names - old_group_names):
             log_action(
                 user=self.request.user,
                 obj=user,
                 action_flag=CHANGE,
-                message=(
-                    f'Se asignó el grupo {CLIENTES_GROUP_NAME} a {user.username}. '
-                    'Redirigiendo a completar datos.'
-                ),
+                message=f'Se otorgó el grupo {name} a {user.username}.',
                 request=self.request,
             )
-            messages.info(
-                self.request, 'Complete los datos del cliente para este usuario.', extra_tags='info'
+        for name in sorted(old_group_names - planned_names):
+            log_action(
+                user=self.request.user,
+                obj=user,
+                action_flag=CHANGE,
+                message=f'Se retiró el grupo {name} de {user.username}.',
+                request=self.request,
             )
-            return redirect('commercial:cliente_create_for_user', user_uuid=user.profile.uuid)
 
         log_action(
             user=self.request.user,
@@ -168,15 +214,33 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTest
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
         context['url_list'] = self.success_url
+        target = self.get_object()
+        context['can_manage_profile'] = scopes.can_manage_profile(self.request.user, target)
+        # El correo tiene su propio permiso: cambiarlo habilita el reset de
+        # contraseña y sobre una cuenta con alcance interno solo lo hace el
+        # superusuario. Se lee del formulario para que la plantilla y el
+        # guardado no puedan discrepar.
+        context['can_change_email'] = context['form'].can_change_email
+        context['object_is_station_member'] = bool(scopes.stored_station_grants(target))
+        # El cliente del portal no es un permiso que se otorgue desde acá: es el
+        # `Customer` del usuario. La card informa siempre que la cuenta sea de un
+        # cliente — sin ella, el formulario se queda sin sección de permisos y sin
+        # explicación. Crear o abrir el perfil sigue siendo solo del superusuario:
+        # `CustomerUpdateView` rechaza a cualquier otro actor.
+        target_customer = Customer.objects.filter(user=target).first()
+        context['client_customer'] = target_customer
+        context['show_client_card'] = self.request.user.is_superuser or target_customer is not None
+        context['client_card_actions'] = self.request.user.is_superuser
         return context
 
     def test_func(self):
-        user = self.get_object()
-        return self.request.user.is_superuser or user == self.request.user
+        return scopes.can_manage_grants(self.request.user, self.get_object())
 
 
-class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, View):
-    permission_required = 'auth.delete_user'
+class UserDeleteView(DelegatedUserAdminMixin, View):
+    def test_func(self):
+        target = get_object_or_404(User, profile__uuid=self.kwargs.get('uuid'))
+        return scopes.can_delete_user(self.request.user, target)
 
     def post(self, request, uuid):
         profile = get_object_or_404(Profile, uuid=uuid)
@@ -227,7 +291,7 @@ class CustomerRegisterView(CreateView):
         login(
             self.request,
             user,
-            backend='django.contrib.auth.backends.ModelBackend',
+            backend='apps.user_auth.backends.StaffModelBackend',
         )
 
         customer = None

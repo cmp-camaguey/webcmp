@@ -1,6 +1,6 @@
 from datetime import time
 
-from django.contrib.auth.models import ContentType, Group, User
+from django.contrib.auth.models import ContentType, User
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
@@ -92,9 +92,7 @@ class DashboardNoClientLeakTests(TestCase):
         _grant(ServiceSubscription, cls.staff, 'view_subscription')
         _grant(Invoice, cls.staff, 'view_invoice')
 
-        group = Group.objects.get_or_create(name='Clientes')[0]
         cls.client_a = _make_user('client_a')
-        cls.client_a.groups.add(group)
         cls.customer_a = Customer.objects.create(
             client_type='natural',
             user=cls.client_a,
@@ -105,7 +103,6 @@ class DashboardNoClientLeakTests(TestCase):
             phone='11111111',
         )
         cls.client_b = _make_user('client_b')
-        cls.client_b.groups.add(group)
         cls.customer_b = Customer.objects.create(
             client_type='natural',
             user=cls.client_b,

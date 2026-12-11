@@ -4,6 +4,8 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from django.utils import timezone
 
 from apps.core.models import FileHandlerMixin, pdf_upload_path
@@ -606,3 +608,18 @@ class Observation(models.Model):
         from apps.api.data.Tablas import Tablas
 
         return Tablas().dd.get(self.wind_direction, self.wind_direction)
+
+
+@receiver(post_save, sender=Station)
+def ensure_station_role_groups(sender, instance, raw=False, **kwargs):
+    """Una estación nueva o editada siempre tiene sus tres grupos de rol.
+
+    Sin esto, una estación recién creada no se puede asignar desde el formulario
+    de usuarios hasta que alguien recuerde correr ``create_observation_groups``.
+    """
+    if raw:
+        return
+
+    from apps.meteo.station_roles import ensure_station_groups
+
+    ensure_station_groups(instance)

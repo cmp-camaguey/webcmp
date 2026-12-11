@@ -81,7 +81,9 @@ class CheckUserProfileMiddlewareTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, self.profile_update_url)
 
-    def test_natural_customer_complete_passes(self):
+    def test_natural_customer_complete_lands_on_client_dashboard(self):
+        # Tener `Customer` lo hace cliente, también si es staff: el middleware
+        # no lo manda al perfil, y el índice lo redirige a su dashboard.
         user = _make_user('natok', is_staff=True)
         Customer.objects.create(
             client_type='natural',
@@ -94,7 +96,7 @@ class CheckUserProfileMiddlewareTests(TestCase):
         )
         self.client.force_login(user)
         response = self.client.get(self.dashboard_url)
-        self.assertEqual(response.status_code, 200)
+        self.assertRedirects(response, reverse('dashboard:cliente'), fetch_redirect_response=False)
 
     def test_juridica_customer_missing_company_fields_redirects(self):
         user = _make_user('jurmissing', is_staff=True)

@@ -95,6 +95,9 @@ def _user(username: str) -> User:
         'x',
         first_name='Nombre',
         last_name='Apellido',
+        # 050: el alcance de módulo y de estación sólo se proyecta con
+        # `is_staff`; todo usuario de prueba que opera la panel lo lleva.
+        is_staff=True,
     )
 
 

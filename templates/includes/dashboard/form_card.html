@@ -7,9 +7,14 @@
   `card_col_id` es opcional: lo usan los formularios que necesitan mostrar u
   ocultar la card completa (la columna es el nodo que se alterna, no un div
   extra, para no romper la alineación del grid).
+  `card_col_class` es opcional: por defecto `col-12`. Los formularios que
+  aprovechan el ancho usan `col-12 col-xl-6` para poner dos cards cortas en la
+  misma fila. La card lleva `h-100` para que dos columnas de la misma fila
+  queden de la misma altura aunque su contenido no mida lo mismo.
 -->
-<div class="col-12"{% if card_col_id %} id="{{ card_col_id }}"{% endif %}>
-  <div class="card">
+<div class="{{ card_col_class|default:'col-12' }}"{% if card_col_id %}
+       id="{{ card_col_id }}"{% endif %}>
+  <div class="card h-100">
     <div class="card-body">
       {% if card_title %}
         <h3 class="subheader text-muted fw-medium mb-3"

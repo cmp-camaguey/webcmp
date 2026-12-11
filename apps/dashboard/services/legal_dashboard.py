@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from django.utils import timezone
 
+from apps.commercial.scope import is_client
 from apps.core.models import DataSubjectRequest, PublicInformationRequest
 from apps.legal.models import Contract
 
@@ -31,7 +32,7 @@ RECENT_REQUEST_LIMIT = 5
 def has_legal_dashboard_access(user) -> bool:
     if not user or not user.is_authenticated:
         return False
-    if user.groups.filter(name='Clientes').exists() and not user.is_superuser:
+    if is_client(user) and not user.is_superuser:
         return False
     return bool(user.is_superuser or any(user.has_perm(p) for p in LEGAL_VIEW_PERMS))
 
