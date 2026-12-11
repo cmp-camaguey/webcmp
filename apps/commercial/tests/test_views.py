@@ -174,10 +174,21 @@ class CustomerUpdateViewTests(TestCase):
         cls.owner_user.user_permissions.add(perm)
 
     def test_owner_can_access(self):
+        # 050: `change_customer` es un permiso interno y sólo se proyecta con
+        # `is_staff`. El titular no-staff conserva su historial en el dashboard
+        # del cliente, no la edición de los datos comerciales.
+        self.owner_user.is_staff = True
+        self.owner_user.save(update_fields=['is_staff'])
         self.client.force_login(self.owner_user)
         url = reverse('commercial:cliente_update', args=[self.customer.uuid])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
+
+    def test_owner_without_staff_is_denied(self):
+        self.client.force_login(self.owner_user)
+        url = reverse('commercial:cliente_update', args=[self.customer.uuid])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 403)
 
     def test_superuser_can_access(self):
         self.client.force_login(self.admin)

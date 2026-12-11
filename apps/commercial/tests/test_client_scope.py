@@ -119,7 +119,9 @@ class SubscriptionAccessTests(TestCase):
         self.assertEqual(self.client.get(self.list_url).status_code, 403)
         self.assertEqual(self.client.get(self.status_url).status_code, 403)
 
-    def test_permission_without_customer_is_still_forbidden(self):
+    def test_permission_without_staff_is_forbidden(self):
+        # El permiso llega por el grupo, pero sin staff el backend no lo
+        # proyecta: no existe el usuario con permiso y sin staff.
         user = self._grant_view_subscription(make_user('permnocustomer'))
         self.client.force_login(user)
         self.assertEqual(self.client.get(self.list_url).status_code, 403)

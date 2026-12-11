@@ -140,6 +140,7 @@ class SiteConfigurationTimezoneViewTests(TestCase):
             'password',
             first_name='Time',
             last_name='Zone',
+            is_staff=True,
         )
         if permission:
             user.user_permissions.add(_permission())

@@ -59,6 +59,17 @@ def _is_authenticated(user) -> bool:
     return bool(getattr(user, 'is_authenticated', False))
 
 
+def staff_gate(user) -> bool:
+    """¿La cuenta pasa la compuerta de ``is_staff``?
+
+    En 050 el alcance interno solo existe para trabajadores. ``has_perm`` ya lo
+    respeta por backend; esta es la misma compuerta para las decisiones de
+    alcance que no pasan por un permiso: menús, filtros de lista, jefatura de
+    estación y administración de usuarios.
+    """
+    return _is_authenticated(user) and bool(getattr(user, 'is_staff', False))
+
+
 def _group_module_grants(user) -> dict[str, str]:
     """Nivel más alto que otorgan los grupos de rol del usuario."""
     if not _is_authenticated(user):
@@ -82,10 +93,21 @@ def _group_station_grants(user) -> dict[int, set[str]]:
 
 
 def module_grants(user) -> dict[str, str]:
-    """Nivel más alto del usuario en cada módulo.
+    """Nivel más alto del usuario en cada módulo, bajo la compuerta de staff.
 
-    Suma los grupos de rol y los grants activos: un grant recién migrado y una
-    membresía vieja describen el mismo acceso, y el nivel más alto gana.
+    Sin ``is_staff`` no hay alcance: la misma regla que aplica ``has_perm``
+    decide acá, para que la UI no ofrezca un permiso que el backend no concede.
+    """
+    if not staff_gate(user):
+        return {}
+    return stored_module_grants(user)
+
+
+def stored_module_grants(user) -> dict[str, str]:
+    """Nivel más alto guardado en grupos y grants, sin mirar ``is_staff``.
+
+    Lo usan la integridad de datos y los mensajes que nombran lo que hay que
+    revocar: describen lo guardado, no lo concedido.
     """
     if not _is_authenticated(user):
         return {}
@@ -105,8 +127,15 @@ def module_grants(user) -> dict[str, str]:
 def station_grants(user) -> dict[int, set[str]]:
     """Estaciones del usuario con los roles que tiene en cada una.
 
-    Suma los grupos de estación y los grants activos.
+    Bajo la compuerta de staff, igual que ``module_grants``.
     """
+    if not staff_gate(user):
+        return {}
+    return stored_station_grants(user)
+
+
+def stored_station_grants(user) -> dict[int, set[str]]:
+    """Estaciones guardadas en grupos y grants, sin mirar ``is_staff``."""
     if not _is_authenticated(user):
         return {}
 
@@ -379,12 +408,17 @@ def _shared_scope(actor, target) -> bool:
 
 
 def _covers_scope(actor, target) -> bool:
-    """¿Todo el alcance del destino entra en el alcance del actor?"""
-    target_modules = set(module_grants(target))
+    """¿Todo el alcance guardado del destino entra en el alcance del actor?
+
+    Se mide contra el alcance guardado (grupos y grants), no contra el
+    proyectado: lo que una cuenta tiene dormido por falta de ``is_staff`` sigue
+    siendo suyo, y quien lo administre tiene que cubrirlo también.
+    """
+    target_modules = set(stored_module_grants(target))
     if not target_modules <= delegable_modules(actor):
         return False
 
-    target_stations = station_grants(target)
+    target_stations = stored_station_grants(target)
     for number, roles in target_stations.items():
         if not roles <= delegable_station_roles(actor, number):
             return False
@@ -392,9 +426,28 @@ def _covers_scope(actor, target) -> bool:
     return bool(target_modules or target_stations)
 
 
+def has_internal_scope(user) -> bool:
+    """¿La cuenta tiene alcance interno guardado, con o sin la compuerta?
+
+    Mira grupos y grants sin pasar por ``is_staff``: un trabajador que perdió el
+    switch conserva las filas y sigue siendo una cuenta de trabajo, no un
+    cliente. Decide identidad —correo, borrado—, no permisos.
+    """
+    if not _is_authenticated(user):
+        return False
+    return bool(stored_module_grants(user) or stored_station_grants(user))
+
+
 def _out_of_reach(target) -> bool:
-    """Destinos que ningún manager delegado administra."""
-    return target.is_superuser or target.is_staff
+    """Destinos que ningún manager delegado administra.
+
+    Solo el superusuario queda fuera: `is_staff` dejó de ser una marca de
+    protección en 050. Ahora `is_staff` es la compuerta del alcance interno, así
+    que todo trabajador es staff; si staff protegiera del manager delegado,
+    nadie con permisos podría ser administrado y el alcance compartido de 048
+    quedaría sin uso. La frontera real es el alcance: `_shared_scope` decide.
+    """
+    return target.is_superuser
 
 
 def is_managed_by_creator(actor, target) -> bool:
@@ -406,11 +459,15 @@ def is_managed_by_creator(actor, target) -> bool:
     """
     if actor is None or target is None or actor == target:
         return False
-    if not _is_authenticated(actor):
+    if not staff_gate(actor):
         return False
     if _out_of_reach(target):
         return False
-    if module_grants(target) or station_grants(target):
+    # Se mira el alcance guardado, no el proyectado: una cuenta que perdió el
+    # staff conserva sus filas dormidas. Si el creador pudiera tocarla, al
+    # asignarle un módulo el guardado encendería el staff y despertaría permisos
+    # que nadie revisó en ese momento.
+    if has_internal_scope(target):
         return False
     profile = getattr(target, 'profile', None)
     return profile is not None and profile.created_by_id == actor.pk
@@ -424,13 +481,28 @@ def can_manage_grants(actor, target) -> bool:
     """
     if getattr(actor, 'is_superuser', False):
         return True
-    if actor == target or not _is_authenticated(actor):
+    if actor == target or not staff_gate(actor):
         return False
     if is_managed_by_creator(actor, target):
         return True
     if _out_of_reach(target):
         return False
     return _shared_scope(actor, target)
+
+
+def can_change_email(actor, target) -> bool:
+    """¿El actor puede cambiar el correo del destino?
+
+    Cambiarlo habilita el restablecimiento público de contraseña: el actor
+    entraría como el otro y las acciones quedarían registradas a su nombre. Con
+    alcance completo eso no da permisos nuevos, pero falsifica la auditoría, así
+    que sobre una cuenta con alcance interno solo lo hace el superusuario.
+    """
+    if getattr(actor, 'is_superuser', False):
+        return True
+    if has_internal_scope(target):
+        return False
+    return can_manage_profile(actor, target)
 
 
 def can_manage_profile(actor, target) -> bool:
@@ -442,7 +514,7 @@ def can_manage_profile(actor, target) -> bool:
     """
     if getattr(actor, 'is_superuser', False):
         return True
-    if actor == target or not _is_authenticated(actor):
+    if actor == target or not staff_gate(actor):
         return False
     if is_managed_by_creator(actor, target):
         return True
@@ -455,8 +527,15 @@ def can_delete_user(actor, target) -> bool:
     """¿El actor puede borrar al destino? Nadie se borra a sí mismo.
 
     Las cuentas superusuario quedan protegidas: se administran por shell, no
-    desde el panel. Un superusuario sí puede borrar a otros usuarios staff.
+    desde el panel. Borrar a un trabajador no es administrar su alcance: lo deja
+    sin cuenta y el registro pierde la autoría de lo que hizo. Por eso una cuenta
+    con alcance interno solo la borra el superusuario; un manager con alcance
+    completo sigue administrando niveles, estación e ``is_active``.
     """
     if target.is_superuser:
         return False
-    return actor != target and can_manage_profile(actor, target)
+    if actor == target:
+        return False
+    if has_internal_scope(target) and not getattr(actor, 'is_superuser', False):
+        return False
+    return can_manage_profile(actor, target)

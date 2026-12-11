@@ -170,6 +170,49 @@
         {% endif %}
       </div>
     </div>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body pb-0">
+          <div class="mb-3">
+            <div class="dashboard-eyebrow mb-1">Certificados</div>
+            <h3 class="card-title mb-0">Mis certificados</h3>
+          </div>
+        </div>
+        {% if client_certificates %}
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th>Servicio</th>
+                  <th>Emitido</th>
+                  <th class="w-1"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for certificate in client_certificates %}
+                  <tr>
+                    <td class="fw-medium">{{ certificate.subscription.service.title }}</td>
+                    <td class="text-secondary">{{ certificate.issued_date|date:'d/m/Y' }}</td>
+                    <td class="text-end">
+                      <a href="{% url 'commercial:certificado_pdf' certificate.uuid %}"
+                         class="btn btn-sm">
+                        <i class="icon ti ti-file-download"></i> Descargar
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body">
+            <div class="text-secondary">
+              No tenés certificados emitidos. Se emiten cuando un servicio contratado se completa.
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
     <div class="col-12 col-lg-4">
       <div class="card h-100">
         <div class="card-body">

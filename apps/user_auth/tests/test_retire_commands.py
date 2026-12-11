@@ -69,9 +69,10 @@ class RetireRoleGroupsTests(TestCase):
         self.assertIn('Retiradas', stdout)
         self.assertFalse(user.groups.filter(pk=module_group.pk).exists())
         self.assertFalse(user.groups.filter(pk=station_group.pk).exists())
-        # El alcance sobrevive porque los grants siguen activos.
-        self.assertEqual(scopes.module_grants(user), {'Comercial': 'Gestionar'})
-        self.assertEqual(scopes.station_grants(user), {12345: {ROLE_CHIEF}})
+        # El alcance sobrevive porque los grants siguen activos. Se mira lo
+        # guardado: el usuario no es staff y la proyección no concede nada.
+        self.assertEqual(scopes.stored_module_grants(user), {'Comercial': 'Gestionar'})
+        self.assertEqual(scopes.stored_station_grants(user), {12345: {ROLE_CHIEF}})
 
     def test_apply_keeps_membership_without_grant(self):
         user = User.objects.create_user('uncovered', password='x')

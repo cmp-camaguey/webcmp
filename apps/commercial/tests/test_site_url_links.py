@@ -222,7 +222,12 @@ class EncoladoUsaSiteUrlTests(TestCase):
     def setUpTestData(cls):
         SiteConfiguration.objects.get_or_create(defaults={'maintenance_mode': False})
         cls.staff = User.objects.create_user(
-            'cola.staff', 'cola@example.com', 'pass', first_name='Cola', last_name='Staff'
+            'cola.staff',
+            'cola@example.com',
+            'pass',
+            first_name='Cola',
+            last_name='Staff',
+            is_staff=True,
         )
         ct = ContentType.objects.get_for_model(Invoice)
         # `change_invoice` habilita el reintento; `view_invoice` hace falta

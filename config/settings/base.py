@@ -591,11 +591,14 @@ LDAP_ENABLED = resolve_ldap_enabled(os.environ)
 # `GrantBackend` solo resuelve permisos (no autentica), así que va después del
 # backend que autentica. Sin LDAP hay que declarar la lista igual: el default de
 # Django es solo `ModelBackend` y los grants quedarían fuera.
-AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
+#
+# `StaffModelBackend` reemplaza a `ModelBackend`: los grupos de rol llevan
+# permisos reales y sin la guarda un usuario sin `is_staff` los conservaba.
+AUTHENTICATION_BACKENDS = ['apps.user_auth.backends.StaffModelBackend']
 if LDAP_ENABLED:
     AUTHENTICATION_BACKENDS = [
         'apps.user_auth.backends.LDAP3Backend',
-        'django.contrib.auth.backends.ModelBackend',
+        'apps.user_auth.backends.StaffModelBackend',
     ]
 
     logger = logging.getLogger('ldap3_auth')

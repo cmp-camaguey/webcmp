@@ -53,17 +53,17 @@ class ScopeTestCase(TestCase):
 
 class ModuleGrantTests(ScopeTestCase):
     def test_highest_level_wins(self):
-        user = User.objects.create_user('levels', password='x')
+        user = User.objects.create_user('levels', password='x', is_staff=True)
         user.groups.add(_role_group('Comercial', 'Ver'), _role_group('Comercial', 'Gestionar'))
 
         self.assertEqual(scopes.module_grants(user), {'Comercial': 'Gestionar'})
 
     def test_delegable_modules_require_manage(self):
-        view = User.objects.create_user('view', password='x')
+        view = User.objects.create_user('view', password='x', is_staff=True)
         view.groups.add(_role_group('Comercial', 'Ver'))
-        edit = User.objects.create_user('edit', password='x')
+        edit = User.objects.create_user('edit', password='x', is_staff=True)
         edit.groups.add(_role_group('Comercial', 'Editar'))
-        manage = User.objects.create_user('manage', password='x')
+        manage = User.objects.create_user('manage', password='x', is_staff=True)
         manage.groups.add(_role_group('Comercial', 'Gestionar'))
 
         self.assertEqual(scopes.delegable_modules(view), set())
@@ -71,7 +71,7 @@ class ModuleGrantTests(ScopeTestCase):
         self.assertEqual(scopes.delegable_modules(manage), {'Comercial'})
 
     def test_usuarios_is_never_delegable(self):
-        user = User.objects.create_user('admin', password='x')
+        user = User.objects.create_user('admin', password='x', is_staff=True)
         user.groups.add(_role_group('Usuarios', 'Gestionar'))
 
         self.assertEqual(scopes.delegable_modules(user), set())
@@ -86,7 +86,7 @@ class ModuleGrantTests(ScopeTestCase):
 
 class StationGrantTests(ScopeTestCase):
     def test_chief_delegates_only_his_station(self):
-        chief = User.objects.create_user('chief', password='x')
+        chief = User.objects.create_user('chief', password='x', is_staff=True)
         chief.groups.add(_station_group(12345, ROLE_CHIEF))
 
         self.assertEqual(scopes.delegable_station_numbers(chief), {12345})
@@ -95,7 +95,7 @@ class StationGrantTests(ScopeTestCase):
         self.assertEqual(scopes.delegable_modules(chief), set())
 
     def test_chief_cannot_create_another_chief(self):
-        chief = User.objects.create_user('chief', password='x')
+        chief = User.objects.create_user('chief', password='x', is_staff=True)
         chief.groups.add(_station_group(12345, ROLE_CHIEF))
 
         self.assertEqual(
@@ -106,7 +106,7 @@ class StationGrantTests(ScopeTestCase):
 
     def test_observer_and_reviewer_do_not_delegate(self):
         for role in (ROLE_OBSERVER, ROLE_REVIEWER):
-            user = User.objects.create_user(f'user-{role}', password='x')
+            user = User.objects.create_user(f'user-{role}', password='x', is_staff=True)
             user.groups.add(_station_group(12345, role))
 
             self.assertEqual(scopes.delegable_station_numbers(user), set(), role)
@@ -126,13 +126,13 @@ class StationGrantTests(ScopeTestCase):
 
 class GrantedPermissionsTests(ScopeTestCase):
     def test_matches_django_permissions_for_role_groups(self):
-        user = User.objects.create_user('role', password='x')
+        user = User.objects.create_user('role', password='x', is_staff=True)
         user.groups.add(_role_group('Comercial', 'Gestionar'), _role_group('Meteorologia', 'Ver'))
 
         self.assertEqual(scopes.granted_permissions(user), user.get_all_permissions())
 
     def test_matches_django_permissions_for_station_groups(self):
-        user = User.objects.create_user('station', password='x')
+        user = User.objects.create_user('station', password='x', is_staff=True)
         user.groups.add(_station_group(12345, ROLE_CHIEF))
 
         self.assertEqual(scopes.granted_permissions(user), user.get_all_permissions())
@@ -152,17 +152,21 @@ class ManageUserTests(ScopeTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.manager = User.objects.create_user('manager', password='x')
+        cls.manager = User.objects.create_user('manager', password='x', is_staff=True)
         cls.manager.groups.add(_role_group('Comercial', 'Gestionar'))
-        cls.commercial = User.objects.create_user('commercial', password='x')
+        cls.commercial = User.objects.create_user('commercial', password='x', is_staff=True)
         cls.commercial.groups.add(_role_group('Comercial', 'Ver'))
-        cls.meteo = User.objects.create_user('meteo', password='x')
+        cls.meteo = User.objects.create_user('meteo', password='x', is_staff=True)
         cls.meteo.groups.add(_role_group('Meteorologia', 'Ver'))
-        cls.mixed = User.objects.create_user('mixed', password='x')
+        cls.mixed = User.objects.create_user('mixed', password='x', is_staff=True)
         cls.mixed.groups.add(_role_group('Comercial', 'Ver'), _station_group(12345, ROLE_OBSERVER))
         cls.superuser = User.objects.create_superuser('root', 'root@example.com', 'x')
         cls.staff = User.objects.create_user('staff', password='x', is_staff=True)
         cls.staff.groups.add(_role_group('Comercial', 'Ver'))
+        # Sin alcance: sólo lo administra quien lo creó (tutoría de 048).
+        cls.fresh = User.objects.create_user('fresh', password='x')
+        cls.fresh.profile.created_by = cls.manager
+        cls.fresh.profile.save(update_fields=['created_by'])
 
     def test_manager_edits_grants_in_his_scope(self):
         self.assertTrue(scopes.can_manage_grants(self.manager, self.commercial))
@@ -172,20 +176,43 @@ class ManageUserTests(ScopeTestCase):
         self.assertFalse(scopes.can_manage_grants(self.manager, self.meteo))
         self.assertFalse(scopes.can_manage_profile(self.manager, self.meteo))
 
-    def test_manager_cannot_touch_superuser_or_staff(self):
+    def test_manager_cannot_touch_superuser(self):
         self.assertFalse(scopes.can_manage_grants(self.manager, self.superuser))
         self.assertFalse(scopes.can_manage_profile(self.manager, self.superuser))
-        self.assertFalse(scopes.can_manage_grants(self.manager, self.staff))
-        self.assertFalse(scopes.can_manage_profile(self.manager, self.staff))
+
+    def test_manager_touches_staff_colleague_in_his_scope(self):
+        # Desde 050 todo trabajador con alcance es `is_staff`; si staff
+        # protegiera del manager, el alcance compartido de 048 no serviría.
+        self.assertTrue(scopes.can_manage_grants(self.manager, self.staff))
+        self.assertTrue(scopes.can_manage_profile(self.manager, self.staff))
 
     def test_profile_requires_whole_scope(self):
         self.assertTrue(scopes.can_manage_profile(self.manager, self.commercial))
         self.assertFalse(scopes.can_manage_profile(self.manager, self.mixed))
 
-    def test_delete_requires_profile_control(self):
-        self.assertTrue(scopes.can_delete_user(self.manager, self.commercial))
+    def test_manager_does_not_delete_a_worker_with_scope(self):
+        # 050: borrar no es administrar alcance. El manager controla todo el
+        # alcance de `commercial`, pero la cuenta es de un trabajador.
+        self.assertTrue(scopes.can_manage_profile(self.manager, self.commercial))
+        self.assertFalse(scopes.can_delete_user(self.manager, self.commercial))
         self.assertFalse(scopes.can_delete_user(self.manager, self.mixed))
         self.assertFalse(scopes.can_delete_user(self.manager, self.meteo))
+
+    def test_manager_deletes_a_user_he_created_without_scope(self):
+        self.assertFalse(scopes.has_internal_scope(self.fresh))
+        self.assertTrue(scopes.can_delete_user(self.manager, self.fresh))
+
+    def test_manager_does_not_change_email_of_a_worker(self):
+        self.assertFalse(scopes.can_change_email(self.manager, self.commercial))
+        self.assertFalse(scopes.can_change_email(self.manager, self.mixed))
+        self.assertFalse(scopes.can_change_email(self.manager, self.staff))
+
+    def test_superuser_changes_email_and_deletes_a_worker(self):
+        self.assertTrue(scopes.can_change_email(self.superuser, self.commercial))
+        self.assertTrue(scopes.can_delete_user(self.superuser, self.commercial))
+
+    def test_manager_changes_email_of_a_user_without_scope(self):
+        self.assertTrue(scopes.can_change_email(self.manager, self.fresh))
 
     def test_nobody_deletes_self(self):
         self.assertFalse(scopes.can_manage_grants(self.manager, self.manager))
@@ -203,17 +230,19 @@ class StationManageUserTests(ScopeTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.chief = User.objects.create_user('chief', password='x')
+        cls.chief = User.objects.create_user('chief', password='x', is_staff=True)
         cls.chief.groups.add(_station_group(12345, ROLE_CHIEF))
-        cls.observer = User.objects.create_user('observer', password='x')
+        cls.observer = User.objects.create_user('observer', password='x', is_staff=True)
         cls.observer.groups.add(_station_group(12345, ROLE_OBSERVER))
-        cls.other = User.objects.create_user('other', password='x')
+        cls.other = User.objects.create_user('other', password='x', is_staff=True)
         cls.other.groups.add(_station_group(54321, ROLE_OBSERVER))
 
     def test_chief_manages_his_station(self):
         self.assertTrue(scopes.can_manage_grants(self.chief, self.observer))
         self.assertTrue(scopes.can_manage_profile(self.chief, self.observer))
-        self.assertTrue(scopes.can_delete_user(self.chief, self.observer))
+        # 050: el jefe reparte roles, no borra cuentas ni cambia identidades.
+        self.assertFalse(scopes.can_delete_user(self.chief, self.observer))
+        self.assertFalse(scopes.can_change_email(self.chief, self.observer))
 
     def test_chief_cannot_manage_other_station(self):
         self.assertFalse(scopes.can_manage_grants(self.chief, self.other))
@@ -225,13 +254,13 @@ class DelegationHelpersTests(ScopeTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.manager = User.objects.create_user('manager', password='x')
+        cls.manager = User.objects.create_user('manager', password='x', is_staff=True)
         cls.manager.groups.add(_role_group('Comercial', 'Gestionar'))
-        cls.chief = User.objects.create_user('chief', password='x')
+        cls.chief = User.objects.create_user('chief', password='x', is_staff=True)
         cls.chief.groups.add(_station_group(12345, ROLE_CHIEF))
-        cls.viewer = User.objects.create_user('viewer', password='x')
+        cls.viewer = User.objects.create_user('viewer', password='x', is_staff=True)
         cls.viewer.groups.add(_role_group('Usuarios', 'Ver'))
-        cls.editor = User.objects.create_user('editor', password='x')
+        cls.editor = User.objects.create_user('editor', password='x', is_staff=True)
         cls.editor.groups.add(_role_group('Usuarios', 'Editar'))
         cls.plain = User.objects.create_user('plain', password='x')
 
@@ -283,7 +312,7 @@ class GrantScopeTests(ScopeTestCase):
     """Fase 3: los grants suman alcance sin depender de los grupos."""
 
     def test_module_grant_adds_scope_without_group(self):
-        user = User.objects.create_user('grantonly', password='x')
+        user = User.objects.create_user('grantonly', password='x', is_staff=True)
         ModuleGrant.objects.create(grantee=user, module='Comercial', level='Gestionar')
 
         self.assertEqual(scopes.module_grants(user), {'Comercial': 'Gestionar'})
@@ -291,21 +320,21 @@ class GrantScopeTests(ScopeTestCase):
 
     def test_station_grant_adds_scope_without_group(self):
         station = _station(12345)
-        user = User.objects.create_user('stationgrant', password='x')
+        user = User.objects.create_user('stationgrant', password='x', is_staff=True)
         StationGrant.objects.create(grantee=user, station=station, role=ROLE_CHIEF)
 
         self.assertEqual(scopes.station_grants(user), {12345: {ROLE_CHIEF}})
         self.assertEqual(scopes.delegable_station_numbers(user), {12345})
 
     def test_grant_and_group_take_highest_level(self):
-        user = User.objects.create_user('mixedlevel', password='x')
+        user = User.objects.create_user('mixedlevel', password='x', is_staff=True)
         user.groups.add(_role_group('Comercial', 'Ver'))
         ModuleGrant.objects.create(grantee=user, module='Comercial', level='Gestionar')
 
         self.assertEqual(scopes.module_grants(user), {'Comercial': 'Gestionar'})
 
     def test_revoked_grant_does_not_add_scope(self):
-        user = User.objects.create_user('revokedscope', password='x')
+        user = User.objects.create_user('revokedscope', password='x', is_staff=True)
         grant = ModuleGrant.objects.create(grantee=user, module='Comercial', level='Gestionar')
         grant.revoked_at = grant.created_at
         grant.save(update_fields=['revoked_at'])
@@ -319,11 +348,11 @@ class CanEditStationTests(ScopeTestCase):
         super().setUpTestData()
         cls.station = _station(12345)
         cls.other = _station(54321)
-        cls.chief = User.objects.create_user('chief', password='x')
+        cls.chief = User.objects.create_user('chief', password='x', is_staff=True)
         cls.chief.groups.add(_station_group(12345, ROLE_CHIEF))
-        cls.observer = User.objects.create_user('observer', password='x')
+        cls.observer = User.objects.create_user('observer', password='x', is_staff=True)
         cls.observer.groups.add(_station_group(12345, ROLE_OBSERVER))
-        cls.manager = User.objects.create_user('manager', password='x')
+        cls.manager = User.objects.create_user('manager', password='x', is_staff=True)
         cls.manager.groups.add(_role_group('Meteorologia', 'Editar'))
         cls.superuser = User.objects.create_superuser('root', 'root@example.com', 'x')
 

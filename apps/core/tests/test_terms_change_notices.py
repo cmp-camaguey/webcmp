@@ -135,6 +135,7 @@ class TermsChangeNoticeDashboardViewTests(TestCase):
             first_name='User',
             last_name='Test',
             email='user@example.com',
+            is_staff=True,
         )
         self.staff = User.objects.create_user(
             username='staff',
@@ -142,6 +143,7 @@ class TermsChangeNoticeDashboardViewTests(TestCase):
             first_name='Staff',
             last_name='Test',
             email='staff@example.com',
+            is_staff=True,
         )
         for codename in [
             'view_termschangenotice',

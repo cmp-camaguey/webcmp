@@ -284,9 +284,9 @@ class LinePaymentsListTests(_LinePaymentsBase):
         self.assertNotIn('<details', html)
         self.assertNotIn(reverse('commercial:suscripcion_approve', args=[sub_requested.uuid]), html)
 
-    def test_no_staff_no_ve_el_link_pero_si_el_desglose(self):
+    def test_sin_permiso_de_cambio_no_ve_el_link_pero_si_el_desglose(self):
         _, sub_pending = self._factura_lote(number='LP-NOSTAFF')
-        outsider = self._grant_view_invoice(make_user('linenostaff'))
+        outsider = self._grant_view_invoice(make_user('linenostaff', is_staff=True))
         self.client.force_login(outsider)
         html = self.client.get(self.url).content.decode()
         self.assertIn('1/2 cobradas', html)

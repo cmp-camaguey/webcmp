@@ -123,6 +123,7 @@ class SiteConfigurationTemplateTests(TestCase):
             'password',
             first_name='No',
             last_name='Sudo',
+            is_staff=True,
         )
         perm = Permission.objects.get(
             content_type__app_label='core', codename='change_siteconfiguration'
