@@ -359,7 +359,7 @@ sudo apt update
 sudo apt install -y \
   git python3.14 python3.14-venv postgresql nginx redis-server \
   build-essential pkg-config libcairo2-dev libpango1.0-dev \
-  python3-dev wkhtmltopdf
+  python3-dev
 ```
 
 | Paquete | Para qué |

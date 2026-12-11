@@ -97,9 +97,9 @@ en staging y la subida valida con `pg_restore --list` antes de restaurar.
 
 ## Worker y correos
 
-El flujo de factura (PDF + correo) depende de tres cosas que fallan en silencio: el
-binario `wkhtmltopdf`, el worker corriendo y el backend de correo. Si falta alguna,
-Huey reintenta y la factura queda con `email_sent=True` sin haber salido.
+El flujo de factura (PDF + correo) depende de dos cosas que fallan en silencio: el
+worker corriendo y el backend de correo. Si falta alguna, Huey reintenta y la
+factura queda con `email_sent=True` sin haber salido.
 
 ```bash
 ./run_huey.sh     # el worker, en su propia terminal
@@ -118,8 +118,10 @@ Huey reintenta y la factura queda con `email_sent=True` sin haber salido.
 `--encolar` deja trabajo pendiente en la cola compartida, así que se usa solo para
 probar el camino del worker.
 
-`wkhtmltopdf` no se instala con `pip`: es una dependencia del sistema. `pdfkit` es
-solo un wrapper; sin el binario, la tarea muere *antes* de enviar el correo.
+El PDF lo genera WeasyPrint dentro de Python, sin binario externo. Necesita la pila
+de Pango instalada en el sistema ([Requisitos](1-instalacion.md#requisitos)):
+`require_pdf_renderer()` hace un renderizado real antes de escribir el archivo y
+falla con un mensaje explícito si falta.
 
 ### Ver el correo, no un "enviado" falso
 
