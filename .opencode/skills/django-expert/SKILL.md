@@ -22,14 +22,14 @@ Cargar al escribir o revisar modelos, vistas, serializers, queries, autenticaci�
 - URLs de modelos con UUIDField usan kwarg `uuid` (nunca `pk`).
 - Vistas con DataTables cargan todos los registros (pagina el cliente); el resto usa `paginate_by = 20`.
 - DRF: `DjangoModelPermissionsOrAnonReadOnly`; schema via drf-spectacular.
-- Tests: label completo `apps.<app>` (Django 5.2 no resuelve labels cortos).
+- Tests: label completo `apps.<app>` (los nombres cortos no son fiables).
 - Migraciones: versionadas; generar y commitear el archivo en el mismo PR.
 
 ## Workflow
 
 ### 1. Analyze the Request and Gather Context
 
-Identificar el tipo de tarea: diseño de modelo, vista/API (FBV, CBV, DRF viewsets), optimización de queries, auth/permisos, tests, seguridad (CSRF, XSS, SQL injection), performance, templates. Leer el código existente relevante y el AGENTS.md para respetar convenciones. Verificar versión de Django para compatibilidad (proyecto: Django 5.2).
+Identificar el tipo de tarea: diseño de modelo, vista/API (FBV, CBV, DRF viewsets), optimización de queries, auth/permisos, tests, seguridad (CSRF, XSS, SQL injection), performance, templates. Leer el código existente relevante y el AGENTS.md para respetar convenciones. Verificar versión de Django para compatibilidad (proyecto: Django 6.1).
 
 ### 2. Apply Django Best Practices
 
