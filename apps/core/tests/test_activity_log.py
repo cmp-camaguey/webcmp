@@ -53,10 +53,25 @@ class LogActionRecordingTests(TestCase):
         self.assertEqual(al.object_repr, str(obj))
         self.assertEqual(al.content_type, ContentType.objects.get_for_model(obj))
         self.assertEqual(al.object_id, str(obj.pk))
+        # La fila de `LogEntry` no puede quedar atrás: `log_action()` escribía
+        # con `LogEntry.objects.log_action()`, que Django 6.0 eliminó.
+        entry = LogEntry.objects.order_by('-action_time').first()
+        self.assertEqual(entry.object_id, str(obj.pk))
+        self.assertEqual(entry.object_repr, str(obj)[:200])
+        self.assertEqual(entry.change_message, 'Se editó el usuario.')
         # Fuera de una petición no hay request que consultar, ni parámetro ni
         # ContextVar: la fila se guarda sin IP en vez de inventar una.
         self.assertIsNone(al.ip_address)
         self.assertEqual(al.user_agent, '')
+
+    def test_log_action_recorta_object_repr_a_200(self):
+        """`LogEntry.object_repr` es VARCHAR(200): un `__str__` largo no puede
+        romper el guardado del registro de auditoría."""
+        with mock.patch.object(User, '__str__', lambda self: 'X' * 300):
+            log_action(self.user, self.user, 2, 'Nombre largo')
+
+        entry = LogEntry.objects.order_by('-action_time').first()
+        self.assertEqual(len(entry.object_repr), 200)
 
     def test_log_action_outside_a_request_leaves_ip_blank(self):
         log_action(self.user, self.user, 1, 'Adición sin request')
