@@ -1,4 +1,5 @@
 import ipaddress
+import json
 import os
 from datetime import datetime, time, timedelta
 from functools import wraps
@@ -82,11 +83,17 @@ def log_action(user, obj, action_flag, message, request=None):
     # Django con una entrada que la auditoría del portal no tiene, y la
     # diferencia es invisible hasta que alguien audita.
     with transaction.atomic():
-        LogEntry.objects.log_action(
+        # `LogEntry.objects.log_action()` desapareció en Django 6.0; lo que hacía
+        # era escribir una fila con el `object_repr` recortado a 200 caracteres,
+        # que es el largo de la columna. El recorte se conserva acá o el INSERT
+        # falla con objetos de repr larga.
+        if isinstance(message, list):
+            message = json.dumps(message)
+        LogEntry.objects.create(
             user_id=user.pk,
             content_type_id=content_type.pk,
-            object_id=obj.pk,
-            object_repr=str(obj),
+            object_id=str(obj.pk),
+            object_repr=str(obj)[:200],
             action_flag=action_flag,
             change_message=message,
         )

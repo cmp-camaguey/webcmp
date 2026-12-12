@@ -91,7 +91,7 @@ class MailSendSuccessNotificationTests(TestCase):
         finally:
             huey.immediate = old_immediate
 
-    @override_settings(EMAIL_BACKEND=LOCMEM)
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
     def test_el_envio_exitoso_avisa_cuantos_lo_recibieron(self):
         self._send(self._report())
 
@@ -101,7 +101,7 @@ class MailSendSuccessNotificationTests(TestCase):
         self.assertIn('1 suscriptor', notification.body)
         self.assertTrue(notification.url.startswith('/'))
 
-    @override_settings(EMAIL_BACKEND=LOCMEM)
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
     def test_el_mismo_envio_no_duplica_el_aviso_sin_leer(self):
         report = self._report()
         self._send(report)
@@ -123,7 +123,7 @@ class MailSendEmptyAudienceTests(TestCase):
         )
         get_default_list()
 
-    @override_settings(EMAIL_BACKEND=LOCMEM)
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
     def test_sin_suscriptores_avisa_al_admin_en_vez_de_callar(self):
         from apps.core.utils import mail_send
 
@@ -179,7 +179,7 @@ class MailSendEmailPreferenceTests(TestCase):
         finally:
             huey.immediate = old_immediate
 
-    @override_settings(EMAIL_BACKEND=LOCMEM)
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
     def test_quien_apago_el_correo_no_lo_recibe_y_el_resto_si(self):
         self._send()
 

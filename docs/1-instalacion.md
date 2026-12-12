@@ -8,21 +8,20 @@ instala aparte: ver [Despliegue](../deploy/README-deploy.md).
 | Componente | Nota |
 | --- | --- |
 | Python | 3.14. El CI la fija y ruff apunta a `py314` |
-| PostgreSQL | Servidor local y cliente `psql` |
-| `wkhtmltopdf` | Binario del sistema para los PDFs. `pip` no lo instala |
+| PostgreSQL | Servidor local y cliente `psql`. Django 6.1 exige 15 o superior |
 
 En Debian/Ubuntu:
 
 ```bash
-sudo apt install build-essential pkg-config python3-dev \
-  libcairo2-dev libpango1.0-dev wkhtmltopdf postgresql
+sudo apt install build-essential pkg-config python3-dev python3.14-venv \
+  libcairo2-dev libpango1.0-dev postgresql
 ```
 
 | Paquete | Para qué |
 | --- | --- |
 | `build-essential` | Compila los pins que no tienen rueda para Python 3.14 |
+| `python3.14-venv` | Sin él `python3 -m venv` falla y `make setup` no puede crear `.venv` |
 | `libpango1.0-dev` | WeasyPrint lo carga por cffi. El nombre no es `libpango-1.0-dev` |
-| `wkhtmltopdf` | Genera los PDFs de facturas, avisos y reportes |
 
 ## 1. Entorno y dependencias
 

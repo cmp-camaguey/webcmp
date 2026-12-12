@@ -28,7 +28,7 @@ class NewsletterViewsTests(TestCase):
     def tearDown(self):
         huey.immediate = self._old_immediate
 
-    @override_settings(EMAIL_BACKEND=LOCMEM, SITE_URL='http://testserver/')
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}}, SITE_URL='http://testserver/')
     def test_alta_valida_crea_pendiente_y_manda_confirmacion(self):
         response = self.client.post(
             reverse('home:newsletter_subscribe'), {'email': 'nueva@ejemplo.cu'}
@@ -51,7 +51,7 @@ class NewsletterViewsTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Subscriber.objects.exists())
 
-    @override_settings(EMAIL_BACKEND=LOCMEM)
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
     def test_el_limite_por_ip_corta_los_intentos(self):
         # Un suscriptor pendiente regenera token en cada alta, así que cada
         # petición permitida deja un correo. El tercer intento no debe dejarlo.

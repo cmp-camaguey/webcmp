@@ -1,7 +1,7 @@
 import logging
 import os
 from decimal import ROUND_HALF_UP, Decimal
-from email.mime.image import MIMEImage
+from email import message as email_message
 from functools import lru_cache
 
 from django.conf import settings
@@ -369,12 +369,20 @@ def enviar_correo_factura(invoice, customer, request=None, base_url=None):
             # `cid:qr_pago.png` del cuerpo resuelva, porque
             # `email.attach(nombre, bytes, mimetype)` crea un adjunto SIN
             # `Content-ID`. No se añade además como adjunto descargable,
-            # para no duplicar el archivo en el correo. `_subtype`
-            # explícito porque Python 3.14 ya no incluye `imghdr` para
-            # adivinarlo del contenido.
-            parte_inline = MIMEImage(qr_bytes, _subtype='png')
-            parte_inline.add_header('Content-ID', '<qr_pago.png>')
-            parte_inline.add_header('Content-Disposition', 'inline', filename='qr_pago.png')
+            # para no duplicar el archivo en el correo.
+            #
+            # `email.message.EmailMessage` es un `MIMEPart` con
+            # `set_content()`. `MIMEImage` hereda de `MIMEBase`, que Django
+            # 6.1 deprecó para 2028 y avisa con `RemovedInDjango2028Warning`.
+            parte_inline = email_message.EmailMessage()
+            parte_inline.set_content(
+                qr_bytes,
+                maintype='image',
+                subtype='png',
+                disposition='inline',
+                filename='qr_pago.png',
+                cid='<qr_pago.png>',
+            )
             email.attach(parte_inline)
 
     try:

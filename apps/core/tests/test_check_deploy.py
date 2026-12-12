@@ -33,7 +33,7 @@ class XFrameOptionsTests(TestCase):
     def test_frame_ancestors_is_self_not_none(self):
         """CSP frame-ancestors stays 'self' so DENY aligns with the CSP boundary."""
         self.assertEqual(
-            settings.CONTENT_SECURITY_POLICY['DIRECTIVES']['frame-ancestors'],
+            settings.SECURE_CSP['frame-ancestors'],
             ["'self'"],
         )
 

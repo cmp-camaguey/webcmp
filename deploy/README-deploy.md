@@ -359,7 +359,7 @@ sudo apt update
 sudo apt install -y \
   git python3.14 python3.14-venv postgresql nginx redis-server \
   build-essential pkg-config libcairo2-dev libpango1.0-dev \
-  python3-dev wkhtmltopdf
+  python3-dev
 ```
 
 | Paquete | Para qué |
@@ -367,6 +367,7 @@ sudo apt install -y \
 | `build-essential` | Compilar los pins de `prod.txt` que no tienen rueda en Python 3.14 |
 | `libpango1.0-dev` | WeasyPrint lo carga por cffi. En Ubuntu 24.04+ el nombre **no** es `libpango-1.0-dev` |
 | `redis-server` | El `.env` de producción trae `USE_REDIS_CACHE=True` |
+| `postgresql` | Django 6.1 exige PostgreSQL **15 o superior**. Verificar con `psql --version` antes de desplegar: una versión menor aborta `migrate` |
 
 Usuario dedicado del servicio:
 

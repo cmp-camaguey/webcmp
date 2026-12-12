@@ -19,6 +19,7 @@ from apps.core.notifications import (
     notify_task_failure,
 )
 from apps.core.tasks import send_email_task
+from apps.core.tests.test_task_monitoring import FAILING_MAILERS
 from config.huey import huey
 
 
@@ -257,7 +258,7 @@ class TaskFailureNotificationTests(TestCase):
             **options,
         )
 
-    @override_settings(EMAIL_BACKEND='apps.core.tests.test_task_monitoring.FailingEmailBackend')
+    @override_settings(MAILERS=FAILING_MAILERS)
     def test_el_fallo_final_de_una_tarea_de_la_allowlist_avisa_a_los_admins(self):
         self._with_immediate(lambda: self._send_email_that_fails(retries=0))
 
@@ -271,7 +272,7 @@ class TaskFailureNotificationTests(TestCase):
         self.assertEqual(aviso.severity, Notification.Severity.ERROR)
         self.assertIn('send_email_task', aviso.title)
 
-    @override_settings(EMAIL_BACKEND='apps.core.tests.test_task_monitoring.FailingEmailBackend')
+    @override_settings(MAILERS=FAILING_MAILERS)
     def test_un_fallo_con_reintentos_pendientes_todavia_no_avisa(self):
         # La cola puede resolverlo sola en el reintento siguiente; avisar acá
         # mandaría un error por algo que se arregló solo.
@@ -279,7 +280,7 @@ class TaskFailureNotificationTests(TestCase):
 
         self.assertEqual(Notification.objects.count(), 0)
 
-    @override_settings(EMAIL_BACKEND='apps.core.tests.test_task_monitoring.FailingEmailBackend')
+    @override_settings(MAILERS=FAILING_MAILERS)
     def test_el_aviso_no_lleva_el_traceback_y_enlaza_a_la_vista_del_log(self):
         self._with_immediate(lambda: self._send_email_that_fails(retries=0))
 

@@ -44,6 +44,21 @@ CUSTOM_EMAIL_BACKEND = 'config.custom_email_backend.CustomSTARTTLSBackend'
 # los de arriba: el test tiene que fijar la cadena exacta que se rechaza.
 INSECURE_DEV_EMAIL_BACKEND = 'config.mail_backends.InsecureDevEmailBackend'
 
+
+def mailer_backend(module):
+    """Backend del mailer `default` de un perfil cargado.
+
+    Desde Django 6.0 el motor de envío vive en `MAILERS`; `EMAIL_BACKEND` está
+    deprecado y no puede convivir con él.
+    """
+    return module.MAILERS['default']['BACKEND']
+
+
+def mailer_option(module, key):
+    """Opción del mailer `default`, o `None` si ese backend no la declara."""
+    return module.MAILERS['default'].get('OPTIONS', {}).get(key)
+
+
 # El bloque de cookies seguras, setting por setting.
 SECURE_COOKIE_VALUES = {
     'SECURE_SSL_REDIRECT': False,
@@ -178,7 +193,7 @@ class DevProfileTests(SecureCookieAssertionsMixin, DebugToolbarAssertionsMixin, 
 
     def test_console_email_by_default(self):
         """Sin `EMAIL_BACKEND` en el entorno, dev cae a consola (base defaultea SMTP)."""
-        self.assertEqual(self.module.EMAIL_BACKEND, CONSOLE_EMAIL_BACKEND)
+        self.assertEqual(mailer_backend(self.module), CONSOLE_EMAIL_BACKEND)
 
     def test_explicit_email_backend_wins(self):
         """Un valor explícito NO se pisa: desde dev se prueba envío real (MailHog, etc.)."""
@@ -194,7 +209,7 @@ class DevProfileTests(SecureCookieAssertionsMixin, DebugToolbarAssertionsMixin, 
                 'DB_PASS': 'p',
             },
         )
-        self.assertEqual(module.EMAIL_BACKEND, CUSTOM_EMAIL_BACKEND)
+        self.assertEqual(mailer_backend(module), CUSTOM_EMAIL_BACKEND)
 
 
 class TestingProfileTests(SecureCookieAssertionsMixin, DebugToolbarAssertionsMixin, SimpleTestCase):
@@ -382,7 +397,7 @@ class ProductionProfileTests(
                 module = load_profile(
                     'config.settings.production', {**self.DB_ENV, 'EMAIL_BACKEND': backend}
                 )
-                self.assertEqual(module.EMAIL_BACKEND, backend)
+                self.assertEqual(mailer_backend(module), backend)
 
     def test_insecure_dev_email_backend_is_rejected(self):
         """El backend de desarrollo del proyecto no verifica el certificado del
@@ -444,6 +459,9 @@ class EmailTlsTests(SimpleTestCase):
         'DB_USER': 'u',
         'DB_HOST': 'h',
         'DB_PASS': 'p',
+        # Las opciones TLS solo existen para los backends SMTP; dev sin esto cae a
+        # consola y el mailer no declara `use_tls`/`use_ssl`.
+        'EMAIL_BACKEND': DJANGO_SMTP_BACKEND,
     }
 
     def _production(self, **env):
@@ -464,14 +482,14 @@ class EmailTlsTests(SimpleTestCase):
             'config.settings.dev',
             {**self.DEV_DB, 'EMAIL_USE_TLS': 'False', 'EMAIL_USE_SSL': 'True'},
         )
-        self.assertIs(module.EMAIL_USE_TLS, False)
-        self.assertIs(module.EMAIL_USE_SSL, True)
+        self.assertIs(mailer_option(module, 'use_tls'), False)
+        self.assertIs(mailer_option(module, 'use_ssl'), True)
 
     def test_ssl_defaults_to_false(self):
         """Sin la variable, STARTTLS sigue siendo el default: no se cambia el 587."""
         module = load_profile('config.settings.dev', self.DEV_DB)
-        self.assertIs(module.EMAIL_USE_SSL, False)
-        self.assertIs(module.EMAIL_USE_TLS, True)
+        self.assertIs(mailer_option(module, 'use_ssl'), False)
+        self.assertIs(mailer_option(module, 'use_tls'), True)
 
     def test_tls_and_ssl_are_mutually_exclusive(self):
         """Django lanzaría `ValueError` al enviar; el arranque lo dice antes."""
@@ -501,14 +519,14 @@ class EmailTlsTests(SimpleTestCase):
             'config.settings.production',
             self._production(EMAIL_PORT='465', EMAIL_USE_TLS='False', EMAIL_USE_SSL='True'),
         )
-        self.assertIs(module.EMAIL_USE_SSL, True)
-        self.assertIs(module.EMAIL_USE_TLS, False)
+        self.assertIs(mailer_option(module, 'use_ssl'), True)
+        self.assertIs(mailer_option(module, 'use_tls'), False)
 
     def test_port_587_with_starttls_loads(self):
         """El 587 no se toca: STARTTLS es su modo, y sigue siendo el default."""
         module = load_profile('config.settings.production', self._production(EMAIL_PORT='587'))
-        self.assertIs(module.EMAIL_USE_TLS, True)
-        self.assertIs(module.EMAIL_USE_SSL, False)
+        self.assertIs(mailer_option(module, 'use_tls'), True)
+        self.assertIs(mailer_option(module, 'use_ssl'), False)
 
 
 class SiteUrlNormalizationTests(SimpleTestCase):

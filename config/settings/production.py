@@ -10,7 +10,9 @@ import os
 
 from .base import *  # noqa: F403
 from .base import (  # noqa: F401  (alias sin guion bajo: `import *` no lo exporta)
-    _CONTENT_SECURITY_POLICY_DIRECTIVES,
+    _email_backend,
+    _email_port_raw,
+    _email_use_ssl,
     apply_external_hostname,
     insecure_email_backends,
     resolve_obs_local_only,
@@ -20,25 +22,25 @@ from .base import (  # noqa: F401  (alias sin guion bajo: `import *` no lo expor
 DEBUG = False
 
 
-if EMAIL_BACKEND.strip() in silent_email_backends:
+if _email_backend in silent_email_backends:
     raise ImproperlyConfigured(
-        f'Producción no puede enviar correo por {EMAIL_BACKEND.strip()}: ese backend '
+        f'Producción no puede enviar correo por {_email_backend}: ese backend '
         'acepta los mensajes y los descarta, así que se perderían en silencio. Defina '
         'un servidor SMTP real (EMAIL_BACKEND, EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, '
         'EMAIL_HOST_PASSWORD) y regenere el archivo con '
         '`python scripts/generate_env.py --production`.'
     )
 
-if EMAIL_BACKEND.strip() in insecure_email_backends:
+if _email_backend in insecure_email_backends:
     raise ImproperlyConfigured(
-        f'Producción no puede enviar correo por {EMAIL_BACKEND.strip()}: ese backend no '
+        f'Producción no puede enviar correo por {_email_backend}: ese backend no '
         'verifica el certificado del servidor SMTP, así que el mensaje viaja por un '
         'intermediario en claro. Defina un backend SMTP real (EMAIL_BACKEND, EMAIL_HOST, '
         'EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD) y regenere el archivo con '
         '`python scripts/generate_env.py --production`.'
     )
 
-if str(EMAIL_PORT or '').strip() == '465' and not EMAIL_USE_SSL:
+if _email_port_raw == '465' and not _email_use_ssl:
     raise ImproperlyConfigured(
         'EMAIL_PORT=465 es SMTPS: el servidor espera el handshake TLS en el primer byte, '
         'no un STARTTLS después del banner. Con STARTTLS la conexión no llega a '

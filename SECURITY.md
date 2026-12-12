@@ -2,7 +2,7 @@
 
 ## Versiones soportadas
 
-El proyecto se desarrolla sobre Django 5.2. Solo la versión más reciente de `main` recibe actualizaciones de seguridad activas. La política se aplica tanto al código del repositorio como a las dependencias declaradas en `requirements/`.
+El proyecto se desarrolla sobre Django 6.1. Solo la versión más reciente de `main` recibe actualizaciones de seguridad activas. La política se aplica tanto al código del repositorio como a las dependencias declaradas en `requirements/`.
 
 | Rama | Soporte |
 | --- | --- |

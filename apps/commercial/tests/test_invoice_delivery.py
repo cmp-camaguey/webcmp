@@ -16,6 +16,7 @@ Y lo que el cliente ve al abrir ese correo:
 - «Ver en línea» apunta a una página que el cliente sí puede abrir.
 """
 
+import warnings
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
@@ -25,6 +26,7 @@ from django.core import mail
 from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils.deprecation import RemovedInDjango2028Warning
 
 from apps.commercial.models import Invoice, InvoiceItem, Service, ServiceSubscription
 from apps.commercial.tests.factories import (
@@ -405,7 +407,7 @@ class ClaveLogicaTests(FacturaBase):
         self.assertEqual(log.summary, 'Factura (eliminado)')
 
 
-@override_settings(EMAIL_BACKEND=LOCMEM)
+@override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
 class CorreoVisibleAlClienteTests(TestCase):
     """El correo de la factura, visto desde el cliente que lo recibe.
 
@@ -506,8 +508,14 @@ class CorreoVisibleAlClienteTests(TestCase):
 
     def test_el_qr_se_muestra_en_el_cuerpo_como_parte_inline(self):
         """El `cid:qr_pago.png` del cuerpo solo resuelve contra una parte con
-        cabecera `Content-ID`; el adjunto por nombre no la trae."""
-        mensaje = self._enviar(self.invoice_qr)
+        cabecera `Content-ID`; el adjunto por nombre no la trae.
+
+        La parte se arma con `set_content()`: adjuntar un `MIMEBase` —lo que
+        hacía `MIMEImage`— dispara `RemovedInDjango2028Warning`. El filtro
+        convierte ese aviso en fallo para que la parte no vuelva atrás."""
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', RemovedInDjango2028Warning)
+            mensaje = self._enviar(self.invoice_qr)
 
         self.assertIn('cid:qr_pago.png', mensaje.body)
         partes = [

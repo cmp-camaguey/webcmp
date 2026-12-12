@@ -21,6 +21,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from django.contrib.messages import constants as messages
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import reverse_lazy
+from django.utils.csp import CSP
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -209,7 +210,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'corsheaders',
-    'csp',
     'rest_framework',
     'drf_spectacular',
     'drf_spectacular_sidecar',
@@ -241,7 +241,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'csp.middleware.CSPMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'apps.core.middleware.CheckUserProfileMiddleware',
@@ -250,27 +250,32 @@ MIDDLEWARE = [
 ]
 
 # ---------------------------------------------------------------------------
-# Content Security Policy (CSP) — django-csp
+# Content Security Policy (CSP) — nativa de Django
 # ---------------------------------------------------------------------------
-_CONTENT_SECURITY_POLICY_DIRECTIVES = {
-    'default-src': ["'self'"],
-    'base-uri': ["'self'"],
-    'frame-ancestors': ["'self'"],
-    'object-src': ["'self'"],
-    'script-src': ["'self'", "'unsafe-inline'"],
-    'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'https://cdn.jsdelivr.net'],
-    'font-src': ["'self'"],
-    'connect-src': ["'self'"],
+# Django 6.0 incorporó la CSP al framework y `django-csp` quedó fuera del stack.
+# Las directivas se declaran una sola vez y las emite un solo middleware: el
+# nativo, que solo escribe el header cuando el setting correspondiente no está
+# vacío. Tener los dos middlewares escribiría el header dos veces.
+_csp_directives = {
+    'default-src': [CSP.SELF],
+    'base-uri': [CSP.SELF],
+    'frame-ancestors': [CSP.SELF],
+    'object-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:', 'https://cdn.jsdelivr.net'],
+    'font-src': [CSP.SELF],
+    'connect-src': [CSP.SELF],
 }
 
-CONTENT_SECURITY_POLICY = {'DIRECTIVES': _CONTENT_SECURITY_POLICY_DIRECTIVES}
-
+# `CSP_REPORT_ONLY` es la etapa de observación: el navegador recibe la política
+# en el header de reporte, no la aplica, y los incumplimientos quedan en consola.
 if os.getenv('CSP_REPORT_ONLY', 'False') == 'True':
-    CONTENT_SECURITY_POLICY = None
-    CONTENT_SECURITY_POLICY_REPORT_ONLY = {
-        'DIRECTIVES': _CONTENT_SECURITY_POLICY_DIRECTIVES,
-    }
+    SECURE_CSP = {}
+    SECURE_CSP_REPORT_ONLY = _csp_directives
+else:
+    SECURE_CSP = _csp_directives
+    SECURE_CSP_REPORT_ONLY = {}
 
 ROOT_URLCONF = 'config.urls'
 WSGI_APPLICATION = 'config.wsgi.application'
@@ -545,15 +550,33 @@ silent_email_backends = (
 # servidor SMTP. No fallan y no se quejan: el correo sale, pero viaja por un
 # intermediario en claro. En producción se rechazan (ver `production.py`).
 insecure_email_backends = ('config.mail_backends.InsecureDevEmailBackend',)
-EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
-EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
+
+# Backends que hablan SMTP y por eso aceptan host, puerto y credenciales en sus
+# OPTIONS. Los demás (consola, archivo, locmem) no entienden esas claves y las
+# rechazan con `InvalidMailer`.
+smtp_email_backends = (
+    'django.core.mail.backends.smtp.EmailBackend',
+    'config.custom_email_backend.CustomSTARTTLSBackend',
+    *insecure_email_backends,
+)
+filebased_email_backend = 'django.core.mail.backends.filebased.EmailBackend'
+
+# Django 6.0 deprecó los settings `EMAIL_*` a favor de `MAILERS` y los elimina en
+# 2028. El `.env` sigue nombrando las mismas variables porque son las que escribe
+# `deploy/install.sh` y las que edita el operador desde el panel; acá se traducen
+# a `MAILERS`, que es lo que Django lee. Definir un `EMAIL_*` junto a `MAILERS`
+# levanta `ImproperlyConfigured`, así que la traducción es obligatoria: no hay
+# forma de mantener las dos vías.
+_email_backend = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend').strip()
+_email_use_tls = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
 # 465 es TLS implícito (SMTPS) y 587 es STARTTLS: son dos modos distintos, no dos
 # variantes del mismo. `deploy/install.sh` escribe esta variable desde siempre,
 # pero ningún settings la leía, así que elegir 465 dejaba a Django abriendo una
 # conexión en claro contra un puerto que espera el handshake en el primer byte.
-EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'False') == 'True'
+_email_use_ssl = os.getenv('EMAIL_USE_SSL', 'False') == 'True'
+_email_port_raw = (os.getenv('EMAIL_PORT') or '').strip()
 
-if EMAIL_USE_TLS and EMAIL_USE_SSL:
+if _email_use_tls and _email_use_ssl:
     raise ImproperlyConfigured(
         'EMAIL_USE_TLS y EMAIL_USE_SSL están activos a la vez, y Django los rechaza '
         'porque son modos excluyentes de cifrar la misma conexión. El puerto 465 usa '
@@ -561,12 +584,38 @@ if EMAIL_USE_TLS and EMAIL_USE_SSL:
         '(EMAIL_USE_TLS=True y EMAIL_USE_SSL=False). Corrija el archivo .env.'
     )
 
-EMAIL_HOST = os.getenv('EMAIL_HOST')
-EMAIL_PORT = os.getenv('EMAIL_PORT')
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
+try:
+    _email_port = int(_email_port_raw or 25)
+except ValueError:
+    raise ImproperlyConfigured(
+        f'EMAIL_PORT tiene que ser un número y llegó {_email_port_raw!r}. '
+        'El 587 usa STARTTLS y el 465 usa TLS implícito.'
+    ) from None
+
+_email_file_path = str(os.getenv('EMAIL_FILE_PATH') or BASE_DIR / 'tmp' / 'emails')
+
+if _email_backend in smtp_email_backends:
+    _mailer_options = {
+        'host': os.getenv('EMAIL_HOST') or 'localhost',
+        'port': _email_port,
+        'username': os.getenv('EMAIL_HOST_USER') or '',
+        'password': os.getenv('EMAIL_HOST_PASSWORD') or '',
+        'use_tls': _email_use_tls,
+        'use_ssl': _email_use_ssl,
+    }
+elif _email_backend == filebased_email_backend:
+    _mailer_options = {'file_path': _email_file_path}
+else:
+    _mailer_options = {}
+
+MAILERS = {
+    'default': {
+        'BACKEND': _email_backend,
+        'OPTIONS': _mailer_options,
+    },
+}
+
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
-EMAIL_FILE_PATH = os.getenv('EMAIL_FILE_PATH', BASE_DIR / 'tmp' / 'emails')
 
 
 # LDAP

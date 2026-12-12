@@ -2,7 +2,7 @@
 
 ## Stack
 
-Django 5.2 + DRF + drf-spectacular (OpenAPI), Python 3.14 (CI y ruff apuntan a `py314`), entorno virtual en `.venv/`.
+Django 6.1 + DRF + drf-spectacular (OpenAPI), Python 3.14 (CI y ruff apuntan a `py314`), entorno virtual en `.venv/`.
 
 - **Base de datos**: PostgreSQL en los tres perfiles (dev, test y prod). `DB_ENGINE=sqlite3` se rechaza al arrancar.
 - **UI**: Tabler (Bootstrap 5) vía Django Templates. Raíz `templates/` con `layouts/` e `includes/`; páginas en `apps/<app>/templates/pages/`.

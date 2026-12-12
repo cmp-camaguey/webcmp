@@ -70,7 +70,6 @@ else:
 # `base` ya está importado a esta altura por la cadena del perfil; se importa con
 # nombre explícito para las dos referencias siguientes.
 from . import base as _base  # noqa: E402
-from .base import _CONTENT_SECURITY_POLICY_DIRECTIVES  # noqa: E402,F401  (no lo exporta `*`)
 
 
 def get_database_config():

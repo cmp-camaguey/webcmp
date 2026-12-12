@@ -69,7 +69,7 @@ class SubscriptionCancelEmailTests(TestCase):
             reverse('commercial:suscripcion_cancel', args=[subscription.uuid]), follow=True
         )
 
-    @override_settings(EMAIL_BACKEND=LOCMEM, SITE_URL='http://testserver/')
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}}, SITE_URL='http://testserver/')
     def test_la_anulacion_avisa_al_cliente(self):
         subscription = self._subscription()
 
@@ -83,7 +83,7 @@ class SubscriptionCancelEmailTests(TestCase):
         self.assertIn('quedó anulada', mail.outbox[0].body)
         self.assertIn(str(self.service.uuid), mail.outbox[0].body)
 
-    @override_settings(EMAIL_BACKEND=LOCMEM, SITE_URL='http://testserver/')
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}}, SITE_URL='http://testserver/')
     def test_un_cliente_sin_correo_no_rompe_la_anulacion(self):
         """El cliente creado desde el panel puede no tener cuenta ni correo."""
         sin_cuenta = natural_customer(username='sin-correo')
@@ -97,7 +97,7 @@ class SubscriptionCancelEmailTests(TestCase):
         self.assertFalse(subscription.record_active)
         self.assertEqual(len(mail.outbox), 0)
 
-    @override_settings(EMAIL_BACKEND=LOCMEM, SITE_URL='http://testserver/')
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}}, SITE_URL='http://testserver/')
     def test_una_anulacion_rechazada_no_avisa_de_nada(self):
         """Con factura emitida la anulación se rechaza: no hubo hecho que avisar."""
         subscription = self._subscription()
