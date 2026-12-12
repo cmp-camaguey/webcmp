@@ -3,6 +3,9 @@
 El día a día: qué perfil de configuración corre, cómo se generan las claves, cómo se
 corren los tests y cómo se comprueba que un correo salió de verdad.
 
+Para validar el perfil de producción en local, con Gunicorn, Nginx y el manifest
+de estáticos: [Entorno Docker](4-entorno-docker.md).
+
 ## Perfiles de configuración
 
 `config/settings/` es un paquete con perfiles. El dispatcher

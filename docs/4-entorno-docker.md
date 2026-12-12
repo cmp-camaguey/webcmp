@@ -1,0 +1,105 @@
+# 4 · Entorno local con perfil de producción (Docker)
+
+`runserver` no muestra el manifest de estáticos, las cookies seguras detrás de un
+proxy, los timeouts de PDF ni `check --deploy`. Este stack levanta los cuatro
+procesos de producción en la máquina de desarrollo para verlos antes del
+despliegue.
+
+**No es el deploy.** Producción sigue en systemd y `deploy/` no cambia: ver
+[Despliegue](../deploy/README-deploy.md).
+
+| Necesidad | `runserver` | Docker (`local-prod`) |
+| --- | --- | --- |
+| Ver el portal mientras editás | sí, autoreload | sí, con reinicio |
+| Traceback completo en un 500 | sí | no: página genérica y log |
+| Iterar un template o un CSS | 1 s | `collectstatic` + `restart` |
+| Manifest de estáticos, cookies seguras, proxy | no | sí |
+| `check --deploy` y guards de correo | no | sí |
+
+## Requisitos
+
+| Componente | Nota |
+| --- | --- |
+| Docker Engine + Compose v2 | `docker compose version` |
+| Usuario en el grupo `docker` | `sudo usermod -aG docker $USER` y volver a entrar: el grupo se lee al abrir la sesión |
+| `.venv` | `make setup`. El generador de claves necesita `cryptography` |
+| SMTP alcanzable | Opcional para arrancar; obligatorio para que salga un correo |
+
+## Arranque
+
+```bash
+make docker-up
+```
+
+Construye la imagen, genera `.env.docker` si falta, migra, corre `collectstatic`
+y levanta `db`, `web`, `huey` y `nginx`. El portal queda en
+<https://localhost>: el certificado es autofirmado y el navegador pide aceptarlo
+una vez. El `80` solo redirige a `443`.
+
+Para un usuario con el que entrar:
+
+```bash
+docker compose exec web python manage.py createsuperuser
+```
+
+## Qué hacer después de cada cambio
+
+El código está montado en `/app`, pero el proceso no relee lo que ya tiene en
+memoria. `DEBUG=False` envuelve los loaders en `cached.Loader` y
+`ManifestStaticFilesStorage` lee el manifest una sola vez al arrancar.
+
+| Cambiaste | Hace falta |
+| --- | --- |
+| Un `.py` de la web | `docker compose restart web` |
+| Un template | `docker compose restart web` |
+| Un estático de `static/` | `docker compose exec web python manage.py collectstatic --noinput` y `restart web` |
+| Una tarea de Huey | `docker compose restart huey` (el consumer no vigila archivos) |
+| `requirements/*.txt` o el `Dockerfile` | `make docker-rebuild` |
+| `.env.docker` | `docker compose up -d`: `restart` no relee el entorno |
+
+Un estático sin `collectstatic` da 404 sin línea en el log: el HTML nuevo pide un
+nombre con hash que todavía no existe.
+
+## Correo
+
+`production.py` rechaza los backends que aceptan el mensaje y lo descartan, y
+también los que no verifican el certificado. El SMTP es un servidor externo al
+proyecto: el que ya tengas en la máquina (por ejemplo poste.io en su propio
+container) o el de la red.
+
+Los valores por defecto están en `docker-compose.yml`: `EMAIL_HOST=host.docker.internal`,
+puerto 25 y `EMAIL_USE_TLS=False`. Se cambian ahí mismo o con un
+`docker-compose.override.yml`. TLS va en `False` porque un servidor local suele
+tener certificado autofirmado y la verificación fallaría; contra el SMTP real
+producción usa `True`.
+
+## Tests
+
+```bash
+make docker-test            # suite completa
+make docker-test T=apps.meteo
+```
+
+Corren con el perfil `testing` dentro del contenedor y usan `test_webcmp_docker`,
+así que no chocan con una corrida en el `.venv` local.
+
+## Datos y volúmenes
+
+`pgdata`, `media`, `staticfiles`, `huey` y `certs` son volúmenes nombrados. Viven
+fuera del checkout: no ensucian `git status` y sobreviven a `make docker-down`.
+
+```bash
+docker compose down -v      # borra también los datos
+```
+
+`certs` guarda el certificado autofirmado, que se genera una vez y no se
+versiona. Si se borra, se vuelve a generar en el próximo `up`.
+
+## Qué queda fuera a propósito
+
+- **El SMTP no es un servicio del compose.** `web` y `huey` lo alcanzan por red;
+  el proyecto solo aporta `EMAIL_HOST`, `EMAIL_PORT` y `EMAIL_USE_TLS`.
+- **No se monta `/var/run/docker.sock`** en ningún servicio.
+- **No hay Redis.** La caché y Huey usan lo que ya trae el proyecto.
+- **El código va montado**, no horneado. El día que producción use contenedores,
+  el código va dentro de la imagen y el artefacto es el tag.

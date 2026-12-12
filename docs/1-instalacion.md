@@ -9,6 +9,7 @@ instala aparte: ver [Despliegue](../deploy/README-deploy.md).
 | --- | --- |
 | Python | 3.14. El CI la fija y ruff apunta a `py314` |
 | PostgreSQL | Servidor local y cliente `psql`. Django 6.1 exige 15 o superior |
+| Docker | Opcional, solo para el [entorno local con perfil de producción](4-entorno-docker.md) |
 
 En Debian/Ubuntu:
 
