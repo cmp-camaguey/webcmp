@@ -19,7 +19,7 @@
 - [x] 3.1 `AGENTS.md` y documentos a Django 6.1 (S8) — `ec2a4302`
 - [x] 3.2 Gates del repo en verde (`ruff`, `djlint`, `bandit`, `pip-audit`) — pre-commit
   sobre `9ad24689`
-- [ ] 3.3 PR a `dev` y cierre del #362 como superseded (S9)
+- [x] 3.3 PR a `dev` y cierre del #362 como superseded (S9) — PR #369; #362 cerrado
 
 ## Log
 
