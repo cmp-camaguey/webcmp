@@ -93,6 +93,64 @@ class DeployCheckTests(TestCase):
             call_command('deploy_check')
 
 
+class DeployCheckDatabaseVersionTests(TestCase):
+    """El gate del motor corre antes que los demas y no depende del código.
+
+    Django 6.1 exige PostgreSQL 15+ y lo verifica al abrir el primer cursor, pero
+    `deploy_check` no abre ninguno: sin este gate, el deploy pasa los gates, lee
+    el fallo de `migrate --check` como "hay migraciones pendientes", respalda la
+    base entera y recien despues muere en `migrate`.
+    """
+
+    @patch('apps.core.management.commands.deploy_check.call_command')
+    @patch('apps.core.management.commands.deploy_check.connection')
+    def test_postgres_anterior_al_minimo(self, mock_conn, mock_call):
+        """El error nombra el motor, la version y la que se encontró."""
+        mock_conn.display_name = 'PostgreSQL'
+        mock_conn.features.minimum_database_version = (15,)
+        mock_conn.get_database_version.return_value = (14, 6)
+
+        with self.assertRaisesRegex(CommandError, r'PostgreSQL 15 o superior') as ctx:
+            call_command('deploy_check')
+
+        self.assertIn('14.6', str(ctx.exception))
+
+    @patch('apps.core.management.commands.deploy_check.call_command')
+    @patch('apps.core.management.commands.deploy_check.connection')
+    def test_no_corre_los_otros_gates(self, mock_conn, mock_call):
+        """Falla primero: un motor viejo no llega a `makemigrations` ni a `check`."""
+        mock_conn.display_name = 'PostgreSQL'
+        mock_conn.features.minimum_database_version = (15,)
+        mock_conn.get_database_version.return_value = (14, 6)
+
+        with self.assertRaises(CommandError):
+            call_command('deploy_check')
+
+        mock_call.assert_not_called()
+
+    @patch('apps.core.management.commands.deploy_check.call_command')
+    @patch('apps.core.management.commands.deploy_check.connection')
+    def test_el_minimo_sale_de_django(self, mock_conn, mock_call):
+        """`Django` sube el piso y el gate sube con él: no hay 15 hardcodeado."""
+        mock_conn.display_name = 'PostgreSQL'
+        mock_conn.features.minimum_database_version = (20,)
+        mock_conn.get_database_version.return_value = (18, 7)
+
+        with self.assertRaisesRegex(CommandError, r'PostgreSQL 20 o superior'):
+            call_command('deploy_check')
+
+    @patch('apps.core.management.commands.deploy_check.call_command')
+    @patch('apps.core.management.commands.deploy_check.connection')
+    def test_motor_sin_piso_declarado_no_gatea(self, mock_conn, mock_call):
+        """Un backend sin `minimum_database_version` no puede bloquear el deploy."""
+        mock_conn.display_name = 'SQLite'
+        mock_conn.features.minimum_database_version = None
+
+        call_command('deploy_check')
+
+        mock_conn.get_database_version.assert_not_called()
+
+
 class DeployApplyTests(TestCase):
     """deploy_apply ejecuta los cuatro pasos en orden y aborta en el primero que falla."""
 
