@@ -1,7 +1,8 @@
-"""Gate pre-despliegue: migraciones versionadas y configuracion valida.
+"""Gate pre-despliegue: motor, migraciones versionadas y configuracion valida.
 
-Ejecuta los dos gates que antes vivian en deploy.sh como llamadas
-separadas a manage.py. No toca la base ni archivos.
+Ejecuta los gates que antes vivian en deploy.sh como llamadas separadas a
+manage.py. El unico que necesita la base es el de version del motor: lee
+`server_version` y no escribe nada.
 
 El gate de migraciones replica `makemigrations --check --dry-run`, pero
 desregistra temporalmente los modelos definidos en modulos de test
@@ -14,9 +15,16 @@ usa `apps.user_auth.roles.migrated_model_keys()`.
 
 from contextlib import contextmanager
 
+from django import get_version
 from django.apps import apps
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
+from django.db import connection
+
+
+def _format_version(version):
+    """`(14, 6)` -> `"14.6"`. Django reporta la version como tupla de enteros."""
+    return '.'.join(str(part) for part in version)
 
 
 class Command(BaseCommand):
@@ -35,6 +43,12 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        # El motor va primero y corta: un PostgreSQL anterior al minimo no debe
+        # llegar a los otros gates. Ver `_database_version()`.
+        version_errors = self._database_version()
+        if version_errors:
+            raise CommandError('deploy_check fallo:\n  ' + '\n  '.join(version_errors))
+
         run_migrations = not options.get('check_deploy')
         run_deploy = not options.get('check_dry_run')
 
@@ -51,6 +65,31 @@ class Command(BaseCommand):
 
         if errors:
             raise CommandError('deploy_check fallo:\n  ' + '\n  '.join(errors))
+
+    def _database_version(self):
+        """Gate del motor contra el minimo que exige esta version de Django.
+
+        Django ya se niega a abrir un cursor contra un motor viejo, pero recien
+        en el primer `migrate`. Para entonces `deploy.sh` ya interpretó ese fallo
+        como "hay migraciones pendientes" (`migrate --check` sale distinto de 0)
+        y respaldó la base entera. Aca falla antes, con el paso que lo nombra.
+
+        El minimo no se hardcodea: sale de `features.minimum_database_version`,
+        asi que si Django sube el piso el mensaje sube con el.
+        """
+        required = connection.features.minimum_database_version
+        if required is None:
+            return []
+
+        found = connection.get_database_version()
+        if found >= required:
+            return []
+
+        return [
+            f'{connection.display_name} {_format_version(required)} o superior es '
+            f'requerido por Django {get_version()} (encontrado '
+            f'{_format_version(found)}). Actualiza el servidor antes de desplegar.'
+        ]
 
     @contextmanager
     def _without_test_models(self):
