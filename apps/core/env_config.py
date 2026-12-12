@@ -682,7 +682,7 @@ def _section_notes(settings_obj, environ, readonly=None) -> dict[str, list[dict]
     return {
         'app': readonly['app'],
         'email': [
-            _item('Motor de envío', _friendly_backend(getattr(settings_obj, 'EMAIL_BACKEND', ''))),
+            _item('Motor de envío', _friendly_backend(_mailer_backend(settings_obj))),
         ],
     }
 
@@ -733,6 +733,18 @@ _ENGINE_NAMES = {
     'sqlite3': 'SQLite',
     'oracle': 'Oracle',
 }
+
+
+def _mailer_backend(settings_obj) -> str:
+    """Backend de correo configurado en `MAILERS['default']`.
+
+    Desde Django 6.0 el motor de envío se declara en `MAILERS`; los settings
+    `EMAIL_*` están deprecados y Django 2028 los elimina. Leer `MAILERS` es lo
+    único que muestra el motor real, porque el backend puede venir de un perfil
+    que sobreescribió el `default`.
+    """
+    mailers = getattr(settings_obj, 'MAILERS', None) or {}
+    return (mailers.get('default') or {}).get('BACKEND', '')
 
 
 def _friendly_backend(value) -> str:

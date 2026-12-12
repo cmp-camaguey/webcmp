@@ -405,7 +405,7 @@ class ClaveLogicaTests(FacturaBase):
         self.assertEqual(log.summary, 'Factura (eliminado)')
 
 
-@override_settings(EMAIL_BACKEND=LOCMEM)
+@override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
 class CorreoVisibleAlClienteTests(TestCase):
     """El correo de la factura, visto desde el cliente que lo recibe.
 
