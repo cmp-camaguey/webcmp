@@ -79,9 +79,9 @@ class Command(BaseCommand):
 
         Django verifica la version al abrir la conexion y levanta
         `NotSupportedError` antes de que este comando pueda comparar nada. Sin
-        esta traduccion el operador ve un traceback del paso de migraciones en
-        lugar del paso que lo nombra. La comparacion propia cubre el caso de una
-        conexion ya abierta, donde Django no repite su chequeo (lo lleva en
+        esta traduccion el operador ve un traceback de Django en lugar de un
+        mensaje del gate. La comparacion propia cubre el caso de una conexion
+        ya abierta, donde Django no repite su chequeo (lo lleva en
         `RAN_DB_VERSION_CHECK`).
 
         El minimo no se hardcodea: sale de `features.minimum_database_version`,

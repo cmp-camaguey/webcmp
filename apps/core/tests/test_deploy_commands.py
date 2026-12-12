@@ -164,6 +164,29 @@ class DeployCheckDatabaseVersionTests(TestCase):
         self.assertTrue(consultas, 'el gate no consultó la versión del servidor')
         self.assertGreaterEqual(consultas[0], conn.features.minimum_database_version)
 
+    def test_extrae_la_version_del_mensaje_real_de_django(self):
+        """El regex lee el formato real de Django, no un mensaje de ejemplo."""
+        from django.db import connections
+        from django.db.utils import NotSupportedError
+
+        from apps.core.management.commands.deploy_check import _FOUND_IN_ERROR
+
+        conn = connections['default']
+        sentinel = object()
+        original = conn.__dict__.get('pg_version', sentinel)
+        conn.__dict__['pg_version'] = 140006  # 14.6, sin abrir conexion
+        try:
+            with self.assertRaises(NotSupportedError) as ctx:
+                conn.check_database_version_supported()
+        finally:
+            if original is sentinel:
+                conn.__dict__.pop('pg_version', None)
+            else:
+                conn.__dict__['pg_version'] = original
+
+        self.assertRegex(str(ctx.exception), r'\(found 14\.6\)')
+        self.assertEqual(_FOUND_IN_ERROR.search(str(ctx.exception)).group(1), '14.6')
+
 
 class DeployApplyTests(TestCase):
     """deploy_apply ejecuta los cuatro pasos en orden y aborta en el primero que falla."""
