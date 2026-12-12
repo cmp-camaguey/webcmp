@@ -94,38 +94,33 @@ class DeployCheckTests(TestCase):
 
 
 class DeployCheckDatabaseVersionTests(TestCase):
-    """El gate del motor corre antes que los demas y no depende del código.
+    """El gate traduce el rechazo del motor a un mensaje del paso.
 
-    Django 6.1 exige PostgreSQL 15+ y lo verifica al abrir el primer cursor, pero
-    `deploy_check` no abre ninguno: sin este gate, el deploy pasa los gates, lee
-    el fallo de `migrate --check` como "hay migraciones pendientes", respalda la
-    base entera y recien despues muere en `migrate`.
+    `deploy_check` ya tocaba la base antes de este cambio: `makemigrations
+    --check` consulta el historial de migraciones (`check_consistent_history`),
+    que abre un cursor. Contra un motor por debajo del mínimo, Django levanta
+    `NotSupportedError` ahi adentro. El gate no evita ese viaje: lo convierte en
+    `deploy_check fallo: ...` en vez de un traceback.
     """
 
     @patch('apps.core.management.commands.deploy_check.call_command')
-    @patch('apps.core.management.commands.deploy_check.connection')
-    def test_postgres_anterior_al_minimo(self, mock_conn, mock_call):
-        """El error nombra el motor, la version y la que se encontró."""
-        mock_conn.display_name = 'PostgreSQL'
-        mock_conn.features.minimum_database_version = (15,)
-        mock_conn.get_database_version.return_value = (14, 6)
+    def test_motor_viejo_falla_con_el_paso_nombrado(self, mock_call):
+        """`NotSupportedError` sale de `get_database_version()`: no hay tupla
+        que comparar, y el operador tiene que leer el paso, no un traceback."""
+        from django.db import connections
+        from django.db.utils import NotSupportedError
 
-        with self.assertRaisesRegex(CommandError, r'PostgreSQL 15 o superior') as ctx:
+        conn = connections['default']
+        error = NotSupportedError('PostgreSQL 15.0 or later is required (found 14.6).')
+
+        with (
+            patch.object(type(conn), 'get_database_version', side_effect=error),
+            self.assertRaisesRegex(CommandError, r'PostgreSQL 15 o superior') as ctx,
+        ):
             call_command('deploy_check')
 
+        self.assertIn('deploy_check fallo', str(ctx.exception))
         self.assertIn('14.6', str(ctx.exception))
-
-    @patch('apps.core.management.commands.deploy_check.call_command')
-    @patch('apps.core.management.commands.deploy_check.connection')
-    def test_no_corre_los_otros_gates(self, mock_conn, mock_call):
-        """Falla primero: un motor viejo no llega a `makemigrations` ni a `check`."""
-        mock_conn.display_name = 'PostgreSQL'
-        mock_conn.features.minimum_database_version = (15,)
-        mock_conn.get_database_version.return_value = (14, 6)
-
-        with self.assertRaises(CommandError):
-            call_command('deploy_check')
-
         mock_call.assert_not_called()
 
     @patch('apps.core.management.commands.deploy_check.call_command')
@@ -149,6 +144,25 @@ class DeployCheckDatabaseVersionTests(TestCase):
         call_command('deploy_check')
 
         mock_conn.get_database_version.assert_not_called()
+
+    def test_gate_lee_la_version_real_del_servidor(self):
+        """Sin mocks de valor: el gate consulta el servidor y no bloquea uno al día."""
+        from django.db import connections
+
+        conn = connections['default']
+        original = type(conn).get_database_version
+        consultas = []
+
+        def spy(self_conn):
+            valor = original(self_conn)
+            consultas.append(valor)
+            return valor
+
+        with patch.object(type(conn), 'get_database_version', spy):
+            call_command('deploy_check', check_dry_run=True)
+
+        self.assertTrue(consultas, 'el gate no consultó la versión del servidor')
+        self.assertGreaterEqual(consultas[0], conn.features.minimum_database_version)
 
 
 class DeployApplyTests(TestCase):
