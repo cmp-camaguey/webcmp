@@ -8,6 +8,11 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
+# Los modelos de test de `test_file_handling` tienen que estar registrados
+# cuando este modulo corre solo: `deploy_check` se prueba contra un registry
+# sucio a proposito, y sin este import el caso depende del orden de discovery.
+from apps.core.tests import test_file_handling  # noqa: F401
+
 # El runner de tests reemplaza `MAILERS` por locmem en todos los alias
 # (`setup_test_environment`) y el check de deploy `mail.E001` de Django 6.1
 # rechaza backends de desarrollo. El gate se prueba como en producción: con el
