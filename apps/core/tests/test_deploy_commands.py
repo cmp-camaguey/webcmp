@@ -8,6 +8,12 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
+# El runner de tests reemplaza `MAILERS` por locmem en todos los alias
+# (`setup_test_environment`) y el check de deploy `mail.E001` de Django 6.1
+# rechaza backends de desarrollo. El gate se prueba como en producción: con el
+# backend SMTP que el perfil real usa.
+PRODUCTION_MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.smtp.EmailBackend'}}
+
 
 class DeployCheckTests(TestCase):
     """deploy_check ejecuta los dos gates y falla con mensaje nombrado."""
@@ -19,6 +25,7 @@ class DeployCheckTests(TestCase):
         SECURE_HSTS_SECONDS=31536000,
         SECURE_HSTS_INCLUDE_SUBDOMAINS=True,
         SECURE_HSTS_PRELOAD=True,
+        MAILERS=PRODUCTION_MAILERS,
     )
     def test_deploy_check_clean(self):
         """Sin cambios de modelo y con configuracion valida, el comando pasa."""
@@ -35,6 +42,7 @@ class DeployCheckTests(TestCase):
         SECURE_HSTS_SECONDS=31536000,
         SECURE_HSTS_INCLUDE_SUBDOMAINS=True,
         SECURE_HSTS_PRELOAD=True,
+        MAILERS=PRODUCTION_MAILERS,
     )
     def test_deploy_check_only_deploy(self):
         """--check-deploy ejecuta solo check --deploy."""
