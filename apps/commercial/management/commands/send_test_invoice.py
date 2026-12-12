@@ -555,7 +555,11 @@ class Command(BaseCommand):
 
     def _report_backend(self):
         backend = settings.MAILERS['default']['BACKEND']
-        file_path = settings.MAILERS['default'].get('OPTIONS', {}).get('file_path', '')
+        options = settings.MAILERS['default'].get('OPTIONS', {})
+        # El backend actual puede no declarar `file_path` (console, locmem), y
+        # el aviso propone cambiar a filebased: se muestra dónde caería el
+        # archivo con el default del proyecto, no una ruta vacía.
+        file_path = options.get('file_path') or str(settings.BASE_DIR / 'tmp' / 'emails')
         if backend in SILENT_BACKENDS:
             self.stdout.write(
                 self.style.WARNING(
