@@ -1,8 +1,9 @@
 """Gate pre-despliegue: motor, migraciones versionadas y configuracion valida.
 
 Ejecuta los gates que antes vivian en deploy.sh como llamadas separadas a
-manage.py. El unico que necesita la base es el de version del motor: lee
-`server_version` y no escribe nada.
+manage.py. El gate del motor y el de migraciones abren conexion (el segundo
+consulta el historial de migraciones); el de configuracion no. Ninguno
+escribe.
 
 El gate de migraciones replica `makemigrations --check --dry-run`, pero
 desregistra temporalmente los modelos definidos en modulos de test
@@ -13,6 +14,7 @@ las migraciones y no pueden gatear un despliegue. Es la misma fuente que
 usa `apps.user_auth.roles.migrated_model_keys()`.
 """
 
+import re
 from contextlib import contextmanager
 
 from django import get_version
@@ -20,11 +22,17 @@ from django.apps import apps
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
+from django.db.utils import NotSupportedError
 
 
 def _format_version(version):
     """`(14, 6)` -> `"14.6"`. Django reporta la version como tupla de enteros."""
     return '.'.join(str(part) for part in version)
+
+
+# Django ya leyo la version del servidor cuando aborta el handshake; la deja
+# en el mensaje del error como `(found 14.6)`. Se extrae para no perderla.
+_FOUND_IN_ERROR = re.compile(r'\(found ([0-9]+(?:\.[0-9]+)?)\)')
 
 
 class Command(BaseCommand):
@@ -67,12 +75,14 @@ class Command(BaseCommand):
             raise CommandError('deploy_check fallo:\n  ' + '\n  '.join(errors))
 
     def _database_version(self):
-        """Gate del motor contra el minimo que exige esta version de Django.
+        """Traduce el rechazo del motor a un mensaje del gate.
 
-        Django ya se niega a abrir un cursor contra un motor viejo, pero recien
-        en el primer `migrate`. Para entonces `deploy.sh` ya interpretó ese fallo
-        como "hay migraciones pendientes" (`migrate --check` sale distinto de 0)
-        y respaldó la base entera. Aca falla antes, con el paso que lo nombra.
+        Django verifica la version al abrir la conexion y levanta
+        `NotSupportedError` antes de que este comando pueda comparar nada. Sin
+        esta traduccion el operador ve un traceback de Django en lugar de un
+        mensaje del gate. La comparacion propia cubre el caso de una conexion
+        ya abierta, donde Django no repite su chequeo (lo lleva en
+        `RAN_DB_VERSION_CHECK`).
 
         El minimo no se hardcodea: sale de `features.minimum_database_version`,
         asi que si Django sube el piso el mensaje sube con el.
@@ -81,14 +91,24 @@ class Command(BaseCommand):
         if required is None:
             return []
 
-        found = connection.get_database_version()
-        if found >= required:
-            return []
+        found = None
+        try:
+            found = connection.get_database_version()
+        except NotSupportedError as error:
+            # Django recolecto la version antes de abortar: la deja en su
+            # mensaje. Ya rechazo, asi que el gate falla sin comparar.
+            match = _FOUND_IN_ERROR.search(str(error))
+            if match:
+                found = tuple(int(part) for part in match.group(1).split('.'))
+        else:
+            if found >= required:
+                return []
 
+        encontrado = '' if found is None else f' (encontrado {_format_version(found)})'
         return [
-            f'{connection.display_name} {_format_version(required)} o superior es '
-            f'requerido por Django {get_version()} (encontrado '
-            f'{_format_version(found)}). Actualiza el servidor antes de desplegar.'
+            f'{connection.display_name} {_format_version(required)} o superior '
+            f'es requerido por Django {get_version()}{encontrado}. '
+            f'Actualiza el servidor antes de desplegar.'
         ]
 
     @contextmanager
