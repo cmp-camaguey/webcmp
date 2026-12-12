@@ -21,6 +21,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from django.contrib.messages import constants as messages
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import reverse_lazy
+from django.utils.csp import CSP
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -209,7 +210,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'corsheaders',
-    'csp',
     'rest_framework',
     'drf_spectacular',
     'drf_spectacular_sidecar',
@@ -241,7 +241,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'csp.middleware.CSPMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'apps.core.middleware.CheckUserProfileMiddleware',
@@ -250,27 +250,32 @@ MIDDLEWARE = [
 ]
 
 # ---------------------------------------------------------------------------
-# Content Security Policy (CSP) — django-csp
+# Content Security Policy (CSP) — nativa de Django
 # ---------------------------------------------------------------------------
-_CONTENT_SECURITY_POLICY_DIRECTIVES = {
-    'default-src': ["'self'"],
-    'base-uri': ["'self'"],
-    'frame-ancestors': ["'self'"],
-    'object-src': ["'self'"],
-    'script-src': ["'self'", "'unsafe-inline'"],
-    'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'https://cdn.jsdelivr.net'],
-    'font-src': ["'self'"],
-    'connect-src': ["'self'"],
+# Django 6.0 incorporó la CSP al framework y `django-csp` quedó fuera del stack.
+# Las directivas se declaran una sola vez y las emite un solo middleware: el
+# nativo, que solo escribe el header cuando el setting correspondiente no está
+# vacío. Tener los dos middlewares escribiría el header dos veces.
+_csp_directives = {
+    'default-src': [CSP.SELF],
+    'base-uri': [CSP.SELF],
+    'frame-ancestors': [CSP.SELF],
+    'object-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:', 'https://cdn.jsdelivr.net'],
+    'font-src': [CSP.SELF],
+    'connect-src': [CSP.SELF],
 }
 
-CONTENT_SECURITY_POLICY = {'DIRECTIVES': _CONTENT_SECURITY_POLICY_DIRECTIVES}
-
+# `CSP_REPORT_ONLY` es la etapa de observación: el navegador recibe la política
+# en el header de reporte, no la aplica, y los incumplimientos quedan en consola.
 if os.getenv('CSP_REPORT_ONLY', 'False') == 'True':
-    CONTENT_SECURITY_POLICY = None
-    CONTENT_SECURITY_POLICY_REPORT_ONLY = {
-        'DIRECTIVES': _CONTENT_SECURITY_POLICY_DIRECTIVES,
-    }
+    SECURE_CSP = {}
+    SECURE_CSP_REPORT_ONLY = _csp_directives
+else:
+    SECURE_CSP = _csp_directives
+    SECURE_CSP_REPORT_ONLY = {}
 
 ROOT_URLCONF = 'config.urls'
 WSGI_APPLICATION = 'config.wsgi.application'
