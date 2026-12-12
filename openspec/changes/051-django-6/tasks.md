@@ -77,3 +77,15 @@
   terceros (`ldap3`/`pyasn1`, `tagMap`/`typeMap`) o preexistentes y ajenos a la
   migración (`RuntimeWarning` de `datetime` naive en datos de test,
   `ResourceWarning` de archivos y de la base de test).
+- **L11.** Verificación independiente sobre `5646d4d5...HEAD`: `S1`, `S2`, `S4`,
+  `S5`, `S6` y `S7` **pass**; `S3` quedó como reportado por el escritor (el
+  verificador no pudo repetir la suite completa) y `S9` pendiente por diseño.
+  Huecos encontrados y corregidos: `SECURITY.md` y la skill `django-expert`
+  todavía decían Django 5.2 (`ee9c272f`); `send_test_invoice` imprimía una ruta
+  vacía cuando el backend no declara `file_path` (`f39c320a`); la fila de
+  `LogEntry` no estaba fijada por test (`c5c3cd4c`). Avisos aceptados sin
+  cambio: `EMAIL_PORT` no numérico ahora falla al arrancar con mensaje propio
+  (antes fallaba al enviar), y `test_deploy_check_modelos_de_test_no_gatean` es
+  dependiente del orden de imports, defecto preexistente y ajeno a la
+  migración. Nota operativa: dos corridas de test simultáneas comparten
+  `test_webcmp_dev` y se pisan.
