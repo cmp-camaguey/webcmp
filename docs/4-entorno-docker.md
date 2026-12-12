@@ -64,14 +64,33 @@ nombre con hash que todavía no existe.
 
 `production.py` rechaza los backends que aceptan el mensaje y lo descartan, y
 también los que no verifican el certificado. El SMTP es un servidor externo al
-proyecto: el que ya tengas en la máquina (por ejemplo poste.io en su propio
-container) o el de la red.
+proyecto: el que exista en la máquina, en otro container o en la red.
 
-Los valores por defecto están en `docker-compose.yml`: `EMAIL_HOST=host.docker.internal`,
-puerto 25 y `EMAIL_USE_TLS=False`. Se cambian ahí mismo o con un
-`docker-compose.override.yml`. TLS va en `False` porque un servidor local suele
-tener certificado autofirmado y la verificación fallaría; contra el SMTP real
-producción usa `True`.
+Los valores por defecto están en `docker-compose.yml` y sirven cuando el servidor
+escucha en el host: `EMAIL_HOST=host.docker.internal`, puerto 25 y
+`EMAIL_USE_TLS=False`. TLS va en `False` porque un servidor local suele tener
+certificado autofirmado y la verificación fallaría; contra el SMTP real producción
+usa `True`.
+
+Si en tu máquina el servidor no está ahí, no edites `docker-compose.yml`: creá un
+`docker-compose.override.yml`, que Compose carga solo y que git ignora.
+
+```yaml
+services:
+  web:
+    environment:
+      EMAIL_HOST: 192.168.1.10
+      EMAIL_PORT: "587"
+      EMAIL_USE_TLS: "True"
+  huey:
+    environment:
+      EMAIL_HOST: 192.168.1.10
+      EMAIL_PORT: "587"
+      EMAIL_USE_TLS: "True"
+```
+
+Ese archivo es de cada máquina. El repo no asume dónde está el correo: ni un host,
+ni un container, ni un puerto concreto.
 
 ## Tests
 
