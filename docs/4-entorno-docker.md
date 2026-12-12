@@ -25,6 +25,41 @@ despliegue.
 | `.venv` | `make setup`. El generador de claves necesita `cryptography` |
 | SMTP alcanzable | Opcional para arrancar; obligatorio para que salga un correo |
 
+### En una máquina limpia
+
+| Sistema | Cómo |
+| --- | --- |
+| Linux | `docker.io` y `docker-compose-v2` del repositorio de la distribución, o el repositorio oficial de Docker |
+| Windows / macOS | Docker Desktop |
+
+Después, en Linux, siempre:
+
+```bash
+sudo usermod -aG docker "$USER"
+```
+
+y **cerrar la sesión y volver a entrar**. El grupo se lee al abrir la sesión: sin
+eso, Docker responde `permission denied` contra `/var/run/docker.sock` aunque
+`id -nG` en otra terminal ya lo muestre.
+
+Con Docker disponible:
+
+```bash
+git clone https://github.com/cmp-camaguey/webcmp.git
+cd webcmp
+make setup       # crea .venv; `make docker-env` necesita cryptography
+make docker-up
+```
+
+El stack publica `80` y `443`. Si hay un Nginx o Apache en el host, hay que
+pararlo antes. En Docker Desktop conviene darle 4 GB de memoria: con 2 GB el build
+de la imagen y los cuatro procesos quedan justos.
+
+`host.docker.internal` funciona sin configuración en Docker Desktop; en Linux lo
+aporta `extra_hosts: host-gateway` del compose. Si el correo de pruebas no está en
+el host, se ajusta en `docker-compose.override.yml` sin tocar archivos
+versionados.
+
 ## Arranque
 
 ```bash
