@@ -2,21 +2,23 @@
 
 ## 1. Subida y verificación base
 
-- [ ] 1.1 Pin `Django==6.1.4` en `requirements/base.txt` e instalación (S1)
-- [ ] 1.2 `manage.py check` y `makemigrations --check --dry-run` (S2)
-- [ ] 1.3 Suite completa con Django 6.1 (S3)
-- [ ] 1.4 Avisos de deprecación con `-Wd`, separando proyecto de terceros (S4)
+- [x] 1.1 Pin `Django==6.1.4` en `requirements/base.txt` e instalación (S1) — `a0831944`
+- [x] 1.2 `manage.py check` y `makemigrations --check --dry-run` (S2) — sin issues, sin cambios
+- [x] 1.3 Suite completa con Django 6.1 (S3) — 2486 tests, `OK` en 1170 s, `-Wd`, exit 0
+- [x] 1.4 Avisos de deprecación con `-Wd`, separando proyecto de terceros (S4) — un
+  `RemovedInDjango2028Warning` propio (`MIMEBase`, QR de la factura), corregido
 
 ## 2. Áreas con cambio de comportamiento
 
-- [ ] 2.1 CSP: decidir vía única, implementar y fijar el header con test (S6)
-- [ ] 2.2 Correo: backends propios contra la API moderna y deprecaciones (S5)
-- [ ] 2.3 PostgreSQL 15+: verificar local y declarar en despliegue (S7)
+- [x] 2.1 CSP: vía única nativa, header fijado por test (S6) — `29635e38`
+- [x] 2.2 Correo: `MAILERS` en perfiles, comando y tests (S5) — `8cdb628b`
+- [x] 2.3 PostgreSQL 15+: local 18.7, requisito declarado en despliegue (S7) — `ec2a4302`
 
 ## 3. Cierre
 
-- [ ] 3.1 `AGENTS.md` y documentos a Django 6.1 (S8)
-- [ ] 3.2 Gates del repo en verde (`ruff`, `djlint`, `bandit`, `pip-audit`)
+- [x] 3.1 `AGENTS.md` y documentos a Django 6.1 (S8) — `ec2a4302`
+- [x] 3.2 Gates del repo en verde (`ruff`, `djlint`, `bandit`, `pip-audit`) — pre-commit
+  sobre `9ad24689`
 - [ ] 3.3 PR a `dev` y cierre del #362 como superseded (S9)
 
 ## Log
@@ -45,3 +47,33 @@
   worker, cola persistente, scheduler ni reintentos. El proyecto usa 2 tareas
   con `retry_backoff`, 6 periódicas con `crontab`, señales de Huey, panel de
   monitoreo y unit systemd. Se reevalúa cuando exista un backend con worker.
+- **L6.** `MAILERS` no convive con `EMAIL_*`: definir ambos lanza
+  `ImproperlyConfigured: Deprecated email settings are not allowed when MAILERS
+  is defined`. Las `OPTIONS` son específicas de cada backend —pasar `host`/`port`
+  a consola, locmem o filebased lanza `InvalidMailer`—, así que `base.py` arma
+  las opciones por familia (`_mailer_options`). Los tests siguen el mismo
+  contrato (`MAILERS={'default': {'BACKEND': ...}}`).
+- **L7.** CSP: una sola vía. Se instala
+  `django.middleware.csp.ContentSecurityPolicyMiddleware` y se declara
+  `SECURE_CSP` con `CSP.SELF`/`CSP.UNSAFE_INLINE`. Nunca dos middlewares
+  emitiendo el mismo header; la directiva `frame-ancestors` se verifica leyendo
+  `settings.SECURE_CSP`, no una constante del paquete.
+- **L8.** Suite con 6.1: 2486 tests y 2 errores, ambos en `deploy_check`. Causa:
+  el check nuevo `mail.E001` rechaza backends de correo de desarrollo en
+  `check --deploy`, y `setup_test_environment()` reemplaza **todos** los alias de
+  `MAILERS` por locmem durante la suite. No es un problema de configuración: en
+  el perfil de producción real el gate pasa. El test declara un mailer SMTP
+  (`PRODUCTION_MAILERS`) y los dos casos pasan aislados (`9ad24689`).
+- **L9.** PostgreSQL: local 18.7 cumple el mínimo de Django 6.1. El requisito
+  (15+) queda declarado en `docs/1-instalacion.md` y `deploy/README-deploy.md`;
+  `get_database_config()` ya rechaza SQLite en los tres perfiles.
+- **L10.** Suite completa con `-Wd`: 2486 tests, `OK`, exit 0. De todos los
+  avisos, **uno solo** es del proyecto y de Django:
+  `RemovedInDjango2028Warning: MIMEBase attachments are deprecated`, disparado
+  al adjuntar el QR inline de la factura (`MIMEImage` hereda de `MIMEBase`).
+  Se reemplaza por `email.message.EmailMessage` —que en la stdlib es un
+  `MIMEPart`— con `set_content(..., disposition='inline', cid='<qr_pago.png>')`,
+  y el test del QR convierte ese aviso en fallo. Los demás avisos son de
+  terceros (`ldap3`/`pyasn1`, `tagMap`/`typeMap`) o preexistentes y ajenos a la
+  migración (`RuntimeWarning` de `datetime` naive en datos de test,
+  `ResourceWarning` de archivos y de la base de test).
