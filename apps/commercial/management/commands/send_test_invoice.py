@@ -554,7 +554,12 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f'  [ok] cliente con correo: {customer.user.email}'))
 
     def _report_backend(self):
-        backend = settings.EMAIL_BACKEND
+        backend = settings.MAILERS['default']['BACKEND']
+        options = settings.MAILERS['default'].get('OPTIONS', {})
+        # El backend actual puede no declarar `file_path` (console, locmem), y
+        # el aviso propone cambiar a filebased: se muestra dónde caería el
+        # archivo con el default del proyecto, no una ruta vacía.
+        file_path = options.get('file_path') or str(settings.BASE_DIR / 'tmp' / 'emails')
         if backend in SILENT_BACKENDS:
             self.stdout.write(
                 self.style.WARNING(
@@ -563,7 +568,7 @@ class Command(BaseCommand):
                     f'devuelve éxito igual.\n'
                     f'          Para ver el correo real, poné en el .env:\n'
                     f'            EMAIL_BACKEND=django.core.mail.backends.filebased.EmailBackend\n'
-                    f'          y queda como archivo .log en {settings.EMAIL_FILE_PATH}'
+                    f'          y queda como archivo .log en {file_path}'
                 )
             )
         else:

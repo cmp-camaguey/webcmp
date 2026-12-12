@@ -367,6 +367,7 @@ sudo apt install -y \
 | `build-essential` | Compilar los pins de `prod.txt` que no tienen rueda en Python 3.14 |
 | `libpango1.0-dev` | WeasyPrint lo carga por cffi. En Ubuntu 24.04+ el nombre **no** es `libpango-1.0-dev` |
 | `redis-server` | El `.env` de producción trae `USE_REDIS_CACHE=True` |
+| `postgresql` | Django 6.1 exige PostgreSQL **15 o superior**. Verificar con `psql --version` antes de desplegar: una versión menor aborta `migrate` |
 
 Usuario dedicado del servicio:
 

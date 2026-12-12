@@ -5,15 +5,16 @@ import os
 
 from .base import *  # noqa: F403
 from .base import (  # noqa: F401  (alias sin guion bajo: `import *` no lo exporta)
-    _CONTENT_SECURITY_POLICY_DIRECTIVES,
     apply_external_hostname,
+    console_email_backend,
     resolve_obs_local_only,
 )
 
 DEBUG = True
 
 if 'EMAIL_BACKEND' not in os.environ:
-    EMAIL_BACKEND = console_email_backend
+    MAILERS['default']['BACKEND'] = console_email_backend
+    MAILERS['default']['OPTIONS'] = {}
 
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},

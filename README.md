@@ -5,7 +5,8 @@ meteorológico, panel administrativo y API REST para terceros.
 
 **Producción:** [https://www.meteocamaguey.cu](https://www.meteocamaguey.cu)
 
-Django 5.2 + Django REST Framework sobre PostgreSQL, interfaz con
+Django 6.1 + Django REST Framework sobre PostgreSQL 15+ (mínimo que exige
+Django 6.1), interfaz con
 [Tabler](https://tabler.io/), Gunicorn detrás de Nginx y un worker de Huey para
 correos y PDFs. Interfaz y configuración en español (`es-MX`, `America/Havana`).
 

@@ -43,7 +43,7 @@ class WeatherReportEmailLinkTests(TestCase):
         old_immediate = huey.immediate
         huey.immediate = True
         try:
-            with override_settings(EMAIL_BACKEND=LOCMEM):
+            with override_settings(MAILERS={'default': {'BACKEND': LOCMEM}}):
                 response = self.client.post(reverse('meteo:tiempo_hoy_create'), data)
         finally:
             huey.immediate = old_immediate
@@ -61,7 +61,7 @@ class WeatherReportEmailLinkTests(TestCase):
         old_immediate = huey.immediate
         huey.immediate = True
         try:
-            with override_settings(EMAIL_BACKEND=LOCMEM):
+            with override_settings(MAILERS={'default': {'BACKEND': LOCMEM}}):
                 response = self.client.post(reverse('meteo:tiempo_hoy_create'), data)
         finally:
             huey.immediate = old_immediate
@@ -82,7 +82,7 @@ class WeatherReportEmailLinkTests(TestCase):
         old_immediate = huey.immediate
         huey.immediate = True
         try:
-            with override_settings(EMAIL_BACKEND=LOCMEM):
+            with override_settings(MAILERS={'default': {'BACKEND': LOCMEM}}):
                 mail_send(None, report, 'Asunto sin request', 'home:weather_today')
         finally:
             huey.immediate = old_immediate

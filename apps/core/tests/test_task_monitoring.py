@@ -15,6 +15,13 @@ class FailingEmailBackend(BaseEmailBackend):
         raise RuntimeError('SMTP caído (simulado)')
 
 
+# `MAILERS` es lo que Django lee desde 6.0; los `EMAIL_*` están deprecados y no
+# conviven con él. Se exporta porque otros tests necesitan el mismo backend.
+FAILING_MAILERS = {
+    'default': {'BACKEND': 'apps.core.tests.test_task_monitoring.FailingEmailBackend'}
+}
+
+
 @huey.task()
 def _boom_task():
     raise RuntimeError('fallo forzado para monitoreo')
@@ -71,7 +78,7 @@ class TaskMonitoringTests(TestCase):
         finally:
             huey.immediate = old
 
-    @override_settings(EMAIL_BACKEND=LOCMEM)
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
     def test_enqueue_creates_success_log(self):
         def run():
             send_email_task(
@@ -103,7 +110,7 @@ class TaskMonitoringTests(TestCase):
         self.assertGreaterEqual(self._retry_count(send_email_task), 1)
         self.assertGreaterEqual(self._retry_count(generate_invoice_pdf_and_email_task), 1)
 
-    @override_settings(EMAIL_BACKEND='apps.core.tests.test_task_monitoring.FailingEmailBackend')
+    @override_settings(MAILERS=FAILING_MAILERS)
     def test_send_email_no_swallow(self):
         def run():
             send_email_task(
@@ -145,7 +152,7 @@ class TaskMonitoringTests(TestCase):
         self.assertTrue(log.func_args)
         self.assertIn('00000000-0000-0000-0000-000000000000', log.func_args)
 
-    @override_settings(EMAIL_BACKEND=LOCMEM)
+    @override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
     def test_non_retryable_task_keeps_func_args_empty(self):
         """send_email_task NO es retryable: su func_name se guarda pero func_args
         queda vacío (nunca se persisten datos sensibles)."""

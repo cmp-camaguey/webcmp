@@ -11,13 +11,14 @@ from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from huey.storage import SqliteStorage
 
 from apps.commercial.management.commands.send_test_invoice import (
     DEMO_NATURAL_IDENTITY_DOCUMENT,
     DEMO_PREFIX,
     DEMO_USERNAME_PREFIX,
+    Command,
 )
 from apps.commercial.models import (
     Customer,
@@ -399,3 +400,27 @@ class SendTestInvoiceCommandTests(TestCase):
                 self._run(str(self.invoice.uuid), '--now')
 
         self.assertIn('paso "correo"', str(ctx.exception))
+
+
+class ReportBackendTests(SimpleTestCase):
+    """El aviso del backend silencioso nombra dónde caería el archivo.
+
+    Con un backend sin `file_path` (console, locmem) la ruta salía vacía y el
+    mensaje terminaba en «queda como archivo .log en ».
+    """
+
+    @override_settings(
+        MAILERS={
+            'default': {
+                'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+                'OPTIONS': {},
+            }
+        }
+    )
+    def test_el_aviso_muestra_la_ruta_por_defecto(self):
+        salida = StringIO()
+        Command(stdout=salida)._report_backend()
+
+        texto = salida.getvalue()
+        self.assertIn('[aviso]', texto)
+        self.assertIn(str(settings.BASE_DIR / 'tmp' / 'emails'), texto)

@@ -67,7 +67,11 @@ class EnlaceDelCorreoDeFacturaTests(TestCase):
             precio=Decimal('100.00'),
         )
 
-    @override_settings(SITE_URL=PUBLIC_SITE_URL, EMAIL_BACKEND=LOCMEM, ALLOWED_HOSTS=ALLOWED_HOSTS)
+    @override_settings(
+        SITE_URL=PUBLIC_SITE_URL,
+        MAILERS={'default': {'BACKEND': LOCMEM}},
+        ALLOWED_HOSTS=ALLOWED_HOSTS,
+    )
     def test_el_correo_de_factura_enlaza_con_site_url(self):
         request = _request_desde_la_red_interna()
         enviada = enviar_correo_factura(self.invoice, self.customer, request=request)
@@ -106,7 +110,11 @@ class EnlaceDelCorreoDeCertificadoTests(TestCase):
             pdf=SimpleUploadedFile('cert.pdf', b'%PDF-1.4 test', 'application/pdf'),
         )
 
-    @override_settings(SITE_URL=PUBLIC_SITE_URL, EMAIL_BACKEND=LOCMEM, ALLOWED_HOSTS=ALLOWED_HOSTS)
+    @override_settings(
+        SITE_URL=PUBLIC_SITE_URL,
+        MAILERS={'default': {'BACKEND': LOCMEM}},
+        ALLOWED_HOSTS=ALLOWED_HOSTS,
+    )
     def test_el_correo_de_certificado_enlaza_con_site_url(self):
         request = _request_desde_la_red_interna()
         enviado = enviar_correo_certificado(self.subscription, request=request)
@@ -145,7 +153,11 @@ class BaseUrlDeLaFacturaTests(TestCase):
             precio=Decimal('100.00'),
         )
 
-    @override_settings(SITE_URL=PUBLIC_SITE_URL, EMAIL_BACKEND=LOCMEM, ALLOWED_HOSTS=ALLOWED_HOSTS)
+    @override_settings(
+        SITE_URL=PUBLIC_SITE_URL,
+        MAILERS={'default': {'BACKEND': LOCMEM}},
+        ALLOWED_HOSTS=ALLOWED_HOSTS,
+    )
     def test_sin_request_usa_site_url(self):
         enviada = enviar_correo_factura(self.invoice, self.customer)
 
@@ -154,7 +166,11 @@ class BaseUrlDeLaFacturaTests(TestCase):
         esperado = f'{PUBLIC_SITE_URL}{reverse("commercial:suscripcion_list").lstrip("/")}'
         self.assertIn(esperado, cuerpo)
 
-    @override_settings(SITE_URL=PUBLIC_SITE_URL, EMAIL_BACKEND=LOCMEM, ALLOWED_HOSTS=ALLOWED_HOSTS)
+    @override_settings(
+        SITE_URL=PUBLIC_SITE_URL,
+        MAILERS={'default': {'BACKEND': LOCMEM}},
+        ALLOWED_HOSTS=ALLOWED_HOSTS,
+    )
     def test_un_base_url_explicito_manda_sobre_site_url(self):
         """El `base_url` explícito se respeta.
 

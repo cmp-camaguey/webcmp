@@ -957,7 +957,7 @@ class EnvironmentConfigViewTests(EnvironmentViewTestBase):
         response = self.client.get(self.url)
         for value in (
             getattr(settings, 'ENV_FILE_PATH', ''),
-            getattr(settings, 'EMAIL_FILE_PATH', ''),
+            (settings.MAILERS.get('default', {}).get('OPTIONS', {}) or {}).get('file_path', ''),
             getattr(settings, 'UPDATE_DEPLOYED_SHA_FILE', ''),
             getattr(settings, 'UPDATE_STATUS_FILE', ''),
             getattr(settings, 'UPDATE_REQUEST_FILE', ''),

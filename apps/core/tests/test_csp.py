@@ -1,13 +1,9 @@
-"""
-Tests for Content Security Policy (CSP) via django-csp (change 011-csp).
+"""Tests for the native Content Security Policy (CSP) of Django 6.
 
-These tests are written FIRST (RED phase) before the CSP configuration is added.
-They will fail until the CSP middleware and settings are implemented.
-
-NOTE: django-csp 4.x (pinned by requirements/base.txt) renamed the middleware to
-`csp.middleware.CSPMiddleware` and restructured the policy dict under a
-`DIRECTIVES` sub-dict. The design draft referenced the 3.x names; tests and
-implementation follow the installed 4.x API (documented deviation).
+Django 6.0 incorporated CSP into the framework (`SECURE_CSP`,
+`ContentSecurityPolicyMiddleware`), so `django-csp` left the stack. The
+assertions below are the same ones the `django-csp` era fixed: the policy
+content did not change, only who emits it.
 """
 
 from django.conf import settings
@@ -15,23 +11,28 @@ from django.test import TestCase, override_settings
 
 
 def _directives():
-    return settings.CONTENT_SECURITY_POLICY['DIRECTIVES']
+    return settings.SECURE_CSP
 
 
 class CSPSettingsTest(TestCase):
     """Verify that CSP settings are defined and contain required directives."""
 
     def test_content_security_policy_is_dict(self):
-        """REQ-2: CONTENT_SECURITY_POLICY must be a dict."""
-        self.assertIsInstance(settings.CONTENT_SECURITY_POLICY, dict)
+        """REQ-2: SECURE_CSP must be a dict."""
+        self.assertIsInstance(settings.SECURE_CSP, dict)
 
     def test_default_src_is_self(self):
         """REQ-2: default-src must be 'self'."""
         self.assertEqual(_directives()['default-src'], ["'self'"])
 
     def test_middleware_is_registered(self):
-        """REQ-1: CSP middleware must be registered in MIDDLEWARE."""
-        self.assertIn('csp.middleware.CSPMiddleware', settings.MIDDLEWARE)
+        """REQ-1: the native CSP middleware must be registered."""
+        self.assertIn('django.middleware.csp.ContentSecurityPolicyMiddleware', settings.MIDDLEWARE)
+
+    def test_django_csp_is_not_registered(self):
+        """One path only: django-csp's middleware would write the header twice."""
+        self.assertNotIn('csp.middleware.CSPMiddleware', settings.MIDDLEWARE)
+        self.assertNotIn('csp', settings.INSTALLED_APPS)
 
     def test_script_src_allows_unsafe_inline(self):
         """REQ-3: script-src must allow 'unsafe-inline' for interim exception."""
@@ -123,24 +124,19 @@ class CSPHeaderPresenceTest(TestCase):
 
 
 REPORT_ONLY_POLICY = {
-    'DIRECTIVES': {
-        'default-src': ["'self'"],
-        'base-uri': ["'self'"],
-        'frame-ancestors': ["'self'"],
-        'object-src': ["'self'"],
-        'script-src': ["'self'", "'unsafe-inline'"],
-        'style-src': ["'self'", "'unsafe-inline'"],
-        'img-src': ["'self'", 'data:', 'https://cdn.jsdelivr.net'],
-        'font-src': ["'self'"],
-        'connect-src': ["'self'"],
-    },
+    'default-src': ["'self'"],
+    'base-uri': ["'self'"],
+    'frame-ancestors': ["'self'"],
+    'object-src': ["'self'"],
+    'script-src': ["'self'", "'unsafe-inline'"],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': ["'self'", 'data:', 'https://cdn.jsdelivr.net'],
+    'font-src': ["'self'"],
+    'connect-src': ["'self'"],
 }
 
 
-@override_settings(
-    CONTENT_SECURITY_POLICY=None,
-    CONTENT_SECURITY_POLICY_REPORT_ONLY=REPORT_ONLY_POLICY,
-)
+@override_settings(SECURE_CSP={}, SECURE_CSP_REPORT_ONLY=REPORT_ONLY_POLICY)
 class CSPReportOnlyTest(TestCase):
     """Verify the CSP_REPORT_ONLY staging toggle (tasks.md 2.4)."""
 

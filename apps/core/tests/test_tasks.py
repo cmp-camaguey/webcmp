@@ -11,7 +11,7 @@ from config.huey import huey
 LOCMEM = 'django.core.mail.backends.locmem.EmailBackend'
 
 
-@override_settings(EMAIL_BACKEND=LOCMEM)
+@override_settings(MAILERS={'default': {'BACKEND': LOCMEM}})
 class SendEmailTaskTests(TestCase):
     def setUp(self):
         mail.outbox = []

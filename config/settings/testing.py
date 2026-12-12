@@ -8,7 +8,6 @@ inject_testing_key_pair()
 
 from .base import *  # noqa: E402, F403
 from .base import (  # noqa: E402, F401  (alias sin guion bajo: `import *` no lo exporta)
-    _CONTENT_SECURITY_POLICY_DIRECTIVES,
     apply_external_hostname,
     resolve_obs_local_only,
 )

@@ -78,7 +78,7 @@ class WarningEmailLinkTests(TestCase):
         old_immediate = huey.immediate
         huey.immediate = True
         try:
-            with override_settings(EMAIL_BACKEND=LOCMEM):
+            with override_settings(MAILERS={'default': {'BACKEND': LOCMEM}}):
                 return self.client.post(reverse(url_name), data)
         finally:
             huey.immediate = old_immediate
