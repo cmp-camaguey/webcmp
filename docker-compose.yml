@@ -76,7 +76,9 @@ services:
   # publica en el host: `web` y `huey` lo alcanzan por el DNS interno del compose;
   # solo la UI sale para poder leer los mensajes.
   mailpit:
-    image: axllent/mailpit
+    # Version fija: es una herramienta de pruebas y no conviene que cambie sola
+    # entre dos corridas.
+    image: axllent/mailpit:v1.35.1
     ports:
       - "8025:8025"
     restart: unless-stopped
