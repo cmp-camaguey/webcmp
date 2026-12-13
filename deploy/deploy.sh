@@ -19,7 +19,7 @@
 # Que hace, en este orden (el orden ES la garantia):
 #   1. lock, para que dos despliegues no se pisen
 #   2. git checkout del SHA exacto
-#   3. pip install requirements/prod.txt
+#   3. uv pip install --exact requirements/prod.txt
 #   4. gate 1: makemigrations --check (el modelo cambio y no hay migracion)
 #   5. gate 2: check --deploy con la configuracion REAL de produccion
 #   6. respaldo de la base SI hay migraciones pendientes (pg_dump --format=custom).
@@ -359,18 +359,19 @@ APPLY_REQUEST_FILE=$APPLY_STATE_DIR/apply-request
 : "${SYSTEMCTL:=systemctl}"
 : "${ENCRYPTION_ENV:=/etc/webcmp/encryption.env}"
 : "${PYTHON:=$APP_DIR/.venv/bin/python}"
-# `PIP` NO se invoca por su shim (`$VENV/bin/pip`): ese shim no existe siempre.
-# Un venv creado con `uv` no lo trae, y el `.venv` de desarrollo de este repo es
-# justo ese caso: tiene `pip3` y `pip3.14`, y NO tiene `pip`. Por eso el comando
-# real es `python -m pip`, que no depende del shim.
-#
-# Son DOS palabras, asi que no puede vivir en un string: `readonly` + quoting
-# partirian mal los argumentos. Va en un array. `PIP` se sigue leyendo del
-# entorno/deploy.env, y ahi si significa "un unico ejecutable".
+# `uv` instala y poda el venv; vive fuera de el a proposito. La poda
+# (`--exact`) borra lo que no este en requirements, y una herramienta instalada
+# adentro seria lo primero en caer. `install.sh` provee este binario.
+: "${UV:=/opt/webcmp-uv/bin/uv}"
+# El venv que se sincroniza. Va aparte de `UV` porque uno es la herramienta y el
+# otro el objetivo; `--python` siempre explicito, aunque el binario viva cerca
+# del venv de la app.
+: "${UV_PYTHON:=$PYTHON}"
+# Si `PIP` quedo en un deploy.env viejo, se ignora: la instalacion corre con uv.
+# Avisar en vez de fallar evita romper un deploy por una linea de configuracion
+# que ya no tiene efecto, pero el operador se entera de que no se esta usando.
 if [ -n "${PIP:-}" ]; then
-    PIP_CMD=("$PIP")
-else
-    PIP_CMD=("$PYTHON" -m pip)
+    warn "PIP esta definido en la configuracion y ya no se usa: la instalacion corre con uv. Usa UV=/ruta/a/uv si necesitas otro binario."
 fi
 : "${PUBLIC_HOSTNAME:=www.meteocamaguey.cu}"
 # Modo de proxy declarado por el instalador. NO decide nada en este script: el
@@ -397,13 +398,12 @@ fi
 # el health check verifica el TLS de verdad. Ponerlo en produccion anula la
 # unica comprobacion que detecta un certificado vencido o ajeno.
 : "${HEALTHCHECK_INSECURE:=}"
-# Cache de pip. Sin esto no hay ninguno: `webcmp` es una cuenta de sistema sin
-# home, pip no encuentra donde escribir ~/.cache y avisa "the cache has been
-# disabled". El efecto practico es que cada deploy re-descarga las ruedas desde
-# PyPI, lo que multiplica el tiempo del deploy y convierte cada corte de red en un
-# deploy fallido. Todas las versiones van pinadas con `==`, asi que un cache no
-# puede servir un artefacto equivocado.
-: "${PIP_CACHE_DIR:=/var/cache/webcmp-pip}"
+# Cache de uv. Sin esto no hay ninguno: `webcmp` es una cuenta de sistema sin
+# home, uv no encuentra donde escribir ~/.cache y cada deploy re-descarga las
+# ruedas desde PyPI, lo que multiplica el tiempo del deploy y convierte cada
+# corte de red en un deploy fallido. Todas las versiones van pinadas con `==`,
+# asi que un cache no puede servir un artefacto equivocado.
+: "${UV_CACHE_DIR:=/var/cache/webcmp-uv}"
 # Cache de config de Matplotlib. Mismo motivo que el de pip: sin un directorio
 # escribible, cada import regenera el indice de fuentes y escupe un WARNING que
 # tapa el resto del log. Lo declara tambien webcmp.service.
@@ -432,18 +432,18 @@ fi
 : "${DB_DOWNLOAD_TTL_SECONDS:=1800}"
 
 readonly APP_DIR DEPLOY_USER GUNICORN_UNIT HUEY_UNIT ENCRYPTION_ENV PYTHON
+readonly UV UV_PYTHON
 readonly PUBLIC_HOSTNAME PROXY_MODE HEALTHCHECK_URL HEALTHCHECK_RESOLVE
 readonly HEALTHCHECK_UNIX_SOCKET HEALTHCHECK_HOST_HEADER HEALTHCHECK_INSECURE
 readonly HEALTHCHECK_URL_DEFINED HEALTHCHECK_RESOLVE_DEFINED
-readonly PIP_CACHE_DIR MPLCONFIGDIR
+readonly UV_CACHE_DIR MPLCONFIGDIR
 readonly DB_BACKUP_DIR DB_BACKUP_KEEP BACKUP_TIMER
 readonly DB_BACKUP_MANIFEST_FILE DB_BACKUP_STATUS_FILE
 readonly DB_BACKUP_REQUEST_FILE DB_RESTORE_REQUEST_FILE
 readonly DB_DOWNLOAD_REQUEST_FILE DB_DOWNLOAD_STATUS_FILE
 readonly DB_DOWNLOAD_STAGING_DIR DB_UPLOAD_STAGING_DIR DB_DOWNLOAD_TTL_SECONDS
-# El array se congela aparte: `readonly PIP_CMD` sin `-a` no protege el contenido
-# de un array en bash < 5.0.
-readonly -a PIP_CMD
+# El array de pip se fue con la migracion a uv: ahora es un binario suelto, no
+# un comando de dos palabras.
 
 # --------------------------------------------------------------------------
 # Panel de respaldo/restauracion: archivos de estado y manifiesto (change 040)
@@ -1185,10 +1185,10 @@ valid_abs_path "$DB_BACKUP_DIR" \
     || die "DB_BACKUP_DIR='$DB_BACKUP_DIR' no es una ruta absoluta limpia (sin espacios, comillas ni \$)."
 
 # El cache es de DEPLOY_USER, no de root: si fuera de root, los artefactos
-# cacheados serian ilegibles para el pip del deploy y el cache no serviria de
+# cacheados serian ilegibles para el uv del deploy y el cache no serviria de
 # nada, que es exactamente el problema que vino a resolver.
-install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 0700 "$PIP_CACHE_DIR"
-export PIP_CACHE_DIR
+install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 0700 "$UV_CACHE_DIR"
+export UV_CACHE_DIR
 install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 0700 "$MPLCONFIGDIR"
 
 target_sha=${1:-}
@@ -1292,15 +1292,23 @@ rollback() {
         exit 1
     }
 
-    # `env PIP_CACHE_DIR=...` no es opcional ni cosmetico. `sudo` aplica env_reset y
+    # `env UV_CACHE_DIR=...` no es opcional ni cosmetico. `sudo` aplica env_reset y
     # descarta las variables del entorno del llamador, asi que un `export
-    # PIP_CACHE_DIR=...` de este script NO llega al pip que corre como DEPLOY_USER:
+    # UV_CACHE_DIR=...` de este script NO llega al uv que corre como DEPLOY_USER:
     # el cache sigue sin existir y cada deploy vuelve a descargar todo desde PyPI.
     # Pasandola por `env` queda en el entorno del comando, que es el que si hereda.
     # Con un prefix simple (`sudo -u user VAR=val cmd`) sudo tambien la respeta, pero
     # `env` es explicito y no depende de la configuracion de sudoers del servidor.
-    sudo -u "$DEPLOY_USER" env "PIP_CACHE_DIR=$PIP_CACHE_DIR" \
-        "${PIP_CMD[@]}" install --quiet -r "$APP_DIR/requirements/prod.txt" || warn "Falló el pip install del rollback; se reinicia igual."
+    #
+    # La misma herramienta y el mismo `--exact` que el deploy, a proposito: el
+    # rollback tiene que reconstruir el set que habia antes, no uno parecido.
+    sudo -u "$DEPLOY_USER" env "UV_CACHE_DIR=$UV_CACHE_DIR" \
+        "$UV" pip install --quiet --exact --python "$UV_PYTHON" \
+        -r "$APP_DIR/requirements/prod.txt" \
+        || warn "Falló el uv pip install del rollback; se reinicia igual."
+    sudo -u "$DEPLOY_USER" env "UV_CACHE_DIR=$UV_CACHE_DIR" \
+        "$UV" pip check --python "$UV_PYTHON" \
+        || warn "El venv del rollback quedo con dependencias incompatibles; se reinicia igual."
 
     manage collectstatic --no-input || warn "Falló collectstatic en el rollback."
     systemctl restart "$GUNICORN_UNIT" || warn "Falló el restart de $GUNICORN_UNIT."
@@ -1795,8 +1803,16 @@ fi
 # 2. Dependencias
 progress deps
 log "Instalando requirements/prod.txt"
-sudo -u "$DEPLOY_USER" env "PIP_CACHE_DIR=$PIP_CACHE_DIR" \
-    "${PIP_CMD[@]}" install --quiet --disable-pip-version-check -r "$APP_DIR/requirements/prod.txt"
+# `--exact`: instala el archivo y elimina lo que ya no esta listado. Es lo que
+# evita que el venv derive (`pip install -r` nunca desinstala). Mismo comando que
+# `install.sh` y que el rollback: si difieren, el set reconstruido no es el mismo.
+sudo -u "$DEPLOY_USER" env "UV_CACHE_DIR=$UV_CACHE_DIR" \
+    "$UV" pip install --quiet --exact --python "$UV_PYTHON" -r "$APP_DIR/requirements/prod.txt"
+# La poda puede dejar un venv sin un paquete que algo importa sin declararlo.
+# `pip check` no ve imports, pero si ve conflictos de version, que es el otro modo
+# de romperse. Es fatal aca: el rollback todavía puede revertirlo.
+sudo -u "$DEPLOY_USER" env "UV_CACHE_DIR=$UV_CACHE_DIR" \
+    "$UV" pip check --python "$UV_PYTHON"
 
 # 3. Gates: migraciones versionadas y configuracion REAL de produccion
 #

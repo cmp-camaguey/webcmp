@@ -19,7 +19,7 @@ El orden importa:
 | 2 | Aborta si hay cambios sin commitear | `git checkout --force` los perderia |
 | 3 | `git checkout` del SHA exacto | Desplegar un SHA, no una rama: la rama se movio entre el CI y el deploy |
 | 4 | `webcmp-deploy-sync.sh --refresh --sha` | Instala los scripts y unidades root de ese SHA desde el espejo. Fail-open: si falla, `missing_units` detecta el hueco. Ver **Sync de artefactos root** |
-| 5 | `pip install -r requirements/prod.txt` | Antes de los gates, que importan las deps |
+| 5 | `uv pip install --exact -r requirements/prod.txt` | Antes de los gates, que importan las deps. `--exact` poda lo que ya no está listado |
 | 6 | `makemigrations --check --dry-run` | Falla si un cambio de modelo no trae su migracion. Ver la nota de abajo |
 | 7 | Gate: `check --deploy` con la config real | Ver la nota de abajo |
 | 8 | `pg_dump` **si hay migraciones pendientes** | Es la unica vuelta atras de un esquema destructivo. Falla cerrado. Ver **Respaldo antes de migrar** y **Respaldo diario** |
@@ -423,7 +423,15 @@ sudo systemctl restart webcmp
 sudo -u webcmp git clone https://github.com/cmp-camaguey/webcmp.git /srv/webcmp
 cd /srv/webcmp
 sudo -u webcmp python3.14 -m venv .venv
-sudo -u webcmp .venv/bin/pip install -r requirements/prod.txt
+
+# uv vive en su propio venv: la poda (--exact) borra lo que no está en
+# requirements, y una herramienta instalada dentro del venv de la app caería ahí.
+python3 -m venv /opt/webcmp-uv
+/opt/webcmp-uv/bin/python -m pip install 'uv==0.13.15'
+chmod -R a+rX /opt/webcmp-uv
+
+sudo -u webcmp /opt/webcmp-uv/bin/uv pip install --exact --python .venv/bin/python \
+    -r requirements/prod.txt
 
 # generate_env.py escribe /etc/webcmp/encryption.env (root, 0600): corre como root.
 sudo install -d -m 0755 -o root -g root /etc/webcmp
@@ -488,9 +496,14 @@ Sin esas cuatro, cada petición es un `DisallowedHost`.
 Y las de SMTP: `EMAIL_HOST_USER` y `EMAIL_HOST_PASSWORD` salen como
 `CHANGE_ME_placeholder`, con lo que los correos no se van.
 
-> `webcmp` no tiene home, así que pip no tiene dónde cachear. Dale uno:
-> `sudo install -d -m 0700 -o webcmp -g webcmp /var/cache/webcmp-pip`. El deploy lo
-> exporta solo (`PIP_CACHE_DIR` en `/etc/webcmp/deploy.env`).
+> `webcmp` no tiene home, así que uv no tiene dónde cachear. Dale uno:
+> `sudo install -d -m 0700 -o webcmp -g webcmp /var/cache/webcmp-uv`. El deploy lo
+> exporta solo (`UV_CACHE_DIR` en `/etc/webcmp/deploy.env`).
+>
+> **`--exact` poda el venv.** Un paquete que salió de `requirements/` deja de estar
+> instalado después del deploy, sin intervención manual. Es a propósito: así el
+> venv reproduce el archivo. `pip` queda (uv lo trata como paquete semilla), pero
+> no se usa para instalar.
 
 > `collectstatic` tarda unos 3 minutos: ~917 archivos, ~114 MB, más el `.gz` y el
 > `.br` de cada uno. El deploy completo anda por los 5.
@@ -1028,7 +1041,7 @@ journalctl -u webcmp-autodeploy -n 80 --no-pager
 El archivo lo rota el propio ejecutor antes de cada corrida: si pasa de 512 KB
 (`DEPLOY_LOG_MAX_BYTES`) conserva la mitad. El panel devuelve menos (32 KB,
 `UPDATE_LOG_MAX_BYTES`), porque la causa del fallo esta al final y una linea de
-`pip install` puede pesar mas que la pantalla entera. Un log que no se puede
+la salida de `uv pip install` puede pesar mas que la pantalla entera. Un log que no se puede
 escribir no tumba un deploy que salio bien: es una ayuda, no una dependencia.
 
 ### Estado del sync de artefactos root
@@ -1506,7 +1519,7 @@ Sintomas que un `collectstatic` o un `manage.py check` en verde no detectan:
 | El sitio se cae cada 60 s y vuelve solo | `WatchdogSec` en el unit: Gunicorn manda `READY=1`, nunca `WATCHDOG=1`, y systemd manda `SIGABRT` |
 | `collectstatic` falla con `Post-processing 'x.js' failed!` | Un `.min.js` vendoreado referencia un `.map` que no esta en el repo, y el storage de manifest resuelve cada referencia |
 | `[ERROR] Control server error: Permission denied: '/home/webcmp'` en cada arranque | El control socket de Gunicorn cae a `$HOME/.gunicorn/`, y `webcmp` no tiene home |
-| `the cache has been disabled` en cada deploy | `sudo` aplica `env_reset` y descarta `PIP_CACHE_DIR`: pasala con `sudo -u user env PIP_CACHE_DIR=... cmd` |
+| `uv` sin cache en cada deploy | `sudo` aplica `env_reset` y descarta `UV_CACHE_DIR`: pasala con `sudo -u user env UV_CACHE_DIR=... cmd` |
 
 Tres se detectan antes de tocar produccion:
 

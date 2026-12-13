@@ -91,6 +91,16 @@ DEPLOY_LOCKFILE=${DEPLOY_LOCKFILE:-/var/lock/webcmp-deploy.lock}
 PIP_CACHE_DIR=${PIP_CACHE_DIR:-/var/cache/webcmp-pip}
 MPLCONFIGDIR=${MPLCONFIGDIR:-$APP_DIR/.cache/matplotlib}
 VENV_DIR=${VENV_DIR:-$APP_DIR/.venv}
+# `uv` instala y poda el venv de la aplicacion. Vive en su PROPIO venv, fuera de
+# VENV_DIR: la poda (`--exact`) borra lo que no este en requirements y una
+# herramienta instalada adentro seria lo primero en caer. Se fija la version para
+# que dos instalaciones en fechas distintas resuelvan igual.
+UV_DIR=${UV_DIR:-/opt/webcmp-uv}
+UV=${UV:-$UV_DIR/bin/uv}
+UV_VERSION=${UV_VERSION:-0.13.15}
+# Cache de uv. `webcmp` es una cuenta de sistema sin home, asi que sin esto no
+# hay cache y cada deploy vuelve a descargar todo desde PyPI.
+UV_CACHE_DIR=${UV_CACHE_DIR:-/var/cache/webcmp-uv}
 DEPLOY_SUDOERS=${DEPLOY_SUDOERS:-/etc/sudoers.d/webcmp-deploy}
 NGINX_AVAILABLE=${NGINX_AVAILABLE:-/etc/nginx/sites-available/webcmp.conf}
 NGINX_ENABLED=${NGINX_ENABLED:-/etc/nginx/sites-enabled/webcmp.conf}
@@ -1848,10 +1858,13 @@ fi
 # escribe en / y el servicio no puede escribir sus propios logs: dos fallos
 # distintos que se ven igual.
 ensure_dir "$APP_DIR" 0755 "$SERVICE_USER" "$SERVICE_GROUP"
-# Cache de pip. Sin esto, cada deploy vuelve a descargar todas las dependencias
-# desde PyPI: `webcmp` es cuenta de sistema sin home, asi que pip no encuentra
-# donde escribir ~/.cache. Ver la nota de PIP_CACHE_DIR en deploy.env.example.
+# Cache de pip, solo para instalar uv en su venv dedicado (el binario se baja de
+# PyPI una vez por instalacion). No se escribe en deploy.env: el deploy ya no usa
+# pip y esto no se toca en cada despliegue.
 ensure_dir "$PIP_CACHE_DIR" 0700 "$SERVICE_USER" "$SERVICE_USER"
+# Cache de uv. Mismo motivo que el de pip: sin directorio escribible, uv no
+# cachea y cada deploy re-descarga las ruedas.
+ensure_dir "$UV_CACHE_DIR" 0700 "$SERVICE_USER" "$SERVICE_USER"
 ensure_dir "$CONFIG_DIR" 0755 root root
 ensure_dir "$TLS_DIR" 0700 root root
 
@@ -2146,6 +2159,33 @@ fi
 
 # --- C.5 venv ------------------------------------------------------------
 
+step 1 "herramienta uv"
+
+# `uv` se instala en un venv propio con pip, que es el canal que ya funciona en
+# este servidor: PyPI con el mirror configurado. No se descarga un tarball de
+# otro host ni se usa el Python del sistema (PEP 668). La version va fija para
+# que dos instalaciones en fechas distintas resuelvan igual.
+UV_INSTALLED_VERSION=$("$UV" --version 2>/dev/null | awk '{print $2}' || true)
+if [ "$UV_INSTALLED_VERSION" = "$UV_VERSION" ]; then
+    echo "  uv $UV_VERSION ya instalado en $UV (idempotente)."
+else
+    if [ ! -x "$UV_DIR/bin/python" ]; then
+        run_sh "$PYTHON_BIN -m venv '$UV_DIR'"
+    fi
+    run_live "instalar uv $UV_VERSION" \
+        env "PIP_CACHE_DIR=$PIP_CACHE_DIR" \
+        "$UV_DIR/bin/python" -m pip install --disable-pip-version-check --quiet \
+        "uv==$UV_VERSION" \
+        || die "No se pudo instalar uv $UV_VERSION. Revisa la red del servidor y volve a correr."
+    if [ "$DRY_RUN" -eq 0 ]; then
+        # Lo ejecuta $SERVICE_USER (via runuser): tiene que ser legible y
+        # ejecutable por cualquiera, no solo por root. El venv dedicado nunca se
+        # poda, asi que sus permisos no cambian despues.
+        chmod -R a+rX "$UV_DIR"
+        echo "  uv $UV_VERSION instalado en $UV."
+    fi
+fi
+
 step 2 "Entorno virtual"
 
 if [ -x "$VENV_DIR/bin/python" ]; then
@@ -2163,24 +2203,30 @@ fi
 # generador importa Fernet y no Django, asi que el venv es la unica forma de
 # tener esa dependencia sin tocar el Python del sistema.
 step 25 "Instalando requirements/prod.txt"
-# `-m pip` y NO el shim `$VENV_DIR/bin/pip`: ese shim no esta garantizado (un
-# venv creado con uv no lo trae) y, si falta, la instalacion de requirements
-# falla con "No such file or directory". Mismo criterio que el PIP_CMD de
-# deploy.sh.
-# El pip install es el comando mas largo de toda la instalacion, y con
-# `--quiet` no imprimia NADA: eran minutos de pantalla muerta con la barra
-# clavada en 71%. Se saca `--quiet` justamente para eso, y el spinner muestra el
-# reloj mientras corre. El log en vivo tambien deja ver que paquete esta yendo,
-# que es la forma de distinguir "compilando cryptography" de "colgado".
+# `--exact`: instala el archivo y elimina lo que ya no esta listado. Es lo que
+# evita que el venv derive: `pip install -r` nunca desinstala, asi que un pin que
+# sale de requirements/ quedaba instalado para siempre (`django-csp` fue el caso).
+# Mismo comando que deploy.sh y que el rollback: si difieren, el set que se
+# reconstruye no es el mismo.
+#
+# El install deja ver que paquete esta yendo a proposito: con `--quiet` eran
+# minutos de pantalla muerta con la barra clavada, y no se distinguia "compilando
+# cryptography" de "colgado".
 if [ "$DRY_RUN" -eq 1 ]; then
-    printf '  [dry-run] runuser -u %s -- env PIP_CACHE_DIR=%s %s -m pip install -r %s\n' \
-        "$SERVICE_USER" "$PIP_CACHE_DIR" "$VENV_DIR/bin/python" "$APP_DIR/requirements/prod.txt"
+    printf '  [dry-run] runuser -u %s -- env UV_CACHE_DIR=%s %s pip install --exact --python %s -r %s\n' \
+        "$SERVICE_USER" "$UV_CACHE_DIR" "$UV" "$VENV_DIR/bin/python" "$APP_DIR/requirements/prod.txt"
 else
-    run_live 'pip install -r requirements/prod.txt' \
-        runuser -u "$SERVICE_USER" -- env "PIP_CACHE_DIR=$PIP_CACHE_DIR" \
-        "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check \
+    run_live 'uv pip install -r requirements/prod.txt' \
+        runuser -u "$SERVICE_USER" -- env "UV_CACHE_DIR=$UV_CACHE_DIR" \
+        "$UV" pip install --exact --python "$VENV_DIR/bin/python" \
         -r "$APP_DIR/requirements/prod.txt" \
-        || die 'El pip install fallo. Revisa la red del servidor y volve a correr.'
+        || die 'El uv pip install fallo. Revisa la red del servidor y volve a correr.'
+    # La poda puede dejar el venv con versiones incompatibles entre si. Es barato
+    # y es el unico diagnostico que hay antes de arrancar el servicio.
+    run_live 'uv pip check' \
+        runuser -u "$SERVICE_USER" -- env "UV_CACHE_DIR=$UV_CACHE_DIR" \
+        "$UV" pip check --python "$VENV_DIR/bin/python" \
+        || die 'El venv quedo con dependencias incompatibles. Revisa requirements/prod.txt.'
 fi
 
 # --- C.6 .env ------------------------------------------------------------
@@ -3146,12 +3192,10 @@ GUNICORN_UNIT=$GUNICORN_UNIT
 HUEY_UNIT=$HUEY_UNIT
 ENCRYPTION_ENV=$ENCRYPTION_ENV
 PYTHON=$VENV_DIR/bin/python
-# NO se escribe PIP aqui, a proposito: deploy.sh lo resuelve solo como
-# "\$PYTHON -m pip", leyendo PYTHON de la linea de arriba. Escribir PIP=...
-# apuntaria al shim bin/pip, que un venv creado con uv no trae. Si alguna vez
-# hace falta otro pip, se escribe a mano en este archivo y deploy.sh lo respeta
-# como override de una palabra.
-PIP_CACHE_DIR=$PIP_CACHE_DIR
+# `uv` instala y poda el venv. Se escribe la ruta porque deploy.sh la usa tal
+# cual: si el operador mueve el venv de herramientas, cambia esta linea.
+UV=$UV
+UV_CACHE_DIR=$UV_CACHE_DIR
 MPLCONFIGDIR=$MPLCONFIGDIR
 # Respaldo de la base antes de migrar. Se escribe aunque coincida con el default
 # de deploy.sh: un archivo que dice de donde salen los respaldos se lee; un
