@@ -26,8 +26,9 @@
 
 - [x] 3.1 Documento de uso: qué cambia con cada tipo de modificación y qué NO se
   toca (S2, S12)
-- [ ] 3.2 **Pendiente**: requiere una sesión con acceso al daemon de Docker. Verificación completa del criterio de aceptación: portal por HTTPS,
-  login, PDF en `media/`, tarea procesada por Huey (S1, S6, S7, S9)
+- [x] 3.2 Verificación completa del criterio de aceptación con el daemon
+  disponible: portal por HTTPS, login, PDF en `media/`, tarea procesada por Huey
+  (S1, S6, S7, S9). Evidencia en `L11`
 - [x] 3.3 Confirmar que el diff no toca `apps/`, `config/settings/` ni `deploy/`
   (S12)
 
@@ -86,3 +87,29 @@
   guard de `production.py` sigue valiendo; lo que se pierde es la entrega real, y
   queda documentado junto al nombre del servicio. El 1025 no se publica en el
   host: solo lo ven `web` y `huey` por la red del compose.
+- **L11.** Verificación real corrida con el daemon accesible. Los cuatro bugs que
+  siguen **no se ven** en `docker compose config`: aparecen solo al levantar el
+  stack, y quedaron corregidos.
+  1. `build:` estaba en el ancla `x-app`, así que Compose construía la misma
+     imagen una vez por servicio y dos builds peleaban por el tag
+     (`image already exists`). Se construye solo en `web`.
+  2. El contenedor corría con uid `10001` contra un checkout `yoe:yoe` `750/640`:
+     `manage.py` y `config/` daban `PermissionError`. Ahora corre con el uid/gid
+     del host, que `make` pasa por `HOST_UID`/`HOST_GID`.
+  3. `nginx` resolvía `web` una sola vez al arrancar y se quedaba con la IP: cada
+     `restart web` dejaba 502 permanente. Pasó a `proxy_pass` con variable y
+     `resolver 127.0.0.11`.
+  4. `HUEY_DB_PATH` estaba solo en el servicio `huey`: `web` encolaba en
+     `/app/huey.db` y el worker leía `/app/huey-data/huey.db`. La tarea se
+     encolaba y nunca se ejecutaba. La ruta y el volumen pasaron al ancla.
+  Además, `/app/.env` ahora es `.env.docker`: el checkout montado traía el `.env`
+     del host y sus credenciales SMTP rompían el correo contra Mailpit.
+  Evidencia observada: `db`/`mailpit`/`nginx`/`web` en `healthy` y `huey` corriendo;
+  `https://localhost/` 200 y el 80 → 301; estático con hash por Nginx 200
+  `text/css`; `check --deploy --fail-level WARNING` sin issues; `send_test_invoice
+  --demo --encolar` dejó dos PDFs en `media/pdf/invoice/` y el worker ejecutó
+  `generate_invoice_pdf_and_email_task` (Mailpit pasó de 2 a 4 mensajes); login por
+  HTTPS 302 con `sessionid` `Secure`+`HttpOnly` y la sesión sostenida (el 302 a
+  `/accounts/profile/update/` es `CheckUserProfileMiddleware`, no un bucle). Los
+  datos del demo y el usuario de prueba se borraron con `--purge-demo`.
+  Primer arranque completo: unos 9 minutos de build con la caché de capas vacía.

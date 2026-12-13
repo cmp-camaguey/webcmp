@@ -73,6 +73,12 @@ Para un usuario con el que entrar:
 docker compose exec web python manage.py createsuperuser
 ```
 
+Los contenedores corren con **tu uid y gid**, no con un usuario fijo de la
+imagen. El checkout se monta desde el host y tiene tus permisos (`750`/`640`): con
+otro uid, `manage.py` y `config/` dan `PermissionError`. `make` pasa los valores
+reales; si corrés `docker compose` a mano en una máquina cuyo uid no es `1000`,
+exportalos antes: `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d`.
+
 ## Qué hacer después de cada cambio
 
 El código está montado en `/app`, pero el proceso no relee lo que ya tiene en
@@ -110,6 +116,15 @@ rechaza `console`, `filebased` y `locmem`— conserva todo su valor. TLS va en
 El remitente lo fija el compose en `DEFAULT_FROM_EMAIL`: `.env.docker` trae solo el
 par `SECRET_KEY`/`ENCRYPTION_KEY`, y sin esa variable el mensaje saldría sin `From`.
 
+Dentro de los contenedores, `/app/.env` es `.env.docker`, no tu `.env` personal.
+`config/settings/base.py` hace `load_dotenv(BASE_DIR / '.env')` y el checkout se
+monta entero, así que sin ese bind las credenciales SMTP de tu máquina se colaban al
+contenedor y el envío contra Mailpit fallaba con `SMTP AUTH extension not supported`.
+El compose monta `.env.docker` encima y así el entorno deja de depender de lo que
+tengas configurado en el host. Por eso también: **no pongas variables de la
+aplicación en un `.env` suelto dentro del checkout**; van en el compose o en el
+override.
+
 Para apuntar a un servidor de verdad, no edites `docker-compose.yml`: creá un
 `docker-compose.override.yml`, que Compose carga solo y que git ignora.
 
@@ -145,6 +160,11 @@ así que no chocan con una corrida en el `.venv` local.
 
 `pgdata`, `media`, `staticfiles`, `huey` y `certs` son volúmenes nombrados. Viven
 fuera del checkout: no ensucian `git status` y sobreviven a `make docker-down`.
+
+El volumen `huey` guarda la cola en `/app/huey-data/huey.db`. `web` encola y
+`huey` desencola: los dos apuntan a la misma ruta por el ancla `x-django-env`. Si un
+servicio quedara con la ruta por defecto (`/app/huey.db`), la tarea se encola y
+**nunca se ejecuta**, sin ningún error a la vista.
 
 ```bash
 docker compose down -v      # borra también los datos
