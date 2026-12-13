@@ -39,17 +39,39 @@ x-django-env: &django-env
   # `.env.docker` trae solo el par de claves, asi que sin esto el remitente queda
   # en None y el mensaje viaja sin `From`. Mailpit acepta cualquier direccion.
   DEFAULT_FROM_EMAIL: "WebCMP <no-reply@webcmp.local>"
+  # La cola vive en un volumen, no en el checkout montado: si queda en `/app`,
+  # aparece dentro del arbol git. La ruta va aca, en el ancla, porque `web`
+  # (productor) y `huey` (consumidor) tienen que apuntar al mismo archivo.
+  HUEY_DB_PATH: /app/huey-data/huey.db
+  # Fontconfig avisa "No writable cache directories" en cada PDF porque el
+  # contenedor corre con el uid del host y no tiene HOME. Con esto escribe su
+  # cache en /tmp y el aviso desaparece.
+  XDG_CACHE_HOME: /tmp/webcmp-cache
 
 x-app: &app
   image: webcmp-local-prod:local
-  build:
-    context: .
   env_file:
     - .env.docker
   volumes:
     - .:/app
     - media:/app/media
     - staticfiles:/app/staticfiles
+    # La cola de Huey. `web` encola y `huey` desencola: si cada uno apunta a un
+    # archivo distinto, la tarea se encola y nunca se ejecuta. Va en el ancla para
+    # que ambos servicios hereden la MISMA ruta y el MISMO volumen.
+    - huey:/app/huey-data
+    # `/app/.env` NO es el `.env` del host. `config/settings/base.py` hace
+    # `load_dotenv(BASE_DIR / '.env')`, y el checkout montado lo trae: las
+    # credenciales personales (SMTP real, por ejemplo) se colaban al contenedor y
+    # rompian el correo contra Mailpit. Con este bind, `load_dotenv` lee el mismo
+    # par de claves del compose y el entorno deja de depender de la maquina.
+    - ./.env.docker:/app/.env:ro
+  # El checkout se monta desde el host y tiene los permisos del usuario que lo
+  # clono (tipicamente 750/640, sin lectura para otros). Un uid fijo de la imagen
+  # no puede leerlo: `manage.py` y `config/` dan `PermissionError`. El contenedor
+  # corre con el uid/gid del host; `make` pasa los valores reales y 1000 cubre el
+  # caso comun al correr `docker compose` a mano.
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
   restart: unless-stopped
 
 services:
@@ -104,7 +126,7 @@ services:
     user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - "chown -R 10001:10001 /app/media /app/staticfiles /app/huey-data && echo '[init] volumenes de escritura listos'"
+      - "chown -R ${HOST_UID:-1000}:${HOST_GID:-1000} /app/media /app/staticfiles /app/huey-data && echo '[init] volumenes de escritura listos'"
     volumes:
       - .:/app
       - media:/app/media
@@ -113,6 +135,11 @@ services:
 
   web:
     <<: *app
+    # La imagen se construye una sola vez, aca. Con el `build` en el ancla, Compose
+    # la construia por cada servicio que la hereda y dos builds peleaban por el
+    # mismo tag ("image already exists"). El resto solo referencia la imagen.
+    build:
+      context: .
     depends_on:
       db:
         condition: service_healthy
@@ -164,15 +191,8 @@ services:
         condition: service_started
     environment:
       <<: *django-env
-      # El `huey.db` sale del checkout montado: sin esto el archivo de trabajo del
-      # consumer aparece dentro del arbol git.
-      HUEY_DB_PATH: /app/huey-data/huey.db
     extra_hosts:
       - host.docker.internal:host-gateway
-    volumes:
-      - .:/app
-      - media:/app/media
-      - huey:/app/huey-data
     command: ["huey_consumer", "config.huey_consumer_entry.huey", "--verbose"]
 
   nginx:

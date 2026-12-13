@@ -3,9 +3,10 @@
 ## Requisitos
 
 - **S1.** Un solo comando levanta el stack completo (`db`, `web`, `huey`,
-  `nginx`) y el portal responde en `https://localhost` con `PRODUCTION=1` y
-  `DEBUG=False`. El comando queda documentado y es el criterio de aceptación del
-  cambio.
+  `nginx` y `mailpit`) y el portal responde en `https://localhost` con
+  `PRODUCTION=1` y `DEBUG=False`. El comando queda documentado y es el criterio de
+  aceptación del cambio. `huey` no declara healthcheck: su señal de vida es que
+  procesa tareas.
 - **S2.** El código de la aplicación se **monta** desde el checkout, no se copia
   en la imagen. Cambiar un `.py`, un template o un estático no exige rebuild; el
   procedimiento para que el cambio tome efecto queda documentado por proceso
@@ -23,8 +24,9 @@
 - **S6.** `media/` es un volumen compartido entre `web` y `huey`: un archivo
   escrito por el worker es visible y servible desde la web.
 - **S7.** Huey corre con `huey_consumer` y `config.huey_consumer_entry`, con
-  `huey.db` en un volumen propio y **un solo** consumer. Una tarea encolada desde
-  la web la procesa el worker.
+  `huey.db` en un volumen propio y **un solo** consumer. La ruta de la cola es la
+  misma para `web` (productor) y `huey` (consumidor): si diverge, la tarea se
+  encola y nunca se ejecuta. Una tarea encolada desde la web la procesa el worker.
 - **S8.** PostgreSQL corre en un contenedor con volumen persistente; los datos
   sobreviven a `docker compose down` sin `-v`. `python manage.py migrate` corre
   en un paso explícito, y `makemigrations --check --dry-run` sigue sin cambios.
@@ -57,13 +59,13 @@
 
 | Requisito | Comprobación |
 | --- | --- |
-| S1 | `docker compose ps` con los cuatro servicios `healthy`, `curl -k https://localhost` con 200 |
+| S1 | `docker compose ps` con `db`, `mailpit`, `nginx` y `web` en `healthy`, `huey` corriendo; `curl -k https://localhost` con 200 |
 | S2 | editar un template y ver el cambio sin rebuild; `compose restart web` recoge cambios de `.py` |
 | S3 | `docker compose exec web pip check` |
 | S4 | `docker compose exec web python -c 'from weasyprint import HTML'` y generación real de un PDF |
 | S5 | `curl -k -I https://localhost/static/<archivo>` con 200 y `docker compose exec web ls staticfiles` |
 | S6 | generar un PDF desde una tarea y `ls media/` desde `web` |
-| S7 | encolar una tarea y ver el log del consumer procesarla; `ls -l huey.db` |
+| S7 | encolar una tarea y ver el log del consumer procesarla; `ls -l /app/huey-data/huey.db` desde `web` y `huey` |
 | S8 | `docker compose down && up -d` y los datos siguen; `makemigrations --check --dry-run` |
 | S9 | login por `https://localhost` y cookie de sesión `Secure` en el navegador |
 | S10 | `docker compose exec web python manage.py check --deploy --fail-level WARNING` y un envío de prueba que aparece en `http://localhost:8025` |
