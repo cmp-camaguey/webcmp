@@ -1,9 +1,8 @@
 # 4 · Entorno local con perfil de producción (Docker)
 
 `runserver` no muestra el manifest de estáticos, las cookies seguras detrás de un
-proxy, los timeouts de PDF ni `check --deploy`. Este stack levanta los cuatro
-procesos de producción en la máquina de desarrollo para verlos antes del
-despliegue.
+proxy, los timeouts de PDF ni `check --deploy`. Este stack levanta el entorno de
+producción completo en la máquina de desarrollo para verlo antes del despliegue.
 
 **No es el deploy.** Producción sigue en systemd y `deploy/` no cambia: ver
 [Despliegue](../deploy/README-deploy.md).
@@ -23,7 +22,6 @@ despliegue.
 | Docker Engine + Compose v2 | `docker compose version` |
 | Usuario en el grupo `docker` | `sudo usermod -aG docker $USER` y volver a entrar: el grupo se lee al abrir la sesión |
 | `.venv` | `make setup`. El generador de claves necesita `cryptography` |
-| SMTP alcanzable | Opcional para arrancar; obligatorio para que salga un correo |
 
 ### En una máquina limpia
 
@@ -51,14 +49,11 @@ make setup       # crea .venv; `make docker-env` necesita cryptography
 make docker-up
 ```
 
-El stack publica `80` y `443`. Si hay un Nginx o Apache en el host, hay que
-pararlo antes. En Docker Desktop conviene darle 4 GB de memoria: con 2 GB el build
-de la imagen y los cuatro procesos quedan justos.
-
-`host.docker.internal` funciona sin configuración en Docker Desktop; en Linux lo
-aporta `extra_hosts: host-gateway` del compose. Si el correo de pruebas no está en
-el host, se ajusta en `docker-compose.override.yml` sin tocar archivos
-versionados.
+El stack publica `80`, `443` y `8025`. Si hay un Nginx o Apache en el host, hay
+que pararlo antes. Los puertos `1025` (SMTP de pruebas) y `5432` (PostgreSQL) **no**
+se publican: solo los ven los servicios del compose. En Docker Desktop conviene
+darle 4 GB de memoria: con 2 GB el build de la imagen y los cinco procesos quedan
+justos.
 
 ## Arranque
 
@@ -67,9 +62,10 @@ make docker-up
 ```
 
 Construye la imagen, genera `.env.docker` si falta, migra, corre `collectstatic`
-y levanta `db`, `web`, `huey` y `nginx`. El portal queda en
+y levanta `db`, `web`, `huey`, `nginx` y `mailpit`. El portal queda en
 <https://localhost>: el certificado es autofirmado y el navegador pide aceptarlo
-una vez. El `80` solo redirige a `443`.
+una vez. El `80` solo redirige a `443`. Los correos que envía la aplicación se
+leen en <http://localhost:8025>.
 
 Para un usuario con el que entrar:
 
@@ -97,17 +93,24 @@ nombre con hash que todavía no existe.
 
 ## Correo
 
-`production.py` rechaza los backends que aceptan el mensaje y lo descartan, y
-también los que no verifican el certificado. El SMTP es un servidor externo al
-proyecto: el que exista en la máquina, en otro container o en la red.
+El envío va a `mailpit`, un receptor SMTP de pruebas con interfaz web: acepta todo
+lo que se le manda, lo guarda y lo muestra en <http://localhost:8025> con HTML,
+texto, cabeceras y adjuntos.
 
-Los valores por defecto están en `docker-compose.yml` y sirven cuando el servidor
-escucha en el host: `EMAIL_HOST=host.docker.internal`, puerto 25 y
-`EMAIL_USE_TLS=False`. TLS va en `False` porque un servidor local suele tener
-certificado autofirmado y la verificación fallaría; contra el SMTP real producción
-usa `True`.
+**Captura, no entrega.** Un correo que aparece en Mailpit nunca salió a la red. El
+stack sirve para comprobar que la aplicación envía el mensaje correcto al destino
+correcto, no para probar la entrega real: SPF, DKIM, rebotes y TLS contra un
+servidor ajeno se prueban en otro lado.
 
-Si en tu máquina el servidor no está ahí, no edites `docker-compose.yml`: creá un
+Mailpit no es un backend de Django: es un servidor SMTP, así que el perfil de
+producción le habla igual que al servidor real y el guard de `production.py` —que
+rechaza `console`, `filebased` y `locmem`— conserva todo su valor. TLS va en
+`False` porque Mailpit no lo ofrece.
+
+El remitente lo fija el compose en `DEFAULT_FROM_EMAIL`: `.env.docker` trae solo el
+par `SECRET_KEY`/`ENCRYPTION_KEY`, y sin esa variable el mensaje saldría sin `From`.
+
+Para apuntar a un servidor de verdad, no edites `docker-compose.yml`: creá un
 `docker-compose.override.yml`, que Compose carga solo y que git ignora.
 
 ```yaml
@@ -124,8 +127,9 @@ services:
       EMAIL_USE_TLS: "True"
 ```
 
-Ese archivo es de cada máquina. El repo no asume dónde está el correo: ni un host,
-ni un container, ni un puerto concreto.
+En Docker Desktop `host.docker.internal` ya resuelve al host; en Linux lo aporta
+el `extra_hosts: host-gateway` del compose. Ese archivo es de cada máquina y no se
+versiona.
 
 ## Tests
 
@@ -149,10 +153,14 @@ docker compose down -v      # borra también los datos
 `certs` guarda el certificado autofirmado, que se genera una vez y no se
 versiona. Si se borra, se vuelve a generar en el próximo `up`.
 
+`mailpit` no tiene volumen: los mensajes viven en memoria y se pierden al
+recrear el contenedor. Es lo esperado en un receptor de pruebas.
+
 ## Qué queda fuera a propósito
 
-- **El SMTP no es un servicio del compose.** `web` y `huey` lo alcanzan por red;
-  el proyecto solo aporta `EMAIL_HOST`, `EMAIL_PORT` y `EMAIL_USE_TLS`.
+- **Mailpit es de pruebas, no un servidor de correo.** Captura y no entrega; no
+  tiene buzones, dominios ni certificados. Para validar entrega real se apunta a un
+  SMTP de verdad con el override.
 - **No se monta `/var/run/docker.sock`** en ningún servicio.
 - **No hay Redis.** La caché y Huey usan lo que ya trae el proyecto.
 - **El código va montado**, no horneado. El día que producción use contenedores,

@@ -32,10 +32,12 @@
   `X-Forwarded-Proto`. `SESSION_COOKIE_SECURE` y `CSRF_COOKIE_SECURE` **no** se
   desactivan en el perfil: el login funciona sobre `https://localhost`, sin
   bucle de logout.
-- **S10.** El correo sale por un SMTP real alcanzable en la red del compose. Con
-  `PRODUCTION=1`, el guard de `production.py` y el check `mail.E001` no se
-  disparan. El servidor de correo es externo al proyecto y se configura por
-  variable de entorno.
+- **S10.** El correo sale por SMTP contra el servicio `mailpit` del compose, que
+  captura los mensajes y los muestra en `http://localhost:8025`. Mailpit es un
+  servidor SMTP, no un backend de Django: el guard de `production.py` contra
+  backends que descartan el mensaje sigue vigente y, con `PRODUCTION=1`, ni ese
+  guard ni el check `mail.E001` se disparan. Apuntar a un SMTP real es posible por
+  `docker-compose.override.yml` sin editar archivos versionados.
 - **S11.** El perfil no filtra secretos: `.env`, `media/` y los dumps de base
   quedan fuera de la imagen y de git. El repo suma un `.dockerignore`.
 - **S12.** `deploy/` no cambia, y la documentación declara que producción sigue
@@ -47,8 +49,8 @@
   portal responde por HTTPS con estáticos servidos por Nginx.
 - Un login completo funciona: entrar con un usuario del seed y navegar sin ser
   expulsado.
-- Una factura de prueba genera su PDF y su correo, y el PDF queda en `media/`
-  visible para la web.
+- Una factura de prueba genera su PDF y su correo; el PDF queda en `media/`
+  visible para la web y el correo aparece en Mailpit.
 - El diff no toca `apps/`, `config/settings/` ni `deploy/`.
 
 ## Verificación
@@ -64,6 +66,6 @@
 | S7 | encolar una tarea y ver el log del consumer procesarla; `ls -l huey.db` |
 | S8 | `docker compose down && up -d` y los datos siguen; `makemigrations --check --dry-run` |
 | S9 | login por `https://localhost` y cookie de sesión `Secure` en el navegador |
-| S10 | `docker compose exec web python manage.py check --deploy --fail-level WARNING` |
+| S10 | `docker compose exec web python manage.py check --deploy --fail-level WARNING` y un envío de prueba que aparece en `http://localhost:8025` |
 | S11 | `git status` limpio y `docker compose config` sin valores secretos embebidos |
 | S12 | `git diff --stat dev...HEAD -- deploy/ apps/ config/settings/` vacío |

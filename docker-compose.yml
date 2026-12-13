@@ -27,14 +27,18 @@ x-django-env: &django-env
   SITE_URL: https://localhost/
   ALLOWED_HOSTS: localhost,127.0.0.1,nginx,web,testserver
   CSRF_TRUSTED_ORIGINS: https://localhost
-  # SMTP real fuera del compose: `production.py` rechaza los backends que aceptan
-  # el mensaje y lo descartan. TLS en False porque el servidor local suele tener
-  # certificado autofirmado y la verificacion fallaria.
+  # SMTP real, el servicio `mailpit` de este compose. `production.py` rechaza los
+  # backends que aceptan el mensaje y lo descartan, y Mailpit no es uno de ellos:
+  # es un servidor SMTP que captura lo que recibe. TLS en False porque no lo
+  # ofrece; un SMTP real con certificado propio se configura en el override.
   EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
-  EMAIL_HOST: host.docker.internal
-  EMAIL_PORT: "25"
+  EMAIL_HOST: mailpit
+  EMAIL_PORT: "1025"
   EMAIL_USE_TLS: "False"
   EMAIL_USE_SSL: "False"
+  # `.env.docker` trae solo el par de claves, asi que sin esto el remitente queda
+  # en None y el mensaje viaja sin `From`. Mailpit acepta cualquier direccion.
+  DEFAULT_FROM_EMAIL: "WebCMP <no-reply@webcmp.local>"
 
 x-app: &app
   image: webcmp-local-prod:local
@@ -65,6 +69,16 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    restart: unless-stopped
+
+  # Receptor SMTP de pruebas con UI web: captura todo lo que la aplicacion envia y
+  # lo muestra en http://localhost:8025. No entrega correo afuera. El 1025 no se
+  # publica en el host: `web` y `huey` lo alcanzan por el DNS interno del compose;
+  # solo la UI sale para poder leer los mensajes.
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
     restart: unless-stopped
 
   # Servicio de un solo uso: deja el certificado autofirmado en un volumen antes de
@@ -102,6 +116,8 @@ services:
         condition: service_healthy
       init:
         condition: service_completed_successfully
+      mailpit:
+        condition: service_started
     environment:
       <<: *django-env
       # Solo este servicio migra y recolecta: dos `migrate` a la vez sobre la misma
@@ -142,6 +158,8 @@ services:
         condition: service_healthy
       init:
         condition: service_completed_successfully
+      mailpit:
+        condition: service_started
     environment:
       <<: *django-env
       # El `huey.db` sale del checkout montado: sin esto el archivo de trabajo del

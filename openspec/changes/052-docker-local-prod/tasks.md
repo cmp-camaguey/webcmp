@@ -10,8 +10,8 @@
   y volúmenes declarados (S1, S2, S6, S7, S8)
 - [x] 1.4 Nginx con certificado autofirmado, `X-Forwarded-Proto` y estáticos por
   volumen (S5, S9)
-- [x] 1.5 Correo por SMTP externo en la red del compose; `check --deploy` en verde
-  con `PRODUCTION=1` (S10)
+- [x] 1.5 Correo por SMTP contra el servicio `mailpit` del compose; `check --deploy`
+  en verde con `PRODUCTION=1` (S10)
 
 ## 2. Arranque y operación
 
@@ -75,3 +75,14 @@
   rechaza la sesión actual porque el grupo `docker` se lee al abrir la sesión. El
   compose valida con `docker compose config`, los scripts con `sh -n`, el YAML
   parsea y `config.tests.test_test_runner` sigue en verde.
+- **L10.** Cambio de requisito: «si crees que poste.io es mucho dame otra
+  alternativa para probar los correos en mi pc?» y después «entonces que crees de
+  incluir el correo en el docker, ya que este será usado para pruebas, decime como
+  lo hacemos o seguimos» → «si, continua». El SMTP deja de ser externo al
+  proyecto: **S10** se reescribe. `mailpit` entra como servicio del compose y el
+  correo se lee en `http://localhost:8025`. Razón: el flujo factura → PDF → correo
+  no se podía ejercitar sin infraestructura propia en cada máquina, y eso obligó a
+  armar y luego descartar un poste.io externo. Mailpit es un SMTP real, así que el
+  guard de `production.py` sigue valiendo; lo que se pierde es la entrega real, y
+  queda documentado junto al nombre del servicio. El 1025 no se publica en el
+  host: solo lo ven `web` y `huey` por la red del compose.
