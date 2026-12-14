@@ -69,9 +69,17 @@ gitapp() {
 # `docker compose` con el archivo y el proyecto configurados. COMPOSE_ARGS se
 # expande sin comillas a proposito: es una lista de argumentos (-f ... -f ...),
 # no un valor unico.
+#
+# El `cd` no es cosmetico: `-f docker-compose.yml` es relativo al directorio
+# actual, y la unidad arranca en `$HOME` (o en `/` si algun dia corre como
+# servicio del sistema). Sin el, compose no encuentra el archivo aunque exista en
+# APP_DIR. El subshell deja al resto del script donde estaba.
 compose() {
-    # shellcheck disable=SC2086
-    docker compose $COMPOSE_ARGS -p "$PROJECT" "$@"
+    (
+        cd "$APP_DIR" || exit 1
+        # shellcheck disable=SC2086
+        docker compose $COMPOSE_ARGS -p "$PROJECT" "$@"
+    )
 }
 
 # Publica el paso en curso para la barra del panel.

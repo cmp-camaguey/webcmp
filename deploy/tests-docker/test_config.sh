@@ -57,6 +57,8 @@ assert_contains 'compose: exporta WEBCOMP_STATE_DIR con STATE_DIR' \
     "WEBCOMP_STATE_DIR=$dt_cfgok_dir/state" "$(dt_commands "$dt_cfgok_dir")"
 assert_not_contains 'compose: el uid no queda vacio' \
     'HOST_UID= HOST_GID= ' "$(dt_commands "$dt_cfgok_dir")"
+assert_contains 'compose: corre desde el checkout (COMPOSE_ARGS es relativo)' \
+    "cwd $dt_cfgok_dir/app" "$(dt_commands "$dt_cfgok_dir")"
 
 # --- La unidad pasa la ruta del archivo de entorno --------------------------
 #
