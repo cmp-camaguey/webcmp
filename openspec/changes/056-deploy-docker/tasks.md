@@ -10,11 +10,11 @@
   `failed` y rota el log a 512 KB (S2, S4)
 - [x] 1.3 `deploy-docker.env.example` con las nueve variables y sus defaults (S7)
 - [x] 1.4 `units/webcmp-docker-autodeploy.path` y `.service`, con
-  `PathExists=/var/lib/webcmp/deploy-request`, `User=root`,
+  `PathExists=/var/lib/webcmp/deploy-request`, `Environment=CONFIG=`,
   `TimeoutStartSec=45min` (S3, S8)
-- [x] 1.5 `install-docker-units.sh`: instala scripts en `/usr/local/sbin`,
-  unidades en `/etc/systemd/system`, entorno si no existe, `daemon-reload` y
-  `enable --now` del `.path` (S8)
+- [x] 1.5 `install-docker-units.sh`: sin root, instala scripts en
+  `~/.local/lib/webcmp`, unidades de usuario en `~/.config/systemd/user`,
+  entorno si no existe, `daemon-reload` y `enable --now` del `.path` (S8, S9)
 
 ## 2. Arnés del modo contenedor
 
@@ -29,10 +29,15 @@
   `failed` (S5)
 - [x] 2.7 Test: migraciones pendientes sin respaldo → aborta antes de `apply`
   (S6)
+- [x] 2.8 Test: archivo de entorno con error de sintaxis → consume la petición,
+  estado `failed` y no resuelve destino; archivo válido → `COMPOSE_ARGS` y
+  `HEALTHCHECK_URL` salen de ahí; la unidad declara `Environment=CONFIG=` (S7,
+  S9)
 
 ## 3. Verificación en el lab
 
-- [ ] 3.1 Instalar las unidades en el host y comprobar `systemctl is-active`
+- [x] 3.1 Instalar las unidades en el host y comprobar `systemctl --user
+  is-active`
 - [ ] 3.2 Pedir la actualización desde el panel y ver el estado/progreso/log
 - [ ] 3.3 Comprobar que el SHA desplegado cambió y que el sitio responde
 - [x] 3.4 Confirmar que ningún archivo del modo systemd cambió (`git diff dev --
@@ -76,3 +81,22 @@
   reporto el operador.
 - **L9.** Pendiente de verificacion en el host: 3.1 a 3.3 necesitan `sudo`, y
   esta sesion no tiene sudo sin contrasena. La instalacion la corre el operador.
+- **L10.** Correccion del rumbo: Docker en el laboratorio no pide root. Se
+  descarta el modo `--system` (dos caminos, uno sin probar en un host) y queda un
+  unico instalador de unidades de **usuario**, con `loginctl enable-linger
+  <usuario>` documentado como el root unico de un servidor sin sesion. Pedido
+  textual: «has lo que estimes mejor pero que puedas retomarlo en el futuro
+  cuando se necesite».
+- **L11.** Verificado en el laboratorio: `bash deploy/docker/install-docker-units.sh`
+  sin root deja `webcmp-docker-autodeploy.path` en `active` y el bind del compose
+  entrega la peticion del contenedor al host (mismo inodo, mismo duenio).
+- **L12.** Tres fallos encontrados por la corrida real, no por los stubs:
+  (a) la unidad no pasaba `CONFIG=`, asi que caia en `/var/lib/webcmp`;
+  (b) un unit de usuario no acepta `User=`/`Group=` ni `network-online.target`, y
+  `WantedBy=multi-user.target` deja un symlink a una unidad inexistente;
+  (c) `COMPOSE_ARGS=-f docker-compose.yml` sin comillas es un error de sintaxis
+  que mataba el wrapper antes de consumir la peticion. Los tres tienen test en
+  `deploy/tests-docker/test_config.sh`; arnes: **82 ok, 0 falla(s)**.
+- **L13.** `DEFAULT.target` en `WantedBy` y `deploy/README-deploy.md`: el camino
+  systemd sigue igual; `git diff dev -- deploy/ ':!deploy/docker'
+  ':!deploy/tests-docker'` solo muestra la linea agregada al README.
