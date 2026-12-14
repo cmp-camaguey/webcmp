@@ -33,6 +33,12 @@ fi
 : "${PROJECT:=webcmp}"
 : "${HEALTHCHECK_URL:=https://localhost/}"
 : "${HEALTHCHECK_INSECURE:=0}"
+# `docker compose up -d` recrea los contenedores, y Nginx tarda unos segundos en
+# escuchar de nuevo. Un unico curl inmediato fallaba con `Send failure: Tuberia
+# rota` y el despliegue se marcaba fallido con el sitio ya arriba; el modo systemd
+# no lo veia porque no reinicia Nginx. Reintentos acotados: 12 x 5 s = 60 s.
+: "${HEALTHCHECK_RETRIES:=12}"
+: "${HEALTHCHECK_INTERVAL:=5}"
 : "${STATE_DIR:=/var/lib/webcmp}"
 : "${DEPLOYED_FILE:=$STATE_DIR/deployed}"
 : "${DB_BACKUP_DIR:=/var/backups/webcmp}"
@@ -102,33 +108,41 @@ progress() {
     return 0
 }
 
-# Acepta 2xx y 3xx. `-f` ya descarta 4xx/5xx, pero el codigo se comprueba igual:
-# un 000 (sin respuesta) tambien puede llegar por aca, y el mensaje tiene que
-# nombrar el destino para que el fallo se vea en el log del panel.
+# Acepta 2xx y 3xx, con reintentos. `-f` ya descarta 4xx/5xx, pero el codigo se
+# comprueba igual: un `000` (sin respuesta) tambien puede llegar por aca, y el
+# mensaje tiene que nombrar el destino para que el fallo se vea en el log del
+# panel.
+#
+# Los reintentos son por el modo contenedor: `up -d` recrea Nginx y el primer
+# curl puede llegar mientras el puerto todavia no escucha. Reintentar es lo que
+# distingue "el sitio tarda en levantar" de "el sitio no responde".
 #
 # `-k` solo si el operador lo pidio en el archivo de entorno: produccion tiene un
 # certificado valido y verificarlo es justamente lo que detecta un certificado
 # vencido o de otro dominio. El laboratorio sirve `https://localhost/` con un
 # certificado autofirmado y sin esta opcion el deploy se revertiria solo por TLS.
 healthcheck() {
-    local code
+    local attempt=1 code
     local -a hc_args=(--fail --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}')
     [ "$HEALTHCHECK_INSECURE" = 1 ] && hc_args+=(--insecure)
     printf '  destino: %s\n' "$HEALTHCHECK_URL"
-    if ! code=$(curl "${hc_args[@]}" "$HEALTHCHECK_URL"); then
-        warn "Sin respuesta de $HEALTHCHECK_URL."
-        return 1
-    fi
-    case "$code" in
-        2* | 3*)
-            printf '  El sitio responde %s.\n' "$code"
-            return 0
-            ;;
-        *)
-            warn "El sitio responde ${code:-sin codigo}, se esperaba 2xx o 3xx."
+    while :; do
+        if code=$(curl "${hc_args[@]}" "$HEALTHCHECK_URL"); then
+            case "$code" in
+                2* | 3*)
+                    printf '  El sitio responde %s.\n' "$code"
+                    return 0
+                    ;;
+            esac
+        fi
+        if [ "$attempt" -ge "$HEALTHCHECK_RETRIES" ]; then
+            warn "Sin respuesta 2xx o 3xx en $HEALTHCHECK_URL ($attempt intentos)."
             return 1
-            ;;
-    esac
+        fi
+        printf '  Intento %s sin respuesta; se reintenta en %s s.\n' "$attempt" "$HEALTHCHECK_INTERVAL"
+        attempt=$((attempt + 1))
+        sleep "$HEALTHCHECK_INTERVAL"
+    done
 }
 
 target_sha=${1:-}
