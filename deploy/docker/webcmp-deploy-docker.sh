@@ -34,7 +34,7 @@ fi
 : "${HEALTHCHECK_URL:=https://localhost/}"
 : "${HEALTHCHECK_INSECURE:=0}"
 : "${STATE_DIR:=/var/lib/webcmp}"
-: "${DEPLOYED_FILE:=/etc/webcmp/deployed}"
+: "${DEPLOYED_FILE:=$STATE_DIR/deployed}"
 : "${DB_BACKUP_DIR:=/var/backups/webcmp}"
 : "${PROGRESS_FILE:=$STATE_DIR/deploy-progress.json}"
 
