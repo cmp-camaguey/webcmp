@@ -215,6 +215,16 @@ DOCKER_STUB
 #!/usr/bin/env bash
 set -u
 printf 'curl %s\n' "$*" >>"$STUB_LOG"
+# Secuencia de codigos, uno por invocacion: es lo que prueba que el health check
+# reintenta despues de un `000` y no marca el despliegue como fallido.
+if [ -n "${STUB_CURL_SEQUENCE:-}" ]; then
+    _count=$(cat "$STUB_LOG.count" 2>/dev/null || printf '0')
+    _count=$((_count + 1))
+    printf '%s' "$_count" >"$STUB_LOG.count"
+    _code=$(printf '%s\n' "$STUB_CURL_SEQUENCE" | awk -v n="$_count" '{print $n}')
+    printf '%s' "${_code:-200}"
+    exit 0
+fi
 printf '%s' "${STUB_HTTP_CODE:-200}"
 if [ "${STUB_CURL_RC:-0}" -ne 0 ]; then
     printf 'curl: (22) simulado\n' >&2
@@ -261,6 +271,8 @@ dt_run() {
         PROJECT=webcmp \
         HEALTHCHECK_URL='https://localhost/' \
         HEALTHCHECK_INSECURE=0 \
+        HEALTHCHECK_RETRIES=1 \
+        HEALTHCHECK_INTERVAL=0 \
         DEPLOYED_FILE="$dir/deployed" \
         DB_BACKUP_DIR="$dir/backups" \
         STUB_LOG="$dir/commands.log" \

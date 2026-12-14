@@ -60,6 +60,21 @@ assert_not_contains 'compose: el uid no queda vacio' \
 assert_contains 'compose: corre desde el checkout (COMPOSE_ARGS es relativo)' \
     "cwd $dt_cfgok_dir/app" "$(dt_commands "$dt_cfgok_dir")"
 
+# --- El ejecutor se resuelve al lado del wrapper -----------------------------
+#
+# La unidad pasa `CONFIG=` pero no `DEPLOY_SCRIPT=`: el wrapper tiene que
+# encontrar al ejecutor en su propio directorio. Con la ruta de servidor
+# hardcodeada, una instalacion bajo el HOME fallaba en el preflight.
+
+dt_sib_dir=$(scratch_dir)
+dt_setup "$dt_sib_dir"
+dt_sib_out=$(dt_run "$dt_sib_dir" STUB_LS_REMOTE="$DT_TARGET_SHA" DEPLOY_SCRIPT=)
+dt_sib_rc=$?
+
+assert_eq 'wrapper: sin DEPLOY_SCRIPT encuentra el ejecutor de al lado' 0 "$dt_sib_rc"
+assert_contains 'wrapper: el despliegue termina en ok' \
+    '"status": "ok"' "$(dt_status "$dt_sib_dir")"
+
 # --- La unidad pasa la ruta del archivo de entorno --------------------------
 #
 # Estatico a proposito: el `Environment=CONFIG=` es lo unico que impide que una

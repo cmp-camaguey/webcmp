@@ -43,7 +43,19 @@ fi
 : "${COMPOSE_ARGS:=-f docker-compose.yml}"
 : "${PROJECT:=webcmp}"
 : "${STATE_DIR:=/var/lib/webcmp}"
-: "${DEPLOY_SCRIPT:=/usr/local/sbin/webcmp-deploy-docker}"
+# El ejecutor se instala al lado del wrapper (ver install-docker-units.sh en
+# deploy/docker/): la ruta se deriva de la ubicacion de este script para que un
+# BIN_DIR distinto no obligue a editar el archivo de entorno. Se puede forzar con
+# DEPLOY_SCRIPT si alguna vez no viven juntos.
+#
+# El fallback con `.sh` cubre las pruebas y cualquier corrida desde el checkout:
+# ahi el wrapper conserva el nombre del repositorio, mientras que el instalador
+# copia los dos sin extension.
+_self_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+: "${DEPLOY_SCRIPT:=$_self_dir/webcmp-deploy-docker}"
+if [ ! -x "$DEPLOY_SCRIPT" ] && [ -x "$_self_dir/webcmp-deploy-docker.sh" ]; then
+    DEPLOY_SCRIPT=$_self_dir/webcmp-deploy-docker.sh
+fi
 : "${STATUS_FILE:=$STATE_DIR/deploy-status.json}"
 : "${PROGRESS_FILE:=$STATE_DIR/deploy-progress.json}"
 : "${REQUEST_FILE:=$STATE_DIR/deploy-request}"
