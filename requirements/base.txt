@@ -3,11 +3,11 @@ djangorestframework==3.18.3
 drf-spectacular==0.30.0
 drf-spectacular-sidecar==2026.10.1
 python-dotenv==1.2.4
-psycopg[binary]==3.3.9
+psycopg[binary]==3.3.10
 cryptography==51.0.1
 Pillow==13.0.0
 psutil==7.2.2
-huey==3.5.4
+huey==3.5.5
 ldap3==2.9.1
 django-cors-headers==4.9.0
 numpy==2.5.5
