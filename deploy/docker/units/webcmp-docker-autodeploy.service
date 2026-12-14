@@ -1,0 +1,28 @@
+[Unit]
+Description=Despliegue pedido desde el panel en modo contenedor (change 056)
+Documentation=file:/srv/webcmp/docs/5-deploy-docker.md
+# La red tiene que estar arriba: el wrapper resuelve la rama con `git ls-remote`
+# y despues construye la imagen y levanta el stack.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# root, y el privilegio queda acotado a esta unidad del host: actualizar el stack
+# significa manejar contenedores, y el socket de Docker es equivalente a root. Por
+# eso el socket NO se monta en el servicio `web`: el contenedor que atiende
+# peticiones publicas no recibe privilegios (S3), solo escribe un archivo de
+# peticion y se desentiende. El script que corre aca no acepta destinos de la
+# peticion: resuelve el commit por su cuenta con `git ls-remote`.
+User=root
+ExecStart=/usr/local/sbin/webcmp-autodeploy-docker
+# Un build de imagen mas migraciones y collectstatic en un host de 2 vCPU ronda
+# los 15 minutos. 45 es margen de sobra y evita que systemd mate un `migrate` a
+# mitad, que es el peor punto para interrumpir.
+TimeoutStartSec=45min
+# Si falla, el estado ya quedo escrito como `failed` y el panel lo muestra. Un
+# reintento automatico de una migracion rota seria un bucle.
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

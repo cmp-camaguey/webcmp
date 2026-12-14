@@ -1,0 +1,16 @@
+[Unit]
+Description=Vigila la peticion de despliegue del panel en modo contenedor (change 056)
+Documentation=file:/srv/webcmp/docs/5-deploy-docker.md
+
+[Path]
+# El panel escribe /var/lib/webcmp/deploy-request desde el proceso web y se
+# desentiende; systemd recoge el archivo y arranca el servicio en el host.
+#
+# Unidades propias y no las del modo systemd: los dos modos miran el MISMO
+# archivo, y dos `.path` con PathExists= sobre el mismo archivo se pisan. Un
+# host tiene instalado uno de los dos modos, nunca ambos.
+PathExists=/var/lib/webcmp/deploy-request
+Unit=webcmp-docker-autodeploy.service
+
+[Install]
+WantedBy=multi-user.target
