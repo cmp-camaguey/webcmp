@@ -42,6 +42,8 @@ handler403 = My403View.as_view()
 handler404 = My404View.as_view()
 handler500 = My500View.as_view()
 
-if getattr(settings, 'DEBUG_TOOLBAR_ENABLED', False):
+# Los archivos subidos los sirve Django solo en desarrollo: en produccion los
+# sirve Nginx desde el mismo `MEDIA_ROOT`. `static()` ya devuelve una lista
+# vacia cuando `DEBUG` es False; la rama esta para que se lea donde se sirve.
+if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    urlpatterns += [path('__debug__/', include('debug_toolbar.urls'))]

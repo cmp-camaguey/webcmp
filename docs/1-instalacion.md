@@ -120,8 +120,8 @@ Cada archivo es autocontenido y se instala con un solo `pip install -r`.
 | Archivo | Instala |
 | --- | --- |
 | `requirements/base.txt` | Runtime. Sin gunicorn ni herramientas de desarrollo |
-| `requirements/dev.txt` | `base.txt` + ruff, bandit, pip-audit, djlint, pre-commit, django-debug-toolbar, setuptools, wheel |
-| `requirements/test.txt` | `base.txt` + django-debug-toolbar |
+| `requirements/dev.txt` | `base.txt` + ruff, bandit, pip-audit, djlint, pre-commit, setuptools, wheel |
+| `requirements/test.txt` | `base.txt` (el archivo que instalan CI y `make test`; hoy no agrega paquetes) |
 | `requirements/prod.txt` | `base.txt` + gunicorn, whitenoise, redis |
 
 ## Targets de `make`
