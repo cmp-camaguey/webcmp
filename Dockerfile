@@ -18,10 +18,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # WeasyPrint carga Pango y HarfBuzz por cffi: si faltan, el import funciona y el
 # PDF explota despues, en tiempo de ejecucion. `build-essential` solo hace falta
 # para compilar los pins que no traen rueda, y se retira en la misma capa.
+# `git` y `ca-certificates` no son para el build: el boton "Actualizar" del
+# panel consulta la version con `git ls-remote` sobre HTTPS. Sin el binario,
+# `build_state()` responde "git no está instalado en el servidor" y el panel no
+# puede comparar con lo desplegado. `deploy/install.sh` los instala en el
+# servidor por el mismo motivo.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \
         pkg-config \
+        git \
+        ca-certificates \
         libpango-1.0-0 \
         libpangoft2-1.0-0 \
         libharfbuzz0b \

@@ -76,6 +76,16 @@ x-app: &app
     # rompian el correo contra Mailpit. Con este bind, `load_dotenv` lee el mismo
     # par de claves del compose y el entorno deja de depender de la maquina.
     - ./.env.docker:/app/.env:ro
+    # El contrato del boton "Actualizar" vive en el host, no en el contenedor:
+    # Django escribe `/var/lib/webcmp/deploy-request` y lo recoge la unidad
+    # `.path` del host; el tablero lee estado, progreso y log del mismo
+    # directorio. Sin este bind, el archivo se escribe en la capa del contenedor
+    # y el ejecutor del host nunca lo ve: el boton quedaria en "solicitado" para
+    # siempre. `deploy/install.sh` crea el directorio 2775 en modo systemd y
+    # `deploy/docker/install-docker-units.sh` hace lo mismo en modo contenedor.
+    - /var/lib/webcmp:/var/lib/webcmp
+    # Solo lectura: el panel lee el SHA desplegado, nadie lo escribe desde aca.
+    - /etc/webcmp:/etc/webcmp:ro
   # El checkout se monta desde el host y tiene los permisos del usuario que lo
   # clono (tipicamente 750/640, sin lectura para otros). Un uid fijo de la imagen
   # no puede leerlo: `manage.py` y `config/` dan `PermissionError`. El contenedor
