@@ -7,7 +7,7 @@
 #
 # El codigo se monta desde el checkout; las dependencias vienen de la imagen.
 
-name: webcmp-local-prod
+name: webcmp
 
 # Valores comunes a `web` y `huey`. `certs` los hereda pero no los usa: el script
 # de certificados no toca Django.
@@ -39,6 +39,13 @@ x-django-env: &django-env
   # `.env.docker` trae solo el par de claves, asi que sin esto el remitente queda
   # en None y el mensaje viaja sin `From`. Mailpit acepta cualquier direccion.
   DEFAULT_FROM_EMAIL: "WebCMP <no-reply@webcmp.local>"
+  # Superusuario que deja el primer arranque (`ensure_dev_admin`). La base es
+  # desechable y solo se alcanza por localhost; una credencial real no tendria
+  # sentido aca. El comando exige `RUN_DEV_SEED=1` y no mira el perfil: este
+  # stack corre `PRODUCTION=1` a proposito.
+  DJANGO_SUPERUSER_USERNAME: admin
+  DJANGO_SUPERUSER_EMAIL: admin@webcmp.local
+  DJANGO_SUPERUSER_PASSWORD: admin  # pragma: allowlist secret
   # La cola vive en un volumen, no en el checkout montado: si queda en `/app`,
   # aparece dentro del arbol git. La ruta va aca, en el ancla, porque `web`
   # (productor) y `huey` (consumidor) tienen que apuntar al mismo archivo.
@@ -49,7 +56,10 @@ x-django-env: &django-env
   XDG_CACHE_HOME: /tmp/webcmp-cache
 
 x-app: &app
-  image: webcmp-local-prod:local
+  # El tag lleva el mismo nombre que el proyecto (`name:` arriba) a proposito:
+  # `docker image ls` y `docker compose ls` nombran lo mismo, y no aparece un
+  # segundo entorno fantasma en la lista de imagenes.
+  image: webcmp:local
   env_file:
     - .env.docker
   volumes:
@@ -152,6 +162,10 @@ services:
       # Solo este servicio migra y recolecta: dos `migrate` a la vez sobre la misma
       # base dejan una migracion a medias.
       RUN_DJANGO_SETUP: "1"
+      # Sembrado de desarrollo (estaciones, grupos y `admin`). Es lo unico que
+      # distingue este stack de un despliegue real; un compose de produccion no
+      # define esta variable.
+      RUN_DEV_SEED: "1"
     extra_hosts:
       - host.docker.internal:host-gateway
     command:
@@ -163,8 +177,19 @@ services:
       - "3"
       - --bind
       - 0.0.0.0:8000
-      - --timeout
-      - "300"
+      # Sin `--timeout`: el default de Gunicorn es 30 s, igual que en
+      # `deploy/systemd/webcmp.service`. Un valor mas alto aca esconde la unica
+      # diferencia que el lab tiene que mostrar. El render de un PDF tarda del
+      # orden de un segundo, asi que 30 s no queda corto.
+      #
+      # El control socket va con ruta explicita por el mismo motivo que en el
+      # unit de systemd: sin ella Gunicorn lo intenta en `$XDG_RUNTIME_DIR` o en
+      # `$HOME/.gunicorn/`, y este contenedor corre con el uid del host y sin
+      # HOME escribible. Cada arranque dejaba `[ERROR] Control server error`.
+      - --control-socket
+      - /tmp/gunicorn.ctl
+      - --control-socket-mode
+      - "0600"
       - --access-logfile
       - "-"
       - --error-logfile

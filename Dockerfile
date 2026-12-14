@@ -59,4 +59,9 @@ USER app
 EXPOSE 8000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+
+# `compose` sobrescribe este comando con el juego completo de flags; esto es lo
+# que corre un `docker run` suelto. El control socket va con ruta explicita: sin
+# ella Gunicorn lo intenta en `$HOME/.gunicorn/` y el contenedor, que corre con el
+# uid del host y sin HOME, no puede crearlo.
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--control-socket", "/tmp/gunicorn.ctl"]

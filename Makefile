@@ -5,7 +5,7 @@ PY := $(VENV)/bin/python
 
 .PHONY: help setup hooks env check test test-deploy lint djlint audit \
 	docker-env docker-env-force docker-up docker-down docker-rebuild \
-	docker-logs docker-shell docker-test
+	docker-logs docker-shell docker-superuser docker-test
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -97,6 +97,9 @@ docker-logs: ## Follow the logs of every service
 
 docker-shell: ## Django shell inside the web container
 	$(COMPOSE) exec web python manage.py shell
+
+docker-superuser: ## Create a Django superuser in the web container
+	$(COMPOSE) exec web python manage.py createsuperuser
 
 docker-test: ## Run the suite inside the web container (T=apps.meteo to narrow it)
 	$(COMPOSE) run --rm -e RUN_DJANGO_SETUP=0 web sh -c \
