@@ -97,12 +97,19 @@ scripts tienen default de servidor y este archivo es lo que los apunta al HOME.
 | `PROJECT` | `webcmp` | nombre del proyecto compose |
 | `HEALTHCHECK_URL` | `https://localhost/` | comprobación final |
 | `HEALTHCHECK_INSECURE` | `0` | con `1`, curl no verifica el certificado |
+| `HEALTHCHECK_RETRIES` | `60` | intentos antes de dar el despliegue por fallido |
+| `HEALTHCHECK_INTERVAL` | `5` | segundos entre intentos |
 | `STATE_DIR` | `~/.local/state/webcmp` | petición, estado, progreso, log y `deployed` |
 | `DB_BACKUP_DIR` | `$STATE_DIR/backups` | respaldo previo a migraciones |
 
 `HEALTHCHECK_INSECURE=1` solo tiene sentido con un certificado autofirmado, como
 el del [entorno local](4-entorno-docker.md). Con un certificado válido se deja en
 `0`: verificar el certificado es lo que detecta uno vencido o de otro dominio.
+
+Los reintentos existen porque `docker compose up -d` recrea los contenedores y
+`web` arranca con migraciones y `collectstatic` antes de levantar Gunicorn: el
+primer `curl` llega mientras Nginx responde 502, con el sitio sano. 60 × 5 s da
+cinco minutos; si el sitio no levanta en esa ventana, el despliegue se revierte.
 
 La unidad pasa `CONFIG=` con la ruta de este archivo. Sin eso, los scripts caen en
 su default de servidor y no encuentran la petición.
@@ -130,7 +137,7 @@ su default de servidor y no encuentran la petición.
 | `backup` | `pg_dump` del servicio `db`, solo si hay migraciones pendientes |
 | `apply` | `manage.py deploy_apply`: migraciones, grupos y estáticos |
 | `restart` | `docker compose up -d` |
-| `healthcheck` | `curl` a `HEALTHCHECK_URL`; acepta 2xx y 3xx |
+| `healthcheck` | `curl` a `HEALTHCHECK_URL` con reintentos; acepta 2xx y 3xx |
 | `rollback` | solo si algo falló: vuelve al commit anterior |
 
 Si el respaldo falla, no se aplican migraciones. Si falla cualquier fase
