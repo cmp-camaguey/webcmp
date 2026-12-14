@@ -47,7 +47,9 @@ La base local se prepara una vez: ver [`docs/1-instalacion.md`](docs/1-instalaci
 Cada archivo se instala con un solo `pip install -r`. La tabla de qué trae cada uno
 está en [`docs/1-instalacion.md`](docs/1-instalacion.md#dependencias-por-entorno).
 
-`django-debug-toolbar` va en `dev.txt` y en `test.txt`, nunca en `base.txt`: es tooling de desarrollo y `apps/core/tests/test_debug_toolbar.py` exige que esté instalado.
+`requirements/test.txt` no agrega paquetes: existe como el archivo que instalan CI y
+`make test`. Una dependencia que solo necesitan los tests va ahí y en ningún otro
+archivo, para que el perfil de CI sea el que la tenga.
 
 ## Pre-commit
 

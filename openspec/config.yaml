@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Project: webcmp — Centro Meteorológico Provincial Camagüey. Public weather
            portal, admin dashboard and REST API for third parties.
-  Stack: Django 5.2, DRF 3.17, drf-spectacular, Python 3.14. Exact versions in
+  Stack: Django 6.1, DRF 3.17, drf-spectacular, Python 3.14. Exact versions in
          requirements/base.txt.
   Architecture: Django monolith. Apps live under apps/ (api, user_auth, core,
                 dashboard, commercial, meteo, home, publications, monitoring);
