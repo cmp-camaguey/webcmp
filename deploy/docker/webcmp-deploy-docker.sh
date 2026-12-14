@@ -38,6 +38,21 @@ fi
 : "${DB_BACKUP_DIR:=/var/backups/webcmp}"
 : "${PROGRESS_FILE:=$STATE_DIR/deploy-progress.json}"
 
+# El compose decide dos cosas con variables de entorno: el uid del contenedor
+# (`HOST_UID`/`HOST_GID`) y el lado del host del directorio de estado
+# (`WEBCOMP_STATE_DIR`). Sin pasarlas, un `up -d` desde aca rearma el contenedor
+# `web` con `1000:1000` y montando `/var/lib/webcmp`: el panel seguiria
+# escribiendo la peticion en el directorio configurado y el contenedor en otro, y
+# el boton se romperia despues del primer despliegue exitoso.
+#
+# Se derivan del checkout y no de `id`: en un host donde el ejecutor corre como
+# root, `id -u` seria 0 y el contenedor quedaria sirviendo como root. El checkout
+# es de quien despliega, y es el uid con el que el compose tiene que correr.
+: "${HOST_UID:=$(stat -c '%u' "$APP_DIR" 2>/dev/null || id -u)}"
+: "${HOST_GID:=$(stat -c '%g' "$APP_DIR" 2>/dev/null || id -g)}"
+: "${WEBCOMP_STATE_DIR:=$STATE_DIR}"
+export HOST_UID HOST_GID WEBCOMP_STATE_DIR
+
 log() { printf '\n==> %s\n' "$*"; }
 warn() { printf 'AVISO: %s\n' "$*" >&2; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }

@@ -50,6 +50,14 @@ assert_contains 'config valido: COMPOSE_ARGS sale del archivo' \
 assert_contains 'config valido: la URL del health check sale del archivo' \
     'https://localhost/salud/' "$(dt_commands "$dt_cfgok_dir")"
 
+# El ejecutor rearma el stack con `docker compose up -d`. Si no exporta el lado
+# del host del estado, el contenedor reaparece montando `/var/lib/webcmp` y el
+# panel escribe la peticion en un directorio que nadie mira.
+assert_contains 'compose: exporta WEBCOMP_STATE_DIR con STATE_DIR' \
+    "WEBCOMP_STATE_DIR=$dt_cfgok_dir/state" "$(dt_commands "$dt_cfgok_dir")"
+assert_not_contains 'compose: el uid no queda vacio' \
+    'HOST_UID= HOST_GID= ' "$(dt_commands "$dt_cfgok_dir")"
+
 # --- La unidad pasa la ruta del archivo de entorno --------------------------
 #
 # Estatico a proposito: el `Environment=CONFIG=` es lo unico que impide que una
@@ -64,3 +72,9 @@ dt_installer=$(cat "$REPO_ROOT/deploy/docker/install-docker-units.sh" 2>/dev/nul
 assert_contains 'instalador: reescribe CONFIG con la ruta real' \
     'Environment=CONFIG=/etc/webcmp/deploy-docker.env<>Environment=CONFIG=$CONFIG_FILE' \
     "$dt_installer"
+# El ejemplo y los scripts tienen rutas de servidor. Si el instalador deja de
+# renderizarlas, una instalacion bajo el HOME leeria el checkout de produccion.
+assert_contains 'instalador: reescribe APP_DIR' \
+    'APP_DIR=/srv/webcmp<>APP_DIR=$APP_DIR' "$dt_installer"
+assert_contains 'instalador: reescribe DB_BACKUP_DIR' \
+    'DB_BACKUP_DIR=/var/backups/webcmp<>DB_BACKUP_DIR=$DB_BACKUP_DIR' "$dt_installer"
