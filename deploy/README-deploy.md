@@ -9,6 +9,12 @@ dispara el boton **"Actualizar"** del panel: el servidor resuelve `refs/heads/ma
 contra GitHub por HTTPS y aplica el commit localmente. No hace falta ningun puerto
 entrante ni ningun runner conectandose.
 
+Este es el camino de systemd. Para la otra via, el sitio corriendo en contenedores
+con el mismo boton y el mismo contrato de archivos, ver
+[`docs/5-despliegue-docker.md`](../docs/5-despliegue-docker.md). El panel lee el
+estado de un solo directorio (`UPDATE_STATUS_FILE`), asi que en un host sirve un
+ejecutor, no los dos.
+
 ## Que hace, y en que orden
 
 El orden importa:

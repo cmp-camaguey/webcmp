@@ -351,6 +351,27 @@ Corren con el perfil `testing` dentro del contenedor y usan `test_webcmp_docker`
 así que no chocan con una corrida en el `.venv` local. `make docker-test` no
 levanta el stack: usa `run --rm` y borra el contenedor al terminar.
 
+## El botón «Actualizar»
+
+El tablero compara la versión desplegada con la rama configurada. En este stack
+la consulta funciona —la imagen trae `git` y `ca-certificates`—, pero el botón
+solo muestra el estado: no hay nadie recogiendo la petición dentro del compose.
+Para que además actualice, se instala el ejecutor del modo contenedor en el host:
+
+```bash
+DRY_RUN=1 bash deploy/docker/install-docker-units.sh   # qué va a hacer
+bash deploy/docker/install-docker-units.sh             # instalarlo
+```
+
+No pide contraseña: son unidades de systemd de usuario y todo queda bajo el HOME.
+Requisitos, fases, rollback y configuración en
+[Despliegue con Docker](5-despliegue-docker.md).
+
+Al instalarlo, el checkout de despliegue no puede ser una copia de trabajo: el
+ejecutor hace `git checkout --force` y se niega a correr con cambios versionados
+sin commitear. Con `APP_DIR` apuntando a este checkout y cambios sin commitear,
+el botón responde con ese error en lugar de tocar nada.
+
 ## Qué trae la base
 
 El primer `up` deja la base lista para usarse, no solo migrada. El entrypoint de

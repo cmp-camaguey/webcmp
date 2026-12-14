@@ -41,14 +41,26 @@ respaldo falla.
 
 ## S7 — Configuración por archivo de entorno
 
-El ejecutor DEBE leer `/etc/webcmp/deploy-docker.env` (0600) con defaults para
-`APP_DIR`, `REPO_URL`, `BRANCH_REF`, `COMPOSE_ARGS`, `PROJECT`,
-`HEALTHCHECK_URL`, `STATE_DIR`, `DEPLOYED_FILE` y `DB_BACKUP_DIR`. Un valor
-ausente NO DEBE romper el arranque.
+El ejecutor DEBE leer el archivo indicado por `CONFIG`, que la unidad DEBE pasar
+con `Environment=CONFIG=`, con defaults para `APP_DIR`, `REPO_URL`, `BRANCH_REF`,
+`COMPOSE_ARGS`, `PROJECT`, `HEALTHCHECK_URL`, `HEALTHCHECK_INSECURE`,
+`STATE_DIR` y `DB_BACKUP_DIR`. Un valor ausente NO DEBE romper el arranque.
+
+La instalación DEBE quedar bajo el HOME del operador: `STATE_DIR` en
+`~/.local/state/webcmp`, la configuración en `~/.config/webcmp/deploy-docker.env`
+(0600) y el SHA desplegado en `$STATE_DIR/deployed`.
 
 ## S8 — Instalación acotada al modo contenedor
 
 `deploy/docker/install-docker-units.sh` DEBE ser no interactivo e idempotente,
-DEBE instalar los scripts fuera del checkout (en `/usr/local/sbin`), las
-unidades en `/etc/systemd/system`, el archivo de entorno si no existe, y DEBE
-habilitar el `.path`. NO DEBE tocar unidades del modo systemd.
+DEBE instalar los scripts fuera del checkout, las unidades de **usuario** en
+`~/.config/systemd/user`, el archivo de entorno si no existe, y DEBE habilitar el
+`.path`. NO DEBE tocar unidades del modo systemd.
+
+## S9 — Sin privilegios para instalar ni operar
+
+El instalador NO DEBE requerir root: `DRY_RUN=1` DEBE funcionar sin privilegios y
+la instalación completa DEBE correr como el usuario que opera `docker`. Las
+unidades DEBEN ser de `systemd --user`, sin `User=`, sin
+`network-online.target` y con `WantedBy=default.target`. Para operar sin sesión
+abierta, la vía documentada DEBE ser `loginctl enable-linger`.
