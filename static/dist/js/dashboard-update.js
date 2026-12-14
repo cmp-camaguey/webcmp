@@ -194,7 +194,9 @@
 
     // El punto es `aria-hidden`: sin esto el lector de pantalla escucha
     // "actualizaciones del servidor" y nada mas, aunque el estado sea "el
-    // despliegue fallo". El tooltip dice lo mismo que se anuncia.
+    // despliegue fallo". Se anuncia con `aria-label`; NO con `title`, porque el
+    // tooltip de un ancestro lo hereda el icono y el navegador pinta su burbuja
+    // nativa encima del tooltip de Bootstrap, que queda con el texto fijo.
     var etiqueta = 'Actualizaciones del servidor';
     if (options.title) {
       etiqueta += ': ' + options.title;
@@ -204,7 +206,6 @@
     }
     if (root) {
       root.setAttribute('aria-label', etiqueta);
-      root.setAttribute('title', etiqueta);
     }
 
     icon.className = 'icon ' + (options.icon || 'ti ti-refresh');
