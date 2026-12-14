@@ -143,6 +143,9 @@ GIT_STUB
 #!/usr/bin/env bash
 set -u
 printf 'docker %s\n' "$*" >>"$STUB_LOG"
+# Directorio desde el que se invoca: `-f docker-compose.yml` es relativo a el, y
+# la unidad no arranca en el checkout.
+printf 'cwd %s\n' "$(pwd)" >>"$STUB_LOG"
 # Las variables con las que el ejecutor rearma el stack. Se anotan aparte para
 # poder comprobarlas: sin ellas, `up -d` rearma el contenedor con otro uid y otro
 # directorio de estado.
