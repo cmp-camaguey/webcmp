@@ -15,6 +15,12 @@ Type=oneshot
 # peticion y se desentiende. El script que corre aca no acepta destinos de la
 # peticion: resuelve el commit por su cuenta con `git ls-remote`.
 User=root
+# systemd no expande variables adentro de los scripts, asi que la ruta del archivo
+# de entorno se pasa por aca: los dos scripts tienen default de servidor y, sin
+# esto, una instalacion de usuario leeria `/etc/webcmp/deploy-docker.env` y caeria
+# en `/var/lib/webcmp` en vez de su propio directorio de estado. El instalador
+# reescribe esta linea con la ruta real.
+Environment=CONFIG=/etc/webcmp/deploy-docker.env
 ExecStart=/usr/local/sbin/webcmp-autodeploy-docker
 # Un build de imagen mas migraciones y collectstatic en un host de 2 vCPU ronda
 # los 15 minutos. 45 es margen de sobra y evita que systemd mate un `migrate` a

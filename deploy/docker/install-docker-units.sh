@@ -3,55 +3,62 @@
 # Instala el ejecutor del boton "Actualizar" del panel en MODO CONTENEDOR
 # (change 056).
 #
-# Por que existe un instalador aparte: en modo systemd las unidades las instala
-# `deploy/install.sh`, que es un instalador completo (pips, migraciones, .env,
-# preguntas) y no se vuelve a correr en un servidor que ya sirve. El modo
-# contenedor necesita las mismas piezas pero en unidades propias, porque los dos
-# `.path` miran el mismo archivo de peticion y no pueden convivir.
+# Un solo modo: unidades de systemd DE USUARIO. No necesita root, igual que
+# `docker` no lo necesita para quien esta en el grupo `docker`. Todo lo que
+# instala vive bajo el HOME:
 #
-# Instala tres piezas fuera del checkout, recarga systemd y habilita el `.path`.
-# No toca el `.env`, la base, el compose ni el codigo: es no interactivo e
-# idempotente.
+#   ~/.local/lib/webcmp/            los dos scripts
+#   ~/.config/systemd/user/         las unidades
+#   ~/.config/webcmp/               deploy-docker.env (0600)
+#   ~/.local/state/webcmp/          peticion, estado, progreso, log y `deployed`
+#
+# Un servidor sin sesion abierta usa el mismo instalador y una linea mas para que
+# el gestor de usuario arranque sin login:
+#
+#   sudo loginctl enable-linger <usuario>
+#
+# Por que no hay un modo `--system`: en modo systemd las unidades las instala
+# `deploy/install.sh`, que es completo (pips, migraciones, .env, preguntas) y no
+# se vuelve a correr en un servidor que ya sirve. Aca no hace falta: systemd de
+# usuario ya sostiene el mecanismo, y un segundo modo con root solo agregaria un
+# camino que hoy no se puede probar en un host. Si el dia de manana hiciera falta
+# desde el arranque, sin depender de linger, esa es la pieza a agregar.
 #
 # Uso:
-#   sudo bash deploy/docker/install-docker-units.sh
-#   sudo bash deploy/docker/install-docker-units.sh --help
+#   bash deploy/docker/install-docker-units.sh              # instalar
+#   DRY_RUN=1 bash deploy/docker/install-docker-units.sh   # ver sin tocar nada
+#   bash deploy/docker/install-docker-units.sh --help
 #
-# Variables: APP_DIR, STATE_DIR, STATE_GID, DEPLOYED_FILE, DB_BACKUP_DIR,
-# CONFIG_FILE, UNIT_DIR, SBIN_DIR, SYSTEMCTL, DRY_RUN.
+# Variables: APP_DIR, STATE_DIR, STATE_GID, DB_BACKUP_DIR, CONFIG_FILE, UNIT_DIR,
+# BIN_DIR, DRY_RUN.
 #
 set -Eeuo pipefail
 
-: "${APP_DIR:=/srv/webcmp}"
-: "${STATE_DIR:=/var/lib/webcmp}"
-: "${DEPLOYED_FILE:=/etc/webcmp/deployed}"
-: "${DB_BACKUP_DIR:=/var/backups/webcmp}"
-: "${CONFIG_FILE:=/etc/webcmp/deploy-docker.env}"
-: "${UNIT_DIR:=/etc/systemd/system}"
-: "${SBIN_DIR:=/usr/local/sbin}"
-: "${SYSTEMCTL:=systemctl}"
-: "${DRY_RUN:=0}"
+case "${1:-}" in
+    '') ;;
+    -h | --help)
+        sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+    *) printf 'ERROR: opcion desconocida: %s (--help para el uso).\n' "$1" >&2; exit 1 ;;
+esac
 
-# gid con el que el compose corre el contenedor `web`. `make docker-up` pasa
-# HOST_GID=$(id -g) del usuario que lo invoca; este instalador corre con sudo y
-# hereda ese gid en SUDO_GID. Corriendo como root directo no hay SUDO_GID y se
-# usa el gid del usuario actual. STATE_GID permite forzar otro valor cuando el
-# contenedor corre con un gid que no es el del operador.
-if [ -z "${STATE_GID:-}" ]; then
-    if [ -n "${SUDO_GID:-}" ]; then
-        STATE_GID=$SUDO_GID
-    else
-        STATE_GID=$(id -g)
-    fi
-fi
+: "${DRY_RUN:=0}"
+: "${APP_DIR:=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+: "${STATE_DIR:=$HOME/.local/state/webcmp}"
+: "${DB_BACKUP_DIR:=$STATE_DIR/backups}"
+: "${CONFIG_FILE:=$HOME/.config/webcmp/deploy-docker.env}"
+: "${UNIT_DIR:=$HOME/.config/systemd/user}"
+: "${BIN_DIR:=$HOME/.local/lib/webcmp}"
+
+OWNER_UID=$(id -u)
+OWNER_GID=$(id -g)
+: "${STATE_GID:=$OWNER_GID}"
 
 # Nombres de INSTALACION. Los de origen son los del repositorio y no cambian.
 AUTODEPLOY_UNIT=webcmp-docker-autodeploy
-AUTODEPLOY_SCRIPT=$SBIN_DIR/webcmp-autodeploy-docker
-DEPLOY_SCRIPT=$SBIN_DIR/webcmp-deploy-docker
-# Unidad del modo systemd. Su `.path` mira el mismo archivo que el nuevo: si
-# estuviera habilitada, habria dos ejecutores compitiendo por cada peticion.
-SYSTEMD_AUTODEPLOY_UNIT=webcmp-autodeploy
+AUTODEPLOY_SCRIPT=$BIN_DIR/webcmp-autodeploy-docker
+DEPLOY_SCRIPT=$BIN_DIR/webcmp-deploy-docker
 
 REQUEST_FILE=$STATE_DIR/deploy-request
 
@@ -67,15 +74,15 @@ refuse_pending_request() {
         "$REQUEST_FILE" >&2
     printf 'Habilitar el .path ahora dispararia ese despliegue de inmediato. Si es lo
 que queres, borrala y volve a correr:
-  sudo rm -f %s\n' "$REQUEST_FILE" >&2
+  rm -f %s\n' "$REQUEST_FILE" >&2
     return 1
 }
 
-# Renderiza `src` en `dest` sustituyendo pares `viejo<>nuevo`. Las rutas de
-# /srv/webcmp y /var/lib/webcmp estan escritas en los unit a proposito (systemd
-# no expande variables ahi), asi que un STATE_DIR o un checkout distinto
-# necesitan reescribir el archivo. El reemplazo es literal, no un regex.
-render_unit() {
+# Renderiza `src` en `dest` sustituyendo pares `viejo<>nuevo`. Las rutas estan
+# escritas en los unit a proposito (systemd no expande variables ahi), asi que un
+# STATE_DIR o un checkout distinto necesitan reescribir el archivo. El reemplazo
+# es literal, no un regex.
+render_file() {
     local src=$1 dest=$2 line out pair old new
     shift 2
     : >"$dest"
@@ -90,8 +97,7 @@ render_unit() {
     done <"$src"
 }
 
-# Todo lo que muta el sistema pasa por aca: con DRY_RUN se imprime y no se
-# ejecuta.
+# Todo lo que muta el HOME pasa por aca: con DRY_RUN se imprime y no se ejecuta.
 run() {
     if [ "$DRY_RUN" -eq 1 ]; then
         printf '  [dry-run] %s\n' "$*"
@@ -103,86 +109,49 @@ run() {
 # `install`, pero solo si el destino no es ya identico. Reescribir un archivo
 # identico cambia su mtime sin motivo y hace que "no cambio nada" sea imposible
 # de comprobar desde la salida.
-#
-# La comparacion es NUMERICA (`%u:%g`), no por nombre: el grupo del directorio de
-# estado tiene que ser el gid con el que corre el contenedor, y ese gid puede no
-# tener nombre en este host.
 install_if_changed() {
-    local src=$1 dest=$2 mode=$3 owner=${4:-0} group=${5:-0}
+    local src=$1 dest=$2 mode=$3
     # `10#` quita los ceros de la izquierda: se pide `0755` y `stat -c %a`
     # devuelve `755`.
     if [ -f "$dest" ] && cmp -s "$src" "$dest" \
-        && [ "$(stat -c '%u:%g %a' "$dest")" = "$owner:$group $((10#$mode))" ]; then
-        printf '  %s ya esta al dia (%s:%s %s)\n' "$dest" "$owner" "$group" "$((10#$mode))"
+        && [ "$(stat -c '%u:%g %a' "$dest")" = "$OWNER_UID:$OWNER_GID $((10#$mode))" ]; then
+        printf '  %s ya esta al dia\n' "$dest"
         return 0
     fi
-    run install -o "$owner" -g "$group" -m "$mode" "$src" "$dest"
+    run install -o "$OWNER_UID" -g "$OWNER_GID" -m "$mode" "$src" "$dest"
 }
 
 ensure_dir() {
-    local dir=$1 mode=$2 owner=$3 group=$4
-    if [ -d "$dir" ] && [ "$(stat -c '%u:%g %a' "$dir")" = "$owner:$group $((10#$mode))" ]; then
-        printf '  %s ya esta al dia (%s:%s %s)\n' "$dir" "$owner" "$group" "$((10#$mode))"
+    local dir=$1 mode=$2
+    if [ -d "$dir" ] && [ "$(stat -c '%u:%g %a' "$dir")" = "$OWNER_UID:$OWNER_GID $((10#$mode))" ]; then
+        printf '  %s ya esta al dia\n' "$dir"
         return 0
     fi
-    run install -d -o "$owner" -g "$group" -m "$mode" "$dir"
+    run install -d -o "$OWNER_UID" -g "$OWNER_GID" -m "$mode" "$dir"
 }
 
-# Renderiza un unit del checkout y lo instala con su modo definitivo.
+# Renderiza un unit del checkout y lo instala. Un unit de usuario necesita tres
+# ajustes que no son cosmeticos:
+#   - sin `User=`/`Group=`: una unidad de usuario corre con ese usuario y systemd
+#     rechaza el cambio de identidad.
+#   - sin `network-online.target`: el gestor de usuario no tiene ese target y un
+#     `Wants=` hacia algo inexistente nunca se satisface.
+#   - `WantedBy=default.target` en vez de `multi-user.target`, que tampoco existe
+#     ahi: sin esto el `enable` deja un symlink a una unidad inexistente y el
+#     `.path` no arranca al iniciar sesion.
 install_unit() {
     local src=$1 dest=$2 tmp
     shift 2
     tmp=$(mktemp)
-    render_unit "$src" "$tmp" "$@"
-    install_if_changed "$tmp" "$dest" 0644
-    rm -f "$tmp"
+    render_file "$src" "$tmp" "$@"
+    grep -Ev '^(User|Group)=|network-online\.target|^WantedBy=multi-user\.target$' \
+        "$tmp" >"$tmp.user" || true
+    if grep -q '^\[Install\]' "$tmp.user" && ! grep -q '^WantedBy=' "$tmp.user"; then
+        printf 'WantedBy=default.target\n' >>"$tmp.user"
+    fi
+    install_if_changed "$tmp.user" "$dest" 0644
+    rm -f "$tmp" "$tmp.user"
 }
-
-usage() {
-    cat <<'EOF'
-Instala el boton "Actualizar" del panel para el modo contenedor.
-
-  sudo bash deploy/docker/install-docker-units.sh
-
-Instala /usr/local/sbin/webcmp-autodeploy-docker y
-/usr/local/sbin/webcmp-deploy-docker, las unidades
-webcmp-docker-autodeploy.path y .service, el archivo de entorno
-/etc/webcmp/deploy-docker.env (solo si no existe), recarga systemd y habilita el
-.path. No toca el .env, la base, el compose ni el codigo. Idempotente: una
-segunda corrida no reescribe nada.
-
-Variables: APP_DIR, STATE_DIR, STATE_GID, DEPLOYED_FILE, DB_BACKUP_DIR,
-CONFIG_FILE, UNIT_DIR, SBIN_DIR, SYSTEMCTL, DRY_RUN=1.
-
-STATE_GID es el gid con el que corre el contenedor `web` (HOST_GID del compose).
-Por defecto toma el gid de quien invoca sudo, que es lo que pasa `make docker-up`.
-El directorio de estado queda 2775 root:STATE_GID: sin ese grupo el panel no
-puede escribir la peticion desde el contenedor.
-EOF
-}
-
-if [ "${1:-}" = '--help' ] || [ "${1:-}" = '-h' ]; then
-    usage
-    exit 0
-fi
-[ $# -eq 0 ] || die "Opcion desconocida: $1 (--help para el uso)."
-
-# `DRY_RUN=1` se permite sin root: el modo de vista previa existe justamente para
-# mirar que haria antes de correrlo, y exigir privilegios para eso obliga a
-# confiar en un script que todavia no se leyo.
-if [ "$DRY_RUN" -eq 0 ]; then
-    [ "$(id -u)" -eq 0 ] || die "Este script necesita root: escribe en /etc y habilita unidades."
-fi
-
-# El modo systemd ya instalado gana el archivo de peticion a este. Dos `.path`
-# sobre el mismo PathExists= se pisan y el boton dispara el que no es.
-if [ "$DRY_RUN" -eq 0 ] \
-    && "$SYSTEMCTL" is-enabled --quiet "$SYSTEMD_AUTODEPLOY_UNIT.path" 2>/dev/null; then
-    die "El modo systemd ya esta instalado ($SYSTEMD_AUTODEPLOY_UNIT.path habilitado).
-Los dos ejecutores miran $REQUEST_FILE: habilitar este dejaria dos compitiendo por
-la misma peticion. Desinstala el otro modo primero:
-  sudo systemctl disable --now $SYSTEMD_AUTODEPLOY_UNIT.path"
-fi
 
 install_docker_units() {
     local piece
@@ -195,34 +164,29 @@ install_docker_units() {
     )
     for piece in "${pieces[@]}"; do
         [ -f "$piece" ] \
-            || die "No existe $piece. Corre el script desde el checkout (APP_DIR=$APP_DIR)."
+            || die "No existe $piece. Corre el script desde el checkout."
     done
 
     refuse_pending_request || exit 1
 
-    log "Boton 'Actualizar' en modo contenedor (ejecutor: root)"
+    log "Boton 'Actualizar' en modo contenedor"
 
-    # El directorio de estado lo escribe el proceso web DENTRO del contenedor, con
-    # el uid/gid que el compose pasa como HOST_UID/HOST_GID, y ademas lo escribe
-    # este ejecutor como root. Por eso el modo es 2775 (setgid) y el grupo tiene
-    # que ser exactamente el gid del contenedor: 2775 deja escribir al DUENO y al
-    # GRUPO, no a "otros". Con root:root y un contenedor que corre como 1000:1000,
-    # el panel no puede crear `deploy-request` y el boton queda muerto sin decir
-    # por que.
     log 'Directorios'
-    ensure_dir "$STATE_DIR" 2775 0 "$STATE_GID"
-    ensure_dir "$(dirname "$DEPLOYED_FILE")" 0755 0 0
-    ensure_dir "$DB_BACKUP_DIR" 0700 0 0
+    # 0700: el proceso web del contenedor corre con este mismo uid, asi que alcanza
+    # el dueno y no hace falta compartir con un grupo.
+    ensure_dir "$STATE_DIR" 0700
+    ensure_dir "$DB_BACKUP_DIR" 0700
+    ensure_dir "$BIN_DIR" 0755
+    ensure_dir "$UNIT_DIR" 0755
+    ensure_dir "$(dirname "$CONFIG_FILE")" 0755
 
     log 'Ejecutores'
-    # root:root en /usr/local/sbin, NUNCA dentro del checkout: ese directorio lo
-    # escribe el usuario del sitio, y un script que corre como root y vive en un
-    # directorio escribible por el proceso web es la escalada mas directa que
-    # existe.
+    # Fuera del checkout para que sobrevivan a un `git clean` del arbol de trabajo
+    # y para que la unidad tenga una ruta estable.
     install_if_changed "$APP_DIR/deploy/docker/webcmp-deploy-docker.sh" \
-        "$DEPLOY_SCRIPT" 0755 0 0
+        "$DEPLOY_SCRIPT" 0755
     install_if_changed "$APP_DIR/deploy/docker/webcmp-autodeploy-docker.sh" \
-        "$AUTODEPLOY_SCRIPT" 0755 0 0
+        "$AUTODEPLOY_SCRIPT" 0755
 
     log 'Unidades systemd'
     install_unit "$APP_DIR/deploy/docker/units/webcmp-docker-autodeploy.path" \
@@ -233,36 +197,47 @@ install_docker_units() {
     install_unit "$APP_DIR/deploy/docker/units/webcmp-docker-autodeploy.service" \
         "$UNIT_DIR/$AUTODEPLOY_UNIT.service" \
         "/usr/local/sbin/webcmp-autodeploy-docker<>$AUTODEPLOY_SCRIPT" \
-        "/srv/webcmp<>$APP_DIR"
+        "/srv/webcmp<>$APP_DIR" \
+        "Environment=CONFIG=/etc/webcmp/deploy-docker.env<>Environment=CONFIG=$CONFIG_FILE"
 
     log 'Archivo de entorno'
-    # Se copia solo si no existe: pisarlo borraria la configuracion del servidor
+    # Se crea solo si no existe: pisarlo borraria la configuracion del servidor
     # (URL del health check, ruta del compose) en cada reinstalacion. 0600 porque
-    # el ejecutor corre como root y nadie mas lo necesita.
+    # solo lo lee el ejecutor.
+    #
+    # `STATE_DIR` se renderiza con la ruta real: los scripts tienen default de
+    # servidor, y aca el directorio vive bajo el HOME. Sin esta sustitucion el
+    # ejecutor escribiria en /var/lib/webcmp, que no existe o no es suyo.
     if [ -f "$CONFIG_FILE" ]; then
         printf '  %s ya existe; no se toca\n' "$CONFIG_FILE"
     else
-        run install -o root -g root -m 0600 \
-            "$APP_DIR/deploy/docker/deploy-docker.env.example" "$CONFIG_FILE"
+        tmp_env=$(mktemp)
+        render_file "$APP_DIR/deploy/docker/deploy-docker.env.example" "$tmp_env" \
+            "STATE_DIR=/var/lib/webcmp<>STATE_DIR=$STATE_DIR"
+        run install -o "$OWNER_UID" -g "$OWNER_GID" -m 0600 "$tmp_env" "$CONFIG_FILE"
+        rm -f "$tmp_env"
     fi
 
     log 'systemd'
-    run "$SYSTEMCTL" daemon-reload
+    run systemctl --user daemon-reload
     # `enable --now` sobre el `.path` y no sobre el `.service`: el servicio se
     # dispara cuando aparece la peticion, no ahora.
-    run "$SYSTEMCTL" enable --now "$AUTODEPLOY_UNIT.path"
+    run systemctl --user enable --now "$AUTODEPLOY_UNIT.path"
 
     if [ "$DRY_RUN" -eq 0 ]; then
-        "$SYSTEMCTL" is-active --quiet "$AUTODEPLOY_UNIT.path" \
-            || die "El .path no quedo activo. Revisa: $SYSTEMCTL status $AUTODEPLOY_UNIT.path"
+        systemctl --user is-active --quiet "$AUTODEPLOY_UNIT.path" \
+            || die "El .path no quedo activo. Revisa: systemctl --user status $AUTODEPLOY_UNIT.path"
     fi
 
     log 'Listo'
     printf '  peticion:  %s\n' "$REQUEST_FILE"
-    printf '  ejecutor:  %s (usuario root)\n' "$AUTODEPLOY_SCRIPT"
+    printf '  ejecutor:  %s\n' "$AUTODEPLOY_SCRIPT"
     printf '  entorno:   %s\n' "$CONFIG_FILE"
     printf '  estado:    %s/deploy-status.json\n' "$STATE_DIR"
-    printf '  logs:      journalctl -u %s\n' "$AUTODEPLOY_UNIT"
+    printf '  logs:      journalctl --user -u %s\n' "$AUTODEPLOY_UNIT"
+    printf '\n  Las unidades de usuario corren mientras la sesion esta abierta.\n'
+    printf '  En un servidor, para que corran sin login:\n'
+    printf '    sudo loginctl enable-linger %s\n' "$(id -un)"
 }
 
 install_docker_units

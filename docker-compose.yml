@@ -50,6 +50,11 @@ x-django-env: &django-env
   # aparece dentro del arbol git. La ruta va aca, en el ancla, porque `web`
   # (productor) y `huey` (consumidor) tienen que apuntar al mismo archivo.
   HUEY_DB_PATH: /app/huey-data/huey.db
+  # El SHA desplegado vive en el directorio compartido y no en `/etc/webcmp`:
+  # asi el contrato del boton "Actualizar" es un solo bind (`/var/lib/webcmp`) y
+  # el modo laboratorio no necesita nada fuera del HOME. El ejecutor escribe el
+  # mismo archivo (DEPLOYED_FILE en deploy/docker/deploy-docker.env).
+  UPDATE_DEPLOYED_SHA_FILE: /var/lib/webcmp/deployed
   # Fontconfig avisa "No writable cache directories" en cada PDF porque el
   # contenedor corre con el uid del host y no tiene HOME. Con esto escribe su
   # cache en /tmp y el aviso desaparece.
@@ -78,14 +83,17 @@ x-app: &app
     - ./.env.docker:/app/.env:ro
     # El contrato del boton "Actualizar" vive en el host, no en el contenedor:
     # Django escribe `/var/lib/webcmp/deploy-request` y lo recoge la unidad
-    # `.path` del host; el tablero lee estado, progreso y log del mismo
-    # directorio. Sin este bind, el archivo se escribe en la capa del contenedor
-    # y el ejecutor del host nunca lo ve: el boton quedaria en "solicitado" para
-    # siempre. `deploy/install.sh` crea el directorio 2775 en modo systemd y
-    # `deploy/docker/install-docker-units.sh` hace lo mismo en modo contenedor.
-    - /var/lib/webcmp:/var/lib/webcmp
-    # Solo lectura: el panel lee el SHA desplegado, nadie lo escribe desde aca.
-    - /etc/webcmp:/etc/webcmp:ro
+    # `.path` del host; el tablero lee estado, progreso, log y el SHA desplegado
+    # del mismo directorio. Sin este bind, el archivo se escribe en la capa del
+    # contenedor y el ejecutor del host nunca lo ve: el boton quedaria en
+    # "solicitado" para siempre.
+    #
+    # El lado del host es configurable porque hay dos instalaciones del ejecutor
+    # (ver deploy/docker/install-docker-units.sh): la de laboratorio vive bajo el
+    # HOME y no necesita root, la de servidor usa /var/lib/webcmp. `make` pasa la
+    # ruta del laboratorio; un `docker compose` a mano toma el default del
+    # servidor.
+    - ${WEBCOMP_STATE_DIR:-/var/lib/webcmp}:/var/lib/webcmp
   # El checkout se monta desde el host y tiene los permisos del usuario que lo
   # clono (tipicamente 750/640, sin lectura para otros). Un uid fijo de la imagen
   # no puede leerlo: `manage.py` y `config/` dan `PermissionError`. El contenedor

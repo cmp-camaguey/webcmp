@@ -20,9 +20,21 @@ set -Eeuo pipefail
 CONFIG=${CONFIG:-/etc/webcmp/deploy-docker.env}
 # Un `source` de un archivo ausente es un error con `set -e`: la unidad tiene que
 # arrancar igual, con los defaults.
+#
+# El archivo se lee como shell, asi que un valor con espacios sin comillas es un
+# error de sintaxis que mata el script ANTES de consumir la peticion: el panel
+# queda bloqueado por un archivo que ya nadie mira. Por eso el fallo se registra y
+# sigue: la peticion se consume y el estado se escribe `failed` con el motivo.
+config_error=''
 if [ -r "$CONFIG" ]; then
+    set +e
     # shellcheck disable=SC1090
     . "$CONFIG"
+    config_rc=$?
+    set -e
+    if [ "$config_rc" -ne 0 ]; then
+        config_error="El archivo de entorno $CONFIG no se pudo leer: error de sintaxis (revisa el journal de la unidad para la linea)."
+    fi
 fi
 
 : "${APP_DIR:=/srv/webcmp}"
@@ -115,6 +127,16 @@ exec 9>"$LOCKFILE"
 if ! flock -n 9; then
     log "Ya hay un ejecutor corriendo ($LOCKFILE). Peticion descartada."
     exit 0
+fi
+
+# El archivo de entorno roto se reporta DESPUES de consumir la peticion y de
+# tomar el lock: el panel no puede quedar bloqueado por un archivo que ya nadie
+# mira. El motivo va al log, que es lo que el panel ofrece abrir.
+if [ -n "$config_error" ]; then
+    if [ -d "$STATE_DIR" ]; then
+        write_status failed
+    fi
+    die "$config_error"
 fi
 
 # Preflight: sin estas piezas el fallo real quedaria enterrado en un error de
