@@ -33,11 +33,13 @@ fi
 : "${PROJECT:=webcmp}"
 : "${HEALTHCHECK_URL:=https://localhost/}"
 : "${HEALTHCHECK_INSECURE:=0}"
-# `docker compose up -d` recrea los contenedores, y Nginx tarda unos segundos en
-# escuchar de nuevo. Un unico curl inmediato fallaba con `Send failure: Tuberia
-# rota` y el despliegue se marcaba fallido con el sitio ya arriba; el modo systemd
-# no lo veia porque no reinicia Nginx. Reintentos acotados: 12 x 5 s = 60 s.
-: "${HEALTHCHECK_RETRIES:=12}"
+# `docker compose up -d` recrea los contenedores y `web` arranca con migrate y
+# collectstatic antes de levantar Gunicorn: en el laboratorio eso pasa del minuto,
+# y con 60 s de margen Nginx respondia 502 durante toda la ventana. El modo
+# systemd no lo veia porque reinicia Gunicorn, no el contenedor.
+# Reintentos acotados: 60 x 5 s = 5 min, muy por debajo del TimeoutStartSec de la
+# unidad (45 min) y suficiente para un arranque en frio.
+: "${HEALTHCHECK_RETRIES:=60}"
 : "${HEALTHCHECK_INTERVAL:=5}"
 : "${STATE_DIR:=/var/lib/webcmp}"
 : "${DEPLOYED_FILE:=$STATE_DIR/deployed}"
