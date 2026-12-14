@@ -205,15 +205,18 @@ install_docker_units() {
     # (URL del health check, ruta del compose) en cada reinstalacion. 0600 porque
     # solo lo lee el ejecutor.
     #
-    # `STATE_DIR` se renderiza con la ruta real: los scripts tienen default de
-    # servidor, y aca el directorio vive bajo el HOME. Sin esta sustitucion el
-    # ejecutor escribiria en /var/lib/webcmp, que no existe o no es suyo.
+    # Las tres rutas se renderizan a las reales: los scripts y el ejemplo tienen
+    # defaults de servidor (`/srv/webcmp`, `/var/lib/webcmp`,
+    # `/var/backups/webcmp`) y aca todo vive bajo el HOME. Sin esta sustitucion
+    # el ejecutor leería el checkout o el respaldo de produccion.
     if [ -f "$CONFIG_FILE" ]; then
         printf '  %s ya existe; no se toca\n' "$CONFIG_FILE"
     else
         tmp_env=$(mktemp)
         render_file "$APP_DIR/deploy/docker/deploy-docker.env.example" "$tmp_env" \
-            "STATE_DIR=/var/lib/webcmp<>STATE_DIR=$STATE_DIR"
+            "STATE_DIR=/var/lib/webcmp<>STATE_DIR=$STATE_DIR" \
+            "APP_DIR=/srv/webcmp<>APP_DIR=$APP_DIR" \
+            "DB_BACKUP_DIR=/var/backups/webcmp<>DB_BACKUP_DIR=$DB_BACKUP_DIR"
         run install -o "$OWNER_UID" -g "$OWNER_GID" -m 0600 "$tmp_env" "$CONFIG_FILE"
         rm -f "$tmp_env"
     fi

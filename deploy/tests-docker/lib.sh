@@ -143,6 +143,11 @@ GIT_STUB
 #!/usr/bin/env bash
 set -u
 printf 'docker %s\n' "$*" >>"$STUB_LOG"
+# Las variables con las que el ejecutor rearma el stack. Se anotan aparte para
+# poder comprobarlas: sin ellas, `up -d` rearma el contenedor con otro uid y otro
+# directorio de estado.
+printf 'env HOST_UID=%s HOST_GID=%s WEBCOMP_STATE_DIR=%s\n' \
+    "${HOST_UID:-}" "${HOST_GID:-}" "${WEBCOMP_STATE_DIR:-}" >>"$STUB_LOG"
 
 sub=''
 for arg in "$@"; do
