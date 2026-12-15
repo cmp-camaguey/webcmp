@@ -25,8 +25,6 @@ from django.test import SimpleTestCase
 from config.settings import base
 from config.settings._testing_keys import inject_testing_key_pair
 
-DEBUG_TOOLBAR_APP = 'debug_toolbar'
-DEBUG_TOOLBAR_MIDDLEWARE = 'debug_toolbar.middleware.DebugToolbarMiddleware'
 STATIC_FILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
 MANIFEST_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 POSTGRES_ENGINE = 'django.db.backends.postgresql'
@@ -125,25 +123,8 @@ class SecureCookieAssertionsMixin:
             self.assertNotIn(name, vars(module), f'{module.__name__} no debe definir {name}')
 
 
-class DebugToolbarAssertionsMixin:
-    def assert_debug_toolbar(self, module):
-        self.assertIs(module.DEBUG_TOOLBAR_ENABLED, True)
-        self.assertIn(DEBUG_TOOLBAR_APP, module.INSTALLED_APPS)
-        self.assertEqual(module.INTERNAL_IPS, ['127.0.0.1', '::1'])
-        self.assertEqual(module.DEBUG_TOOLBAR_CONFIG, {'IS_RUNNING_TESTS': False})
-        self.assertEqual(module.MIDDLEWARE[-1], DEBUG_TOOLBAR_MIDDLEWARE)
-
-    def assert_no_debug_toolbar(self, module):
-        self.assertIs(module.DEBUG_TOOLBAR_ENABLED, False)
-        self.assertNotIn(DEBUG_TOOLBAR_APP, module.INSTALLED_APPS)
-        self.assertNotIn(DEBUG_TOOLBAR_MIDDLEWARE, module.MIDDLEWARE)
-        # El toolbar va con sus dos settings o con ninguno: no queda en un default.
-        self.assertNotIn('DEBUG_TOOLBAR_CONFIG', vars(module))
-        self.assertNotIn('INTERNAL_IPS', vars(module))
-
-
-class DevProfileTests(SecureCookieAssertionsMixin, DebugToolbarAssertionsMixin, SimpleTestCase):
-    """`DEBUG=True`: PostgreSQL, toolbar, sin cookies seguras, sin WhiteNoise."""
+class DevProfileTests(SecureCookieAssertionsMixin, SimpleTestCase):
+    """`DEBUG=True`: PostgreSQL, sin cookies seguras, sin WhiteNoise."""
 
     def setUp(self):
         self.module = load_profile(
@@ -164,9 +145,6 @@ class DevProfileTests(SecureCookieAssertionsMixin, DebugToolbarAssertionsMixin, 
 
     def test_no_secure_cookies(self):
         self.assert_no_secure_cookies(self.module)
-
-    def test_debug_toolbar_enabled(self):
-        self.assert_debug_toolbar(self.module)
 
     def test_static_storage_is_plain(self):
         self.assertEqual(self.module.STORAGES['staticfiles']['BACKEND'], STATIC_FILES_STORAGE)
@@ -212,8 +190,8 @@ class DevProfileTests(SecureCookieAssertionsMixin, DebugToolbarAssertionsMixin, 
         self.assertEqual(mailer_backend(module), CUSTOM_EMAIL_BACKEND)
 
 
-class TestingProfileTests(SecureCookieAssertionsMixin, DebugToolbarAssertionsMixin, SimpleTestCase):
-    """Sin `DEBUG` y sin `PRODUCTION`: es CI, no "dev con la toolbar apagada"."""
+class TestingProfileTests(SecureCookieAssertionsMixin, SimpleTestCase):
+    """Sin `DEBUG` y sin `PRODUCTION`: el perfil que corre en CI."""
 
     def setUp(self):
         self.module = load_profile(
@@ -234,9 +212,6 @@ class TestingProfileTests(SecureCookieAssertionsMixin, DebugToolbarAssertionsMix
 
     def test_secure_cookies(self):
         self.assert_secure_cookies(self.module)
-
-    def test_no_debug_toolbar(self):
-        self.assert_no_debug_toolbar(self.module)
 
     def test_static_storage_is_plain(self):
         self.assertEqual(self.module.STORAGES['staticfiles']['BACKEND'], STATIC_FILES_STORAGE)
@@ -292,9 +267,7 @@ class SqliteIsNotSupportedTests(SimpleTestCase):
                     self.assertIn('generate_env.py', message)
 
 
-class ProductionProfileTests(
-    SecureCookieAssertionsMixin, DebugToolbarAssertionsMixin, SimpleTestCase
-):
+class ProductionProfileTests(SecureCookieAssertionsMixin, SimpleTestCase):
     """`PRODUCTION` en el entorno: fail-closed y WhiteNoise, sin depender de `DEBUG`."""
 
     DB_ENV = {
@@ -316,9 +289,6 @@ class ProductionProfileTests(
 
     def test_secure_cookies(self):
         self.assert_secure_cookies(self.module)
-
-    def test_no_debug_toolbar(self):
-        self.assert_no_debug_toolbar(self.module)
 
     def test_manifest_static_storage(self):
         self.assertEqual(self.module.STORAGES['staticfiles']['BACKEND'], MANIFEST_STORAGE)

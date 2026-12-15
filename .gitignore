@@ -305,3 +305,7 @@ squashfs-root/
 .gentle-ai-instance
 .gentle-ai-default-agent.json
 /opencode.json
+
+# Ajustes locales del entorno Docker (SMTP propio, puertos, etc.). Compose lo carga
+# solo, asi que cada maquina adapta el stack sin tocar archivos versionados.
+docker-compose.override.yml

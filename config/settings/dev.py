@@ -21,14 +21,9 @@ STORAGES = {
     'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
 }
 
-DEBUG_TOOLBAR_ENABLED = True
-INTERNAL_IPS = ['127.0.0.1', '::1']
-DEBUG_TOOLBAR_CONFIG = {'IS_RUNNING_TESTS': False}
-
-INSTALLED_APPS = [*INSTALLED_APPS, 'debug_toolbar']
-MIDDLEWARE = [mw for mw in MIDDLEWARE if mw != whitenoise_middleware] + [
-    'debug_toolbar.middleware.DebugToolbarMiddleware'
-]
+# `runserver` sirve los estaticos y no hay manifiesto, asi que WhiteNoise no
+# tiene nada que hacer aca.
+MIDDLEWARE = [mw for mw in MIDDLEWARE if mw != whitenoise_middleware]
 
 # Dev usa el mismo motor que producción. No hay archivo SQLite de respaldo: si
 # falta `DB_ENGINE`, el arranque falla en vez de medir un motor que no existe en

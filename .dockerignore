@@ -1,0 +1,34 @@
+# El codigo se monta en `/app`; esta lista solo achica la capa `COPY . /app` y
+# garantiza que ningun dato local termine dentro de la imagen.
+
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+*.log
+
+# Entornos y secretos. `.env.docker` trae el par de claves del entorno Docker y lo
+# genera `make docker-env`: nunca se hornea.
+.env
+.env.*
+!.env.example
+
+# Datos y artefactos locales
+media
+staticfiles
+huey.db
+huey.db-shm
+huey.db-wal
+tmp
+db.sqlite3
+*.dump
+*.sql
+
+# Fuera de la imagen: el codigo se monta, el deploy es systemd y los certificados
+# viven en un volumen.
+deploy
+docs
+openspec
+odd
+docker/certs

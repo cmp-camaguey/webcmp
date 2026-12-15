@@ -1,0 +1,277 @@
+# Entorno local con el perfil `production` dentro de Docker.
+#
+# No es el deploy: produccion sigue en systemd y `deploy/` no cambia. Detalle de
+# uso, y que reiniciar despues de cada tipo de cambio, en docs/4-entorno-docker.md.
+#
+#   make docker-up
+#
+# El codigo se monta desde el checkout; las dependencias vienen de la imagen.
+
+name: webcmp
+
+# Valores comunes a `web` y `huey`. `certs` los hereda pero no los usa: el script
+# de certificados no toca Django.
+x-django-env: &django-env
+  # PRODUCTION elige el perfil (`config/settings/__init__.py`); DEBUG=False lo deja
+  # explicito para que nadie lo confunda con el entorno de `runserver`.
+  PRODUCTION: "1"
+  DEBUG: "False"
+  DB_ENGINE: postgresql
+  DB_NAME: webcmp_docker
+  DB_USER: webcmp
+  # Credencial de un motor que solo existe en la red interna de este compose, con
+  # datos desechables. No es un secreto y no se reusa en ningun otro entorno.
+  DB_PASS: webcmp  # pragma: allowlist secret
+  DB_HOST: db
+  DB_PORT: "5432"
+  SITE_URL: https://localhost/
+  ALLOWED_HOSTS: localhost,127.0.0.1,nginx,web,testserver
+  CSRF_TRUSTED_ORIGINS: https://localhost
+  # SMTP real, el servicio `mailpit` de este compose. `production.py` rechaza los
+  # backends que aceptan el mensaje y lo descartan, y Mailpit no es uno de ellos:
+  # es un servidor SMTP que captura lo que recibe. TLS en False porque no lo
+  # ofrece; un SMTP real con certificado propio se configura en el override.
+  EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+  EMAIL_HOST: mailpit
+  EMAIL_PORT: "1025"
+  EMAIL_USE_TLS: "False"
+  EMAIL_USE_SSL: "False"
+  # `.env.docker` trae solo el par de claves, asi que sin esto el remitente queda
+  # en None y el mensaje viaja sin `From`. Mailpit acepta cualquier direccion.
+  DEFAULT_FROM_EMAIL: "WebCMP <no-reply@webcmp.local>"
+  # Superusuario que deja el primer arranque (`ensure_dev_admin`). La base es
+  # desechable y solo se alcanza por localhost; una credencial real no tendria
+  # sentido aca. El comando exige `RUN_DEV_SEED=1` y no mira el perfil: este
+  # stack corre `PRODUCTION=1` a proposito.
+  DJANGO_SUPERUSER_USERNAME: admin
+  DJANGO_SUPERUSER_EMAIL: admin@webcmp.local
+  DJANGO_SUPERUSER_PASSWORD: admin  # pragma: allowlist secret
+  # La cola vive en un volumen, no en el checkout montado: si queda en `/app`,
+  # aparece dentro del arbol git. La ruta va aca, en el ancla, porque `web`
+  # (productor) y `huey` (consumidor) tienen que apuntar al mismo archivo.
+  HUEY_DB_PATH: /app/huey-data/huey.db
+  # El SHA desplegado vive en el directorio compartido y no en `/etc/webcmp`:
+  # asi el contrato del boton "Actualizar" es un solo bind (`/var/lib/webcmp`) y
+  # el modo laboratorio no necesita nada fuera del HOME. El ejecutor escribe el
+  # mismo archivo (DEPLOYED_FILE en deploy/docker/deploy-docker.env).
+  UPDATE_DEPLOYED_SHA_FILE: /var/lib/webcmp/deployed
+  # Fontconfig avisa "No writable cache directories" en cada PDF porque el
+  # contenedor corre con el uid del host y no tiene HOME. Con esto escribe su
+  # cache en /tmp y el aviso desaparece.
+  XDG_CACHE_HOME: /tmp/webcmp-cache
+
+x-app: &app
+  # El tag lleva el mismo nombre que el proyecto (`name:` arriba) a proposito:
+  # `docker image ls` y `docker compose ls` nombran lo mismo, y no aparece un
+  # segundo entorno fantasma en la lista de imagenes.
+  image: webcmp:local
+  env_file:
+    - .env.docker
+  volumes:
+    - .:/app
+    - media:/app/media
+    - staticfiles:/app/staticfiles
+    # La cola de Huey. `web` encola y `huey` desencola: si cada uno apunta a un
+    # archivo distinto, la tarea se encola y nunca se ejecuta. Va en el ancla para
+    # que ambos servicios hereden la MISMA ruta y el MISMO volumen.
+    - huey:/app/huey-data
+    # `/app/.env` NO es el `.env` del host. `config/settings/base.py` hace
+    # `load_dotenv(BASE_DIR / '.env')`, y el checkout montado lo trae: las
+    # credenciales personales (SMTP real, por ejemplo) se colaban al contenedor y
+    # rompian el correo contra Mailpit. Con este bind, `load_dotenv` lee el mismo
+    # par de claves del compose y el entorno deja de depender de la maquina.
+    - ./.env.docker:/app/.env:ro
+    # El contrato del boton "Actualizar" vive en el host, no en el contenedor:
+    # Django escribe `/var/lib/webcmp/deploy-request` y lo recoge la unidad
+    # `.path` del host; el tablero lee estado, progreso, log y el SHA desplegado
+    # del mismo directorio. Sin este bind, el archivo se escribe en la capa del
+    # contenedor y el ejecutor del host nunca lo ve: el boton quedaria en
+    # "solicitado" para siempre.
+    #
+    # El lado del host es configurable porque hay dos instalaciones del ejecutor
+    # (ver deploy/docker/install-docker-units.sh): la de laboratorio vive bajo el
+    # HOME y no necesita root, la de servidor usa /var/lib/webcmp. `make` pasa la
+    # ruta del laboratorio; un `docker compose` a mano toma el default del
+    # servidor.
+    - ${WEBCOMP_STATE_DIR:-/var/lib/webcmp}:/var/lib/webcmp
+  # El checkout se monta desde el host y tiene los permisos del usuario que lo
+  # clono (tipicamente 750/640, sin lectura para otros). Un uid fijo de la imagen
+  # no puede leerlo: `manage.py` y `config/` dan `PermissionError`. El contenedor
+  # corre con el uid/gid del host; `make` pasa los valores reales y 1000 cubre el
+  # caso comun al correr `docker compose` a mano.
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: webcmp_docker
+      # Credenciales de un motor que solo existe en la red interna de este compose
+      # y guarda datos desechables. No son un secreto y no se reusan en ningun
+      # otro entorno.
+      POSTGRES_USER: webcmp
+      POSTGRES_PASSWORD: webcmp  # pragma: allowlist secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webcmp -d webcmp_docker"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Receptor SMTP de pruebas con UI web: captura todo lo que la aplicacion envia y
+  # lo muestra en http://localhost:8025. No entrega correo afuera. El 1025 no se
+  # publica en el host: `web` y `huey` lo alcanzan por el DNS interno del compose;
+  # solo la UI sale para poder leer los mensajes.
+  mailpit:
+    # Version fija: es una herramienta de pruebas y no conviene que cambie sola
+    # entre dos corridas.
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "8025:8025"
+    restart: unless-stopped
+
+  # Servicio de un solo uso: deja el certificado autofirmado en un volumen antes de
+  # que Nginx arranque. Corre como root porque el volumen nace siendo de root.
+  certs:
+    <<: *app
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["/bin/sh", "/app/docker/init-certs.sh"]
+    volumes:
+      - .:/app
+      - certs:/certs
+
+  # Servicio de un solo uso: se asegura de que los volumenes de escritura sean del
+  # usuario del contenedor. Con el codigo montado en `/app`, el copiado inicial de
+  # un volumen nombrado no es confiable: si queda de root, `collectstatic` y
+  # `huey.db` fallan con permiso denegado y el error aparece lejos de la causa.
+  init:
+    <<: *app
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "chown -R ${HOST_UID:-1000}:${HOST_GID:-1000} /app/media /app/staticfiles /app/huey-data && echo '[init] volumenes de escritura listos'"
+    volumes:
+      - .:/app
+      - media:/app/media
+      - staticfiles:/app/staticfiles
+      - huey:/app/huey-data
+
+  web:
+    <<: *app
+    # La imagen se construye una sola vez, aca. Con el `build` en el ancla, Compose
+    # la construia por cada servicio que la hereda y dos builds peleaban por el
+    # mismo tag ("image already exists"). El resto solo referencia la imagen.
+    build:
+      context: .
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    environment:
+      <<: *django-env
+      # Solo este servicio migra y recolecta: dos `migrate` a la vez sobre la misma
+      # base dejan una migracion a medias.
+      RUN_DJANGO_SETUP: "1"
+      # Sembrado de desarrollo (estaciones, grupos y `admin`). Es lo unico que
+      # distingue este stack de un despliegue real; un compose de produccion no
+      # define esta variable.
+      RUN_DEV_SEED: "1"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    command:
+      - gunicorn
+      - config.wsgi:application
+      - --name
+      - webcmp
+      - --workers
+      - "3"
+      - --bind
+      - 0.0.0.0:8000
+      # Sin `--timeout`: el default de Gunicorn es 30 s, igual que en
+      # `deploy/systemd/webcmp.service`. Un valor mas alto aca esconde la unica
+      # diferencia que el lab tiene que mostrar. El render de un PDF tarda del
+      # orden de un segundo, asi que 30 s no queda corto.
+      #
+      # El control socket va con ruta explicita por el mismo motivo que en el
+      # unit de systemd: sin ella Gunicorn lo intenta en `$XDG_RUNTIME_DIR` o en
+      # `$HOME/.gunicorn/`, y este contenedor corre con el uid del host y sin
+      # HOME escribible. Cada arranque dejaba `[ERROR] Control server error`.
+      - --control-socket
+      - /tmp/gunicorn.ctl
+      - --control-socket-mode
+      - "0600"
+      - --access-logfile
+      - "-"
+      - --error-logfile
+      - "-"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=5)"
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 90s
+
+  huey:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    environment:
+      <<: *django-env
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    command: ["huey_consumer", "config.huey_consumer_entry.huey", "--verbose"]
+
+  nginx:
+    # Imagen sin privilegios: escucha en 8080/8443 y los publica como 80/443.
+    image: nginxinc/nginx-unprivileged:alpine
+    depends_on:
+      web:
+        condition: service_started
+      certs:
+        condition: service_completed_successfully
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - ./docker/nginx/webcmp.conf:/etc/nginx/conf.d/default.conf:ro
+      - certs:/etc/nginx/certs:ro
+      - staticfiles:/srv/staticfiles:ro
+      - media:/srv/media:ro
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --no-check-certificate
+        - -q
+        - -O
+        - /dev/null
+        - https://127.0.0.1:8443/
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  media:
+  staticfiles:
+  huey:
+  certs:

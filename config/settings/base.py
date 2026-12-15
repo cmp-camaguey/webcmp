@@ -2,8 +2,8 @@
 
 Contiene lo que NO depende del perfil: `.env`, plantillas, apps, DRF, i18n,
 estáticos, correo, LDAP, FTP, CSP y logging. Las decisiones de entorno (cookies
-seguras, STORAGES, debug toolbar, WhiteNoise y base de datos) viven en `dev.py`,
-`testing.py` y `production.py`.
+seguras, STORAGES, WhiteNoise y base de datos) viven en `dev.py`, `testing.py`
+y `production.py`.
 
 REGLA ESTRUCTURAL (no negociable): este módulo NO ramifica sobre `DEBUG` ni
 sobre `IS_PRODUCTION`, solo los lee como valores planos. Cada perfil hace
