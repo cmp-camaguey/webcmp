@@ -38,8 +38,8 @@
 
 - [x] 3.1 Instalar las unidades en el host y comprobar `systemctl --user
   is-active`
-- [ ] 3.2 Pedir la actualización desde el panel y ver el estado/progreso/log
-- [ ] 3.3 Comprobar que el SHA desplegado cambió y que el sitio responde
+- [x] 3.2 Pedir la actualización desde el panel y ver el estado/progreso/log
+- [x] 3.3 Comprobar que el SHA desplegado cambió y que el sitio responde
 - [x] 3.4 Confirmar que ningún archivo del modo systemd cambió (`git diff dev --
   deploy/ ':!deploy/docker' ':!deploy/tests-docker'`)
 
@@ -100,3 +100,11 @@
 - **L13.** `DEFAULT.target` en `WantedBy` y `deploy/README-deploy.md`: el camino
   systemd sigue igual; `git diff dev -- deploy/ ':!deploy/docker'
   ':!deploy/tests-docker'` solo muestra la linea agregada al README.
+
+- **L14.** Verificacion de punta a punta en el laboratorio, con la peticion
+  escrita desde el contenedor `web` sobre el bind del estado: `deploy-status`
+  quedo `ok` para `6d6e00659b8661815ba2762243180155234a1d67` en 208 s;
+  `deploy-progress` llego a `healthcheck`; `deployed` contiene ese SHA; el sitio
+  respondio 200. El health check necesito 19 intentos (95 s) porque `up -d`
+  recrea `web` y el entrypoint corre migrate y collectstatic antes de Gunicorn:
+  con el margen anterior de 60 s el despliegue se revertia con el sitio sano.
