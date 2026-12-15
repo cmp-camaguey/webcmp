@@ -46,6 +46,14 @@ El instalador es idempotente y se niega a correr si hay una petición sin
 recoger: habilitar el `.path` con un archivo en disco dispararía ese despliegue
 en el acto.
 
+Las unidades versionadas en `deploy/docker/units/` son plantillas con defaults
+de servidor (`User=root`, `/usr/local/sbin/...`, `/etc/webcmp/...`,
+`WantedBy=multi-user.target`). El instalador las reescribe al instalarlas como
+unidades de usuario: quita `User=`/`Group=` y `network-online.target`, apunta
+`ExecStart` y `Environment=CONFIG=` a las rutas bajo el HOME, y deja
+`WantedBy=default.target`. Lo que corre en el host es la versión reescrita, no
+el archivo tal cual está en el repo.
+
 En un host que ya tiene instalado el modo systemd no se instala este: el panel
 lee el estado de un solo directorio (`UPDATE_STATUS_FILE`) y mostraría el de un
 ejecutor mientras el otro despliega.
@@ -85,8 +93,10 @@ contenedor: un solo directorio compartido alcanza para todo el contrato.
 
 `~/.config/webcmp/deploy-docker.env`, `0600`, con los valores de
 [`deploy/docker/deploy-docker.env.example`](../deploy/docker/deploy-docker.env.example).
-El instalador lo crea solo si no existe y le escribe el `STATE_DIR` real: los
-scripts tienen default de servidor y este archivo es lo que los apunta al HOME.
+El instalador lo crea solo si no existe y le escribe las rutas reales de
+`STATE_DIR`, `APP_DIR` y `DB_BACKUP_DIR`: los scripts y este ejemplo tienen
+defaults de servidor (`/var/lib/webcmp`, `/srv/webcmp`, `/var/backups/webcmp`)
+y este archivo es lo que los apunta al HOME.
 
 | Variable | Default | Para qué |
 | --- | --- | --- |
@@ -100,7 +110,8 @@ scripts tienen default de servidor y este archivo es lo que los apunta al HOME.
 | `HEALTHCHECK_RETRIES` | `60` | intentos antes de dar el despliegue por fallido |
 | `HEALTHCHECK_INTERVAL` | `5` | segundos entre intentos |
 | `STATE_DIR` | `~/.local/state/webcmp` | petición, estado, progreso, log y `deployed` |
-| `DB_BACKUP_DIR` | `$STATE_DIR/backups` | respaldo previo a migraciones |
+| `WEBCOMP_STATE_DIR` | `$STATE_DIR` (derivado en el ejecutor) | lado host del bind `/var/lib/webcmp` que pasa a cada `docker compose`; declararlo aparte solo si el compose se corre a mano contra otra ruta |
+| `DB_BACKUP_DIR` | `$STATE_DIR/backups` (default del instalador); `/var/backups/webcmp` (default del script) | respaldo previo a migraciones |
 
 `HEALTHCHECK_INSECURE=1` solo tiene sentido con un certificado autofirmado, como
 el del [entorno local](4-entorno-docker.md). Con un certificado válido se deja en

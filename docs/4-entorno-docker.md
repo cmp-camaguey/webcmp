@@ -22,8 +22,8 @@ producción completo en la máquina de desarrollo para verlo antes del despliegu
 | `db` | `postgres:17-alpine` | Base de datos, volumen `pgdata` | ninguno: solo lo ve el compose |
 | `web` | la imagen del repo | Gunicorn con 3 workers; migra y recolecta estáticos al arrancar | ninguno |
 | `huey` | la misma imagen | Ejecuta las tareas encoladas (correos, PDF) | ninguno |
-| `nginx` | `nginx-unprivileged` | Termina TLS, sirve `/static/` y `/media/`, proxya al `web` | `80` y `443` |
-| `mailpit` | `axllent/mailpit` | Receptor SMTP de pruebas con interfaz web | `8025` |
+| `nginx` | `nginxinc/nginx-unprivileged:alpine` | Termina TLS, sirve `/static/` y `/media/`, proxya al `web` | `80` y `443` |
+| `mailpit` | `axllent/mailpit:v1.35.1` | Receptor SMTP de pruebas con interfaz web | `8025` |
 | `certs` | la imagen del repo | Genera el certificado autofirmado y termina | — |
 | `init` | la imagen del repo | Deja los volúmenes de escritura con tu uid y termina | — |
 
