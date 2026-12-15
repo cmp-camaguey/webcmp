@@ -22,8 +22,8 @@ producción completo en la máquina de desarrollo para verlo antes del despliegu
 | `db` | `postgres:17-alpine` | Base de datos, volumen `pgdata` | ninguno: solo lo ve el compose |
 | `web` | la imagen del repo | Gunicorn con 3 workers; migra y recolecta estáticos al arrancar | ninguno |
 | `huey` | la misma imagen | Ejecuta las tareas encoladas (correos, PDF) | ninguno |
-| `nginx` | `nginx-unprivileged` | Termina TLS, sirve `/static/` y `/media/`, proxya al `web` | `80` y `443` |
-| `mailpit` | `axllent/mailpit` | Receptor SMTP de pruebas con interfaz web | `8025` |
+| `nginx` | `nginxinc/nginx-unprivileged:alpine` | Termina TLS, sirve `/static/` y `/media/`, proxya al `web` | `80` y `443` |
+| `mailpit` | `axllent/mailpit:v1.35.1` | Receptor SMTP de pruebas con interfaz web | `8025` |
 | `certs` | la imagen del repo | Genera el certificado autofirmado y termina | — |
 | `init` | la imagen del repo | Deja los volúmenes de escritura con tu uid y termina | — |
 
@@ -350,6 +350,27 @@ make docker-test T=apps.meteo
 Corren con el perfil `testing` dentro del contenedor y usan `test_webcmp_docker`,
 así que no chocan con una corrida en el `.venv` local. `make docker-test` no
 levanta el stack: usa `run --rm` y borra el contenedor al terminar.
+
+## El botón «Actualizar»
+
+El tablero compara la versión desplegada con la rama configurada. En este stack
+la consulta funciona —la imagen trae `git` y `ca-certificates`—, pero el botón
+solo muestra el estado: no hay nadie recogiendo la petición dentro del compose.
+Para que además actualice, se instala el ejecutor del modo contenedor en el host:
+
+```bash
+DRY_RUN=1 bash deploy/docker/install-docker-units.sh   # qué va a hacer
+bash deploy/docker/install-docker-units.sh             # instalarlo
+```
+
+No pide contraseña: son unidades de systemd de usuario y todo queda bajo el HOME.
+Requisitos, fases, rollback y configuración en
+[Despliegue con Docker](5-despliegue-docker.md).
+
+Al instalarlo, el checkout de despliegue no puede ser una copia de trabajo: el
+ejecutor hace `git checkout --force` y se niega a correr con cambios versionados
+sin commitear. Con `APP_DIR` apuntando a este checkout y cambios sin commitear,
+el botón responde con ese error en lugar de tocar nada.
 
 ## Qué trae la base
 

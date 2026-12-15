@@ -61,7 +61,8 @@ audit: ## Audit the runtime dependencies for known CVEs
 # `HOST_UID`/`HOST_GID` no son cosmeticos: el checkout se monta desde el host y
 # tiene sus permisos (750/640). Sin esto el contenedor corre con un uid ajeno y
 # `manage.py` da PermissionError. Ver docs/4-entorno-docker.md.
-COMPOSE = HOST_UID=$$(id -u) HOST_GID=$$(id -g) docker compose
+COMPOSE = HOST_UID=$$(id -u) HOST_GID=$$(id -g) \
+	WEBCOMP_STATE_DIR=$${WEBCOMP_STATE_DIR:-$$HOME/.local/state/webcmp} docker compose
 
 # No reemplaza a `runserver`: sirve para validar el perfil de produccion antes de
 # publicar. Ver docs/4-entorno-docker.md.
