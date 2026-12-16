@@ -141,7 +141,7 @@
                   <!-- Paso 3: Información del Cliente -->
                   <div id="step-3"
                        class="wizard-step
-                              {% if form.client_type.errors or form.company_name.errors or form.reeup.errors or form.nit.errors or form.account.errors or form.agency_bank.errors or form.address.errors %}has-error{% endif %}"
+                              {% if form.client_type.errors or form.identity_document.errors or form.company_name.errors or form.reeup.errors or form.nit.errors or form.account.errors or form.agency_bank.errors or form.address.errors %}has-error{% endif %}"
                        style="display: none">
                     <h3 class="mb-4">Información del Cliente</h3>
                     <!-- Tipo de Cliente -->
@@ -221,6 +221,23 @@
                             <div class="invalid-feedback d-block">El NIT debe tener 11 dígitos numéricos.</div>
                           {% endif %}
                         </div>
+                      </div>
+                    </div>
+                    <div id="natural-fields">
+                      <div class="mb-3">
+                        <label class="form-label required">Documento de identidad</label>
+                        <input type="text"
+                               class="form-control
+                                      {% if form.identity_document.errors %}is-invalid{% endif %}"
+                               name="identity_document"
+                               placeholder="80010112345"
+                               value="{{ form.identity_document.value|default:'' }}"
+                               maxlength="20"
+                               autocomplete="off"
+                               {% if form.client_type.value|default:form.client_type.field.initial == 'natural' %}required{% endif %}>
+                        {% if form.identity_document.errors %}
+                          <div class="invalid-feedback d-block">{{ form.identity_document.errors.0 }}</div>
+                        {% endif %}
                       </div>
                     </div>
                     <div class="row">
@@ -554,28 +571,37 @@
     updateStepDisplay();
   });
 
-  // Toggle campos de persona jurídica según tipo de cliente
+  // Toggle campos de persona jurídica y natural según tipo de cliente
   function toggleClientType(value) {
-    const container = document.getElementById('juridica-fields');
-    const inputs = container.querySelectorAll('input');
+    const juridicaContainer = document.getElementById('juridica-fields');
+    const naturalContainer = document.getElementById('natural-fields');
+    const juridicaInputs = juridicaContainer.querySelectorAll('input');
+    const docInput = naturalContainer.querySelector('[name="identity_document"]');
     if (value === 'natural') {
-      container.style.display = 'none';
-      inputs.forEach(function(inp) {
+      juridicaContainer.style.display = 'none';
+      juridicaInputs.forEach(function(inp) {
         inp.removeAttribute('required');
         inp.removeAttribute('pattern');
         inp.value = '';
       });
+      naturalContainer.style.display = 'block';
+      if (docInput) docInput.setAttribute('required', '');
     } else {
-      container.style.display = 'block';
+      juridicaContainer.style.display = 'block';
+      naturalContainer.style.display = 'none';
+      if (docInput) {
+        docInput.removeAttribute('required');
+        docInput.value = '';
+      }
       // Restaurar required y pattern
-      const reempInput = container.querySelector('[name="company_name"]');
+      const reempInput = juridicaContainer.querySelector('[name="company_name"]');
       if (reempInput) reempInput.setAttribute('required', '');
-      const reeupInput = container.querySelector('[name="reeup"]');
+      const reeupInput = juridicaContainer.querySelector('[name="reeup"]');
       if (reeupInput) {
         reeupInput.setAttribute('required', '');
         reeupInput.setAttribute('pattern', '\\d{3}\\.\\d{1,2}\\.\\d{4,5}');
       }
-      const nitInput = container.querySelector('[name="nit"]');
+      const nitInput = juridicaContainer.querySelector('[name="nit"]');
       if (nitInput) {
         nitInput.setAttribute('required', '');
         nitInput.setAttribute('pattern', '[0-9]{11}');

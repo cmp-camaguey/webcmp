@@ -5,6 +5,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from apps.commercial.models import Customer
 from apps.core.models import SiteConfiguration
 from apps.user_auth.views.users import CustomerRegisterView
 
@@ -242,6 +243,7 @@ class CustomerRegisterViewTests(TestCase):
     def test_get_returns_200(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="identity_document"')
 
     def test_authenticated_user_gets_redirected(self):
         user = _make_user('loggedin')
@@ -272,3 +274,36 @@ class CustomerRegisterViewTests(TestCase):
             response = self.client.post(self.url, {})
 
         self.assertRedirects(response, reverse('home:services_commercial_public'))
+
+    def _natural_payload(self, **overrides):
+        data = {
+            'username': 'naturalview',
+            'email': 'naturalview@example.com',
+            'password1': 'Complex123!',
+            'password2': 'Complex123!',
+            'first_name': 'Juan',
+            'last_name': 'Pérez',
+            'phone': '51234567',
+            'client_type': Customer.ClientType.NATURAL,
+            'identity_document': '80010112345',
+            'company_name': '',
+            'reeup': '',
+            'nit': '',
+            'account': '1234567890123456',
+            'agency_bank': 'BPA',
+            'address': 'Av. Principal 123',
+            'accept_terms': 'on',
+        }
+        data.update(overrides)
+        return data
+
+    def test_register_natural_customer_saves_identity_document(self):
+        response = self.client.post(self.url, self._natural_payload())
+        self.assertRedirects(response, reverse('home:services_commercial_public'))
+        customer = Customer.objects.get(user__username='naturalview')
+        self.assertEqual(customer.identity_document, '80010112345')
+
+    def test_register_natural_without_identity_document_shows_form_error(self):
+        response = self.client.post(self.url, self._natural_payload(identity_document=''))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('identity_document', response.context['form'].errors)
