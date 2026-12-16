@@ -1,3 +1,13 @@
+---
+title: 3 · Monitoreo
+owner: TBD
+sources:
+  - apps/monitoring/
+  - config/settings/
+verified: 1fe89846
+status: current
+---
+
 # 3 · Monitoreo
 
 Qué mide la app `apps/monitoring`, de dónde salen los datos, cuánto se guardan y
