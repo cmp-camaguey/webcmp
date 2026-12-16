@@ -949,31 +949,73 @@ class DashboardNavbarTest(UpdateTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'update-navbar')
 
-    def test_los_controles_del_navbar_estan_disponibles_en_pantallas_pequenas(self):
-        # Regresion: el header horizontal llevaba `d-none d-lg-flex` y los unicos
-        # iconos de avisos y actualizaciones vivian ahi. Debajo de 992px no habia
-        # forma de abrir ninguno de los dos desplegables. El cambio de tema
-        # ademas estaba detrás de `d-none d-md-flex`, asi que tampoco aparecia.
+    def test_los_controles_viven_en_una_sola_barra_al_lado_del_avatar(self):
+        # Regresion: mostrar el header horizontal en movil creaba una segunda
+        # barra debajo del sidebar. Los iconos tienen que compartir la fila del
+        # menu de usuario, sin duplicar los nodos (los scripts los buscan por id).
         self.set_deployed()
         self.set_remote()
         self.client.force_login(self.admin)
 
         html = self.client.get(reverse('dashboard:sistema')).content.decode()
         header = re.search(r'<header class="[^"]+".*?</header>', html, re.DOTALL).group(0)
+        sidebar = re.search(r'<aside class="[^"]+".*?</aside>', html, re.DOTALL).group(0)
 
+        # El header vuelve a ser solo de escritorio: en pantallas chicas no hay
+        # una segunda franja con los mismos iconos.
         clases = re.search(r'<header class="([^"]+)"', header).group(1).split()
-        self.assertIn('d-flex', clases)
-        self.assertNotIn('d-none', clases)
-        self.assertIn('id="notifications-navbar"', header)
-        self.assertIn('id="update-navbar"', header)
-        self.assertIn('nav-item d-flex', header)
+        self.assertIn('d-none', clases)
+        self.assertIn('d-lg-flex', clases)
+
+        # Un solo grupo de iconos, con un hueco en el sidebar para el movil.
+        self.assertEqual(html.count('id="notifications-navbar"'), 1)
+        self.assertEqual(html.count('id="update-navbar"'), 1)
+        self.assertIn('id="dashboard-controls"', header)
+        self.assertIn('id="dashboard-controls-mobile-slot"', sidebar)
         self.assertIn('Habilitar el modo oscuro', header)
         self.assertIn('Habilitar el modo claro', header)
-        # El sidebar ya tiene hamburguesa y menu de usuario en movil: duplicarlos
-        # aqui daria dos controles con el mismo proposito.
-        self.assertIn('navbar-toggler d-none', header)
-        self.assertIn('nav-item dropdown d-none d-lg-flex', header)
-        self.assertIn('navbar-nav flex-row order-md-last gap-2 mx-auto mx-md-0', header)
+
+        # La fila del sidebar lleva el espacio para los iconos antes del avatar.
+        fila = re.search(
+            r'<div class="navbar-nav flex-row d-lg-none[^"]*">(.*?)'
+            r'(?=<div class="collapse navbar-collapse")',
+            sidebar,
+            re.DOTALL,
+        ).group(1)
+        self.assertLess(
+            fila.index('id="dashboard-controls-mobile-slot"'),
+            fila.index('aria-label="Open user menu"'),
+        )
+
+    def test_los_controles_se_reubican_segun_el_ancho(self):
+        # El grupo vive una sola vez en el DOM. Un script lo mueve entre el
+        # header (escritorio) y el sidebar (movil) segun el breakpoint de
+        # Bootstrap, sin clonar nodos ni dejar ids repetidos.
+        source = (Path(settings.BASE_DIR) / 'static/dist/js/dashboard-controls.js').read_text(
+            encoding='utf-8'
+        )
+
+        self.assertIn("document.getElementById('dashboard-controls')", source)
+        self.assertIn("document.getElementById('dashboard-controls-mobile-slot')", source)
+        self.assertIn("matchMedia('(min-width: 992px)')", source)
+        self.assertIn('appendChild(controls)', source)
+        self.assertIn("window.addEventListener('resize', place)", source)
+
+        # Los desplegables del sidebar en movil no pueden abrir hacia la
+        # izquierda: salian del viewport en pantallas de 390px.
+        css = (Path(settings.BASE_DIR) / 'static/dist/css/theme.css').read_text(encoding='utf-8')
+        self.assertIn('#dashboard-controls-mobile-slot .dropdown-menu', css)
+        self.assertIn('position: fixed !important;', css)
+
+        # La barra movil es una sola fila: el logo no centra y los controles
+        # comparten renglon con el avatar, debajo del logo no.
+        self.assertIn('aside.navbar .navbar-brand', css)
+        self.assertIn('margin-right: auto;', css)
+        self.assertIn('#dashboard-controls-mobile-slot,', css)
+
+        # En 320px el logo completo no cabe junto a los iconos y el avatar.
+        self.assertIn('@media (max-width: 359.98px)', css)
+        self.assertIn('aside.navbar .navbar-brand svg', css)
 
     def test_el_update_no_repite_la_etiqueta_del_icono(self):
         # El enlace llevaba un `aria-label` fijo con el mismo texto del `title`

@@ -147,3 +147,52 @@ body.modal-open {
     flex: 1;
   }
 }
+
+/*
+ * En movil los iconos del dashboard comparten fila con el avatar del sidebar.
+ * La barra pasa a una sola fila y los desplegables se abren como hojas ancladas
+ * al viewport, porque anclados al icono se salian por cualquiera de los lados.
+ */
+@media (max-width: 991.98px) {
+  /* Los iconos estan al final de la barra, asi que un menu anclado al icono
+     siempre se sale por la derecha (y `dropdown-menu-end` lo saca por la
+     izquierda). En movil se abre como una hoja anclada a los bordes del
+     viewport. El `min-width` y el `transform` vienen inline del dropdown. */
+  #dashboard-controls-mobile-slot .dropdown-menu {
+    position: fixed !important;
+    top: 56px;
+    left: 8px;
+    right: auto;
+    width: min(22rem, calc(100vw - 16px));
+    min-width: 0 !important;
+    max-width: none;
+    transform: none !important;
+  }
+
+  #dashboard-controls-mobile-slot .dropdown-menu-arrow::before {
+    display: none;
+  }
+
+  /* Barra superior unica, como en una app movil: hamburguesa y logo a la
+     izquierda, avisos, actualizaciones, tema y avatar a la derecha. Tabler
+     centra el logo y deja la fila del usuario en una linea aparte; sin esto
+     los controles quedaban debajo del logo. */
+  aside.navbar .navbar-brand {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  aside.navbar .navbar-nav.flex-row.d-lg-none,
+  #dashboard-controls-mobile-slot,
+  #dashboard-controls {
+    padding: 0;
+  }
+}
+
+/* En 320px el logo completo (104px) empuja la fila del usuario abajo. */
+@media (max-width: 359.98px) {
+  aside.navbar .navbar-brand svg {
+    width: 70px !important;
+    height: auto !important;
+  }
+}
