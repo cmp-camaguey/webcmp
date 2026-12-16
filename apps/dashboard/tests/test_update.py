@@ -949,6 +949,31 @@ class DashboardNavbarTest(UpdateTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'update-navbar')
 
+    def test_los_controles_del_navbar_estan_disponibles_en_pantallas_pequenas(self):
+        # Regresion: el header horizontal llevaba `d-none d-lg-flex` y los unicos
+        # iconos de avisos y actualizaciones vivian ahi. Debajo de 992px no habia
+        # forma de abrir ninguno de los dos desplegables. El cambio de tema
+        # ademas estaba detrás de `d-none d-md-flex`, asi que tampoco aparecia.
+        self.set_deployed()
+        self.set_remote()
+        self.client.force_login(self.admin)
+
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
+        header = re.search(r'<header class="[^"]+".*?</header>', html, re.DOTALL).group(0)
+
+        clases = re.search(r'<header class="([^"]+)"', header).group(1).split()
+        self.assertIn('d-flex', clases)
+        self.assertNotIn('d-none', clases)
+        self.assertIn('id="notifications-navbar"', header)
+        self.assertIn('id="update-navbar"', header)
+        self.assertIn('nav-item d-flex', header)
+        self.assertIn('Habilitar el modo oscuro', header)
+        self.assertIn('Habilitar el modo claro', header)
+        # El sidebar ya tiene hamburguesa y menu de usuario en movil: duplicarlos
+        # aqui daria dos controles con el mismo proposito.
+        self.assertIn('navbar-toggler d-none', header)
+        self.assertIn('nav-item dropdown d-none d-lg-flex', header)
+
     def test_el_aviso_no_imprime_comentarios_literales(self):
         # Django solo entiende `{# ... #}` cuando cabe en una linea; uno de
         # varias se imprime tal cual en el HTML. Ya paso una vez en este repo,
@@ -1487,13 +1512,15 @@ class DashboardUpdateScriptTest(TestCase):
     def test_el_aviso_del_navbar_se_anuncia(self):
         # El punto del navbar es `aria-hidden`: sin esto el lector de pantalla
         # escucha "actualizaciones del servidor" y nada mas, aunque el estado
-        # sea "el despliegue fallo". El tooltip dice lo mismo.
+        # sea "el despliegue fallo". Se anuncia con `aria-label`: un `title` en
+        # el mismo nodo heredaba el tooltip nativo al icono y se veia el texto
+        # duplicado encima del tooltip de Bootstrap.
         source = (Path(settings.BASE_DIR) / 'static/dist/js/dashboard-update.js').read_text(
             encoding='utf-8'
         )
 
         self.assertIn("root.setAttribute('aria-label', etiqueta)", source)
-        self.assertIn("root.setAttribute('title', etiqueta)", source)
+        self.assertNotIn("root.setAttribute('title', etiqueta)", source)
         # Con la barra de progreso el mensaje esta oculto (la barra ocupa su
         # lugar): duplicarlo en la etiqueta seria decirlo dos veces.
         self.assertIn('if (options.message && !options.progress)', source)
