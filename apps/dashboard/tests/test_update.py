@@ -973,6 +973,25 @@ class DashboardNavbarTest(UpdateTestCase):
         # aqui daria dos controles con el mismo proposito.
         self.assertIn('navbar-toggler d-none', header)
         self.assertIn('nav-item dropdown d-none d-lg-flex', header)
+        self.assertIn('navbar-nav flex-row order-md-last gap-2 mx-auto mx-md-0', header)
+
+    def test_el_update_no_repite_la_etiqueta_del_icono(self):
+        # El enlace llevaba un `aria-label` fijo con el mismo texto del `title`
+        # del icono. Ademas anulaba el `aria-label` dinamico que el JS escribe en
+        # #update-navbar, asi que el lector de pantalla nunca anunciaba el estado
+        # del despliegue. El `title` del icono se conserva: es lo que Bootstrap
+        # lee para el tooltip.
+        self.set_deployed()
+        self.set_remote()
+        self.client.force_login(self.admin)
+
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
+        update = re.search(r'<div[^>]*id="update-navbar".*?</div>', html, re.DOTALL).group(0)
+
+        link = re.search(r'<a\b[^>]*>', update).group(0)
+        self.assertNotIn('aria-label=', link)
+        icon = re.search(r'<i\b[^>]*id="update-navbar-icon"[^>]*>', update).group(0)
+        self.assertIn('title="Actualizaciones del servidor"', icon)
 
     def test_el_aviso_no_imprime_comentarios_literales(self):
         # Django solo entiende `{# ... #}` cuando cabe en una linea; uno de
