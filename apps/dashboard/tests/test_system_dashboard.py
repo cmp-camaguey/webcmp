@@ -1,3 +1,4 @@
+import re
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -68,6 +69,44 @@ class SystemDashboardViewTests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Resumen del Sistema')
+
+    @patch('apps.dashboard.services.system_dashboard._safe_backup_status', return_value=None)
+    @patch('apps.dashboard.services.system_dashboard._safe_backup_manifest', return_value={})
+    def test_las_cuatro_tarjetas_de_usuarios_tienen_el_mismo_tamano(self, _manifest, _status):
+        # Regresion: "Activos hoy" se partia en dos lineas en pantallas chicas y
+        # su tarjeta crecia mas que las otras tres.
+        user = User.objects.create_superuser(
+            'stam', 'stam@x.com', 'pass', first_name='A', last_name='B'
+        )
+        self.client.force_login(user)
+
+        html = self.client.get(self.url).content.decode()
+        inicio = html.index('id="userStatsChart"')
+        fin = html.index('Respaldos', inicio)
+        bloque = html[inicio:fin]
+
+        self.assertEqual(len(re.findall(r'class="col-12 col-sm-6"', bloque)), 4)
+        self.assertEqual(bloque.count('text-nowrap'), 4)
+        self.assertEqual(bloque.count('flex-shrink-0'), 4)
+
+    @patch('apps.dashboard.services.system_dashboard._safe_backup_status', return_value=None)
+    @patch('apps.dashboard.services.system_dashboard._safe_backup_manifest', return_value={})
+    def test_el_avatar_del_menu_de_usuario_esta_centrado(self, _manifest, _status):
+        # Regresion: el avatar quedaba pegado al borde izquierdo del boton de
+        # 40px, con 8px de hueco a la derecha. El header y el sidebar tienen
+        # que centrarlo en pantallas chicas; desde xl vuelve a `start` para
+        # no correr el nombre y el correo.
+        user = User.objects.create_superuser(
+            'scen', 'scen@x.com', 'pass', first_name='A', last_name='B'
+        )
+        self.client.force_login(user)
+
+        html = self.client.get(self.url).content.decode()
+        enlaces = re.findall(r'class="([^"]*nav-link[^"]*)"[^>]*aria-label="Open user menu"', html)
+        self.assertEqual(len(enlaces), 2)
+        for clases in enlaces:
+            self.assertIn('justify-content-center', clases.split())
+            self.assertIn('justify-content-xl-start', clases.split())
 
 
 class SystemDashboardRoutingTests(TestCase):

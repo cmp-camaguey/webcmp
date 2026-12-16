@@ -1,8 +1,13 @@
 {% load static %}
 {% load notification_tags %}
-<header class="navbar navbar-expand-md d-none d-lg-flex d-print-none">
+<header class="navbar navbar-expand-md d-flex d-print-none">
+  {% comment %}
+    Visible en todos los anchos: los controles de avisos, actualizaciones y tema
+    viven aqui. El sidebar ya trae la hamburguesa y el menu de usuario en movil,
+    por eso esos dos se ocultan aqui debajo de lg.
+  {% endcomment %}
   <div class="container-xl">
-    <button class="navbar-toggler"
+    <button class="navbar-toggler d-none"
             type="button"
             data-bs-toggle="collapse"
             data-bs-target="#navbar-menu"
@@ -15,7 +20,7 @@
       {% notifications_navbar %}
       {% include 'includes/dashboard/update_navbar.html' %}
       <!-- Tema Claro|Oscuro -->
-      <div class="nav-item d-none d-md-flex">
+      <div class="nav-item d-flex">
         <a href="?theme=dark"
            class="nav-link px-0 hide-theme-dark"
            title="Habilitar el modo oscuro"
@@ -32,9 +37,9 @@
         </a>
       </div>
       <!-- User Menu -->
-      <div class="nav-item dropdown">
+      <div class="nav-item dropdown d-none d-lg-flex">
         <a href="#"
-           class="nav-link d-flex lh-1 text-reset p-0"
+           class="nav-link d-flex justify-content-center justify-content-xl-start lh-1 text-reset p-0"
            data-bs-toggle="dropdown"
            aria-label="Open user menu">
           <span class="avatar avatar-sm rounded-circle"
