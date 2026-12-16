@@ -5,7 +5,11 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.commercial.models import Customer
+from apps.commercial.models import (
+    CUSTOMER_IDENTITY_REQUIRED_ERROR,
+    CUSTOMER_IDENTITY_TAKEN_ERROR,
+    Customer,
+)
 from apps.core.validators import validate_account, validate_nit, validate_phones, validate_reeup
 from apps.meteo.models import Station
 from apps.meteo.station_roles import (
@@ -604,6 +608,12 @@ class CustomerSignUpForm(UserCreationForm):
         label='Tipo de Cliente',
         widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
     )
+    identity_document = forms.CharField(
+        max_length=20,
+        required=False,
+        label='Documento de identidad',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '80010112345'}),
+    )
     company_name = forms.CharField(
         max_length=100,
         required=False,
@@ -681,6 +691,9 @@ class CustomerSignUpForm(UserCreationForm):
             self.fields['company_name'].required = True
             self.fields['reeup'].required = True
             self.fields['nit'].required = True
+            self.fields['identity_document'].required = False
+        else:
+            self.fields['identity_document'].required = True
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
@@ -696,6 +709,17 @@ class CustomerSignUpForm(UserCreationForm):
 
     def clean_phone(self):
         return validate_phones(self.cleaned_data.get('phone'))
+
+    def clean_identity_document(self):
+        identity_document = (self.cleaned_data.get('identity_document') or '').strip()
+        client_type = self.cleaned_data.get('client_type')
+        if client_type == Customer.ClientType.NATURAL and not identity_document:
+            raise ValidationError(CUSTOMER_IDENTITY_REQUIRED_ERROR)
+        if not identity_document:
+            return None
+        if Customer.objects.filter(identity_document=identity_document).exists():
+            raise ValidationError(CUSTOMER_IDENTITY_TAKEN_ERROR)
+        return identity_document
 
     def clean_reeup(self):
         reeup = self.cleaned_data.get('reeup')
@@ -741,6 +765,7 @@ class CustomerSignUpForm(UserCreationForm):
             Customer.objects.create(
                 user=user,
                 client_type=self.cleaned_data['client_type'],
+                identity_document=self.cleaned_data.get('identity_document') or None,
                 company_name=self.cleaned_data.get('company_name') or None,
                 reeup=self.cleaned_data.get('reeup') or None,
                 nit=self.cleaned_data.get('nit') or None,
