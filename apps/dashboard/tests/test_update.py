@@ -949,10 +949,10 @@ class DashboardNavbarTest(UpdateTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'update-navbar')
 
-    def test_la_barra_movil_solo_muestra_la_campana_y_el_avatar(self):
-        # Regresion: una hilera de cuatro iconos compitia por la misma atencion
-        # que el avatar. En movil solo quedan la campana (con su conteo) y el
-        # menu de usuario; actualizacion y tema pasan a la ficha del usuario.
+    def test_los_controles_viven_en_una_sola_barra_al_lado_del_avatar(self):
+        # Regresion: mostrar el header horizontal en movil creaba una segunda
+        # barra debajo del sidebar. Los iconos tienen que compartir la fila del
+        # menu de usuario, sin duplicar los nodos (los scripts los buscan por id).
         self.set_deployed()
         self.set_remote()
         self.client.force_login(self.admin)
@@ -961,85 +961,59 @@ class DashboardNavbarTest(UpdateTestCase):
         header = re.search(r'<header class="[^"]+".*?</header>', html, re.DOTALL).group(0)
         sidebar = re.search(r'<aside class="[^"]+".*?</aside>', html, re.DOTALL).group(0)
 
+        # El header vuelve a ser solo de escritorio: en pantallas chicas no hay
+        # una segunda franja con los mismos iconos.
         clases = re.search(r'<header class="([^"]+)"', header).group(1).split()
         self.assertIn('d-none', clases)
         self.assertIn('d-lg-flex', clases)
 
-        # Un solo nodo por control: el script los mueve, no los clona.
+        # Un solo grupo de iconos, con un hueco en el sidebar para el movil.
         self.assertEqual(html.count('id="notifications-navbar"'), 1)
         self.assertEqual(html.count('id="update-navbar"'), 1)
         self.assertIn('id="dashboard-controls"', header)
+        self.assertIn('id="dashboard-controls-mobile-slot"', sidebar)
         self.assertIn('Habilitar el modo oscuro', header)
         self.assertIn('Habilitar el modo claro', header)
 
-        # La fila del sidebar solo reserva el lugar de la campana, antes del avatar.
+        # La fila del sidebar lleva el espacio para los iconos antes del avatar.
         fila = re.search(
             r'<div class="navbar-nav flex-row d-lg-none[^"]*">(.*?)'
             r'(?=<div class="collapse navbar-collapse")',
             sidebar,
             re.DOTALL,
         ).group(1)
-        self.assertIn('id="dashboard-notifications-slot"', fila)
         self.assertLess(
-            fila.index('id="dashboard-notifications-slot"'),
+            fila.index('id="dashboard-controls-mobile-slot"'),
             fila.index('aria-label="Open user menu"'),
         )
-        self.assertNotIn('id="update-navbar"', fila)
 
-        # La ficha del usuario trae las dos acciones con etiqueta visible.
-        self.assertIn('id="dashboard-mobile-extras"', sidebar)
-        self.assertIn('data-bs-target="#update-navbar-sheet"', sidebar)
-        self.assertIn('id="update-navbar-sheet-slot"', sidebar)
-        self.assertIn('id="update-mobile-version"', sidebar)
-        self.assertIn('Actualizaciones del servidor', sidebar)
-        self.assertIn('>Apariencia<', sidebar)
-        self.assertIn('>Claro</a>', sidebar)
-        self.assertIn('>Oscuro</a>', sidebar)
-
-    def test_la_ficha_reubica_el_panel_de_actualizacion_segun_el_ancho(self):
-        # El panel de actualizacion y la campana siguen siendo un unico nodo: el
-        # script los saca del header en movil y los devuelve en escritorio.
+    def test_los_controles_se_reubican_segun_el_ancho(self):
+        # El grupo vive una sola vez en el DOM. Un script lo mueve entre el
+        # header (escritorio) y el sidebar (movil) segun el breakpoint de
+        # Bootstrap, sin clonar nodos ni dejar ids repetidos.
         source = (Path(settings.BASE_DIR) / 'static/dist/js/dashboard-controls.js').read_text(
             encoding='utf-8'
         )
 
-        self.assertIn("getElementById('dashboard-notifications-slot')", source)
-        self.assertIn("getElementById('update-navbar-sheet-slot')", source)
+        self.assertIn("document.getElementById('dashboard-controls')", source)
+        self.assertIn("document.getElementById('dashboard-controls-mobile-slot')", source)
         self.assertIn("matchMedia('(min-width: 992px)')", source)
-        self.assertIn('appendChild(notificaciones)', source)
-        self.assertIn('appendChild(panel)', source)
+        self.assertIn('appendChild(controls)', source)
         self.assertIn("window.addEventListener('resize', place)", source)
 
-        # La hoja del usuario necesita el mismo chip de version que el header.
-        update_js = (Path(settings.BASE_DIR) / 'static/dist/js/dashboard-update.js').read_text(
-            encoding='utf-8'
-        )
-        self.assertIn("getElementById('update-mobile-version')", update_js)
-
-    def test_el_estilo_movil_separa_la_campana_de_la_ficha(self):
+        # Los desplegables del sidebar en movil no pueden abrir hacia la
+        # izquierda: salian del viewport en pantallas de 390px.
         css = (Path(settings.BASE_DIR) / 'static/dist/css/theme.css').read_text(encoding='utf-8')
-
-        # La campana se abre como hoja anclada al viewport.
-        self.assertIn('#dashboard-notifications-slot .dropdown-menu', css)
+        self.assertIn('#dashboard-controls-mobile-slot .dropdown-menu', css)
         self.assertIn('position: fixed !important;', css)
 
-        # El panel dentro de la ficha es contenido, no otro desplegable.
-        self.assertIn('#update-navbar-sheet .dropdown-menu', css)
-        self.assertIn('position: static;', css)
-
-        # Cada icono lleva el mismo recuadro cuadrado que el avatar, con el
-        # glifo centrado en los dos ejes.
-        self.assertIn('#dashboard-notifications-slot .nav-link', css)
-        self.assertIn('width: 40px;', css)
-        self.assertIn('height: 40px;', css)
-        self.assertIn('align-items: center;', css)
-        self.assertIn('justify-content: center;', css)
-
-        # El margin automatico de Tabler gana en cascada: sin !important el logo
-        # seguia centrado y los iconos quedaban despegados del borde.
+        # La barra movil es una sola fila: el logo no centra y los controles
+        # comparten renglon con el avatar, debajo del logo no.
         self.assertIn('aside.navbar .navbar-brand', css)
-        self.assertIn('margin-left: 0 !important;', css)
+        self.assertIn('margin-right: auto;', css)
+        self.assertIn('#dashboard-controls-mobile-slot,', css)
 
+        # En 320px el logo completo no cabe junto a los iconos y el avatar.
         self.assertIn('@media (max-width: 359.98px)', css)
         self.assertIn('aside.navbar .navbar-brand svg', css)
 

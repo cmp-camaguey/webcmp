@@ -28,9 +28,6 @@
   var badge = document.getElementById('update-navbar-badge');
   var title = document.getElementById('update-navbar-title');
   var version = document.getElementById('update-navbar-version');
-  // La ficha del usuario en movil muestra el mismo chip de version que el
-  // header. Si el template en cache no lo trae, no se hace nada.
-  var mobileVersion = document.getElementById('update-mobile-version');
   var text = document.getElementById('update-navbar-text');
   var detail = document.getElementById('update-navbar-detail');
   var button = document.getElementById('update-navbar-button');
@@ -230,10 +227,6 @@
     if (version) {
       version.textContent = options.versionText || '';
       version.classList.toggle('d-none', !options.versionText);
-    }
-    if (mobileVersion) {
-      mobileVersion.textContent = options.versionText || '';
-      mobileVersion.classList.toggle('d-none', !options.versionText);
     }
 
     // Con barra, el texto "Desplegando…" sobra: la barra ocupa su lugar, no se

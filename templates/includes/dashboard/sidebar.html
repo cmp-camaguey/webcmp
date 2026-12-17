@@ -13,21 +13,37 @@
     <h1 class="navbar-brand navbar-brand-autodark">
       <a href="{% url 'home:landing' %}">{% include 'includes/logo.html' with class='navbar-brand-image' %}</a>
     </h1>
-    <!-- User actions (mobile only) -->
+    <!-- User Menu -->
     <div class="navbar-nav flex-row d-lg-none gap-2">
+      {% comment %}
+        Hueco para #dashboard-controls: debajo de 992px el mismo grupo de iconos
+        del header se mueve aca, junto al avatar y en la misma fila.
+      {% endcomment %}
+      <div class="navbar-nav flex-row gap-2" id="dashboard-controls-mobile-slot"></div>
       {% if request.user.is_authenticated %}
-        <div class="nav-item" id="dashboard-user-menu">
-          <button type="button"
-                  class="nav-link p-0 d-flex align-items-center"
-                  data-bs-toggle="offcanvas"
-                  data-bs-target="#offcanvasMobileActions"
-                  aria-controls="offcanvasMobileActions"
-                  aria-label="Acciones del usuario">
+        <div class="nav-item dropdown">
+          <a href="#"
+             class="nav-link d-flex justify-content-center justify-content-xl-start lh-1 text-reset p-0"
+             data-bs-toggle="dropdown"
+             aria-label="Open user menu">
             <span class="avatar avatar-sm rounded-circle"
                   style="background-image: url({{ request.user.profile.get_avatar }})"></span>
-            <span class="d-none d-sm-inline ps-1 small fw-semibold">{{ request.user.username }}</span>
-          </button>
-          {% include 'includes/dashboard/mobile_actions_offcanvas.html' %}
+            <div class="d-none d-xl-block ps-2">
+              <div>{{ request.user.username }}</div>
+              <div class="mt-1 small text-muted">{{ request.user.email }}</div>
+            </div>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+            <a href="{% url 'home:index' %}" class="dropdown-item">Ver Sitio</a>
+            <div class="dropdown-divider"></div>
+            <a href="{% url 'user_auth:profile_detail' %}" class="dropdown-item">Perfil</a>
+            {% url 'user_auth:password_change' as password_change_url %}{% if password_change_url %}<a href="{{ password_change_url }}" class="dropdown-item">Cambiar Contraseña</a>{% endif %}
+            <div class="dropdown-divider"></div>
+            <form method="post" action="{% url 'user_auth:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item">Cerrar Sesión</button>
+            </form>
+          </div>
         </div>
       {% else %}
         <div class="nav-item">
