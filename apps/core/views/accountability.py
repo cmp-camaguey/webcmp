@@ -22,10 +22,10 @@ class AccountabilityReportListView(LoginRequiredMixin, PermissionRequiredMixin, 
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Informes de rendición de cuenta'
-        context['parent'] = ''
+        context['title'] = 'Rendición de cuentas'
+        context['parent'] = 'legal'
         context['segment'] = 'accountability_report'
-        context['btn'] = 'Añadir informe'
+        context['btn'] = 'Nuevo informe'
         context['url_create'] = reverse_lazy('core:accountability_report_create')
         context['url_list'] = reverse_lazy('core:accountability_report_list')
         context['objects'] = AccountabilityReport.objects.all()
@@ -41,8 +41,8 @@ class AccountabilityReportCreateView(LoginRequiredMixin, PermissionRequiredMixin
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Crear informe de rendición de cuenta'
-        context['parent'] = ''
+        context['title'] = 'Nuevo informe de rendición de cuenta'
+        context['parent'] = 'legal'
         context['segment'] = 'accountability_report'
         context['url_list'] = reverse_lazy('core:accountability_report_list')
         return context
@@ -71,8 +71,8 @@ class AccountabilityReportUpdateView(LoginRequiredMixin, PermissionRequiredMixin
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar informe de rendición de cuenta'
-        context['parent'] = ''
+        context['title'] = 'Editar informe de rendición de cuenta'
+        context['parent'] = 'legal'
         context['segment'] = 'accountability_report'
         context['url_list'] = reverse_lazy('core:accountability_report_list')
         return context

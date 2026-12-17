@@ -107,10 +107,10 @@ class InvoiceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Listado de Facturas'
-        context['parent'] = 'facturacion'
+        context['title'] = 'Facturas'
+        context['parent'] = 'comercial'
         context['segment'] = 'facturas'
-        context['btn'] = 'Añadir Factura'
+        context['btn'] = 'Nueva factura'
         context['url_create'] = reverse_lazy('commercial:factura_create')
         context['url_list'] = reverse_lazy('commercial:factura_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -134,8 +134,8 @@ class InvoiceCreateView(LoginRequiredMixin, PermissionRequiredMixin, FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Factura'
-        context['parent'] = 'facturacion'
+        context['title'] = 'Nueva factura'
+        context['parent'] = 'comercial'
         context['segment'] = 'facturas'
         context['url_list'] = reverse_lazy('commercial:factura_list')
         context['items_formset'] = InvoiceItemFormSet(

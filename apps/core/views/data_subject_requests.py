@@ -24,7 +24,7 @@ class DataSubjectRequestListView(LoginRequiredMixin, PermissionRequiredMixin, Li
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Solicitudes de derechos ARCO/ARCOP'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'data_subject_request'
         context['url_list'] = reverse_lazy('core:data_subject_request_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -54,7 +54,7 @@ class DataSubjectRequestUpdateView(LoginRequiredMixin, PermissionRequiredMixin, 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Gestionar solicitud de derechos'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'data_subject_request'
         context['url_list'] = reverse_lazy('core:data_subject_request_list')
         return context

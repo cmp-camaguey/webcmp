@@ -185,20 +185,24 @@
 
       var name = document.createElement('td');
       name.className = 'font-monospace text-break';
+      name.setAttribute('data-label', 'Archivo');
       name.textContent = item.name;
       row.appendChild(name);
 
       var date = document.createElement('td');
       date.className = 'text-secondary';
+      date.setAttribute('data-label', 'Fecha');
       date.textContent = humanDate(item.created_at);
       row.appendChild(date);
 
       var size = document.createElement('td');
       size.className = 'text-secondary';
+      size.setAttribute('data-label', 'Tamaño');
       size.textContent = humanSize(item.size);
       row.appendChild(size);
 
       var kind = document.createElement('td');
+      kind.setAttribute('data-label', 'Origen');
       var badge = document.createElement('span');
       badge.className = 'badge bg-azure-lt';
       badge.textContent = KIND_LABELS[item.kind] || 'Otro';

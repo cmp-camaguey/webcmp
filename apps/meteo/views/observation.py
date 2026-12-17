@@ -77,9 +77,9 @@ class ObservationListView(LoginRequiredMixin, PermissionRequiredMixin, ListView)
         context.update(
             {
                 'title': 'Observaciones',
-                'parent': '',
+                'parent': 'meteorologia',
                 'segment': 'observacion',
-                'btn': 'Nueva Observación',
+                'btn': 'Nueva observación',
                 'url_create': reverse_lazy('meteo:observacion_create'),
                 'url_list': reverse_lazy('meteo:observacion_list'),
                 'is_superuser': self.request.user.is_superuser,
@@ -108,7 +108,7 @@ class ObservationDetailView(
         context.update(
             {
                 'title': 'Detalle de la observación',
-                'parent': '',
+                'parent': 'meteorologia',
                 'segment': 'observacion',
                 'url_list': reverse_lazy('meteo:observacion_list'),
             }
@@ -152,8 +152,8 @@ class ObservationCreateView(
         context = super().get_context_data(**kwargs)
         context.update(
             {
-                'title': 'Nueva Observación',
-                'parent': '',
+                'title': 'Nueva observación',
+                'parent': 'meteorologia',
                 'segment': 'observacion',
                 'url_list': reverse_lazy('meteo:observacion_list'),
                 'observation': None,
@@ -203,8 +203,8 @@ class ObservationUpdateView(
         context = super().get_context_data(**kwargs)
         context.update(
             {
-                'title': 'Editar Observación',
-                'parent': '',
+                'title': 'Editar observación',
+                'parent': 'meteorologia',
                 'segment': 'observacion',
                 'url_list': reverse_lazy('meteo:observacion_list'),
             }

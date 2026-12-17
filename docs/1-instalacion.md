@@ -1,3 +1,16 @@
+---
+title: 1 · Instalación
+owner: TBD
+sources:
+  - Makefile
+  - requirements/
+  - manage.py
+  - docker-compose.yml
+  - .env.docker
+verified: 1fe89846
+status: current
+---
+
 # 1 · Instalación
 
 De un clon vacío a `runserver` en la máquina local. El servidor de producción se

@@ -39,10 +39,10 @@ class StationListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         can_edit_all = user.is_superuser or user.has_perm('meteo.change_station')
-        context['title'] = 'Listado de Estaciones'
-        context['parent'] = ''
+        context['title'] = 'Estaciones'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'estacion'
-        context['btn'] = 'Añadir Estación'
+        context['btn'] = 'Nueva estación'
         context['url_create'] = reverse_lazy('meteo:estacion_create')
         context['url_list'] = reverse_lazy('meteo:estacion_list')
         context['is_superuser'] = user.is_superuser
@@ -77,8 +77,8 @@ class StationCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Estación'
-        context['parent'] = ''
+        context['title'] = 'Nueva estación'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'estacion'
         context['url_list'] = reverse_lazy('meteo:estacion_list')
         return context
@@ -110,8 +110,8 @@ class StationUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Estación'
-        context['parent'] = ''
+        context['title'] = 'Editar estación'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'estacion'
         context['url_list'] = reverse_lazy('meteo:estacion_list')
         return context

@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static %}
+{% load static my_filters %}
 {% block html_attrs %}{% endblock %}
 {% block page %}
   <!-- Navbar -->
@@ -23,7 +23,7 @@
           <div class="row g-2 align-items-center">
             <div class="col">
               <!-- Page pre-title -->
-              <div class="page-pretitle">{{ parent }}</div>
+              {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
               <h2 class="page-title">{{ title }}</h2>
             </div>
             <!-- Page title actions -->

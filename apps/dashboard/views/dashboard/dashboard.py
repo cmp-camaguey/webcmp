@@ -149,8 +149,8 @@ class DashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
             )
         context.update(
             {
-                'title': 'Dashboard',
-                'parent': '',
+                'title': 'Panel',
+                'parent': 'Dashboard',
                 'segment': 'dashboard',
                 'available_dashboards': dashboards,
             }
@@ -256,8 +256,8 @@ class TaskMonitoringView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
 
         context.update(
             {
-                'title': 'Monitoreo de tareas',
-                'parent': 'dashboard',
+                'title': 'Tareas',
+                'parent': 'Sistema',
                 'segment': 'task_monitoring',
                 'executions': executions,
                 'status_choices': TaskExecutionLog.STATUS_CHOICES,

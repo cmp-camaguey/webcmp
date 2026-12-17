@@ -125,10 +125,10 @@ class GroupListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Listado de Grupos'
+        context['title'] = 'Grupos'
         context['parent'] = 'user_auth'
         context['segment'] = 'groups'
-        context['btn'] = 'Añadir Grupo'
+        context['btn'] = 'Nuevo grupo'
         context['url_create'] = reverse_lazy('user_auth:group_create')
         context['url_list'] = reverse_lazy('user_auth:groups_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -160,7 +160,7 @@ class GroupCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Grupo'
+        context['title'] = 'Nuevo grupo'
         context['parent'] = 'user_auth'
         context['segment'] = 'groups'
         context['url_list'] = self.success_url
@@ -198,7 +198,7 @@ class GroupUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTes
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Grupo'
+        context['title'] = 'Editar grupo'
         context['parent'] = 'user_auth'
         context['segment'] = 'groups'
         context['url_list'] = self.success_url

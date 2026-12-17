@@ -15,7 +15,7 @@ class StormListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Aviso de Tormenta'
+        context['title'] = 'Tormentas'
         context['parent'] = 'aviso'
         context['segment'] = 'warnings_storm'
         context['objects'] = context['object_list']

@@ -20,7 +20,7 @@ class SystemDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
         context.update(get_system_dashboard_context(self.request.user))
         context.update(
             {
-                'title': 'Resumen del Sistema',
+                'title': 'Sistema',
                 'parent': 'Dashboard',
                 'segment': 'dashboard_sistema',
             }

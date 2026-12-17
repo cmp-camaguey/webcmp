@@ -249,7 +249,7 @@ class CommercialDashboardViewTests(TestCase):
         )
         self.client.force_login(user)
         response = self.client.get(self.url)
-        self.assertContains(response, 'Resumen Comercial')
+        self.assertContains(response, 'Comercial')
         self.assertContains(response, 'incomeChart')
         self.assertContains(response, 'subscriptionsChart')
 

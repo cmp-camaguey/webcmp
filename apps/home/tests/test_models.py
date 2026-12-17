@@ -128,7 +128,7 @@ class EarlyWarningViewContextTests(TestCase):
             valid_until=timezone.now() + timedelta(days=1),
         )
         response = self.client.get(reverse('home:warnings_early'))
-        self.assertEqual(response.context['title'], 'Aviso de Alerta Temprana')
+        self.assertEqual(response.context['title'], 'Alerta Temprana')
 
     def test_context_parent_segment(self):
         response = self.client.get(reverse('home:warnings_early'))
@@ -162,7 +162,7 @@ class TropicalCycloneViewContextTests(TestCase):
 
     def test_context_title(self):
         response = self.client.get(reverse('home:warnings_tropical'))
-        self.assertEqual(response.context['title'], 'Aviso de Ciclón Tropical')
+        self.assertEqual(response.context['title'], 'Ciclón Tropical')
 
     def test_context_parent_segment(self):
         response = self.client.get(reverse('home:warnings_tropical'))
@@ -179,7 +179,7 @@ class StormWarningViewContextTests(TestCase):
 
     def test_context_title(self):
         response = self.client.get(reverse('home:warnings_storm'))
-        self.assertEqual(response.context['title'], 'Aviso de Tormenta')
+        self.assertEqual(response.context['title'], 'Tormentas')
 
     def test_context_parent_segment(self):
         response = self.client.get(reverse('home:warnings_storm'))
@@ -232,7 +232,7 @@ class ScientificPublicationViewContextTests(TestCase):
 class PagoViewContextTests(TestCase):
     def test_context_title(self):
         response = self.client.get(reverse('home:payment'))
-        self.assertEqual(response.context['title'], 'Pagos en linea')
+        self.assertEqual(response.context['title'], 'Pagos en línea')
 
     def test_context_parent_segment(self):
         response = self.client.get(reverse('home:payment'))
@@ -246,7 +246,7 @@ class SateliteViewContextTests(TestCase):
         mock_get.return_value.status_code = 200
         mock_get.return_value.json.return_value = {'products': []}
         response = self.client.get(reverse('home:satellite'))
-        self.assertEqual(response.context['title'], 'Mapas Satelitales')
+        self.assertEqual(response.context['title'], 'Satelitales')
 
     @patch('apps.home.views.satelites.views.requests.get')
     def test_context_parent_segment(self, mock_get):

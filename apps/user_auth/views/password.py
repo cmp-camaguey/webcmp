@@ -57,7 +57,7 @@ class PasswordChangeView(LoginRequiredMixin, FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Cambiar Contraseña'
+        context['title'] = 'Cambiar contraseña'
         context['parent'] = 'user_auth'
         context['segment'] = 'password_change'
         context['url_list'] = self.success_url
@@ -109,7 +109,7 @@ class AdminPasswordChangeView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Cambiar Contraseña del Usuario'
+        context['title'] = 'Cambiar contraseña del usuario'
         context['parent'] = 'user_auth'
         context['segment'] = 'password_change'
         context['url_list'] = self.success_url

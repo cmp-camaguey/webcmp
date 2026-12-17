@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static %}
+{% load static my_filters %}
 {% block body %}
   layout-fluid
 {% endblock %}
@@ -21,7 +21,7 @@
             <div class="col">
               <!-- Page pre-title -->
               {% block pre_title %}
-                <div class="page-pretitle">{{ parent }}</div>
+                {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
                 <h2 class="page-title">{{ title }}</h2>
               {% endblock %}
             </div>

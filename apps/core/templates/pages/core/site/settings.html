@@ -2,13 +2,15 @@
 {% load static %}
 {% load form_filters %}
 {% block title_actions %}
-  <div class="col-auto">
+  <div class="col-auto ms-auto d-print-none">
     <button type="button"
             class="btn bg-red-lt"
             data-bs-toggle="modal"
-            data-bs-target="#reset-theme-modal">
-      <i class="icon ti ti-refresh"></i>
-      Restablecer
+            data-bs-target="#reset-theme-modal"
+            aria-label="Restablecer"
+            title="Restablecer">
+      <i class="icon ti ti-refresh" aria-hidden="true"></i>
+      <span class="d-none d-sm-inline">Restablecer</span>
     </button>
   </div>
 {% endblock title_actions %}

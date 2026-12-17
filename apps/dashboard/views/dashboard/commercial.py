@@ -24,7 +24,7 @@ class CommercialDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateV
         )
         context.update(
             {
-                'title': 'Resumen Comercial',
+                'title': 'Comercial',
                 'parent': 'Dashboard',
                 'segment': 'dashboard_comercial',
                 'selected_income_range': income_range,

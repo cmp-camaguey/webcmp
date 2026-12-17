@@ -287,7 +287,7 @@ class DatabaseViewTests(BackupFilesMixin, TestCase):
         self.client.force_login(self.admin)
         response = self.client.get(reverse('dashboard:database'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Respaldo de BD')
+        self.assertContains(response, '<h2 class="page-title">Respaldos</h2>', html=True)
 
     def test_data_returns_manifest_and_status(self):
         self.write_manifest(

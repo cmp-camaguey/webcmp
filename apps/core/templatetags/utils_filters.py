@@ -12,6 +12,41 @@ register = template.Library()
 
 _ES_MX_TRANS = str.maketrans(',.', '.,')
 
+# `parent` sigue siendo la clave interna que usan los menús para marcar la
+# sección activa. La cabecera muestra esta etiqueta legible en su lugar.
+_PRETITLE_LABELS = {
+    'user_auth': 'Autenticación',
+    'configuracion': 'Configuración',
+    'comercial': 'Comercial',
+    'legal': 'Legal',
+    'meteorologia': 'Meteorología',
+    'publicaciones': 'Publicaciones',
+    'facturacion': 'Facturación',
+    'servicios': 'Servicios',
+    'aviso': 'Avisos',
+    'avisos': 'Avisos',
+    'tiempo': 'Tiempo',
+    'comentario': 'Comentarios',
+    'modelos': 'Modelos',
+    'pago': 'Pago',
+    'imagenes': 'Imágenes',
+    'imágenes': 'Imágenes',
+    'institucion': 'Institución',
+    'dashboard': 'Dashboard',
+    'Dashboard': 'Dashboard',
+    'Panel': 'Dashboard',
+    'Sistema': 'Sistema',
+    'Inicio': 'Inicio',
+}
+
+
+@register.filter
+def pretitle(value):
+    """Etiqueta legible para el `page-pretitle` sin tocar la clave del menú."""
+    if not value:
+        return value
+    return _PRETITLE_LABELS.get(value, value)
+
 
 @register.filter(name='format_cup')
 def format_cup(value):

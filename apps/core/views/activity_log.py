@@ -62,8 +62,8 @@ class ActivityLogListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Auditoría de Actividad'
-        context['parent'] = 'configuracion'
+        context['title'] = 'Auditoría'
+        context['parent'] = 'Sistema'
         context['segment'] = 'core:activity_log'
         context['users'] = (
             User.objects.filter(activity_logs__isnull=False).distinct().order_by('username')

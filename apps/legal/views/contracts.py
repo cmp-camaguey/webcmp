@@ -26,9 +26,9 @@ class ContractListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Contratos'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'contratos'
-        context['btn'] = 'Añadir Contrato'
+        context['btn'] = 'Nuevo contrato'
         context['url_create'] = reverse_lazy('legal:contrato_create')
         context['url_list'] = reverse_lazy('legal:contrato_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -59,8 +59,8 @@ class ContractCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Contrato'
-        context['parent'] = ''
+        context['title'] = 'Nuevo contrato'
+        context['parent'] = 'legal'
         context['segment'] = 'contratos'
         context['url_list'] = self.success_url
         return context
@@ -93,8 +93,8 @@ class ContractDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView
             vigencia_estado = 'por_vencer'
         else:
             vigencia_estado = 'vigente'
-        context['title'] = 'Detalle del Contrato'
-        context['parent'] = ''
+        context['title'] = 'Detalle del contrato'
+        context['parent'] = 'legal'
         context['segment'] = 'contratos'
         context['url_list'] = reverse_lazy('legal:contrato_list')
         context['vigencia_estado'] = vigencia_estado

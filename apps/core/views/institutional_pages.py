@@ -34,7 +34,7 @@ class InstitutionalPageListView(LoginRequiredMixin, PermissionRequiredMixin, Lis
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Páginas institucionales'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'institutional_page'
         context['url_list'] = reverse_lazy('core:institutional_page_list')
         context['objects'] = InstitutionalPage.objects.all()
@@ -55,7 +55,7 @@ class InstitutionalPageUpdateView(LoginRequiredMixin, PermissionRequiredMixin, U
         context = super().get_context_data(**kwargs)
         schema = get_page_schema(self.object.page_key)
         context['title'] = f'Editar: {self.object.get_page_key_display()}'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'institutional_page'
         context['url_list'] = reverse_lazy('core:institutional_page_list')
         context['has_cards'] = any(b.get('type') == 'card_set' for b in schema.get('blocks', []))
