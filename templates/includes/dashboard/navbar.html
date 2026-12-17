@@ -3,8 +3,9 @@
 <header class="navbar navbar-expand-md d-none d-lg-flex d-print-none">
   {% comment %}
     El header es solo de escritorio. Avisos, actualizaciones y tema viven en
-    #dashboard-controls; en movil ese mismo nodo se reubica en la fila del menu
-    de usuario del sidebar. Asi no hay una segunda barra ni ids duplicados.
+    #dashboard-controls. En movil el mismo nodo se reparte: la campana va en la
+    barra junto al avatar y el panel de actualizacion baja a la ficha del
+    usuario. Asi no hay segunda barra ni ids duplicados.
   {% endcomment %}
   <div class="container-xl">
     <button class="navbar-toggler"
@@ -21,7 +22,7 @@
       {% notifications_navbar %}
       {% include 'includes/dashboard/update_navbar.html' %}
       <!-- Tema Claro|Oscuro -->
-      <div class="nav-item d-flex">
+      <div class="nav-item d-flex" id="dashboard-theme">
         <a href="?theme=dark"
            class="nav-link px-0 hide-theme-dark"
            title="Habilitar el modo oscuro"
