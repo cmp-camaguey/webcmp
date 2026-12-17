@@ -141,7 +141,7 @@ class LegalDashboardContextTests(TestCase):
         self.assertEqual(response.context['expired_contracts'], 1)
         self.assertEqual(response.context['pending_dsar'], 1)
         self.assertEqual(response.context['pending_pir'], 1)
-        self.assertContains(response, 'Resumen Legal')
+        self.assertContains(response, 'Legal')
 
     def test_next_expiring_orders_and_skips_inactive(self):
         self.client.force_login(self.admin)

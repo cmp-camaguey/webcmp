@@ -7,17 +7,25 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <div class="page-pretitle">{{ parent }}</div>
+      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
       <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user.is_superuser %}
-          <a href="{% url 'dashboard:monitoring' %}" class="btn bg-blue-lt">
-            <i class="icon ti ti-activity me-1" aria-hidden="true"></i>Monitoreo
+          <a href="{% url 'dashboard:monitoring' %}"
+             class="btn bg-blue-lt"
+             aria-label="Monitoreo"
+             title="Monitoreo">
+            <i class="icon ti ti-activity me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Monitoreo</span>
           </a>
-          <a href="{% url 'dashboard:tasks' %}" class="btn bg-azure-lt">
-            <i class="icon ti ti-list-check me-1" aria-hidden="true"></i>Tareas
+          <a href="{% url 'dashboard:tasks' %}"
+             class="btn bg-azure-lt"
+             aria-label="Tareas"
+             title="Tareas">
+            <i class="icon ti ti-list-check me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Tareas</span>
           </a>
         {% endif %}
       </div>

@@ -1,3 +1,13 @@
+---
+title: 5 · Despliegue con Docker
+owner: TBD
+sources:
+  - deploy/docker/
+  - deploy/README-deploy.md
+verified: 1fe89846
+status: current
+---
+
 # 5 · Despliegue con Docker
 
 Producción se entrega con systemd: ver [Despliegue](../deploy/README-deploy.md).

@@ -24,7 +24,7 @@ class CompanySettingsUpdateView(LoginRequiredMixin, PermissionRequiredMixin, Upd
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Datos de Empresa'
+        context['title'] = 'Datos de la empresa'
         context['parent'] = 'configuracion'
         context['segment'] = 'core:company_settings'
         context['url_list'] = reverse_lazy('core:company_settings')

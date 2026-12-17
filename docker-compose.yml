@@ -243,7 +243,10 @@ services:
     image: nginxinc/nginx-unprivileged:alpine
     depends_on:
       web:
-        condition: service_started
+        # `service_started` dejaba a Nginx respondiendo 502 mientras Gunicorn
+        # terminaba migrate y collectstatic. El healthcheck de `web` ya espera a
+        # que la app responda por HTTP, asi que Nginx arranca recien entonces.
+        condition: service_healthy
       certs:
         condition: service_completed_successfully
     ports:
@@ -254,6 +257,8 @@ services:
       - certs:/etc/nginx/certs:ro
       - staticfiles:/srv/staticfiles:ro
       - media:/srv/media:ro
+      # Mismas paginas 50x/504x que sirve Nginx en el servidor systemd.
+      - ./deploy/nginx:/srv/webcmp-errors:ro
     healthcheck:
       test:
         - CMD

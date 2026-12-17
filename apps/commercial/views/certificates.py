@@ -28,9 +28,9 @@ class CertificateListView(LoginRequiredMixin, PermissionRequiredMixin, ListView)
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Certificados'
-        context['parent'] = ''
+        context['parent'] = 'comercial'
         context['segment'] = 'certificados'
-        context['btn'] = 'Añadir Certificado'
+        context['btn'] = 'Nuevo certificado'
         context['url_create'] = reverse_lazy('commercial:certificado_create')
         context['url_list'] = reverse_lazy('commercial:certificado_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -62,8 +62,8 @@ class CertificateCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateV
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Certificado'
-        context['parent'] = ''
+        context['title'] = 'Nuevo certificado'
+        context['parent'] = 'comercial'
         context['segment'] = 'certificados'
         context['url_list'] = self.success_url
         return context

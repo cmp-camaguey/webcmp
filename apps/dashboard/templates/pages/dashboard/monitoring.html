@@ -1,5 +1,5 @@
 {% extends 'layouts/dashboard.html' %}
-{% load static monitoring_tags %}
+{% load static my_filters monitoring_tags %}
 {% block extrastyle %}
   <link href="{% static 'dist/css/dashboard-console.css' %}" rel="stylesheet">
   <style>
@@ -229,19 +229,27 @@
 {% endblock %}
 {% block page_header %}
   <div class="row g-2 align-items-center">
-    <div class="col-12 col-md">
-      <div class="page-pretitle">{{ parent }}</div>
+    <div class="col">
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
       <h2 class="page-title">{{ title }}</h2>
     </div>
-    <div class="col-12 col-md-auto d-flex justify-content-end">
+    <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
-        <button type="button" class="btn bg-azure-lt" id="monitoringToggle">
+        <button type="button"
+                class="btn bg-azure-lt"
+                id="monitoringToggle"
+                aria-label="Pausar"
+                title="Pausar">
           <i class="icon ti ti-player-pause me-1" aria-hidden="true"></i>
-          <span data-toggle-label>Pausar</span>
+          <span class="d-none d-sm-inline" data-toggle-label>Pausar</span>
         </button>
-        <button type="button" class="btn bg-blue-lt" id="monitoringRefresh">
+        <button type="button"
+                class="btn bg-blue-lt"
+                id="monitoringRefresh"
+                aria-label="Refrescar"
+                title="Refrescar">
           <i class="icon ti ti-refresh me-1" aria-hidden="true"></i>
-          Refrescar
+          <span class="d-none d-sm-inline">Refrescar</span>
         </button>
       </div>
     </div>

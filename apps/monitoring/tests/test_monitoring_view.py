@@ -43,7 +43,7 @@ class SiteMonitoringAccessTests(TestCase):
         self.client.force_login(superuser())
         response = self.client.get(reverse('dashboard:monitoring'))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['title'], 'Monitoreo del sitio')
+        self.assertEqual(response.context['title'], 'Monitoreo')
         self.assertEqual(response.context['segment'], 'site_monitoring')
         self.assertIn('snapshot', response.context)
         self.assertContains(response, 'Recursos del servidor')
@@ -270,15 +270,15 @@ class MonitoringPanelLayoutTests(TestCase):
     def test_cabecera_hora_leyenda_y_cola_se_ordenen_en_movil(self):
         panel = self.html.split('id="monitoringRoot"', 1)[1]
         # El título ocupa su propia fila en móvil: los botones no deben
-        # comprimir "Monitoreo del sitio" hasta partirlo en dos líneas.
+        # comprimir "Monitoreo" hasta partirlo en dos líneas.
         # La cabecera se renderiza fuera de monitoringRoot.
         self.assertRegex(
             self.html,
             r'<div class="row g-2 align-items-center">\s*'
-            r'<div class="col-12 col-md">\s*'
+            r'<div class="col">\s*'
             r'<div class="page-pretitle">',
         )
-        self.assertIn('<div class="col-12 col-md-auto d-flex justify-content-end">', self.html)
+        self.assertIn('<div class="col-auto ms-auto d-print-none">', self.html)
 
         # La hora se va a la derecha cuando el bloque baja de fila.
         self.assertRegex(

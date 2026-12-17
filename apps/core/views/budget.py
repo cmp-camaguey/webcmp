@@ -23,9 +23,9 @@ class BudgetPeriodListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Presupuestos'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'budget_period'
-        context['btn'] = 'Añadir período'
+        context['btn'] = 'Nuevo período'
         context['url_create'] = reverse_lazy('core:budget_period_create')
         context['url_list'] = reverse_lazy('core:budget_period_list')
         context['objects'] = BudgetPeriod.objects.prefetch_related('lines').all()
@@ -44,8 +44,8 @@ class BudgetPeriodCreateView(LoginRequiredMixin, PermissionRequiredMixin, Create
         context['formset'] = kwargs.get(
             'formset', BudgetLineFormSet(instance=self.object, prefix='lines')
         )
-        context['title'] = 'Crear período presupuestario'
-        context['parent'] = ''
+        context['title'] = 'Nuevo período presupuestario'
+        context['parent'] = 'legal'
         context['segment'] = 'budget_period'
         context['url_list'] = reverse_lazy('core:budget_period_list')
         return context
@@ -82,8 +82,8 @@ class BudgetPeriodUpdateView(LoginRequiredMixin, PermissionRequiredMixin, Update
         context['formset'] = kwargs.get(
             'formset', BudgetLineFormSet(instance=self.object, prefix='lines')
         )
-        context['title'] = 'Actualizar período presupuestario'
-        context['parent'] = ''
+        context['title'] = 'Editar período presupuestario'
+        context['parent'] = 'legal'
         context['segment'] = 'budget_period'
         context['url_list'] = reverse_lazy('core:budget_period_list')
         return context

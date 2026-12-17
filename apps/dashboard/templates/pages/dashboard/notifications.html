@@ -26,7 +26,7 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <div class="page-pretitle">{{ parent }}</div>
+      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
       <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
@@ -37,8 +37,9 @@
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <button type="submit"
                     class="btn bg-blue-lt"
-                    aria-label="Marcar todas como leídas">
-              <i class="icon ti ti-checks"></i>
+                    aria-label="Marcar todas como leídas"
+                    title="Marcar todas como leídas">
+              <i class="icon ti ti-checks" aria-hidden="true"></i>
               <span class="d-none d-sm-inline">Marcar todas como leídas</span>
             </button>
           </form>
@@ -47,11 +48,12 @@
           <button type="button"
                   class="btn bg-red-lt"
                   aria-label="Eliminar todas las notificaciones"
+                  title="Eliminar todas las notificaciones"
                   data-bs-toggle="modal"
                   data-bs-target="#notification-delete-modal"
                   data-delete-url="{% url 'dashboard:notifications_delete_all' %}"
                   data-delete-message="¿Eliminar todas las notificaciones?">
-            <i class="icon ti ti-trash"></i>
+            <i class="icon ti ti-trash" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Eliminar todas</span>
           </button>
         {% endif %}

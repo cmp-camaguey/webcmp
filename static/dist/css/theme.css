@@ -147,3 +147,130 @@ body.modal-open {
     flex: 1;
   }
 }
+
+/* Landing: logo centrado y hamburguesa a la izquierda en movil. */
+.landing-cloud {
+  aspect-ratio: 828 / 621;
+}
+
+@media (max-width: 767.98px) {
+  .landing-navbar .container-xl {
+    position: relative;
+  }
+  .landing-navbar .navbar-brand {
+    margin-inline: auto;
+  }
+  .landing-navbar .navbar-toggler {
+    position: absolute;
+    inset-inline-start: 0.5rem;
+    top: 0.5rem;
+    margin: 0;
+  }
+}
+
+/*
+ * Page header: en movil los botones sin texto quedan cuadrados para que la
+ * accion se entienda como icono y no como una pastilla deforme.
+ */
+@media (max-width: 575.98px) {
+  .page-header .btn:not(.btn-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+  }
+  .page-header .btn:not(.btn-icon) .icon {
+    margin: 0 !important;
+  }
+  .input-group .btn:not(.btn-icon) .icon {
+    margin: 0 !important;
+  }
+}
+
+/*
+ * Perfil en movil: los datos se envuelven en varias lineas, asi que se quitan
+ * los puntos separadores para que ninguna linea empiece con "·".
+ */
+@media (max-width: 767.98px) {
+  .profile-meta .list-inline-item + .list-inline-item::before {
+    content: none;
+  }
+  .profile-meta .list-inline-item:not(:last-child) {
+    margin-inline-end: 0.75rem;
+  }
+}
+
+/*
+ * Tabla de respaldos de la base de datos: en pantallas pequenas cada respaldo
+ * se lee como una ficha con etiquetas en lugar de obligar a hacer scroll
+ * horizontal para ver columnas.
+ */
+@media (max-width: 575.98px) {
+  .db-backups-table thead {
+    display: none;
+  }
+  .db-backups-table,
+  .db-backups-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .db-backups-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.75rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--tblr-border-color);
+  }
+  .db-backups-table tr:last-child {
+    border-bottom: 0;
+  }
+  .db-backups-table td {
+    display: block;
+    border: 0;
+    padding: 0 !important;
+    font-size: 0.8125rem;
+    text-align: left !important;
+  }
+  .db-backups-table td[colspan] {
+    grid-column: 1 / -1;
+    text-align: center !important;
+  }
+  .db-backups-table td[data-label]::before {
+    content: attr(data-label) ":";
+    margin-right: 0.35rem;
+    color: var(--tblr-secondary-color);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .db-backups-table td[data-label="Archivo"] {
+    grid-column: 1 / -1;
+    word-break: break-all;
+  }
+  .db-backups-table td[data-label="Archivo"]::before {
+    display: block;
+    margin: 0 0 0.1rem;
+  }
+  .db-backups-table td[data-label="Fecha"] {
+    grid-column: 1;
+  }
+  .db-backups-table td[data-label="Tamaño"] {
+    grid-column: 2;
+    text-align: right !important;
+  }
+  .db-backups-table td[data-label="Origen"] {
+    grid-column: 1;
+  }
+  .db-backups-table td.text-end {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .db-backups-table td.text-end .btn-list {
+    justify-content: flex-end !important;
+    margin-top: 0;
+  }
+}

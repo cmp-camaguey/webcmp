@@ -949,6 +949,24 @@ class DashboardNavbarTest(UpdateTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'update-navbar')
 
+    def test_el_update_no_repite_la_etiqueta_del_icono(self):
+        # El enlace llevaba un `aria-label` fijo con el mismo texto del `title`
+        # del icono. Ademas anulaba el `aria-label` dinamico que el JS escribe en
+        # #update-navbar, asi que el lector de pantalla nunca anunciaba el estado
+        # del despliegue. El `title` del icono se conserva: es lo que Bootstrap
+        # lee para el tooltip.
+        self.set_deployed()
+        self.set_remote()
+        self.client.force_login(self.admin)
+
+        html = self.client.get(reverse('dashboard:sistema')).content.decode()
+        update = re.search(r'<div[^>]*id="update-navbar".*?</div>', html, re.DOTALL).group(0)
+
+        link = re.search(r'<a\b[^>]*>', update).group(0)
+        self.assertNotIn('aria-label=', link)
+        icon = re.search(r'<i\b[^>]*id="update-navbar-icon"[^>]*>', update).group(0)
+        self.assertIn('title="Actualizaciones del servidor"', icon)
+
     def test_el_aviso_no_imprime_comentarios_literales(self):
         # Django solo entiende `{# ... #}` cuando cabe en una linea; uno de
         # varias se imprime tal cual en el HTML. Ya paso una vez en este repo,
@@ -1487,13 +1505,15 @@ class DashboardUpdateScriptTest(TestCase):
     def test_el_aviso_del_navbar_se_anuncia(self):
         # El punto del navbar es `aria-hidden`: sin esto el lector de pantalla
         # escucha "actualizaciones del servidor" y nada mas, aunque el estado
-        # sea "el despliegue fallo". El tooltip dice lo mismo.
+        # sea "el despliegue fallo". Se anuncia con `aria-label`: un `title` en
+        # el mismo nodo heredaba el tooltip nativo al icono y se veia el texto
+        # duplicado encima del tooltip de Bootstrap.
         source = (Path(settings.BASE_DIR) / 'static/dist/js/dashboard-update.js').read_text(
             encoding='utf-8'
         )
 
         self.assertIn("root.setAttribute('aria-label', etiqueta)", source)
-        self.assertIn("root.setAttribute('title', etiqueta)", source)
+        self.assertNotIn("root.setAttribute('title', etiqueta)", source)
         # Con la barra de progreso el mensaje esta oculto (la barra ocupa su
         # lugar): duplicarlo en la etiqueta seria decirlo dos veces.
         self.assertIn('if (options.message && !options.progress)', source)

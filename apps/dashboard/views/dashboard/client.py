@@ -42,7 +42,7 @@ class ClientDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
         all_subs = subs.order_by('-start_date', '-id')
         context.update(
             {
-                'title': 'Mi Dashboard',
+                'title': 'Mi panel',
                 'parent': 'Dashboard',
                 'segment': 'dashboard_cliente',
                 'client_active_subs': subs.filter(payment_status='paid'),

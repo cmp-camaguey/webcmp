@@ -20,7 +20,7 @@ class LegalDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         context.update(get_legal_dashboard_context())
         context.update(
             {
-                'title': 'Resumen Legal',
+                'title': 'Legal',
                 'parent': 'Dashboard',
                 'segment': 'dashboard_legal',
             }

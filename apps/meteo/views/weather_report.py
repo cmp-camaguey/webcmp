@@ -19,12 +19,12 @@ REPORT_CONFIG = {
     'today': {
         'perm_prefix': 'weather_today',
         'segment': 'tiempo_h',
-        'parent': 'tiempo',
-        'title_create': 'Añadir Tiempo para Hoy',
-        'title_list': 'Listado del Tiempo para Hoy',
-        'title_update': 'Actualizar Tiempo para Hoy',
-        'title_detail': 'Detalle Tiempo para Hoy',
-        'btn': 'Añadir Tiempo para Hoy',
+        'parent': 'meteorologia',
+        'title_create': 'Nuevo tiempo para hoy',
+        'title_list': 'Tiempo para hoy',
+        'title_update': 'Editar tiempo para hoy',
+        'title_detail': 'Detalle del tiempo para hoy',
+        'btn': 'Nuevo tiempo para hoy',
         'url_list': 'meteo:tiempo_hoy_list',
         'url_create': 'meteo:tiempo_hoy_create',
         'url_update': 'meteo:tiempo_hoy_update',
@@ -42,12 +42,12 @@ REPORT_CONFIG = {
     'tomorrow': {
         'perm_prefix': 'weather_tomorrow',
         'segment': 'tiempo_m',
-        'parent': 'tiempo',
-        'title_create': 'Añadir Tiempo para Mañana',
-        'title_list': 'Listado del Tiempo para Mañana',
-        'title_update': 'Actualizar Tiempo para Mañana',
-        'title_detail': 'Detalle Tiempo para Mañana',
-        'btn': 'Añadir Tiempo para Mañana',
+        'parent': 'meteorologia',
+        'title_create': 'Nuevo tiempo para mañana',
+        'title_list': 'Tiempo para mañana',
+        'title_update': 'Editar tiempo para mañana',
+        'title_detail': 'Detalle del tiempo para mañana',
+        'btn': 'Nuevo tiempo para mañana',
         'url_list': 'meteo:tiempo_manana_list',
         'url_create': 'meteo:tiempo_manana_create',
         'url_update': 'meteo:tiempo_manana_update',
@@ -65,12 +65,12 @@ REPORT_CONFIG = {
     'commentary': {
         'perm_prefix': 'weather_commentary',
         'segment': 'comentario_tiempo',
-        'parent': 'comentario',
-        'title_create': 'Añadir Comentario del Tiempo',
-        'title_list': 'Listado de Comentarios del Tiempo',
-        'title_update': 'Actualizar Comentario del Tiempo',
-        'title_detail': 'Detalle Comentario del Tiempo',
-        'btn': 'Añadir Comentario del Tiempo',
+        'parent': 'meteorologia',
+        'title_create': 'Nuevo comentario del tiempo',
+        'title_list': 'Comentarios del tiempo',
+        'title_update': 'Editar comentario del tiempo',
+        'title_detail': 'Detalle del comentario del tiempo',
+        'btn': 'Nuevo comentario del tiempo',
         'url_list': 'meteo:comentario_tiempo_list',
         'url_create': 'meteo:comentario_tiempo_create',
         'url_update': 'meteo:comentario_tiempo_update',
@@ -88,12 +88,12 @@ REPORT_CONFIG = {
     'note': {
         'perm_prefix': 'weather_note',
         'segment': 'nota_meteorologica',
-        'parent': 'comentario',
-        'title_create': 'Añadir Nota Meteorológica',
-        'title_list': 'Listado de Notas Meteorológicas',
-        'title_update': 'Actualizar Nota Meteorológica',
-        'title_detail': 'Detalle Nota Meteorológica',
-        'btn': 'Añadir Nota Meteorológica',
+        'parent': 'meteorologia',
+        'title_create': 'Nueva nota meteorológica',
+        'title_list': 'Notas meteorológicas',
+        'title_update': 'Editar nota meteorológica',
+        'title_detail': 'Detalle de la nota meteorológica',
+        'btn': 'Nueva nota meteorológica',
         'url_list': 'meteo:nota_meteorologica_list',
         'url_create': 'meteo:nota_meteorologica_create',
         'url_update': 'meteo:nota_meteorologica_update',
@@ -183,11 +183,13 @@ class WeatherReportCreateView(LoginRequiredMixin, PermissionRequiredMixin, Creat
             user=self.request.user,
             obj=self.object,
             action_flag=ADDITION,
-            message=f'Se creó un nuevo {cfg["title_create"]}: {self.object.date}.',
+            message=f'Se creó un registro en {cfg["title_list"].lower()}: {self.object.date}.',
         )
 
         messages.success(
-            self.request, f'{cfg["title_create"]} ha sido creado con éxito.', extra_tags='success'
+            self.request,
+            f'El registro se creó con éxito en {cfg["title_list"].lower()}.',
+            extra_tags='success',
         )
         if form.cleaned_data.get('send_email'):
             mail_send(
@@ -253,7 +255,7 @@ class WeatherReportUpdateView(
             user=self.request.user,
             obj=self.object,
             action_flag=CHANGE,
-            message=f'Se actualizó {cfg["title_update"]}: {self.object.date}.',
+            message=f'Se actualizó un registro en {cfg["title_list"].lower()}: {self.object.date}.',
         )
 
         if form.cleaned_data.get('send_email'):
@@ -267,7 +269,7 @@ class WeatherReportUpdateView(
 
         messages.success(
             self.request,
-            f'{cfg["title_update"]} ha sido actualizado con éxito.',
+            f'El registro se actualizó con éxito en {cfg["title_list"].lower()}.',
             extra_tags='success',
         )
         return redirect(self.get_success_url())
@@ -304,11 +306,16 @@ class WeatherReportDeleteView(LoginRequiredMixin, PermissionRequiredMixin, View)
             user=self.request.user,
             obj=obj,
             action_flag=DELETION,
-            message=f'Se eliminó {cfg["title_list"]}: {obj.date.strftime("%d-%m-%Y")}.',
+            message=(
+                f'Se eliminó un registro en {cfg["title_list"].lower()}: '
+                f'{obj.date.strftime("%d-%m-%Y")}.'
+            ),
         )
         try:
             obj.delete()
-            messages.success(request, f'{cfg["title_list"]} ha sido eliminado con éxito.')
+            messages.success(
+                request, f'El registro se eliminó con éxito de {cfg["title_list"].lower()}.'
+            )
         except Exception as e:
             messages.error(request, str(e))
         return redirect(cfg['url_list'])

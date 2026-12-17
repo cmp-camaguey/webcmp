@@ -21,10 +21,10 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Perfil de Usuario'
+        context['title'] = 'Perfil de usuario'
         context['parent'] = 'user_auth'
         context['segment'] = 'profile'
-        context['btn'] = 'Editar Perfil'
+        context['btn'] = 'Editar perfil'
         context['objects'] = User.objects.all()
 
         log_entries = LogEntry.objects.filter(user=self.request.user).order_by('-action_time')
@@ -60,7 +60,7 @@ class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Editar Perfil'
+        context['title'] = 'Editar perfil'
         context['parent'] = 'user_auth'
         context['segment'] = 'profile'
         context['url_list'] = self.success_url

@@ -14,7 +14,7 @@ class SateliteView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Mapas Satelitales'
+        context['title'] = 'Satelitales'
         context['parent'] = 'imágenes'
         context['segment'] = 'satelitales'
         return context

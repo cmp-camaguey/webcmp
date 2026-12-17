@@ -22,10 +22,10 @@ class TermsChangeNoticeListView(LoginRequiredMixin, PermissionRequiredMixin, Lis
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Avisos de cambios legales'
-        context['parent'] = ''
+        context['title'] = 'Cambios legales'
+        context['parent'] = 'legal'
         context['segment'] = 'terms_change_notice'
-        context['btn'] = 'Añadir aviso'
+        context['btn'] = 'Nuevo aviso'
         context['url_create'] = reverse_lazy('core:terms_change_notice_create')
         context['url_list'] = reverse_lazy('core:terms_change_notice_list')
         context['objects'] = TermsChangeNotice.objects.all()
@@ -52,8 +52,8 @@ class TermsChangeNoticeCreateView(LoginRequiredMixin, PermissionRequiredMixin, C
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Crear aviso de cambio legal'
-        context['parent'] = ''
+        context['title'] = 'Nuevo aviso de cambio legal'
+        context['parent'] = 'legal'
         context['segment'] = 'terms_change_notice'
         context['url_list'] = reverse_lazy('core:terms_change_notice_list')
         return context
@@ -83,8 +83,8 @@ class TermsChangeNoticeUpdateView(LoginRequiredMixin, PermissionRequiredMixin, U
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar aviso de cambio legal'
-        context['parent'] = ''
+        context['title'] = 'Editar aviso de cambio legal'
+        context['parent'] = 'legal'
         context['segment'] = 'terms_change_notice'
         context['url_list'] = reverse_lazy('core:terms_change_notice_list')
         return context

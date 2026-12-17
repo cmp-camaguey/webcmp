@@ -2,33 +2,37 @@
 {% load my_filters %}
 {% load static %}
 {% block title_actions %}
-  <div class="col-auto ms-auto d-print-none">
-    <div class="d-flex justify-content-end flex-wrap gap-1">
-      {% if has_data %}
-        {% for forecast in forecasts %}
-          <a href="{% url 'meteo:pronostico_update' forecast.uuid %}"
-             type="button"
-             class="btn btn-icon bg-orange-lt btn-sm"
-             data-bs-toggle="tooltip"
-             data-bs-placement="bottom"
-             title="Editar"
-             aria-label="Editar">
-            <i class="icon ti ti-edit"></i>
-          </a>
-          <button type="button"
-                  class="btn btn-icon bg-red-lt btn-sm action-btn"
-                  data-uuid="{{ forecast.uuid }}"
-                  data-bs-toggle="tooltip"
-                  data-bs-placement="bottom"
-                  title="Eliminar"
-                  aria-label="Eliminar">
-            <i class="icon ti ti-trash"></i>
-          </button>
-        {% endfor %}
-      {% else %}
-        <a href="{{ url_create }}" class="btn bg-blue-lt">{{ btn }}</a>
-      {% endif %}
-    </div>
+  <div class="col-auto ms-auto d-flex justify-content-end flex-wrap gap-1 d-print-none">
+    {% if has_data %}
+      {% for forecast in forecasts %}
+        <a href="{% url 'meteo:pronostico_update' forecast.uuid %}"
+           type="button"
+           class="btn btn-icon bg-orange-lt btn-sm"
+           data-bs-toggle="tooltip"
+           data-bs-placement="bottom"
+           title="Editar"
+           aria-label="Editar">
+          <i class="icon ti ti-edit"></i>
+        </a>
+        <button type="button"
+                class="btn btn-icon bg-red-lt btn-sm action-btn"
+                data-uuid="{{ forecast.uuid }}"
+                data-bs-toggle="tooltip"
+                data-bs-placement="bottom"
+                title="Eliminar"
+                aria-label="Eliminar">
+          <i class="icon ti ti-trash"></i>
+        </button>
+      {% endfor %}
+    {% else %}
+      <a href="{{ url_create }}"
+         class="btn bg-blue-lt"
+         aria-label="{{ btn }}"
+         title="{{ btn }}">
+        <i class="icon ti ti-plus" aria-hidden="true"></i>
+        <span class="d-none d-sm-inline">{{ btn }}</span>
+      </a>
+    {% endif %}
   </div>
 {% endblock title_actions %}
 {% block content %}
@@ -49,9 +53,12 @@
                        value="{{ date }}"
                        data-tempus="date"
                        autocomplete="off" />
-                <button type="submit" class="btn bg-blue-lt">
-                  <i class="icon ti ti-refresh"></i>
-                  Actualizar
+                <button type="submit"
+                        class="btn bg-blue-lt"
+                        aria-label="Actualizar"
+                        title="Actualizar">
+                  <i class="icon ti ti-refresh" aria-hidden="true"></i>
+                  <span class="d-none d-sm-inline">Actualizar</span>
                 </button>
               </div>
             </div>

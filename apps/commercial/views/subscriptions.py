@@ -111,15 +111,13 @@ class SubscriptionListView(LoginRequiredMixin, PermissionRequiredMixin, ListView
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = (
-            'Mis Suscripciones' if not self.request.user.is_staff else 'Todas las Suscripciones'
-        )
-        context['parent'] = 'servicios'
+        context['title'] = 'Suscripciones'
+        context['parent'] = 'comercial'
         context['segment'] = 'suscripciones'
         context['is_superuser'] = self.request.user.is_superuser
         context['now'] = timezone.now()
         if self.request.user.is_staff or self.request.user.is_superuser:
-            context['btn'] = 'Añadir Suscripción'
+            context['btn'] = 'Nueva suscripción'
             context['url_create'] = reverse_lazy('commercial:suscripcion_create')
         return context
 
@@ -134,8 +132,8 @@ class SubscriptionCreateView(LoginRequiredMixin, PermissionRequiredMixin, Create
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Suscripción'
-        context['parent'] = 'servicios'
+        context['title'] = 'Nueva suscripción'
+        context['parent'] = 'comercial'
         context['segment'] = 'suscripciones'
         context['url_list'] = reverse_lazy('commercial:suscripcion_list')
         return context
@@ -170,8 +168,8 @@ class SubscriptionUpdateView(LoginRequiredMixin, PermissionRequiredMixin, Update
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Editar Suscripción'
-        context['parent'] = 'servicios'
+        context['title'] = 'Editar suscripción'
+        context['parent'] = 'comercial'
         context['segment'] = 'suscripciones'
         context['url_list'] = reverse_lazy('commercial:suscripcion_list')
         return context
@@ -244,7 +242,7 @@ class ApproveSubscriptionView(LoginRequiredMixin, PermissionRequiredMixin, Updat
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Aprobar pago y subir certificado'
-        context['parent'] = 'servicios'
+        context['parent'] = 'comercial'
         context['segment'] = 'suscripciones'
         context['subscription'] = self.get_object()
         context['url_list'] = reverse_lazy('commercial:suscripcion_list')

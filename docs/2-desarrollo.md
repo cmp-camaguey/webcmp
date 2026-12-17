@@ -1,3 +1,15 @@
+---
+title: 2 · Desarrollo
+owner: TBD
+sources:
+  - config/settings/
+  - Makefile
+  - run_huey.sh
+  - requirements/dev.txt
+verified: 1fe89846
+status: current
+---
+
 # 2 · Desarrollo
 
 El día a día: qué perfil de configuración corre, cómo se generan las claves, cómo se

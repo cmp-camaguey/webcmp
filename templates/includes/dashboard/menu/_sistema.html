@@ -23,13 +23,13 @@
           {% if request.user.is_superuser %}
             <a class="dropdown-item
                       {% if segment == 'task_monitoring' %}active{% endif %}"
-               href="{% url 'dashboard:tasks' %}">Monitoreo de tareas</a>
+               href="{% url 'dashboard:tasks' %}">Tareas</a>
             <a class="dropdown-item
                       {% if segment == 'site_monitoring' %}active{% endif %}"
-               href="{% url 'dashboard:monitoring' %}">Monitoreo del sitio</a>
+               href="{% url 'dashboard:monitoring' %}">Monitoreo</a>
             <a class="dropdown-item
                       {% if segment == 'database_backup' %}active{% endif %}"
-               href="{% url 'dashboard:database' %}">Respaldo de BD</a>
+               href="{% url 'dashboard:database' %}">Respaldos</a>
             <a class="dropdown-item
                       {% if 'core:environment_config' in segment %}active{% endif %}"
                href="{% url 'core:environment_config' %}">Entorno del servidor</a>

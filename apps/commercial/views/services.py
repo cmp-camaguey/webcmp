@@ -37,10 +37,10 @@ class ServiceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Listado de Servicios'
-        context['parent'] = ''
+        context['title'] = 'Servicios'
+        context['parent'] = 'comercial'
         context['segment'] = 'servicios'
-        context['btn'] = 'Añadir Servicio'
+        context['btn'] = 'Nuevo servicio'
         context['url_create'] = reverse_lazy('commercial:servicio_create')
         context['url_list'] = reverse_lazy('commercial:servicio_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -73,8 +73,8 @@ class ServiceCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Servicio'
-        context['parent'] = ''
+        context['title'] = 'Nuevo servicio'
+        context['parent'] = 'comercial'
         context['segment'] = 'servicio'
         context['url_list'] = reverse_lazy('commercial:servicio_list')
         return context
@@ -123,8 +123,8 @@ class ServiceUpdateView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Servicio'
-        context['parent'] = ''
+        context['title'] = 'Editar servicio'
+        context['parent'] = 'comercial'
         context['segment'] = 'servicio'
         context['url_list'] = reverse_lazy('commercial:servicio_list')
         return context

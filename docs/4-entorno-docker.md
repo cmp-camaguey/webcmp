@@ -1,3 +1,15 @@
+---
+title: 4 · Entorno local con perfil de producción (Docker)
+owner: TBD
+sources:
+  - docker-compose.yml
+  - Dockerfile
+  - deploy/docker/
+  - .env.docker
+verified: 1fe89846
+status: current
+---
+
 # 4 · Entorno local con perfil de producción (Docker)
 
 `runserver` no muestra el manifest de estáticos, las cookies seguras detrás de un

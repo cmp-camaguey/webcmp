@@ -44,7 +44,7 @@
           {% if request.user|has_permission:'core.view_termschangenotice' %}
             <a class="dropdown-item
                       {% if 'terms_change_notice' in segment %}active{% endif %}"
-               href="{% url 'core:terms_change_notice_list' %}">Avisos de cambios legales</a>
+               href="{% url 'core:terms_change_notice_list' %}">Cambios legales</a>
           {% endif %}
           {% if request.user|has_permission:'core.view_budgetperiod' %}
             <a class="dropdown-item
@@ -54,7 +54,7 @@
           {% if request.user|has_permission:'core.view_accountabilityreport' %}
             <a class="dropdown-item
                       {% if 'accountability_report' in segment %}active{% endif %}"
-               href="{% url 'core:accountability_report_list' %}">Rendición de cuenta</a>
+               href="{% url 'core:accountability_report_list' %}">Rendición de cuentas</a>
           {% endif %}
           {% if request.user|has_permission:'core.view_complianceprocedure' %}
             <a class="dropdown-item

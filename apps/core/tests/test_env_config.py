@@ -778,7 +778,7 @@ class EnvironmentConfigViewTests(EnvironmentViewTestBase):
         html = self.client.get(self.url).content.decode()
 
         header = html.index('class="col-auto ms-auto d-print-none"')
-        button = html.index('</i> Ver .env')
+        button = html.index('<span class="d-none d-sm-inline">Ver .env</span>')
         self.assertLess(header, button)
         self.assertLess(button, html.index('class="card environment-console'))
 

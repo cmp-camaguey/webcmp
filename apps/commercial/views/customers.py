@@ -31,9 +31,9 @@ class CustomerListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Clientes'
-        context['parent'] = ''
+        context['parent'] = 'comercial'
         context['segment'] = 'clientes'
-        context['btn'] = 'Añadir Cliente'
+        context['btn'] = 'Nuevo cliente'
         context['url_create'] = reverse_lazy('commercial:cliente_create')
         context['url_list'] = reverse_lazy('commercial:cliente_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -69,8 +69,8 @@ class CustomerCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Cliente'
-        context['parent'] = ''
+        context['title'] = 'Nuevo cliente'
+        context['parent'] = 'comercial'
         context['segment'] = 'cliente'
         context['url_list'] = self.success_url
         return context
@@ -107,8 +107,8 @@ class CustomerUpdateView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Cliente'
-        context['parent'] = ''
+        context['title'] = 'Editar cliente'
+        context['parent'] = 'comercial'
         context['segment'] = 'cliente'
         context['url_list'] = self.success_url
         return context
@@ -243,8 +243,8 @@ class CustomerCreateForUserView(LoginRequiredMixin, PermissionRequiredMixin, Cre
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Completar Datos del Cliente'
-        context['parent'] = ''
+        context['title'] = 'Completar datos del cliente'
+        context['parent'] = 'comercial'
         context['segment'] = 'clientes'
         context['url_list'] = self.success_url
         context['customer_user'] = self.user
