@@ -2,37 +2,38 @@
 {% load static %}
 {% load my_filters %}
 {% block page_header %}
-  <div class="page-header">
-    <div class="row align-items-center">
-      <div class="col-auto">
-        <span class="avatar avatar-xl rounded-circle"
-              style="background-image: url({{ request.user.profile.get_avatar }})"></span>
-      </div>
-      <div class="col d-none d-md-block">
-        <h1 class="fw-bold">{{ request.user.get_full_name }}</h1>
-        <!-- <div class="my-2">Unemployed. Building a $1M solo business while traveling the world. Currently at $400k/yr.</div> -->
-        <div class="list-inline list-inline-dots text-secondary">
-          <div class="list-inline-item">
-            <i class="icon icon-inline ti ti-user"></i>
-            {{ request.user.username }}
-          </div>
-          <div class="list-inline-item">
-            <i class="icon icon-inline ti ti-mail"></i>
-            <a href="#" class="text-reset">{{ request.user.email }}</a>
-          </div>
-          <div class="list-inline-item">
-            <i class="icon icon-inline ti ti-calendar-check"></i>
-            {{ request.user.date_joined }}
-          </div>
+  <div class="row g-2 align-items-center">
+    <div class="col-auto d-none d-md-block">
+      <span class="avatar avatar-xl rounded-circle"
+            style="background-image: url({{ request.user.profile.get_avatar }})"></span>
+    </div>
+    <div class="col">
+      <h1 class="fw-bold">{{ request.user.get_full_name }}</h1>
+      <!-- <div class="my-2">Unemployed. Building a $1M solo business while traveling the world. Currently at $400k/yr.</div> -->
+      <div class="list-inline list-inline-dots text-secondary profile-meta">
+        <div class="list-inline-item">
+          <i class="icon icon-inline ti ti-user"></i>
+          {{ request.user.username }}
+        </div>
+        <div class="list-inline-item">
+          <i class="icon icon-inline ti ti-mail"></i>
+          <a href="#" class="text-reset">{{ request.user.email }}</a>
+        </div>
+        <div class="list-inline-item">
+          <i class="icon icon-inline ti ti-calendar-check"></i>
+          {{ request.user.date_joined }}
         </div>
       </div>
-      <div class="col-auto ms-auto">
-        <div class="btn-list">
-          <a href="{% url 'user_auth:profile_update' %}" class="btn bg-blue-lt">
-            <i class="icon ti ti-pencil"></i>
-            {{ btn }}
-          </a>
-        </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        <a href="{% url 'user_auth:profile_update' %}"
+           class="btn bg-blue-lt"
+           aria-label="{{ btn }}"
+           title="{{ btn }}">
+          <i class="icon ti ti-pencil" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">{{ btn }}</span>
+        </a>
       </div>
     </div>
   </div>

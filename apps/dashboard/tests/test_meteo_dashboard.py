@@ -86,7 +86,7 @@ class MeteoDashboardViewTests(TestCase):
         )
         self.client.force_login(user)
         response = self.client.get(self.url)
-        self.assertContains(response, 'Resumen Meteorológico')
+        self.assertContains(response, 'Meteorológico')
         self.assertContains(response, 'Alertas Activas')
 
 

@@ -35,7 +35,7 @@ class DatabaseBackupView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context.update(
             {
-                'title': 'Respaldo de BD',
+                'title': 'Respaldos',
                 'parent': 'Sistema',
                 'segment': 'database_backup',
                 'data_url': reverse('dashboard:database_data'),

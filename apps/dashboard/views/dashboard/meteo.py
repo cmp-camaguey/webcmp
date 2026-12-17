@@ -23,7 +23,7 @@ class MeteoDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         user = self.request.user
         context.update(
             {
-                'title': 'Resumen Meteorológico',
+                'title': 'Meteorológico',
                 'parent': 'Dashboard',
                 'segment': 'dashboard_meteo',
                 'show_forecast': user.has_perm('meteo.view_forecast'),

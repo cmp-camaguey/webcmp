@@ -24,7 +24,7 @@ class PublicInformationRequestListView(LoginRequiredMixin, PermissionRequiredMix
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Solicitudes de información pública'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'public_information_request'
         context['url_list'] = reverse_lazy('core:public_information_request_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -109,7 +109,7 @@ class PublicInformationRequestUpdateView(LoginRequiredMixin, PermissionRequiredM
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Gestionar solicitud de información pública'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'public_information_request'
         context['url_list'] = reverse_lazy('core:public_information_request_list')
         content_type = ContentType.objects.get_for_model(PublicInformationRequest)

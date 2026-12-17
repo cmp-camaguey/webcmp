@@ -21,8 +21,8 @@ class ComplianceProcedureListView(LoginRequiredMixin, PermissionRequiredMixin, L
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Procedimientos de cumplimiento'
-        context['parent'] = ''
+        context['title'] = 'Procedimientos'
+        context['parent'] = 'legal'
         context['segment'] = 'compliance_procedure'
         context['url_list'] = reverse_lazy('core:compliance_procedure_list')
         context['objects'] = ComplianceProcedure.objects.all()
@@ -42,7 +42,7 @@ class ComplianceProcedureUpdateView(LoginRequiredMixin, PermissionRequiredMixin,
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = f'Editar: {self.object.get_procedure_type_display()}'
-        context['parent'] = ''
+        context['parent'] = 'legal'
         context['segment'] = 'compliance_procedure'
         context['url_list'] = reverse_lazy('core:compliance_procedure_list')
         return context

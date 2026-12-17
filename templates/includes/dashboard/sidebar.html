@@ -14,12 +14,23 @@
       <a href="{% url 'home:landing' %}">{% include 'includes/logo.html' with class='navbar-brand-image' %}</a>
     </h1>
     <!-- User Menu -->
-    <div class="navbar-nav flex-row d-lg-none gap-2">
-      {% comment %}
-        Hueco para #dashboard-controls: debajo de 992px el mismo grupo de iconos
-        del header se mueve aca, junto al avatar y en la misma fila.
-      {% endcomment %}
-      <div class="navbar-nav flex-row gap-2" id="dashboard-controls-mobile-slot"></div>
+    <div class="navbar-nav flex-row d-lg-none">
+      <div class="d-none d-lg-flex">
+        <a href="?theme=dark"
+           class="nav-link px-0 hide-theme-dark"
+           title="Habilitar el modo oscuro"
+           data-bs-toggle="tooltip"
+           data-bs-placement="bottom">
+          <i class="icon ti ti-moon"></i>
+        </a>
+        <a href="?theme=light"
+           class="nav-link px-0 hide-theme-light"
+           title="Habilitar el modo claro"
+           data-bs-toggle="tooltip"
+           data-bs-placement="bottom">
+          <i class="icon ti ti-sun"></i>
+        </a>
+      </div>
       {% if request.user.is_authenticated %}
         <div class="nav-item dropdown">
           <a href="#"
@@ -46,11 +57,13 @@
           </div>
         </div>
       {% else %}
-        <div class="nav-item">
+        <div class="d-none d-lg-flex">
           <a href="{% url 'user_auth:login' %}"
-             class="nav-link px-0"
-             title="Iniciar sesión">
-            <i class="icon ti ti-login"></i>
+             class="nav-link px-0 hide-theme-dark"
+             title="Iniciar sesión"
+             data-bs-toggle="tooltip"
+             data-bs-placement="bottom">
+            <i class="icon ti ti-moon"></i>
           </a>
         </div>
       {% endif %}

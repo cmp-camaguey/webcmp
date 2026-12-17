@@ -15,7 +15,7 @@ class TropicalCycloneListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Aviso de Ciclón Tropical'
+        context['title'] = 'Ciclón Tropical'
         context['parent'] = 'aviso'
         context['segment'] = 'warnings_tropical'
         context['objects'] = context['object_list']

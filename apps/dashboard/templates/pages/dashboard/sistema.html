@@ -7,17 +7,25 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <div class="page-pretitle">{{ parent }}</div>
+      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
       <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user.is_superuser %}
-          <a href="{% url 'dashboard:monitoring' %}" class="btn bg-blue-lt">
-            <i class="icon ti ti-activity me-1" aria-hidden="true"></i>Monitoreo
+          <a href="{% url 'dashboard:monitoring' %}"
+             class="btn bg-blue-lt"
+             aria-label="Monitoreo"
+             title="Monitoreo">
+            <i class="icon ti ti-activity me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Monitoreo</span>
           </a>
-          <a href="{% url 'dashboard:tasks' %}" class="btn bg-azure-lt">
-            <i class="icon ti ti-list-check me-1" aria-hidden="true"></i>Tareas
+          <a href="{% url 'dashboard:tasks' %}"
+             class="btn bg-azure-lt"
+             aria-label="Tareas"
+             title="Tareas">
+            <i class="icon ti ti-list-check me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Tareas</span>
           </a>
         {% endif %}
       </div>
@@ -179,38 +187,38 @@
                data-labels='{{ user_chart_labels }}'
                data-values='{{ user_chart_values }}'></div>
           <div class="row g-2 mt-auto pt-2">
-            <div class="col-12 col-sm-6">
+            <div class="col-6 col-sm-3 col-xl-6">
               <div class="d-flex align-items-center gap-2 p-2 border rounded">
-                <span class="avatar avatar-sm flex-shrink-0 bg-blue-lt"><i class="icon ti ti-users"></i></span>
+                <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users"></i></span>
                 <div>
-                  <div class="dashboard-eyebrow mb-0 text-nowrap">Usuarios</div>
+                  <div class="dashboard-eyebrow mb-0">Usuarios</div>
                   <div class="h3 mb-0 dashboard-figure">{{ user_stats.total_users }}</div>
                 </div>
               </div>
             </div>
-            <div class="col-12 col-sm-6">
+            <div class="col-6 col-sm-3 col-xl-6">
               <div class="d-flex align-items-center gap-2 p-2 border rounded">
-                <span class="avatar avatar-sm flex-shrink-0 bg-purple-lt"><i class="icon ti ti-shield-lock"></i></span>
+                <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-shield-lock"></i></span>
                 <div>
-                  <div class="dashboard-eyebrow mb-0 text-nowrap">Grupos</div>
+                  <div class="dashboard-eyebrow mb-0">Grupos</div>
                   <div class="h3 mb-0 dashboard-figure">{{ user_stats.groups }}</div>
                 </div>
               </div>
             </div>
-            <div class="col-12 col-sm-6">
+            <div class="col-6 col-sm-3 col-xl-6">
               <div class="d-flex align-items-center gap-2 p-2 border rounded">
-                <span class="avatar avatar-sm flex-shrink-0 bg-green-lt"><i class="icon ti ti-user-check"></i></span>
+                <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-user-check"></i></span>
                 <div>
-                  <div class="dashboard-eyebrow mb-0 text-nowrap">Activos hoy</div>
+                  <div class="dashboard-eyebrow mb-0">Activos hoy</div>
                   <div class="h3 mb-0 dashboard-figure">{{ user_stats.active_today }}</div>
                 </div>
               </div>
             </div>
-            <div class="col-12 col-sm-6">
+            <div class="col-6 col-sm-3 col-xl-6">
               <div class="d-flex align-items-center gap-2 p-2 border rounded">
-                <span class="avatar avatar-sm flex-shrink-0 bg-azure-lt"><i class="icon ti ti-device-desktop"></i></span>
+                <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-device-desktop"></i></span>
                 <div>
-                  <div class="dashboard-eyebrow mb-0 text-nowrap">Sesiones</div>
+                  <div class="dashboard-eyebrow mb-0">Sesiones</div>
                   <div class="h3 mb-0 dashboard-figure">{{ user_stats.active_sessions }}</div>
                 </div>
               </div>

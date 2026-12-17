@@ -21,10 +21,10 @@ class TownListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Listado de Municipios'
-        context['parent'] = ''
+        context['title'] = 'Municipios'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'municipio'
-        context['btn'] = 'Añadir Municipio'
+        context['btn'] = 'Nuevo municipio'
         context['url_create'] = reverse_lazy('meteo:municipio_create')
         context['url_list'] = reverse_lazy('meteo:municipio_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -55,8 +55,8 @@ class TownCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Municipio'
-        context['parent'] = ''
+        context['title'] = 'Nuevo municipio'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'town'
         context['url_list'] = reverse_lazy('meteo:municipio_list')
         return context
@@ -89,8 +89,8 @@ class TownUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTest
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Municipio'
-        context['parent'] = ''
+        context['title'] = 'Editar municipio'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'town'
         context['url_list'] = reverse_lazy('meteo:municipio_list')
         return context

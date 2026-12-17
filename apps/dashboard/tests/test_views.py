@@ -77,7 +77,7 @@ class DashboardContextTests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         context = response.context
-        self.assertEqual(context['title'], 'Dashboard')
+        self.assertEqual(context['title'], 'Panel')
         self.assertEqual(context['segment'], 'dashboard')
         self.assertEqual(context['available_dashboards'], [])
 

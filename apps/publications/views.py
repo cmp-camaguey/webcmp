@@ -37,10 +37,10 @@ class ScientificPublicationListView(LoginRequiredMixin, PermissionRequiredMixin,
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Listado de Publicaciones Científicas'
-        context['parent'] = ''
+        context['title'] = 'Científicas'
+        context['parent'] = 'publicaciones'
         context['segment'] = 'publicaciones'
-        context['btn'] = 'Añadir Publicación'
+        context['btn'] = 'Nueva publicación'
         context['url_create'] = reverse_lazy('publications:create')
         context['url_list'] = reverse_lazy('publications:list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -77,8 +77,8 @@ class ScientificPublicationCreateView(LoginRequiredMixin, PermissionRequiredMixi
                 queryset=Author.objects.none(), prefix='coauthors'
             )
 
-        context['title'] = 'Añadir Publicación Científica'
-        context['parent'] = ''
+        context['title'] = 'Nueva publicación científica'
+        context['parent'] = 'publicaciones'
         context['segment'] = 'publicaciones'
         context['url_list'] = reverse_lazy('publications:list')
         return context
@@ -166,8 +166,8 @@ class ScientificPublicationUpdateView(
             formset = get_coauthor_formset(queryset=coauthors_queryset, prefix='coauthors')
 
         context['formset'] = formset
-        context['title'] = 'Actualizar Publicación Científica'
-        context['parent'] = ''
+        context['title'] = 'Editar publicación científica'
+        context['parent'] = 'publicaciones'
         context['segment'] = 'publicaciones'
         context['url_list'] = reverse_lazy('publications:list')
         return context

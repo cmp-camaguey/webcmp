@@ -22,10 +22,10 @@ class ProvinceListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Listado de Provincias'
-        context['parent'] = ''
+        context['title'] = 'Provincias'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'provincia'
-        context['btn'] = 'Añadir Provincia'
+        context['btn'] = 'Nueva provincia'
         context['url_create'] = reverse_lazy('meteo:provincia_create')
         context['url_list'] = reverse_lazy('meteo:provincia_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -59,8 +59,8 @@ class ProvinceCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Provincia'
-        context['parent'] = ''
+        context['title'] = 'Nueva provincia'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'provincia'
         context['url_list'] = reverse_lazy('meteo:provincia_list')
         return context
@@ -95,8 +95,8 @@ class ProvinceUpdateView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Provincia'
-        context['parent'] = ''
+        context['title'] = 'Editar provincia'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'provincia'
         context['url_list'] = reverse_lazy('meteo:provincia_list')
         return context

@@ -1,14 +1,14 @@
 {% extends 'layouts/form.html' %}
 {% load static my_filters form_filters meteo_filters %}
 {% block title_actions %}
-  <div class="col-12 col-md-auto order-md-last">
-    <div class="d-flex justify-content-center gap-2">
+  <div class="col-12 col-md-auto order-md-last d-print-none">
+    <div class="d-flex justify-content-center justify-content-md-end flex-wrap gap-2">
       <a data-bs-toggle="tooltip"
          href="{% url 'meteo:excel_template' %}"
          class="btn bg-azure-lt"
          title="Descargar plantilla para llenar"
          aria-label="Descargar plantilla">
-        <i class="icon ti ti-download"></i>
+        <i class="icon ti ti-download" aria-hidden="true"></i>
         <span class="d-none d-sm-inline">Plantilla</span>
       </a>
       <form id="uploadForm" enctype="multipart/form-data">

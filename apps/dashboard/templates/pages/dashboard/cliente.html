@@ -1,5 +1,5 @@
 {% extends 'layouts/dashboard.html' %}
-{% load static %}
+{% load static my_filters %}
 {% block extrastyle %}
   <link href="{% static 'dist/css/dashboard-console.css' %}" rel="stylesheet">
   <link href="{% static 'dist/css/dashboard.css' %}" rel="stylesheet">
@@ -7,7 +7,7 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <div class="page-pretitle">{{ parent }}</div>
+      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
       <h2 class="page-title">{{ title }}</h2>
     </div>
   </div>

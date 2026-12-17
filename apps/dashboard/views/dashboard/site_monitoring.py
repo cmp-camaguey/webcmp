@@ -29,8 +29,8 @@ class SiteMonitoringView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context.update(
             {
-                'title': 'Monitoreo del sitio',
-                'parent': 'Dashboard',
+                'title': 'Monitoreo',
+                'parent': 'Sistema',
                 'segment': 'site_monitoring',
                 'snapshot': build_snapshot(),
                 'refresh_ms': AUTO_REFRESH_MS,

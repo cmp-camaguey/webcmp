@@ -43,7 +43,7 @@ class UserListViewTests(TestCase):
         self.client.force_login(self.superuser)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Listado de Usuarios')
+        self.assertContains(response, 'Usuarios')
 
     def test_user_with_permission_can_access(self):
         self.user.is_staff = True
@@ -119,7 +119,7 @@ class GroupListViewTests(TestCase):
         self.client.force_login(self.superuser)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Listado de Grupos')
+        self.assertContains(response, 'Grupos')
 
     def test_list_renders_edit_and_delete_buttons(self):
         group = Group.objects.create(name='Editores')
@@ -153,7 +153,7 @@ class GroupCreateViewTests(TestCase):
         self.client.force_login(self.superuser)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Añadir Grupo')
+        self.assertContains(response, 'Nuevo grupo')
         self.assertContains(response, 'ti-check')
         self.assertContains(response, 'Aceptar')
         self.assertContains(response, 'Cancelar')
@@ -231,7 +231,7 @@ class ProfileDetailViewTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Perfil de Usuario')
+        self.assertContains(response, 'Perfil de usuario')
 
 
 class CustomerRegisterViewTests(TestCase):

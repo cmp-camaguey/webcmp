@@ -18,10 +18,10 @@ from apps.meteo.models import Warning
 WARNING_CONFIG = {
     'early': {
         'segment': 'early',
-        'title_create': 'Añadir Alerta Temprana',
-        'title_list': 'Alertas Tempranas',
-        'title_update': 'Actualizar Aviso Alerta Temprana',
-        'btn': 'Añadir Alerta Temprana',
+        'title_create': 'Nueva alerta temprana',
+        'title_list': 'Alertas tempranas',
+        'title_update': 'Editar alerta temprana',
+        'btn': 'Nueva alerta temprana',
         'url_list': 'meteo:alerta_temprana_list',
         'url_create': 'meteo:alerta_temprana_create',
         'url_update': 'meteo:alerta_temprana_update',
@@ -35,10 +35,10 @@ WARNING_CONFIG = {
     },
     'storm': {
         'segment': 'storm',
-        'title_create': 'Añadir Aviso de Tormenta',
-        'title_list': 'Avisos de Tormentas',
-        'title_update': 'Actualizar Aviso de Tormenta',
-        'btn': 'Añadir Aviso de Tormenta',
+        'title_create': 'Nuevo aviso de tormenta',
+        'title_list': 'Tormentas',
+        'title_update': 'Editar aviso de tormenta',
+        'btn': 'Nuevo aviso de tormenta',
         'url_list': 'meteo:tormenta_list',
         'url_create': 'meteo:tormenta_create',
         'url_update': 'meteo:tormenta_update',
@@ -52,10 +52,10 @@ WARNING_CONFIG = {
     },
     'tropical_cyclone': {
         'segment': 'cyclone',
-        'title_create': 'Añadir Aviso Ciclón Tropical',
-        'title_list': 'Ciclones Tropicales',
-        'title_update': 'Actualizar Aviso Ciclón Tropical',
-        'btn': 'Añadir Aviso Ciclón Tropical',
+        'title_create': 'Nuevo aviso de ciclón tropical',
+        'title_list': 'Ciclones tropicales',
+        'title_update': 'Editar aviso de ciclón tropical',
+        'btn': 'Nuevo aviso de ciclón tropical',
         'url_list': 'meteo:ciclon_tropical_list',
         'url_create': 'meteo:ciclon_tropical_create',
         'url_update': 'meteo:ciclon_tropical_update',
@@ -72,7 +72,7 @@ WARNING_CONFIG = {
 
 class WarningListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Warning
-    parent = 'avisos'
+    parent = 'meteorologia'
 
     def get_warning_type(self):
         return self.kwargs.get('warning_type', 'early')
@@ -108,7 +108,7 @@ class WarningListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 class WarningCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Warning
     form_class = WarningForm
-    parent = 'avisos'
+    parent = 'meteorologia'
 
     def get_warning_type(self):
         return self.kwargs.get('warning_type', 'early')
@@ -141,12 +141,15 @@ class WarningCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView)
             obj=self.object,
             action_flag=ADDITION,
             message=(
-                f'Se creó un nuevo {cfg["title_create"]}: {self.object.date.strftime("%d-%m-%Y")}.'
+                f'Se creó un registro en {cfg["title_list"].lower()}: '
+                f'{self.object.date.strftime("%d-%m-%Y")}.'
             ),
         )
 
         messages.success(
-            self.request, f'{cfg["title_create"]} ha sido creado con éxito.', extra_tags='success'
+            self.request,
+            f'El registro se creó con éxito en {cfg["title_list"].lower()}.',
+            extra_tags='success',
         )
         if form.cleaned_data.get('send_email'):
             mail_send(
@@ -174,7 +177,7 @@ class WarningUpdateView(
 ):
     model = Warning
     form_class = WarningForm
-    parent = 'avisos'
+    parent = 'meteorologia'
 
     def get_warning_type(self):
         return self.kwargs.get('warning_type', 'early')
@@ -211,7 +214,10 @@ class WarningUpdateView(
             user=self.request.user,
             obj=self.object,
             action_flag=CHANGE,
-            message=f'Se actualizó {cfg["title_update"]}: {self.object.date.strftime("%d-%m-%Y")}.',
+            message=(
+                f'Se actualizó un registro en {cfg["title_list"].lower()}: '
+                f'{self.object.date.strftime("%d-%m-%Y")}.'
+            ),
         )
 
         if form.cleaned_data.get('send_email'):
@@ -225,7 +231,7 @@ class WarningUpdateView(
 
         messages.success(
             self.request,
-            f'{cfg["title_update"]} ha sido actualizado con éxito.',
+            f'El registro se actualizó con éxito en {cfg["title_list"].lower()}.',
             extra_tags='success',
         )
         return response
@@ -259,11 +265,16 @@ class WarningDeleteView(LoginRequiredMixin, PermissionRequiredMixin, View):
             user=self.request.user,
             obj=warning,
             action_flag=DELETION,
-            message=f'Se eliminó {cfg["title_list"]}: {warning.date.strftime("%d-%m-%Y")}.',
+            message=(
+                f'Se eliminó un registro en {cfg["title_list"].lower()}: '
+                f'{warning.date.strftime("%d-%m-%Y")}.'
+            ),
         )
         try:
             warning.delete()
-            messages.success(request, f'{cfg["title_list"]} ha sido eliminado con éxito.')
+            messages.success(
+                request, f'El registro se eliminó con éxito de {cfg["title_list"].lower()}.'
+            )
         except Exception as e:
             messages.error(request, str(e))
         return redirect(cfg['url_list'])

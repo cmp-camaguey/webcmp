@@ -21,10 +21,10 @@ class PermissionProfileListView(LoginRequiredMixin, PermissionRequiredMixin, Lis
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Perfiles de Permisos'
+        context['title'] = 'Permisos'
         context['parent'] = 'user_auth'
         context['segment'] = 'permission_profiles'
-        context['btn'] = 'Añadir Perfil'
+        context['btn'] = 'Nuevo perfil'
         context['url_create'] = reverse_lazy('user_auth:permission_profile_create')
         context['url_list'] = reverse_lazy('user_auth:permission_profiles_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -52,7 +52,7 @@ class PermissionProfileCreateView(LoginRequiredMixin, PermissionRequiredMixin, C
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Perfil de Permisos'
+        context['title'] = 'Nuevo perfil de permisos'
         context['parent'] = 'user_auth'
         context['segment'] = 'permission_profiles'
         context['url_list'] = self.success_url
@@ -83,7 +83,7 @@ class PermissionProfileUpdateView(LoginRequiredMixin, PermissionRequiredMixin, U
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Perfil de Permisos'
+        context['title'] = 'Editar perfil de permisos'
         context['parent'] = 'user_auth'
         context['segment'] = 'permission_profiles'
         context['url_list'] = self.success_url

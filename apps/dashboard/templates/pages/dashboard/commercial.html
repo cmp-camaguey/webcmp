@@ -7,20 +7,27 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <div class="page-pretitle">{{ parent }}</div>
+      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
       <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user|has_permission:'commercial.view_invoice' %}
-          <a href="{% url 'commercial:factura_list' %}" class="btn bg-blue-lt">
-            <i class="icon ti ti-file-invoice me-1" aria-hidden="true"></i>Facturas
+          <a href="{% url 'commercial:factura_list' %}"
+             class="btn bg-blue-lt"
+             aria-label="Facturas"
+             title="Facturas">
+            <i class="icon ti ti-file-invoice me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Facturas</span>
           </a>
         {% endif %}
         {% if request.user|has_permission:'commercial.view_subscription' %}
           <a href="{% url 'commercial:suscripcion_list' %}"
-             class="btn bg-green-lt">
-            <i class="icon ti ti-repeat me-1" aria-hidden="true"></i>Suscripciones
+             class="btn bg-green-lt"
+             aria-label="Suscripciones"
+             title="Suscripciones">
+            <i class="icon ti ti-repeat me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Suscripciones</span>
           </a>
         {% endif %}
       </div>

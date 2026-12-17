@@ -1,11 +1,6 @@
 {% load static %}
 {% load notification_tags %}
 <header class="navbar navbar-expand-md d-none d-lg-flex d-print-none">
-  {% comment %}
-    El header es solo de escritorio. Avisos, actualizaciones y tema viven en
-    #dashboard-controls; en movil ese mismo nodo se reubica en la fila del menu
-    de usuario del sidebar. Asi no hay una segunda barra ni ids duplicados.
-  {% endcomment %}
   <div class="container-xl">
     <button class="navbar-toggler"
             type="button"
@@ -16,12 +11,11 @@
             aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="navbar-nav flex-row order-md-last gap-2"
-         id="dashboard-controls">
+    <div class="navbar-nav flex-row order-md-last gap-2">
       {% notifications_navbar %}
       {% include 'includes/dashboard/update_navbar.html' %}
       <!-- Tema Claro|Oscuro -->
-      <div class="nav-item d-flex">
+      <div class="nav-item d-none d-md-flex">
         <a href="?theme=dark"
            class="nav-link px-0 hide-theme-dark"
            title="Habilitar el modo oscuro"
@@ -37,36 +31,36 @@
           <i class="icon ti ti-sun"></i>
         </a>
       </div>
-    </div>
-    <!-- User Menu -->
-    <div class="nav-item dropdown">
-      <a href="#"
-         class="nav-link d-flex justify-content-center justify-content-xl-start lh-1 text-reset p-0"
-         data-bs-toggle="dropdown"
-         aria-label="Open user menu">
-        <span class="avatar avatar-sm rounded-circle"
-              style="background-image: url({{ request.user.profile.get_avatar }})"></span>
-        <div class="d-none d-xl-block ps-2">
-          <div>{{ request.user.username }}</div>
-          <div class="mt-1 small text-muted">{{ request.user.email }}</div>
-        </div>
-      </a>
-      <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-        {% if request.user.is_authenticated %}
-          <a href="{% url 'home:index' %}" class="dropdown-item">Ver Sitio</a>
-          <div class="dropdown-divider"></div>
-          <a href="{% url 'user_auth:profile_detail' %}" class="dropdown-item">Perfil</a>
-          {% if request.user.profile and not request.user.profile.is_ldap %}
-            {% url 'user_auth:password_change' as password_change_url %}{% if password_change_url %}<a href="{{ password_change_url }}" class="dropdown-item">Cambiar Contraseña</a>{% endif %}
+      <!-- User Menu -->
+      <div class="nav-item dropdown">
+        <a href="#"
+           class="nav-link d-flex justify-content-center justify-content-xl-start lh-1 text-reset p-0"
+           data-bs-toggle="dropdown"
+           aria-label="Open user menu">
+          <span class="avatar avatar-sm rounded-circle"
+                style="background-image: url({{ request.user.profile.get_avatar }})"></span>
+          <div class="d-none d-xl-block ps-2">
+            <div>{{ request.user.username }}</div>
+            <div class="mt-1 small text-muted">{{ request.user.email }}</div>
+          </div>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'home:index' %}" class="dropdown-item">Ver Sitio</a>
+            <div class="dropdown-divider"></div>
+            <a href="{% url 'user_auth:profile_detail' %}" class="dropdown-item">Perfil</a>
+            {% if request.user.profile and not request.user.profile.is_ldap %}
+              {% url 'user_auth:password_change' as password_change_url %}{% if password_change_url %}<a href="{{ password_change_url }}" class="dropdown-item">Cambiar Contraseña</a>{% endif %}
+            {% endif %}
+            <div class="dropdown-divider"></div>
+            <form method="post" action="{% url 'user_auth:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item">Cerrar Sesión</button>
+            </form>
+          {% else %}
+            <a href="{% url 'user_auth:login' %}" class="dropdown-item">Iniciar sesión</a>
           {% endif %}
-          <div class="dropdown-divider"></div>
-          <form method="post" action="{% url 'user_auth:logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="dropdown-item">Cerrar Sesión</button>
-          </form>
-        {% else %}
-          <a href="{% url 'user_auth:login' %}" class="dropdown-item">Iniciar sesión</a>
-        {% endif %}
+        </div>
       </div>
     </div>
     <div class="collapse navbar-collapse" id="navbar-menu"></div>

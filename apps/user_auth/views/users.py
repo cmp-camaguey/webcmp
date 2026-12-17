@@ -76,10 +76,10 @@ class UserListView(DelegatedUserAdminMixin, ListView):
             obj.can_edit = scopes.can_manage_grants(actor, obj)
             obj.can_delete = scopes.can_delete_user(actor, obj)
 
-        context['title'] = 'Listado de Usuarios'
+        context['title'] = 'Usuarios'
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
-        context['btn'] = 'Añadir Usuario'
+        context['btn'] = 'Nuevo usuario'
         if scopes.can_create_users(actor):
             context['url_create'] = reverse_lazy('user_auth:user_create')
         context['url_list'] = reverse_lazy('user_auth:users_list')
@@ -130,7 +130,7 @@ class UserCreateView(DelegatedUserAdminMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Añadir Usuarios'
+        context['title'] = 'Nuevo usuario'
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
         context['url_list'] = self.success_url
@@ -210,7 +210,7 @@ class UserUpdateView(DelegatedUserAdminMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Usuario'
+        context['title'] = 'Editar usuario'
         context['parent'] = 'user_auth'
         context['segment'] = 'users'
         context['url_list'] = self.success_url
@@ -317,8 +317,8 @@ class CustomerRegisterView(CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Registro Clientes'
-        context['parent'] = ''
+        context['title'] = 'Registro de clientes'
+        context['parent'] = 'user_auth'
         context['segment'] = 'registro'
         context['is_registration'] = True
         return context

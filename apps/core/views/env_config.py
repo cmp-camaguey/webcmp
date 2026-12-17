@@ -84,7 +84,7 @@ class EnvironmentConfigView(LoginRequiredMixin, UserPassesTestMixin, TemplateVie
         context.update(
             {
                 'title': 'Entorno del servidor',
-                'parent': 'configuracion',
+                'parent': 'Sistema',
                 'segment': 'core:environment_config',
                 'groups': environment['groups'],
                 'secrets': environment['secrets'],

@@ -41,10 +41,10 @@ class EmailRecipientListListView(LoginRequiredMixin, PermissionRequiredMixin, Li
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Listados de Correos'
-        context['parent'] = ''
+        context['title'] = 'Listados de correos'
+        context['parent'] = 'configuracion'
         context['segment'] = 'email'
-        context['btn'] = 'Añadir Listado'
+        context['btn'] = 'Nuevo listado'
         context['url_create'] = reverse_lazy('core:email_recipient_create')
         context['url_list'] = reverse_lazy('core:email_recipient_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -106,8 +106,8 @@ class EmailRecipientListCreateView(LoginRequiredMixin, PermissionRequiredMixin, 
         context['formset'] = kwargs.get(
             'formset', EmailRecipientFormSet(instance=self.object, prefix='recipients')
         )
-        context['title'] = 'Crear Listado de Correos'
-        context['parent'] = ''
+        context['title'] = 'Nuevo listado de correos'
+        context['parent'] = 'configuracion'
         context['segment'] = 'email'
         context['url_list'] = reverse_lazy('core:email_recipient_list')
         return context
@@ -165,8 +165,8 @@ class EmailRecipientListUpdateView(
                 form.initial['email'] = ''
 
         context['formset'] = formset
-        context['title'] = 'Actualizar Listado de Correos'
-        context['parent'] = ''
+        context['title'] = 'Editar listado de correos'
+        context['parent'] = 'configuracion'
         context['segment'] = 'email'
         context['url_list'] = reverse_lazy('core:email_recipient_list')
         return context

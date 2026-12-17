@@ -14,6 +14,7 @@ and logout redirects to home:index.
 
 import re
 from datetime import date
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -237,6 +238,11 @@ class LandingRenderTests(TestCase):
         ):
             self.assertNotIn(marker, self.html, msg=marker)
 
+        cloud = re.search(r'<img\b[^>]*cloud\.webp[^>]*>', self.html, re.DOTALL)
+        self.assertIsNotNone(cloud)
+        self.assertIn('width="828"', cloud.group(0))
+        self.assertIn('height="621"', cloud.group(0))
+
     def test_newsletter_cta_renders(self):
         self.assertIn('Manténgase informado', self.html)
         self.assertIn('Reciba en su correo los avisos, pronósticos y novedades', self.html)
@@ -254,6 +260,7 @@ class LandingRenderTests(TestCase):
         self.assertIn('name="csrfmiddlewaretoken"', self.html)
         self.assertIn('name="email"', self.html)
         self.assertIn('id="newsletter-email"', self.html)
+        self.assertIn('autocomplete="email"', self.html)
         self.assertIn('Le enviaremos un correo para confirmar la suscripción', self.html)
 
     def test_public_footer_socials_on_landing(self):
@@ -461,6 +468,24 @@ class LandingNavbarTests(TestCase):
         self.assertIn('?theme=light', landing, msg='toggle de modo claro presente')
         self.assertNotIn('id="navbar-menu"', landing, msg='collapse del navbar de home ausente')
 
+    def test_landing_navbar_centra_el_logo_en_movil(self):
+        landing = self.client.get('/').content.decode()
+        self.assertRegex(landing, r'<header class="[^"]*landing-navbar[^"]*"')
+        css = (Path(settings.BASE_DIR) / 'static/dist/css/theme.css').read_text(encoding='utf-8')
+        self.assertIsNotNone(
+            re.search(
+                r'@media \(max-width: 767\.98px\)\s*\{.*?\.landing-navbar \.navbar-brand',
+                css,
+                re.DOTALL,
+            )
+        )
+        self.assertIsNotNone(
+            re.search(
+                r'\.landing-navbar \.navbar-toggler\s*\{[^}]*position: absolute',
+                css,
+            )
+        )
+
     def test_home_navbar_brand_points_to_landing(self):
         index = self.client.get('/home/').content.decode()
         self.assertEqual('/', self._anchor_href(index, 'navbar-brand navbar-brand-autodark'))
@@ -468,6 +493,50 @@ class LandingNavbarTests(TestCase):
     def test_home_navbar_inicio_points_to_home(self):
         index = self.client.get('/home/').content.decode()
         self.assertEqual('/home/', self._anchor_href(index, 'nav-link'))
+
+    def test_home_navbar_icons_are_centered_on_mobile(self):
+        # Regresion: en <768px Tabler pone justify-content:start en
+        # .navbar-expand-md .navbar-nav .nav-link. El icono de tema y el avatar
+        # quedaban pegados a la izquierda del boton de 40px.
+        index = self.client.get('/home/').content.decode()
+        navbar = self._navbar_html(index)
+        temas = re.findall(
+            r'class="([^"]*nav-link[^"]*)"[^>]*title="Habilitar el modo (?:oscuro|claro)"',
+            navbar,
+        )
+        self.assertEqual(len(temas), 2)
+        for clases in temas:
+            self.assertIn('justify-content-center', clases.split())
+
+        staff = User.objects.create_user(
+            username='staff-home-center-v3',
+            email='staff4@cmw.insmet.cu',
+            first_name='Staff',
+            last_name='Center',
+        )
+        self.client.force_login(staff)
+        authenticated = self._navbar_html(self.client.get('/home/').content.decode())
+        avatares = re.findall(
+            r'class="([^"]*nav-link[^"]*)"[^>]*aria-label="Open user menu"',
+            authenticated,
+        )
+        self.assertEqual(len(avatares), 1)
+        self.assertIn('justify-content-center', avatares[0].split())
+        self.assertIn('justify-content-xl-start', avatares[0].split())
+
+    def test_home_navbar_oculta_el_tema_en_movil(self):
+        # En movil el unico control de la barra es el avatar; el cambio de tema
+        # vive en la hoja de usuario (igual que en el dashboard).
+        index = self.client.get('/home/').content.decode()
+        navbar = self._navbar_html(index)
+        bloque = re.search(
+            r'<div class="([^"]*)"\s*>\s*<a href="\?theme=dark"',
+            navbar,
+        )
+        self.assertIsNotNone(bloque)
+        clases = bloque.group(1).split()
+        self.assertIn('d-none', clases)
+        self.assertIn('d-md-flex', clases)
 
     def test_dashboard_sidebar_brand_points_to_landing(self):
         staff = User.objects.create_user(

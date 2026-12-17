@@ -80,10 +80,10 @@ class ForecastsListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Listado de Pronósticos'
-        context['parent'] = ''
+        context['title'] = 'Pronósticos'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'pronostico'
-        context['btn'] = 'Añadir Pronóstico'
+        context['btn'] = 'Nuevo pronóstico'
         context['url_create'] = reverse_lazy('meteo:pronostico_create')
         context['url_list'] = reverse_lazy('meteo:pronostico_list')
         context['is_superuser'] = self.request.user.is_superuser
@@ -130,8 +130,8 @@ class AllForecastCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateV
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         date_val = self.get_date_value()
-        context['title'] = 'Añadir Pronostico'
-        context['parent'] = ''
+        context['title'] = 'Nuevo pronóstico'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'pronostico'
         context['url_list'] = self.success_url
         context['date'] = date_val.strftime('%Y-%m-%d')
@@ -202,8 +202,8 @@ class ForecastUpdateView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Actualizar Pronóstico'
-        context['parent'] = ''
+        context['title'] = 'Editar pronóstico'
+        context['parent'] = 'meteorologia'
         context['segment'] = 'pronostico'
         context['url_list'] = self.success_url
         context['region_config'] = [

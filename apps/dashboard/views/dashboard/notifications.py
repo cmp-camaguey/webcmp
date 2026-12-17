@@ -64,7 +64,7 @@ class NotificationListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Notificaciones'
-        context['parent'] = 'Panel'
+        context['parent'] = 'Dashboard'
         context['segment'] = 'notifications'
         context['unread'] = cached_unread_count(self.request.user) or 0
         return context
