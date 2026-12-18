@@ -20,20 +20,35 @@
   </div>
   </div>
   {% include 'includes/dashboard/form_card.html' with card_title='Archivo PDF' %}
-  <div class="d-flex align-items-center">
-    <div class="me-3">{% include 'includes/partials/pdf_avatar.html' %}</div>
-    <div class="flex-grow-1">
-      <div class="mb-2">
-        <input type="file"
-               class="form-control
-                      {% if form.pdf.errors %}is-invalid{% endif %}"
-               name="pdf"
-               id="pdf-upload"
-               accept=".pdf"
-               required>
-      </div>
-      <small class="form-hint">Selecciona el archivo PDF del certificado para este cliente.</small>
-    </div>
+  <div class="dropzone{% if form.pdf.errors %}
+                is-invalid{% endif %}"
+       data-bs-toggle="dropzone">
+    <label class="dropzone-area">
+      <input class="dropzone-input"
+             type="file"
+             name="pdf"
+             id="pdf-upload"
+             accept=".pdf"
+             required>
+      <svg xmlns="http://www.w3.org/2000/svg"
+           width="24"
+           height="24"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true"
+           focusable="false"
+           class="icon icon-md">
+        <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+        <path d="M9 15l3 -3l3 3" />
+        <path d="M12 12l0 9" />
+      </svg>
+      <span class="dropzone-title">Arrastra el PDF aquí o haz clic para seleccionar</span>
+      <span class="dropzone-hint">Selecciona el archivo PDF del certificado para este cliente.</span>
+    </label>
   </div>
   {% with cert=object.certificates.first %}
     {% if cert and cert.pdf %}
