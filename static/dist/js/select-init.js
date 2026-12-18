@@ -17,9 +17,16 @@
   }
 
   function placeholderFor(select) {
-    var placeholder = select.getAttribute('data-placeholder') || select.getAttribute('placeholder');
+    var placeholder = (
+      select.getAttribute('data-placeholder') ||
+      select.getAttribute('placeholder') ||
+      ''
+    ).trim();
     var empty = select.querySelector('option[value=""]');
     if (!placeholder && empty) placeholder = empty.textContent.trim();
+    if (placeholder === '- Select an option -' || placeholder === '---------') {
+      return 'Seleccione una opción';
+    }
     return placeholder || null;
   }
 
@@ -35,14 +42,14 @@
       select.classList.add('form-select');
     }
 
-    var empty = select.querySelector('option[value=""]');
-    var allowEmpty = !!(empty && !empty.disabled);
-
+    // El <option value=""> es solo el placeholder: si Tom Select lo tratara
+    // como opcion seleccionable, lo pintaria como item seleccionado y
+    // ocultaria el input de busqueda hasta borrar ese texto.
     var config = {
       copyClassesToDropdown: false,
       dropdownParent: 'body',
       maxOptions: null,
-      allowEmptyOption: allowEmpty,
+      allowEmptyOption: false,
       placeholder: placeholderFor(select),
       render: {
         no_results: function () {
@@ -98,6 +105,7 @@
       // Las opciones ocultas no se muestran en el desplegable; en cambio se
       // releen al volver a agregarse desde el <select> original.
       if (option.hidden) return;
+      if (option.value === '' && !ts.settings.allowEmptyOption) return;
       var data = {};
       if (option.dataset) {
         Object.keys(option.dataset).forEach(function (key) {
