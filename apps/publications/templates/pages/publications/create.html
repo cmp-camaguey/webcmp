@@ -117,23 +117,40 @@
   </div>
   </div>
   {% include 'includes/dashboard/form_card.html' with card_title='Adjuntar PDF' %}
-  <div class="d-flex align-items-center">
-    <div class="me-3">{% include 'includes/partials/pdf_avatar.html' %}</div>
-    <div class="flex-grow-1">
-      <label class="form-label required" for="{{ form.pdf.id_for_label }}">{{ form.pdf.label }}</label>
-      <input type="file"
-             class="form-control
-                    {% if form.pdf.errors %}is-invalid{% endif %}"
+  <label class="form-label required" for="{{ form.pdf.id_for_label }}">{{ form.pdf.label }}</label>
+  <div class="dropzone{% if form.pdf.errors %}
+                is-invalid{% endif %}"
+       data-bs-toggle="dropzone">
+    <label class="dropzone-area">
+      <input class="dropzone-input"
+             type="file"
              id="{{ form.pdf.id_for_label }}"
              name="{{ form.pdf.name }}"
              accept=".pdf"
              required>
-      <small class="text-muted">Solo archivos PDF. Máximo 10MB.</small>
-      {% if form.pdf.errors %}
-        <div class="invalid-feedback d-block mt-2">{{ form.pdf.errors.0 }}</div>
-      {% endif %}
-    </div>
+      <svg xmlns="http://www.w3.org/2000/svg"
+           width="24"
+           height="24"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true"
+           focusable="false"
+           class="icon icon-md">
+        <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+        <path d="M9 15l3 -3l3 3" />
+        <path d="M12 12l0 9" />
+      </svg>
+      <span class="dropzone-title">Arrastra el PDF aquí o haz clic para seleccionar</span>
+      <span class="dropzone-hint">Solo archivos PDF. Máximo 10MB.</span>
+    </label>
   </div>
+  {% if form.pdf.errors %}
+    <div class="invalid-feedback d-block mt-2">{{ form.pdf.errors.0 }}</div>
+  {% endif %}
   </div>
   </div>
   </div>

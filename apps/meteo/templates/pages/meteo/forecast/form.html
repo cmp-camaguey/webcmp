@@ -19,7 +19,8 @@
                id="excelFile"
                name="excelFile"
                accept=".xlsx, .xls"
-               data-upload-url="{% url 'meteo:excel_json' %}">
+               data-upload-url="{% url 'meteo:excel_json' %}"
+               data-file-native>
         <div id="excelError" class="d-none text-danger small mt-1"></div>
       </form>
     </div>
