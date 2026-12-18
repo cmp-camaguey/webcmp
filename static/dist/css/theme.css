@@ -189,6 +189,80 @@ body.modal-open {
   }
 }
 
+/* Cierre del footer publico: referencias y redes como una sola franja. */
+.footer-references {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+/* En tema oscuro los logos institucionales se vuelven blancos, como el logo
+   del navbar (ver .navbar-brand-autodark en Tabler). */
+[data-bs-theme="dark"] .footer-references .navbar-brand-image {
+  filter: brightness(0) invert(1);
+}
+
+/*
+ * En movil referencias y redes comparten el lenguaje de fichas suaves:
+ * logos en tres columnas iguales y accesos sociales circulares de 44px.
+ */
+@media (max-width: 575.98px) {
+  .footer-references {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .footer-references a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.5rem;
+    padding: 0.5rem;
+    background-color: var(--tblr-bg-surface-secondary);
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+  }
+  .footer-references a:hover,
+  .footer-references a:focus-visible {
+    border-color: var(--tblr-primary);
+  }
+  .footer-references .navbar-brand-image {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 1.375rem;
+    object-fit: contain;
+  }
+  .footer-socials-title {
+    text-align: center;
+  }
+  .footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .footer-socials .list-inline-item {
+    margin: 0;
+  }
+  .footer-socials .social {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    aspect-ratio: 1;
+    background-color: var(--tblr-bg-surface-secondary);
+    background-size: 1.375rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius-pill);
+  }
+  .footer-socials .social:hover,
+  .footer-socials .social:focus-visible {
+    border-color: var(--tblr-primary);
+  }
+}
+
 /*
  * Perfil en movil: los datos se envuelven en varias lineas, asi que se quitan
  * los puntos separadores para que ninguna linea empiece con "·".
