@@ -59,8 +59,15 @@
     // conocer la API de Tom Select.
     if (window.MutationObserver) {
       var observer = new MutationObserver(function () {
-        if (select.disabled) ts.disable();
-        else ts.enable();
+        // Solo actúa si el estado de Tom Select quedó desincronizado: volver a
+        // llamar a disable()/enable() reasigna `select.disabled` (Tom Select
+        // escribe sobre el <select> original) y reintroduciría el observer en
+        // un bucle infinito.
+        if (select.disabled) {
+          if (!ts.isDisabled) ts.disable();
+        } else if (ts.isDisabled) {
+          ts.enable();
+        }
       });
       observer.observe(select, { attributes: true, attributeFilter: ['disabled'] });
       ts._disabledObserver = observer;
@@ -164,8 +171,11 @@
       select.disabled = next;
     }
     if (select.tomselect) {
-      if (next) select.tomselect.disable();
-      else select.tomselect.enable();
+      if (next) {
+        if (!select.tomselect.isDisabled) select.tomselect.disable();
+      } else if (select.tomselect.isDisabled) {
+        select.tomselect.enable();
+      }
     }
   }
 
