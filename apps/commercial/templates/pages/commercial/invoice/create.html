@@ -27,7 +27,7 @@
   <div class="row">
     <!-- Cliente -->
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.customer.label }}</label>
+      <label class="form-label required" for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
       {{ form.customer }}
       {% if form.customer.errors %}
         <div class="invalid-feedback d-block">{{ form.customer.errors.0 }}</div>
@@ -35,9 +35,10 @@
     </div>
     <!-- Registro Comercial -->
     <div class="col-md-6 mb-3">
-      <label class="form-label">{{ form.commercial_registry.label }}</label>
+      <label class="form-label" for="company-registry-display">{{ form.commercial_registry.label }}</label>
       <div class="input-group">
         <input type="text"
+               id="company-registry-display"
                class="form-control"
                value="{{ form.commercial_registry.value|default:'' }}"
                disabled />
@@ -84,9 +85,10 @@
             </button>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="periodo-derivado">Período facturado</label>
+            <div class="form-label" id="periodo-derivado-label">Período facturado</div>
             <div class="form-control-plaintext fw-medium"
                  id="periodo-derivado"
+                 aria-labelledby="periodo-derivado-label"
                  aria-live="polite">—</div>
           </div>
           {{ items_formset.management_form }}
@@ -98,7 +100,8 @@
                     <div class="flex-grow-1">
                       <div class="row g-3">
                         <div class="col-md-4 mb-0">
-                          <label class="form-label">{{ item_form.service.label }}</label>
+                          <label class="form-label"
+                                 for="{{ item_form.service.id_for_label }}">{{ item_form.service.label }}</label>
                           {{ item_form.service }}
                         </div>
                         <div class="col-md-2 mb-0">
@@ -110,11 +113,13 @@
                           {{ item_form.cantidad }}
                         </div>
                         <div class="col-md-2 mb-0">
-                          <label class="form-label">{{ item_form.codigo.label }}</label>
+                          <label class="form-label"
+                                 for="{{ item_form.codigo.id_for_label }}">{{ item_form.codigo.label }}</label>
                           {{ item_form.codigo }}
                         </div>
                         <div class="col-md-2 mb-0">
-                          <label class="form-label">{{ item_form.precio.label }}</label>
+                          <label class="form-label"
+                                 for="{{ item_form.precio.id_for_label }}">{{ item_form.precio.label }}</label>
                           {{ item_form.precio }}
                         </div>
                       </div>
@@ -187,11 +192,13 @@
               <div class="card-body d-flex align-items-end">
                 <div class="flex-grow-1 row g-3">
                   <div class="col-md-6 mb-0">
-                    <label class="form-label">{{ cost_form.codigo.label }}</label>
+                    <label class="form-label"
+                           for="{{ cost_form.codigo.id_for_label }}">{{ cost_form.codigo.label }}</label>
                     {{ cost_form.codigo }}
                   </div>
                   <div class="col-md-6 mb-0">
-                    <label class="form-label">{{ cost_form.porcentaje.label }}</label>
+                    <label class="form-label"
+                           for="{{ cost_form.porcentaje.id_for_label }}">{{ cost_form.porcentaje.label }}</label>
                     {{ cost_form.porcentaje }}
                   </div>
                 </div>
@@ -236,18 +243,20 @@
             {% csrf_token %}
             <div class="row">
               <div class="col-md-6 mb-3">
-                <label class="form-label required">Nombre</label>
+                <label class="form-label required" for="company-nombre">Nombre</label>
                 <input type="text"
                        name="nombre"
+                       id="company-nombre"
                        class="form-control"
                        value="{{ company.nombre }}"
                        required>
                 <div class="invalid-feedback">El nombre de la empresa es obligatorio.</div>
               </div>
               <div class="col-md-6 mb-3">
-                <label class="form-label required">Dirección</label>
+                <label class="form-label required" for="company-direccion">Dirección</label>
                 <input type="text"
                        name="direccion"
+                       id="company-direccion"
                        class="form-control"
                        value="{{ company.direccion }}"
                        required>
@@ -256,9 +265,10 @@
             </div>
             <div class="row">
               <div class="col-md-4 mb-3">
-                <label class="form-label required">Código REEUP</label>
+                <label class="form-label required" for="company-codigo-reeup">Código REEUP</label>
                 <input type="text"
                        name="codigo_reeup"
+                       id="company-codigo-reeup"
                        class="form-control"
                        value="{{ company.codigo_reeup }}"
                        maxlength="12"
@@ -269,9 +279,10 @@
                 <div class="invalid-feedback">El código REEUP debe tener el formato 3 dígitos, punto, 1 ó 2 dígitos, punto, 4 ó 5 dígitos.</div>
               </div>
               <div class="col-md-4 mb-3">
-                <label class="form-label required">NIT</label>
+                <label class="form-label required" for="company-nit">NIT</label>
                 <input type="text"
                        name="nit"
+                       id="company-nit"
                        class="form-control"
                        value="{{ company.nit }}"
                        maxlength="11"
@@ -282,9 +293,10 @@
                 <div class="invalid-feedback">El NIT debe tener 11 dígitos numéricos.</div>
               </div>
               <div class="col-md-4 mb-3">
-                <label class="form-label required">Registro Comercial</label>
+                <label class="form-label required" for="company-registro-comercial">Registro Comercial</label>
                 <input type="text"
                        name="registro_comercial"
+                       id="company-registro-comercial"
                        class="form-control"
                        value="{{ company.registro_comercial }}"
                        required>
@@ -293,9 +305,10 @@
             </div>
             <div class="row">
               <div class="col-md-4 mb-3">
-                <label class="form-label required">Cuenta Bancaria</label>
+                <label class="form-label required" for="company-cuenta-bancaria">Cuenta Bancaria</label>
                 <input type="text"
                        name="cuenta_bancaria"
+                       id="company-cuenta-bancaria"
                        class="form-control"
                        value="{{ company.cuenta_bancaria }}"
                        maxlength="16"
@@ -306,18 +319,20 @@
                 <div class="invalid-feedback">La cuenta bancaria debe tener 16 dígitos numéricos.</div>
               </div>
               <div class="col-md-4 mb-3">
-                <label class="form-label required">Agencia Bancaria</label>
+                <label class="form-label required" for="company-agencia-bancaria">Agencia Bancaria</label>
                 <input type="text"
                        name="agencia_bancaria"
+                       id="company-agencia-bancaria"
                        class="form-control"
                        value="{{ company.agencia_bancaria }}"
                        required>
                 <div class="invalid-feedback">La agencia bancaria es obligatoria.</div>
               </div>
               <div class="col-md-4 mb-3">
-                <label class="form-label required">Teléfonos</label>
+                <label class="form-label required" for="company-telefonos">Teléfonos</label>
                 <input type="text"
                        name="telefonos"
+                       id="company-telefonos"
                        class="form-control"
                        value="{{ company.telefonos }}"
                        maxlength="100"
@@ -1090,7 +1105,12 @@
         const currentCount = parseInt(totalForms.value);
         if (currentCount <= 1) {
           row.querySelectorAll('input:not([type="hidden"]), textarea').forEach(el => el.value = '');
-          row.querySelector('select').selectedIndex = 0;
+          const serviceSelect = row.querySelector('select');
+          if (serviceSelect && window.SelectUI) {
+            window.SelectUI.setValue(serviceSelect, serviceSelect.options[0] ? serviceSelect.options[0].value : '');
+          } else if (serviceSelect) {
+            serviceSelect.selectedIndex = 0;
+          }
           // La fecha es obligatoria: borrar la fila es dejarla en blanco para
           // que el operador la escriba, no dejar un campo requerido sin valor
           // que impide mandar el formulario.
@@ -1102,6 +1122,9 @@
           prefijarImputacion();
           return;
         }
+        row.querySelectorAll('select').forEach(select => {
+          if (window.SelectUI) window.SelectUI.destroy(select);
+        });
         row.remove();
         const container = document.getElementById('items-container');
         const rows = container.querySelectorAll('.item-row');
@@ -1110,9 +1133,18 @@
           r.querySelectorAll('input, textarea, select').forEach(input => {
             const name = input.name;
             if (name) {
+              const oldId = input.id;
               input.name = name.replace(/items-\d+-/, `items-${index}-`);
-              input.id = input.name;
+              input.id = 'id_' + input.name;
+              if (input.tagName === 'SELECT' && window.SelectUI) {
+                window.SelectUI.rename(input, oldId, input.id);
+              }
             }
+          });
+          r.querySelectorAll('label[for]').forEach(label => {
+            const destino = label.getAttribute('for');
+            if (!destino) return;
+            label.setAttribute('for', destino.replace(/id_items-\d+-/, `id_items-${index}-`));
           });
         });
         actualizarPeriodoDerivado();
@@ -1137,15 +1169,26 @@
     const newRow = lastRow.cloneNode(true);
     const regex = new RegExp(`items-${currentCount-1}-`, 'g');
     newRow.innerHTML = newRow.innerHTML.replace(regex, `items-${currentCount}-`);
+    newRow.querySelectorAll('select').forEach(select => {
+      if (window.SelectUI) window.SelectUI.resetCloned(select);
+    });
     newRow.querySelectorAll('input, textarea, select').forEach(input => {
       if (input.type !== 'hidden') {
-        if (input.tagName === 'SELECT') input.selectedIndex = 0;
-        else input.value = '';
+        if (input.tagName === 'SELECT') {
+          if (window.SelectUI) {
+            window.SelectUI.setValue(input, input.options[0] ? input.options[0].value : '');
+          } else {
+            input.selectedIndex = 0;
+          }
+        } else {
+          input.value = '';
+        }
       }
     });
     container.appendChild(newRow);
     totalForms.value = currentCount + 1;
     bindRowEvents(newRow);
+    if (window.SelectUI) window.SelectUI.enhanceAll(newRow);
     // La fila nueva arranca con la fecha de la factura; el servicio y la
     // cantidad los elige el operador.
     proposeLineStartDate(newRow);

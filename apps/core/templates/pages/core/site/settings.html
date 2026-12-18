@@ -97,6 +97,13 @@
             <label class="form-label" for="{{ form.brand_logo.id_for_label }}">{{ form.brand_logo.label }}</label>
             <div class="card">
               <div class="card-body">
+                <input type="file"
+                       class="visually-hidden
+                              {% if form.brand_logo.errors %}is-invalid{% endif %}"
+                       name="{{ form.brand_logo.name }}"
+                       id="{{ form.brand_logo.id_for_label }}"
+                       accept="image/*"
+                       data-file-input />
                 <div class="d-flex align-items-center">
                   <div class="me-3">
                     <div class="avatar avatar-xl rounded"
@@ -115,12 +122,13 @@
                     </div>
                   </div>
                   <div class="flex-grow-1">
-                    <input type="file"
-                           class="form-control
-                                  {% if form.brand_logo.errors %}is-invalid{% endif %}"
-                           name="{{ form.brand_logo.name }}"
-                           id="{{ form.brand_logo.id_for_label }}"
-                           accept="image/*" />
+                    <label for="{{ form.brand_logo.id_for_label }}"
+                           class="avatar avatar-upload rounded cursor-pointer me-2"
+                           aria-label="Seleccionar logo"
+                           title="Seleccionar logo">
+                      <i class="icon ti ti-upload" aria-hidden="true"></i>
+                    </label>
+                    <span class="text-muted small" data-file-name hidden></span>
                     <small class="text-muted d-block mt-2">Formatos: JPG, PNG, GIF. No se admiten SVG. Dejar en blanco si no desea cambiar el logo actual.</small>
                     {% if form.brand_logo.errors %}
                       <div class="invalid-feedback d-block mt-2">{{ form.brand_logo.errors.0 }}</div>
@@ -150,6 +158,13 @@
             <label class="form-label" for="{{ form.favicon.id_for_label }}">{{ form.favicon.label }}</label>
             <div class="card">
               <div class="card-body">
+                <input type="file"
+                       class="visually-hidden
+                              {% if form.favicon.errors %}is-invalid{% endif %}"
+                       name="{{ form.favicon.name }}"
+                       id="{{ form.favicon.id_for_label }}"
+                       accept="image/*"
+                       data-file-input />
                 <div class="d-flex align-items-center">
                   <div class="me-3">
                     <div class="avatar avatar-xl rounded"
@@ -168,12 +183,13 @@
                     </div>
                   </div>
                   <div class="flex-grow-1">
-                    <input type="file"
-                           class="form-control
-                                  {% if form.favicon.errors %}is-invalid{% endif %}"
-                           name="{{ form.favicon.name }}"
-                           id="{{ form.favicon.id_for_label }}"
-                           accept="image/*" />
+                    <label for="{{ form.favicon.id_for_label }}"
+                           class="avatar avatar-upload rounded cursor-pointer me-2"
+                           aria-label="Seleccionar favicon"
+                           title="Seleccionar favicon">
+                      <i class="icon ti ti-upload" aria-hidden="true"></i>
+                    </label>
+                    <span class="text-muted small" data-file-name hidden></span>
                     <small class="text-muted d-block mt-2">Formatos: JPG, PNG, GIF. No se admiten SVG. Dejar en blanco si no desea cambiar el favicon actual.</small>
                     {% if form.favicon.errors %}
                       <div class="invalid-feedback d-block mt-2">{{ form.favicon.errors.0 }}</div>
@@ -318,6 +334,12 @@
     .clr-field input {
       padding-inline-start: 2.5rem;
     }
+    /* File pickers de Identidad: el input real queda oculto; el foco de teclado
+       resalta el botón de carga de Tabler. */
+    .visually-hidden:focus-visible ~ .d-flex .avatar-upload {
+      outline: 2px solid var(--tblr-primary);
+      outline-offset: 2px;
+    }
   </style>
 {% endblock extrastyle %}
 {% block extrajs %}
@@ -396,7 +418,11 @@
           return;
         }
         var manual = mode.value === 'manual';
-        offset.disabled = !manual;
+        if (window.SelectUI) {
+          window.SelectUI.setDisabled(offset, !manual);
+        } else {
+          offset.disabled = !manual;
+        }
         offset.classList.toggle('disabled', !manual);
       }
 
@@ -462,6 +488,21 @@
       syncMode();
       renderClocks();
       setInterval(renderClocks, 1000);
+    });
+  </script>
+  <script>
+    // Nombre del archivo elegido junto al botón de carga de Identidad.
+    document.addEventListener('DOMContentLoaded', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-file-input]'), function (input) {
+        input.addEventListener('change', function () {
+          var body = input.closest('.card-body');
+          var name = body ? body.querySelector('[data-file-name]') : null;
+          if (!name) return;
+          var file = input.files && input.files[0];
+          name.textContent = file ? file.name : '';
+          name.hidden = !file;
+        });
+      });
     });
   </script>
   <script>

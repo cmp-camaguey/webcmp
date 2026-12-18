@@ -77,7 +77,7 @@ class MeteogramForm(forms.Form):
         queryset=Town.objects.all().order_by('name'),
         label='Municipio',
         required=True,
-        widget=forms.Select(attrs={'class': 'form-control'}),
+        widget=forms.Select(attrs={'class': 'form-select'}),
         help_text='Seleccione un municipio',
     )
 

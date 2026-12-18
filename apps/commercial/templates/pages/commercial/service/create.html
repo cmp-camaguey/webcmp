@@ -18,7 +18,7 @@
     </div>
     <div class="col-md-6 mb-3">
       <label class="form-label required" for="id_service_type">{{ form.service_type.label }}</label>
-      <select class="form-control
+      <select class="form-select
                      {% if form.service_type.errors %}is-invalid{% endif %}"
               name="service_type"
               id="id_service_type"
@@ -53,7 +53,7 @@
   <div class="row">
     <div class="col-md-4 mb-3" id="field_category" style="display: none;">
       <label class="form-label" for="id_service_category">{{ form.service_category.label }}</label>
-      <select class="form-control
+      <select class="form-select
                      {% if form.service_category.errors %}is-invalid{% endif %}"
               name="service_category"
               id="id_service_category">
@@ -233,7 +233,8 @@
         imageInput.disabled = false;
         codeInput.disabled = true;
         priceInput.disabled = true;
-        categoryInput.disabled = true;
+        if (window.SelectUI) window.SelectUI.setDisabled(categoryInput, true);
+        else categoryInput.disabled = true;
         pdfInput.required = true;
         imageInput.required = true;
         codeInput.required = false;
@@ -251,7 +252,8 @@
         imageInput.disabled = false;
         codeInput.disabled = false;
         priceInput.disabled = false;
-        categoryInput.disabled = false;
+        if (window.SelectUI) window.SelectUI.setDisabled(categoryInput, false);
+        else categoryInput.disabled = false;
         pdfInput.required = false;
         imageInput.required = true;
         codeInput.required = true;
@@ -266,7 +268,8 @@
         imageInput.disabled = true;
         codeInput.disabled = true;
         priceInput.disabled = true;
-        categoryInput.disabled = true;
+        if (window.SelectUI) window.SelectUI.setDisabled(categoryInput, true);
+        else categoryInput.disabled = true;
         pdfInput.required = false;
         imageInput.required = false;
         codeInput.required = false;

@@ -63,7 +63,11 @@ document.addEventListener('DOMContentLoaded', function () {
       form.reset();
       clearPickers();
       form.querySelectorAll('input, select').forEach(function (field) {
-        field.value = '';
+        if (field.tagName === 'SELECT' && window.SelectUI) {
+          window.SelectUI.setValue(field, '');
+        } else {
+          field.value = '';
+        }
       });
       fetchTable(new URLSearchParams());
     });

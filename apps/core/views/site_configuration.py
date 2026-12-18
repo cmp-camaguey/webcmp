@@ -24,7 +24,7 @@ class SiteConfigurationUpdateView(LoginRequiredMixin, PermissionRequiredMixin, U
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Configuración del sitio'
+        context['title'] = 'Sitio'
         context['parent'] = 'configuracion'
         context['segment'] = 'core:site_configuration'
         context['url_list'] = reverse_lazy('core:site_configuration')
