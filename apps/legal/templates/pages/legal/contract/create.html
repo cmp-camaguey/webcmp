@@ -5,7 +5,7 @@
   <div class="row">
     <div class="col-md-6 mb-3">
       <label class="form-label required" for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
-      <select class="form-control
+      <select class="form-select
                      {% if form.customer.errors %}is-invalid{% endif %}"
               id="{{ form.customer.id_for_label }}"
               name="{{ form.customer.name }}"

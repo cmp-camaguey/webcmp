@@ -32,7 +32,7 @@ class InvoiceItemForm(forms.Form):
         queryset=Service.objects.filter(service_type=Service.COMMERCIAL, record_active=True),
         required=True,
         label='Servicio',
-        widget=forms.Select(attrs={'class': 'form-control'}),
+        widget=forms.Select(attrs={'class': 'form-select'}),
     )
     start_date = forms.DateField(
         label='Inicio',
@@ -192,7 +192,7 @@ class InvoiceForm(forms.Form):
     customer = forms.ModelChoiceField(
         queryset=Customer.objects.filter(record_active=True),
         label='Cliente',
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_customer'}),
+        widget=forms.Select(attrs={'class': 'form-select', 'id': 'id_customer'}),
     )
     commercial_registry = forms.CharField(
         max_length=50,

@@ -92,7 +92,11 @@
           option.hidden = hours.indexOf(option.value) === -1;
           option.disabled = option.hidden;
         });
-        if (hours.indexOf(hour.value) === -1) hour.value = hours[0];
+        if (hours.indexOf(hour.value) === -1) {
+          if (window.SelectUI) window.SelectUI.setValue(hour, hours[0]);
+          else hour.value = hours[0];
+        }
+        if (window.SelectUI) window.SelectUI.refreshOptions(hour);
       }
 
       type.addEventListener('change', sync);

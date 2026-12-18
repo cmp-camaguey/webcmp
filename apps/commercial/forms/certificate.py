@@ -8,7 +8,7 @@ class CertificateForm(forms.ModelForm):
         model = Certificate
         fields = ['subscription', 'pdf']
         widgets = {
-            'subscription': forms.Select(attrs={'class': 'form-control'}),
+            'subscription': forms.Select(attrs={'class': 'form-select'}),
             'pdf': forms.FileInput(attrs={'accept': '.pdf', 'class': 'form-control'}),
         }
 

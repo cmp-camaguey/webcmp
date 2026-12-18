@@ -274,3 +274,138 @@ body.modal-open {
     margin-top: 0;
   }
 }
+
+/*
+ * Tom Select (selects con búsqueda). Tabler 1.5.1 no define variables --bs-*,
+ * que el tema bootstrap5 de Tom Select espera; se mapean a las --tblr-* para
+ * que claro/oscuro y el color de marca salgan de las variables del sitio.
+ */
+.ts-wrapper,
+.ts-dropdown {
+  --bs-body-bg: var(--tblr-bg-surface);
+  --bs-body-color: var(--tblr-body-color);
+  --bs-border-color: var(--tblr-border-color);
+  --bs-border-color-translucent: var(--tblr-border-color-translucent, var(--tblr-border-color));
+  --bs-border-width: var(--tblr-border-width);
+  --bs-border-radius: var(--tblr-border-radius);
+  --bs-border-radius-sm: var(--tblr-border-radius-sm);
+  --bs-border-radius-lg: var(--tblr-border-radius-lg);
+  --bs-secondary-bg: var(--tblr-secondary-bg);
+  --bs-tertiary-bg: var(--tblr-tertiary-bg);
+  --bs-box-shadow-inset: var(--tblr-shadow-input, none);
+  --bs-form-invalid-color: var(--tblr-form-invalid-border-color);
+  --bs-form-valid-color: var(--tblr-form-valid-border-color);
+}
+
+/* El wrapper conserva borde, fondo, caret y radio de .form-select de Tabler. */
+.ts-wrapper.form-select {
+  --ts-pr-caret: 3rem;
+  box-shadow: var(--tblr-shadow-input);
+}
+
+.ts-wrapper.form-select.is-invalid,
+.ts-wrapper.form-select.is-valid {
+  --ts-pr-caret: 5.5rem;
+}
+
+.ts-wrapper.form-select .ts-control {
+  padding: 0.5625rem 3rem 0.5625rem 1rem;
+  min-height: 2.375rem;
+  color: var(--tblr-body-color);
+  font-family: var(--tblr-body-font-family);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.ts-wrapper.form-select .ts-control > input::placeholder {
+  color: var(--tblr-secondary-color);
+  opacity: 1;
+}
+
+.ts-wrapper.form-select.focus {
+  border-color: rgb(51.17%, 71.76%, 90.98%);
+  outline: 0;
+  box-shadow: var(--tblr-shadow-input), 0 0 0 0.25rem color-mix(in srgb, var(--tblr-primary) 25%, transparent);
+}
+
+.ts-wrapper.form-select.focus .ts-control {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 0;
+}
+
+.ts-wrapper.form-select.focus.is-invalid {
+  border-color: var(--tblr-form-invalid-border-color);
+  box-shadow: var(--tblr-shadow-input), 0 0 0 0.25rem color-mix(in srgb, var(--tblr-danger) 25%, transparent);
+}
+
+.ts-wrapper.form-select.focus.is-valid {
+  border-color: var(--tblr-form-valid-border-color);
+  box-shadow: var(--tblr-shadow-input), 0 0 0 0.25rem color-mix(in srgb, var(--tblr-success) 25%, transparent);
+}
+
+.ts-wrapper.form-select.disabled {
+  background-color: var(--tblr-bg-forms-disabled);
+  opacity: 1;
+}
+
+.ts-wrapper.form-select.disabled .ts-control {
+  background: transparent !important;
+  opacity: 1;
+}
+
+.ts-dropdown {
+  z-index: 1075;
+  margin-top: 0.25rem;
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  background-color: var(--tblr-bg-surface);
+  box-shadow: 0 0.375rem 0.75rem rgba(0, 0, 0, 0.175);
+  color: var(--tblr-body-color);
+  font-family: var(--tblr-body-font-family);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.ts-dropdown .ts-dropdown-content {
+  max-height: min(15rem, 45vh);
+}
+
+.ts-dropdown .option,
+.ts-dropdown .no-results,
+.ts-dropdown .optgroup-header {
+  padding: 0.375rem 0.75rem;
+}
+
+.ts-dropdown .option {
+  color: var(--tblr-body-color);
+}
+
+.ts-dropdown .active {
+  background-color: var(--tblr-tertiary-bg);
+  color: var(--tblr-body-color);
+}
+
+.ts-dropdown .optgroup-header {
+  background-color: transparent;
+  color: var(--tblr-secondary-color);
+}
+
+.ts-dropdown .highlight {
+  background: color-mix(in srgb, var(--tblr-primary) 18%, transparent);
+  border-radius: 2px;
+  color: inherit;
+}
+
+.ts-dropdown .no-results {
+  color: var(--tblr-secondary-color);
+}
+
+/* El <select> original queda oculto antes del wrapper dentro del input-group:
+   el wrapper ocupa el lugar del primer control y no hereda el radio izquierdo
+   que Tabler reserva a los hijos que no son el primero. */
+.input-group > select.ts-hidden-accessible:first-child + .ts-wrapper {
+  margin-inline-start: 0;
+  border-top-left-radius: var(--tblr-border-radius);
+  border-bottom-left-radius: var(--tblr-border-radius);
+}

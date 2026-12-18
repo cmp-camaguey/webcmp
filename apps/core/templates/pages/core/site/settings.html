@@ -396,7 +396,11 @@
           return;
         }
         var manual = mode.value === 'manual';
-        offset.disabled = !manual;
+        if (window.SelectUI) {
+          window.SelectUI.setDisabled(offset, !manual);
+        } else {
+          offset.disabled = !manual;
+        }
         offset.classList.toggle('disabled', !manual);
       }
 
