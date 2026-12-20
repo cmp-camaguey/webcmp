@@ -781,7 +781,7 @@ class ServicesCommercialStaffButtonTests(TestCase):
         self.assertNotIn('Nuevo', html)
         self.assertNotIn('ti ti-send', html)
         self.assertNotIn('ribbon-bookmark', html)
-        self.assertIn('<i class="icon ti ti-login"></i> Iniciar sesión', html)
+        self.assertIn('<i class="icon ti ti-login" aria-hidden="true"></i> Iniciar sesión', html)
 
     def test_pending_non_qr_public_catalog_is_state_neutral(self):
         """REQ-06: la guía 'Ver factura' para pending sin QR vive en Mis Servicios;

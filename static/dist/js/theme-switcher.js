@@ -61,6 +61,21 @@
     window.history.replaceState(null, '', url.toString());
   }
 
+  function tooltipFor(toggle) {
+    var Bootstrap = (window.tabler && window.tabler.bootstrap) || window.bootstrap;
+    if (!Bootstrap || !Bootstrap.Tooltip) {
+      return null;
+    }
+    return Bootstrap.Tooltip.getInstance(toggle);
+  }
+
+  function hideTooltip(toggle) {
+    var tooltip = tooltipFor(toggle);
+    if (tooltip) {
+      tooltip.hide();
+    }
+  }
+
   function applyMode(mode) {
     try {
       window.localStorage.setItem(STORAGE_KEY, mode);
@@ -83,6 +98,9 @@
     }
     event.preventDefault();
     applyMode(nextMode(readMode()));
+    /* El tooltip se ancla al foco del enlace; sin ocultarlo queda abierto
+       después del clic porque el enlace conserva el foco. */
+    hideTooltip(toggle);
   });
 
   syncLinks(readMode());
