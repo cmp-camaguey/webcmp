@@ -69,11 +69,20 @@
     return Bootstrap.Tooltip.getInstance(toggle);
   }
 
+  /* Al cambiar de tema los iconos intercambian su display bajo el puntero:
+     Chrome emite mouseleave/mouseenter y el trigger hover reabre el tooltip.
+     Se oculta y deshabilita un instante para que no reaparezca tras el clic. */
   function hideTooltip(toggle) {
     var tooltip = tooltipFor(toggle);
-    if (tooltip) {
-      tooltip.hide();
+    if (!tooltip) {
+      return;
     }
+    tooltip.hide();
+    tooltip.disable();
+    window.clearTimeout(toggle._themeTooltipTimer);
+    toggle._themeTooltipTimer = window.setTimeout(function () {
+      tooltip.enable();
+    }, 300);
   }
 
   function applyMode(mode) {

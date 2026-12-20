@@ -195,7 +195,7 @@ class Tabler184UpgradeFileContractTests(TestCase):
 
     def test_theme_switcher_script_uses_upstream_storage_contract(self):
         scripts = self._read('templates/includes/base/scripts.html')
-        self.assertIn("dist/js/theme-switcher.js' %}?v=2", scripts)
+        self.assertIn("dist/js/theme-switcher.js' %}?v=3", scripts)
         switcher = self._read('static/dist/js/theme-switcher.js')
         self.assertIn("'tabler-theme'", switcher)
         self.assertIn('(prefers-color-scheme: dark)', switcher)
@@ -211,6 +211,8 @@ class Tabler184UpgradeFileContractTests(TestCase):
         switcher = self._read('static/dist/js/theme-switcher.js')
         self.assertIn('Tooltip.getInstance(toggle)', switcher)
         self.assertIn('tooltip.hide()', switcher)
+        self.assertIn('tooltip.disable()', switcher)
+        self.assertIn('tooltip.enable()', switcher)
         self.assertIn('hideTooltip(toggle)', switcher)
 
     def test_layouts_leave_theme_to_auto_default(self):
