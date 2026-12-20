@@ -953,8 +953,8 @@ class DashboardNavbarTest(UpdateTestCase):
         # El enlace llevaba un `aria-label` fijo con el mismo texto del `title`
         # del icono. Ademas anulaba el `aria-label` dinamico que el JS escribe en
         # #update-navbar, asi que el lector de pantalla nunca anunciaba el estado
-        # del despliegue. El `title` del icono se conserva: es lo que Bootstrap
-        # lee para el tooltip.
+        # del despliegue. El texto del tooltip vive en `data-bs-original-title`,
+        # sin `title` para que el navegador no pinte tambien su burbuja nativa.
         self.set_deployed()
         self.set_remote()
         self.client.force_login(self.admin)
@@ -965,7 +965,8 @@ class DashboardNavbarTest(UpdateTestCase):
         link = re.search(r'<a\b[^>]*>', update).group(0)
         self.assertNotIn('aria-label=', link)
         icon = re.search(r'<i\b[^>]*id="update-navbar-icon"[^>]*>', update).group(0)
-        self.assertIn('title="Actualizaciones del servidor"', icon)
+        self.assertIn('data-bs-original-title="Actualizaciones del servidor"', icon)
+        self.assertNotIn(' title=', icon)
 
     def test_el_aviso_no_imprime_comentarios_literales(self):
         # Django solo entiende `{# ... #}` cuando cabe en una linea; uno de

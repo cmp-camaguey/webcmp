@@ -841,7 +841,6 @@
     if (label) label.textContent = paused ? 'Reanudar' : 'Pausar'
     var toggleLabel = paused ? 'Reanudar' : 'Pausar'
     toggleButton.setAttribute('aria-label', toggleLabel)
-    toggleButton.setAttribute('title', toggleLabel)
     if (paused) {
       stop()
     } else {

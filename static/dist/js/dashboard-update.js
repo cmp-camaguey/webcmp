@@ -119,7 +119,6 @@
       // `text-truncate` no recorta nada: el mensaje largo desborda el menu.
       subject.style.minWidth = '0';
       subject.textContent = entry.subject || '(sin mensaje)';
-      subject.title = entry.subject || '';
 
       row.appendChild(sha);
       row.appendChild(subject);

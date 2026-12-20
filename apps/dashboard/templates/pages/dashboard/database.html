@@ -3,24 +3,21 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
-      <h2 class="page-title">{{ title }}</h2>
+      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         <button type="button"
-                class="btn bg-azure-lt"
+                class="btn btn-outline-danger"
                 id="db-upload-button"
-                aria-label="Subir y restaurar"
-                title="Subir y restaurar">
+                aria-label="Subir y restaurar">
           <i class="icon ti ti-upload me-1" aria-hidden="true"></i>
           <span class="d-none d-sm-inline">Subir y restaurar</span>
         </button>
         <button type="button"
-                class="btn bg-blue-lt"
+                class="btn bg-primary-lt"
                 id="db-backup-button"
-                aria-label="Respaldar ahora"
-                title="Respaldar ahora">
+                aria-label="Respaldar ahora">
           <i class="icon ti ti-database-export me-1" aria-hidden="true"></i>
           <span class="d-none d-sm-inline">Respaldar ahora</span>
         </button>

@@ -13,7 +13,7 @@
   <td>
     <div data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         title="{{ object.summary }}">{{ object.summary|truncatechars:60 }}</div>
+         data-bs-original-title="{{ object.summary }}">{{ object.summary|truncatechars:60 }}</div>
   </td>
   <td>{{ object.date|local_datetime:"d/m/Y" }}</td>
   <td>{{ object.valid_until|local_datetime:"d/m/Y" }}</td>
@@ -42,8 +42,7 @@
               data-bs-target="#documentPdfModal"
               data-pdf-url="{% url 'meteo:alerta_download' object.uuid %}?inline=1"
               data-pdf-title="Alerta: {{ object.summary|truncatechars:40 }}"
-              aria-label="Ver PDF"
-              title="Ver PDF">
+              aria-label="Ver PDF">
         <i class="icon ti ti-file-type-pdf"></i>
       </button>
     {% endif %}

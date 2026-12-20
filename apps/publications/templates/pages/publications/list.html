@@ -14,7 +14,7 @@
       <div class="text-secondary small"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="{{ object.summary }}">{{ object.summary|truncatechars:80 }}</div>
+           data-bs-original-title="{{ object.summary }}">{{ object.summary|truncatechars:80 }}</div>
     {% endif %}
   </td>
   <td>{{ object.publication_date|date:"d/m/Y" }}</td>
@@ -24,7 +24,7 @@
       <div class="text-secondary small"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="{{ object.author.institution }}">{{ object.author.institution|truncatechars:30 }}</div>
+           data-bs-original-title="{{ object.author.institution }}">{{ object.author.institution|truncatechars:30 }}</div>
     {% endif %}
   </td>
   <td>
@@ -37,7 +37,7 @@
           <span class="badge bg-blue-lt"
                 data-bs-toggle="tooltip"
                 data-bs-placement="bottom"
-                title="{% for co in coauthors %}{{ co.first_name }} {{ co.last_name }}{% if not forloop.last %}, {% endif %}{% endfor %}">+{{ coauthors|length|add:'-3' }}</span>
+                data-bs-original-title="{% for co in coauthors %}{{ co.first_name }} {{ co.last_name }}{% if not forloop.last %}, {% endif %}{% endfor %}">+{{ coauthors|length|add:'-3' }}</span>
         {% endif %}
       {% else %}
         <span class="text-secondary">Sin coautores</span>

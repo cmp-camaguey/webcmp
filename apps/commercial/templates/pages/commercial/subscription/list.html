@@ -17,14 +17,14 @@
         <a href="{% url 'commercial:cliente_update' subscription.customer.uuid %}"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="{{ subscription.customer.display_name }}">
+           data-bs-original-title="{{ subscription.customer.display_name }}">
           {{ subscription.customer.display_name|truncatechars:30 }}
         </a>
       </td>
     {% endif %}
     <td data-bs-toggle="tooltip"
         data-bs-placement="bottom"
-        title="{{ subscription.service.title }}">{{ subscription.service.title|truncatechars:30 }}</td>
+        data-bs-original-title="{{ subscription.service.title }}">{{ subscription.service.title|truncatechars:30 }}</td>
     <td>{{ subscription.start_date|local_datetime:"d/m/Y" }}</td>
     <td data-uuid="{{ subscription.uuid }}"
         data-live-status

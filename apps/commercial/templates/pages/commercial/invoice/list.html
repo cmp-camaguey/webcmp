@@ -17,13 +17,13 @@
       {% if invoice.subscription %}
         <span data-bs-toggle="tooltip"
               data-bs-placement="bottom"
-              title="{{ invoice.subscription.customer.display_name }}">
+              data-bs-original-title="{{ invoice.subscription.customer.display_name }}">
           {{ invoice.subscription.customer.display_name|truncatechars:30 }}
         </span>
       {% elif invoice.customer %}
         <span data-bs-toggle="tooltip"
               data-bs-placement="bottom"
-              title="{{ invoice.customer.display_name }}">{{ invoice.customer.display_name|truncatechars:30 }}</span>
+              data-bs-original-title="{{ invoice.customer.display_name }}">{{ invoice.customer.display_name|truncatechars:30 }}</span>
       {% else %}
         <span class="text-muted">—</span>
       {% endif %}
@@ -32,14 +32,14 @@
       {% if invoice.subscription %}
         <span data-bs-toggle="tooltip"
               data-bs-placement="bottom"
-              title="{{ invoice.subscription.service.title }}">
+              data-bs-original-title="{{ invoice.subscription.service.title }}">
           {{ invoice.subscription.service.title|truncatechars:40 }}
         </span>
       {% else %}
         {% for item in invoice.items.all %}
           <span data-bs-toggle="tooltip"
                 data-bs-placement="bottom"
-                title="{{ item.descripcion }}">{{ item.descripcion|truncatechars:40 }}</span>
+                data-bs-original-title="{{ item.descripcion }}">{{ item.descripcion|truncatechars:40 }}</span>
           {% if not forloop.last %},{% endif %}
         {% empty %}
           <span class="text-muted">—</span>

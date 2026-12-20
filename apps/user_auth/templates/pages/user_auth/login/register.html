@@ -194,7 +194,7 @@
                                  inputmode="numeric"
                                  autocomplete="off"
                                  pattern="\d{3}\.\d{1,2}\.\d{4,5}"
-                                 title="Formato: 3 dígitos, punto, 1 ó 2 dígitos, punto, 4 ó 5 dígitos"
+                                 data-bs-original-title="Formato: 3 dígitos, punto, 1 ó 2 dígitos, punto, 4 ó 5 dígitos"
                                  {% if form.client_type.value|default:form.client_type.field.initial == 'juridica' %}required{% endif %}>
                           {% if form.reeup.errors %}
                             <div class="invalid-feedback d-block">{{ form.reeup.errors.0 }}</div>

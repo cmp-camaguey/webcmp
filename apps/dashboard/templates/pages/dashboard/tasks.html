@@ -3,14 +3,13 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
-      <h2 class="page-title">{{ title }}</h2>
+      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         <a href="{% url 'dashboard:tasks' %}"
            class="btn btn-icon
-                  {% if not current_status %}bg-blue-lt active{% else %}bg-azure-lt{% endif %}"
+                  {% if not current_status %}bg-primary-lt active{% else %}btn-ghost-primary{% endif %}"
            data-tasks-filter
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"

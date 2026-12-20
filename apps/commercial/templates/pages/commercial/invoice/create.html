@@ -47,11 +47,11 @@
                value="{{ form.commercial_registry.value|default:'' }}" />
         {% if perms.core.change_companysettings %}
           <button type="button"
-                  class="btn bg-azure-lt"
+                  class="btn bg-primary-lt"
                   id="btn-open-modal"
+                  aria-label="Editar datos de la empresa"
                   data-bs-toggle="modal"
-                  data-bs-target="#modal-company-settings"
-                  title="Editar datos de la empresa">
+                  data-bs-target="#modal-company-settings">
             <i class="icon ti ti-edit"></i>
             Editar
           </button>
@@ -80,7 +80,7 @@
                     class="btn btn-sm btn-icon bg-blue-lt"
                     data-bs-toggle="tooltip"
                     data-bs-placement="bottom"
-                    title="Añadir servicio">
+                    data-bs-original-title="Añadir servicio">
               <i class="icon ti ti-plus"></i>
             </button>
           </div>
@@ -129,7 +129,7 @@
                               class="btn btn-sm btn-icon bg-red-lt remove-row"
                               data-bs-toggle="tooltip"
                               data-bs-placement="bottom"
-                              title="Eliminar servicio">
+                              data-bs-original-title="Eliminar servicio">
                         <i class="icon ti ti-trash"></i>
                       </button>
                     </div>
@@ -149,7 +149,7 @@
                   class="btn btn-sm btn-icon bg-blue-lt add-cost-row"
                   data-bs-toggle="tooltip"
                   data-bs-placement="bottom"
-                  title="Añadir centro de costo">
+                  data-bs-original-title="Añadir centro de costo">
             <i class="icon ti ti-plus"></i>
           </button>
         </div>
@@ -208,7 +208,7 @@
                           class="btn btn-sm btn-icon bg-red-lt remove-cost-row"
                           data-bs-toggle="tooltip"
                           data-bs-placement="bottom"
-                          title="Eliminar centro de costo">
+                          data-bs-original-title="Eliminar centro de costo">
                     <i class="icon ti ti-trash"></i>
                   </button>
                 </div>

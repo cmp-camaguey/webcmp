@@ -1420,11 +1420,11 @@ class SubscriptionListStateAndActionsTests(TestCase):
         # suscripción pendiente necesita su factura con PDF real e item.
         self._invoice_with_pdf(sub)
         html = self._render()
-        edit_pos = html.index('title="Editar"')
-        delete_pos = html.index('title="Anular suscripción"')
+        edit_pos = html.index('data-bs-original-title="Editar"')
+        delete_pos = html.index('data-bs-original-title="Anular suscripción"')
         self.assertLess(edit_pos, delete_pos)
         # El botón de factura/QR del estado va antes de Editar.
-        self.assertLess(html.index('title="Aprobar Pago"'), edit_pos)
+        self.assertLess(html.index('data-bs-original-title="Aprobar Pago"'), edit_pos)
 
 
 class SubscriptionCancelViewTests(TestCase):

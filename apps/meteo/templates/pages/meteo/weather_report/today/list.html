@@ -27,8 +27,7 @@
             data-bs-target="#documentPdfModal"
             data-pdf-url="{% url 'meteo:reporte_download' object.uuid %}?inline=1"
             data-pdf-title="Tiempo para Hoy {{ object.date|date:'d/m/Y' }}"
-            aria-label="Ver PDF"
-            title="Ver PDF">
+            aria-label="Ver PDF">
       <i class="icon ti ti-file-type-pdf"></i>
     </button>
     <a href="{% url 'meteo:tiempo_hoy_update' object.uuid %}"

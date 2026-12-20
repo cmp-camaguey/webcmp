@@ -26,8 +26,7 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
-      <h2 class="page-title">{{ title }}</h2>
+      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="d-flex gap-2 flex-wrap justify-content-end">
@@ -36,9 +35,8 @@
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <button type="submit"
-                    class="btn bg-blue-lt"
-                    aria-label="Marcar todas como leídas"
-                    title="Marcar todas como leídas">
+                    class="btn bg-primary-lt"
+                    aria-label="Marcar todas como leídas">
               <i class="icon ti ti-checks" aria-hidden="true"></i>
               <span class="d-none d-sm-inline">Marcar todas como leídas</span>
             </button>
@@ -46,9 +44,8 @@
         {% endif %}
         {% if page_obj.paginator.count %}
           <button type="button"
-                  class="btn bg-red-lt"
+                  class="btn btn-outline-danger"
                   aria-label="Eliminar todas las notificaciones"
-                  title="Eliminar todas las notificaciones"
                   data-bs-toggle="modal"
                   data-bs-target="#notification-delete-modal"
                   data-delete-url="{% url 'dashboard:notifications_delete_all' %}"
@@ -100,7 +97,7 @@
                   <i class="icon ti ti-check"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Marcar como leída"></i>
+                     data-bs-original-title="Marcar como leída"></i>
                 </button>
               </form>
             {% endif %}
@@ -114,7 +111,7 @@
               <i class="icon ti ti-trash"
                  data-bs-toggle="tooltip"
                  data-bs-placement="bottom"
-                 title="Eliminar"></i>
+                 data-bs-original-title="Eliminar"></i>
             </button>
           </div>
         </div>

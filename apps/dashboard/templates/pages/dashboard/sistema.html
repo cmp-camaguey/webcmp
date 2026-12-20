@@ -7,23 +7,20 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
-      <h2 class="page-title">{{ title }}</h2>
+      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user.is_superuser %}
           <a href="{% url 'dashboard:monitoring' %}"
-             class="btn bg-blue-lt"
-             aria-label="Monitoreo"
-             title="Monitoreo">
+             class="btn bg-primary-lt"
+             aria-label="Monitoreo">
             <i class="icon ti ti-activity me-1" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Monitoreo</span>
           </a>
           <a href="{% url 'dashboard:tasks' %}"
-             class="btn bg-azure-lt"
-             aria-label="Tareas"
-             title="Tareas">
+             class="btn bg-primary-lt"
+             aria-label="Tareas">
             <i class="icon ti ti-list-check me-1" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Tareas</span>
           </a>
@@ -266,7 +263,7 @@
               <span class="text-secondary small">Archivo</span>
               <span class="small fw-medium text-truncate ms-2"
                     style="max-width:160px"
-                    {% if backup_info.last_backup.name %}data-bs-toggle="tooltip" data-bs-placement="top" title="{{ backup_info.last_backup.name }}"{% endif %}>{% if backup_info.last_backup.name %}{{ backup_info.last_backup.name }}{% else %}-{% endif %}</span>
+                    {% if backup_info.last_backup.name %}data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="{{ backup_info.last_backup.name }}"{% endif %}>{% if backup_info.last_backup.name %}{{ backup_info.last_backup.name }}{% else %}-{% endif %}</span>
             </div>
           </div>
         </div>

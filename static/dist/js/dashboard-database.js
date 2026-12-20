@@ -254,7 +254,12 @@
     renderTable(data.manifest);
     if (backupButton) {
       backupButton.disabled = busy || data.can_request === false;
-      backupButton.title = data.can_request === false ? 'El servidor no acepta peticiones de respaldo.' : '';
+      backupButton.setAttribute(
+        'aria-label',
+        data.can_request === false
+          ? 'El servidor no acepta peticiones de respaldo.'
+          : 'Respaldar ahora'
+      );
     }
     if (uploadButton) uploadButton.disabled = busy;
   }

@@ -21,20 +21,20 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ m.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ m.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-success"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ m.temp }}°C">{{ m.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ m.temp }}°C">{{ m.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ m.wind_speed }} km/h Dirección: {{ m.wind_dir }}">{{ m.wind_dir }} {{ m.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ m.wind_speed }} km/h Dirección: {{ m.wind_dir }}">{{ m.wind_dir }} {{ m.wind_speed }} km/h</p>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Mar: {{ m.sea|get_mar_description }}">
+                     data-bs-original-title="Mar: {{ m.sea|get_mar_description }}">
                     <strong>Mar:</strong> {{ m.sea }}
                   </p>
                 </div>
@@ -46,20 +46,20 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ a.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ a.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-danger"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ a.temp }}°C">{{ a.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ a.temp }}°C">{{ a.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ a.wind_speed }} km/h Dirección: {{ a.wind_dir }}">{{ a.wind_dir }} {{ a.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ a.wind_speed }} km/h Dirección: {{ a.wind_dir }}">{{ a.wind_dir }} {{ a.wind_speed }} km/h</p>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Mar: {{ a.sea|get_mar_description }}">
+                     data-bs-original-title="Mar: {{ a.sea|get_mar_description }}">
                     <strong>Mar:</strong> {{ a.sea }}
                   </p>
                 </div>
@@ -71,20 +71,20 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ n.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ n.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-info"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ n.temp }}°C">{{ n.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ n.temp }}°C">{{ n.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ n.wind_speed }} km/h Dirección: {{ n.wind_dir }}">{{ n.wind_dir }} {{ n.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ n.wind_speed }} km/h Dirección: {{ n.wind_dir }}">{{ n.wind_dir }} {{ n.wind_speed }} km/h</p>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Mar: {{ n.sea|get_mar_description }}">
+                     data-bs-original-title="Mar: {{ n.sea|get_mar_description }}">
                     <strong>Mar:</strong> {{ n.sea }}
                   </p>
                 </div>
@@ -115,16 +115,16 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ m.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ m.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-success"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ m.temp }}°C">{{ m.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ m.temp }}°C">{{ m.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ m.wind_speed }} km/h Dirección: {{ m.wind_dir }}">{{ m.wind_dir }} {{ m.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ m.wind_speed }} km/h Dirección: {{ m.wind_dir }}">{{ m.wind_dir }} {{ m.wind_speed }} km/h</p>
                   <p class="mb-1 invisible">
                     <strong>Mar:</strong>
                   </p>
@@ -137,16 +137,16 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ a.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ a.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-danger"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ a.temp }}°C">{{ a.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ a.temp }}°C">{{ a.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ a.wind_speed }} km/h Dirección: {{ a.wind_dir }}">{{ a.wind_dir }} {{ a.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ a.wind_speed }} km/h Dirección: {{ a.wind_dir }}">{{ a.wind_dir }} {{ a.wind_speed }} km/h</p>
                   <p class="mb-1 invisible">
                     <strong>Mar:</strong>
                   </p>
@@ -159,16 +159,16 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ n.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ n.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-info"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ n.temp }}°C">{{ n.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ n.temp }}°C">{{ n.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ n.wind_speed }} km/h Dirección: {{ n.wind_dir }}">{{ n.wind_dir }} {{ n.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ n.wind_speed }} km/h Dirección: {{ n.wind_dir }}">{{ n.wind_dir }} {{ n.wind_speed }} km/h</p>
                   <p class="mb-1 invisible">
                     <strong>Mar:</strong>
                   </p>
@@ -200,20 +200,20 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ m.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ m.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-success"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ m.temp }}°C">{{ m.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ m.temp }}°C">{{ m.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ m.wind_speed }} km/h Dirección: {{ m.wind_dir }}">{{ m.wind_dir }} {{ m.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ m.wind_speed }} km/h Dirección: {{ m.wind_dir }}">{{ m.wind_dir }} {{ m.wind_speed }} km/h</p>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="{{ m.sea|get_mar_description }}">
+                     data-bs-original-title="{{ m.sea|get_mar_description }}">
                     <strong>Mar:</strong> {{ m.sea }}
                   </p>
                 </div>
@@ -225,20 +225,20 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ a.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ a.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-danger"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ a.temp }}°C">{{ a.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ a.temp }}°C">{{ a.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ a.wind_speed }} km/h Dirección: {{ a.wind_dir }}">{{ a.wind_dir }} {{ a.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ a.wind_speed }} km/h Dirección: {{ a.wind_dir }}">{{ a.wind_dir }} {{ a.wind_speed }} km/h</p>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="{{ a.sea|get_mar_description }}">
+                     data-bs-original-title="{{ a.sea|get_mar_description }}">
                     <strong>Mar:</strong> {{ a.sea }}
                   </p>
                 </div>
@@ -250,20 +250,20 @@
                          class="weather-icon w-50"
                          data-bs-toggle="tooltip"
                          data-bs-placement="bottom"
-                         title="{{ n.weather|get_tiempo_description }}" />
+                         data-bs-original-title="{{ n.weather|get_tiempo_description }}" />
                   </div>
                   <h3 class="text-info"
                       data-bs-toggle="tooltip"
                       data-bs-placement="bottom"
-                      title="Temperatura: {{ n.temp }}°C">{{ n.temp }}°C</h3>
+                      data-bs-original-title="Temperatura: {{ n.temp }}°C">{{ n.temp }}°C</h3>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Viento: {{ n.wind_speed }} km/h Dirección: {{ n.wind_dir }}">{{ n.wind_dir }} {{ n.wind_speed }} km/h</p>
+                     data-bs-original-title="Viento: {{ n.wind_speed }} km/h Dirección: {{ n.wind_dir }}">{{ n.wind_dir }} {{ n.wind_speed }} km/h</p>
                   <p class="mb-1"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="{{ n.sea|get_mar_description }}">
+                     data-bs-original-title="{{ n.sea|get_mar_description }}">
                     <strong>Mar:</strong> {{ n.sea }}
                   </p>
                 </div>
