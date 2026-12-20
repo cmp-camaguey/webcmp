@@ -43,8 +43,8 @@
   <table class="table table-bordered mt-3">
     <thead>
       <tr>
-        <th>Correo Electrónico</th>
-        <th class="text-center" style="width: 90px;">Eliminar</th>
+        <th scope="col">Correo Electrónico</th>
+        <th scope="col" class="text-center" style="width: 90px;">Eliminar</th>
       </tr>
     </thead>
     <tbody id="recipient-tbody">
@@ -76,8 +76,9 @@
             <button data-bs-toggle="tooltip"
                     type="button"
                     class="btn btn-icon bg-red-lt btn-sm delete-recipient"
-                    data-bs-original-title="Eliminar destinatario">
-              <i class="icon ti ti-trash"></i>
+                    data-bs-original-title="Eliminar destinatario"
+                    aria-label="Eliminar destinatario">
+              <i class="icon ti ti-trash" aria-hidden="true"></i>
             </button>
           </td>
         </tr>

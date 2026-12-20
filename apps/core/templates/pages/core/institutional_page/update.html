@@ -10,7 +10,7 @@
     <div class="alert alert-info bg-blue-lt mb-4" role="alert">
       <div class="d-flex align-items-center">
         <div class="me-2">
-          <i class="icon ti ti-info-circle"></i>
+          <i class="icon ti ti-info-circle" aria-hidden="true"></i>
         </div>
         <div class="flex-fill">
           Los campos aparecen en el mismo orden en que se muestran en la página pública. Edite solo los bloques necesarios; los campos vacíos conservan el contenido original. Para agregar enlaces, usá <code>[texto](url)</code>.
@@ -21,7 +21,7 @@
                target="_blank"
                rel="noopener"
                class="btn btn-sm btn-outline-primary">
-              <i class="icon ti ti-external-link me-1"></i>Ver página
+              <i class="icon ti ti-external-link me-1" aria-hidden="true"></i>Ver página
             </a>
           </div>
         {% endif %}
@@ -50,7 +50,7 @@
                           name="remove_card"
                           value="{{ block.card_index }}"
                           class="btn btn-sm btn-outline-danger">
-                    <i class="icon ti ti-trash me-1"></i>Eliminar
+                    <i class="icon ti ti-trash me-1" aria-hidden="true"></i>Eliminar
                   </button>
                 </div>
           {% endif %}
@@ -70,7 +70,7 @@
                             data-bs-toggle="collapse"
                             data-bs-target="#{{ block.group_id }}"
                             aria-expanded="{% if block.group_id == 'group-0' %}true{% else %}false{% endif %}">
-                      <i class="icon ti ti-chevron-down"></i>
+                      <i class="icon ti ti-chevron-down" aria-hidden="true"></i>
                       <h4 class="subheader text-muted mb-0 border-bottom-0 pb-0">{{ block.group }}</h4>
                     </button>
                   {% else %}
@@ -80,7 +80,7 @@
                           name="remove_section"
                           value="{{ block.section_set }}:{{ block.section_index }}"
                           class="btn btn-sm btn-outline-danger">
-                    <i class="icon ti ti-trash me-1"></i>Eliminar
+                    <i class="icon ti ti-trash me-1" aria-hidden="true"></i>Eliminar
                   </button>
                 </div>
               {% else %}
@@ -90,7 +90,7 @@
                           data-bs-toggle="collapse"
                           data-bs-target="#{{ block.group_id }}"
                           aria-expanded="{% if block.group_id == 'group-0' %}true{% else %}false{% endif %}">
-                    <i class="icon ti ti-chevron-down"></i>
+                    <i class="icon ti ti-chevron-down" aria-hidden="true"></i>
                     <h4 class="subheader text-muted mb-0 border-bottom-0 pb-0">{{ block.group }}</h4>
                   </button>
                 {% else %}
@@ -100,7 +100,7 @@
               {% if block.group_note %}
                 <div class="alert alert-info bg-blue-lt py-2 mb-3" role="alert">
                   <div class="d-flex align-items-center">
-                    <i class="icon ti ti-info-circle me-2"></i>
+                    <i class="icon ti ti-info-circle me-2" aria-hidden="true"></i>
                     <div>{{ block.group_note }}</div>
                   </div>
                 </div>
@@ -123,12 +123,13 @@
                   <tr>
                     {% for col in block.row_columns %}
                       {% if block.row_table_layout == 'auto' %}
-                        <th {% if col.suffix != 'descripcion' %}style="width: 16%;"{% endif %}>{{ col.label }}</th>
+                        <th scope="col"
+                            {% if col.suffix != 'descripcion' %}style="width: 16%;"{% endif %}>{{ col.label }}</th>
                       {% else %}
-                        <th>{{ col.label }}</th>
+                        <th scope="col">{{ col.label }}</th>
                       {% endif %}
                     {% endfor %}
-                    <th style="width: 56px;"></th>
+                    <th scope="col" style="width: 56px;"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -145,7 +146,7 @@
                       value="{{ block.row_set }}:{{ block.row_index }}"
                       class="btn btn-sm btn-outline-danger btn-icon"
                       aria-label="Eliminar fila">
-                <i class="icon ti ti-trash"></i>
+                <i class="icon ti ti-trash" aria-hidden="true"></i>
               </button>
             </td>
             </tr>
@@ -158,7 +159,7 @@
                     name="add_row"
                     value="{{ block.row_set }}"
                     class="btn btn-outline-primary btn-sm mb-3">
-              <i class="icon ti ti-plus me-1"></i>Agregar fila
+              <i class="icon ti ti-plus me-1" aria-hidden="true"></i>Agregar fila
             </button>
           {% endif %}
         {% else %}
@@ -199,7 +200,7 @@
                 name="add_card"
                 value="1"
                 class="btn btn-outline-primary">
-          <i class="icon ti ti-plus me-1"></i>Agregar tarjeta
+          <i class="icon ti ti-plus me-1" aria-hidden="true"></i>Agregar tarjeta
         </button>
       {% endif %}
       {% if has_sections %}
@@ -207,7 +208,7 @@
                 name="add_section"
                 value="{{ section_set_name }}"
                 class="btn btn-outline-primary">
-          <i class="icon ti ti-plus me-1"></i>Agregar punto
+          <i class="icon ti ti-plus me-1" aria-hidden="true"></i>Agregar punto
         </button>
       {% endif %}
     </div>

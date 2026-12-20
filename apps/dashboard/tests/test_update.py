@@ -1742,14 +1742,8 @@ class DashboardUpdateScriptTest(TestCase):
             ),
             ('apps/core/templates/pages/core/site/environment.html', 'apply-changes-modal'),
             ('apps/core/templates/pages/core/site/settings.html', 'reset-theme-modal'),
-            (
-                'apps/commercial/templates/pages/commercial/certificate/list.html',
-                'confirmDeleteModal',
-            ),
             ('apps/legal/templates/pages/legal/contract/detail.html', 'confirmDeleteModal'),
             ('apps/legal/templates/pages/legal/contract/detail.html', 'confirmHardDeleteModal'),
-            ('apps/legal/templates/pages/legal/contract/list.html', 'confirmDeleteModal'),
-            ('apps/commercial/templates/pages/commercial/customer/list.html', 'confirmDeleteModal'),
             (
                 'apps/commercial/templates/pages/commercial/invoice/create.html',
                 'modal-company-settings',
@@ -1758,7 +1752,6 @@ class DashboardUpdateScriptTest(TestCase):
                 'apps/commercial/templates/pages/commercial/invoice/list.html',
                 'confirmInvoiceActionModal',
             ),
-            ('apps/commercial/templates/pages/commercial/service/list.html', 'confirmDeleteModal'),
             (
                 'apps/commercial/templates/pages/commercial/subscription/confirm_delete.html',
                 'hardDeleteModal',

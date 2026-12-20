@@ -64,11 +64,14 @@
       {% for notification in notifications %}
         <div class="list-group-item d-flex flex-wrap align-items-start gap-2 gap-sm-3">
           {% if notification.severity == 'error' %}
-            <i class="icon notification-icon flex-shrink-0 ti ti-alert-circle text-danger"></i>
+            <i class="icon notification-icon flex-shrink-0 ti ti-alert-circle text-danger"
+               aria-hidden="true"></i>
           {% elif notification.severity == 'warning' %}
-            <i class="icon notification-icon flex-shrink-0 ti ti-alert-triangle text-warning"></i>
+            <i class="icon notification-icon flex-shrink-0 ti ti-alert-triangle text-warning"
+               aria-hidden="true"></i>
           {% else %}
-            <i class="icon notification-icon flex-shrink-0 ti ti-info-circle text-info"></i>
+            <i class="icon notification-icon flex-shrink-0 ti ti-info-circle text-info"
+               aria-hidden="true"></i>
           {% endif %}
           <div class="notification-body text-break">
             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -97,7 +100,8 @@
                   <i class="icon ti ti-check"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     data-bs-original-title="Marcar como leída"></i>
+                     data-bs-original-title="Marcar como leída"
+                     aria-hidden="true"></i>
                 </button>
               </form>
             {% endif %}
@@ -111,7 +115,8 @@
               <i class="icon ti ti-trash"
                  data-bs-toggle="tooltip"
                  data-bs-placement="bottom"
-                 data-bs-original-title="Eliminar"></i>
+                 data-bs-original-title="Eliminar"
+                 aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -140,7 +145,7 @@
       <div class="modal-content">
         <div class="modal-header bg-danger text-white">
           <h5 class="modal-title" id="notification-delete-title">
-            <i class="icon me-2 ti ti-alert-triangle"></i>
+            <i class="icon me-2 ti ti-alert-triangle" aria-hidden="true"></i>
             Eliminar notificación
           </h5>
           <button type="button"

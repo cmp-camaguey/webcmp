@@ -1,13 +1,13 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Número</th>
-  <th>Fecha</th>
-  <th>Cliente</th>
-  <th>Servicio(s)</th>
-  <th>Monto</th>
-  <th>Estado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Número</th>
+  <th scope="col">Fecha</th>
+  <th scope="col">Cliente</th>
+  <th scope="col">Servicio(s)</th>
+  <th scope="col">Monto</th>
+  <th scope="col">Estado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   {% with invoice=object %}
@@ -64,7 +64,8 @@
        role="dialog"
        aria-hidden="true"
        data-bs-backdrop="static"
-       data-bs-keyboard="false">
+       data-bs-keyboard="false"
+       aria-labelledby="modalTitle">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header bg-danger text-white">

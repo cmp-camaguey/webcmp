@@ -17,6 +17,7 @@
     {% include 'includes/base/head.html' %}
   </head>
   <body class="{% block body %} {% endblock %}">
+    <a href="#main-content" class="skip-link visually-hidden-focusable">Saltar al contenido principal</a>
     {% block content %}{% endblock %}
     <!-- Tabler JS -->
     {% block extrajs %}{% endblock %}

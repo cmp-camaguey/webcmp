@@ -15,7 +15,7 @@
            data-bs-placement="bottom"
            aria-label="Todos"
            data-bs-original-title="Todos">
-          <i class="icon ti ti-list"></i>
+          <i class="icon ti ti-list" aria-hidden="true"></i>
         </a>
         <a href="{% url 'dashboard:tasks' %}?status=ERROR"
            class="btn btn-icon
@@ -25,7 +25,7 @@
            data-bs-placement="bottom"
            aria-label="Errores"
            data-bs-original-title="Errores">
-          <i class="icon ti ti-alert-triangle"></i>
+          <i class="icon ti ti-alert-triangle" aria-hidden="true"></i>
         </a>
         <a href="{% url 'dashboard:tasks' %}?status=ENQUEUED"
            class="btn btn-icon
@@ -35,7 +35,7 @@
            data-bs-placement="bottom"
            aria-label="En cola"
            data-bs-original-title="En cola">
-          <i class="icon ti ti-player-play"></i>
+          <i class="icon ti ti-player-play" aria-hidden="true"></i>
         </a>
       </div>
     </div>
@@ -44,7 +44,7 @@
 {% block content %}
   {% if stale_count > 0 %}
     <div class="alert alert-danger d-flex align-items-center" role="alert">
-      <i class="icon ti ti-alert-triangle me-2"></i>
+      <i class="icon ti ti-alert-triangle me-2" aria-hidden="true"></i>
       <div>
         Hay <strong>{{ stale_count }}</strong> tarea(s) en cola sin iniciar por más de
         {{ stale_threshold_minutes }} minutos. Revise el worker de Huey.
@@ -53,7 +53,7 @@
   {% endif %}
   {% if error_count > 0 %}
     <div class="alert alert-warning d-flex align-items-center" role="alert">
-      <i class="icon ti ti-exclamation-circle me-2"></i>
+      <i class="icon ti ti-exclamation-circle me-2" aria-hidden="true"></i>
       <div>
         Hay <strong>{{ error_count }}</strong> ejecución(es) de tareas con estado
         <strong>ERROR</strong>.
@@ -69,11 +69,12 @@
        role="dialog"
        aria-hidden="true"
        data-bs-backdrop="static"
-       data-bs-keyboard="false">
+       data-bs-keyboard="false"
+       aria-labelledby="confirmTaskDeleteModalLabel">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title">Eliminar registro</h5>
+          <h5 class="modal-title" id="confirmTaskDeleteModalLabel">Eliminar registro</h5>
           <button type="button"
                   class="btn-close btn-close-white"
                   data-bs-dismiss="modal"

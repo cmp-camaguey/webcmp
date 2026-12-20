@@ -17,7 +17,8 @@
         <i class="icon ti ti-bell"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           data-bs-original-title="Notificaciones del sistema"></i>
+           data-bs-original-title="Notificaciones del sistema"
+           aria-hidden="true"></i>
         {% comment %}
           El badge se renderiza en servidor con el conteo ya hecho, y desde
           `static/dist/js/notifications-badge.js` se refresca contra
@@ -49,11 +50,11 @@
                  data-notification-read="{% url 'dashboard:notification_read' notification.uuid %}">
                 <span class="d-flex align-items-start gap-2">
                   {% if notification.severity == 'error' %}
-                    <i class="icon ti ti-alert-circle text-danger"></i>
+                    <i class="icon ti ti-alert-circle text-danger" aria-hidden="true"></i>
                   {% elif notification.severity == 'warning' %}
-                    <i class="icon ti ti-alert-triangle text-warning"></i>
+                    <i class="icon ti ti-alert-triangle text-warning" aria-hidden="true"></i>
                   {% else %}
-                    <i class="icon ti ti-info-circle text-info"></i>
+                    <i class="icon ti ti-info-circle text-info" aria-hidden="true"></i>
                   {% endif %}
                   <span class="flex-fill">
                     <span class="d-block fw-medium">{{ notification.title }}</span>

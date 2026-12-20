@@ -15,12 +15,12 @@
             <div class="ms-auto">
               {% if latest_alerts.early_warnings %}
                 <span class="badge bg-yellow-lt">
-                  <i class="icon ti ti-circle-check"></i>
+                  <i class="icon ti ti-circle-check" aria-hidden="true"></i>
                   Activo
                 </span>
               {% else %}
                 <span class="badge bg-blue-lt">
-                  <i class="icon ti ti-circle-dashed"></i>
+                  <i class="icon ti ti-circle-dashed" aria-hidden="true"></i>
                   Sin avisos
                 </span>
               {% endif %}
@@ -56,7 +56,8 @@
               {% endfor %}
             {% else %}
               <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-alert-triangle"></i>
+                <i class="icon icon-lg text-muted mb-2 ti ti-alert-triangle"
+                   aria-hidden="true"></i>
                 <div class="mb-2">No hay alertas tempranas activas</div>
               </div>
             {% endif %}
@@ -73,12 +74,12 @@
             <div class="ms-auto">
               {% if latest_alerts.tropical_cyclones %}
                 <span class="badge bg-red-lt">
-                  <i class="icon ti ti-circle-check"></i>
+                  <i class="icon ti ti-circle-check" aria-hidden="true"></i>
                   Activo
                 </span>
               {% else %}
                 <span class="badge bg-blue-lt">
-                  <i class="icon ti ti-circle-dashed"></i>
+                  <i class="icon ti ti-circle-dashed" aria-hidden="true"></i>
                   Sin avisos
                 </span>
               {% endif %}
@@ -114,7 +115,7 @@
               {% endfor %}
             {% else %}
               <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-storm"></i>
+                <i class="icon icon-lg text-muted mb-2 ti ti-storm" aria-hidden="true"></i>
                 <div class="mb-2">No hay ciclones tropicales activos</div>
               </div>
             {% endif %}
@@ -131,12 +132,12 @@
             <div class="ms-auto">
               {% if latest_alerts.storm_warnings %}
                 <span class="badge bg-blue-lt">
-                  <i class="icon ti ti-circle-check"></i>
+                  <i class="icon ti ti-circle-check" aria-hidden="true"></i>
                   Activo
                 </span>
               {% else %}
                 <span class="badge bg-blue-lt">
-                  <i class="icon ti ti-circle-dashed"></i>
+                  <i class="icon ti ti-circle-dashed" aria-hidden="true"></i>
                   Sin avisos
                 </span>
               {% endif %}
@@ -172,7 +173,8 @@
               {% endfor %}
             {% else %}
               <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-cloud-storm"></i>
+                <i class="icon icon-lg text-muted mb-2 ti ti-cloud-storm"
+                   aria-hidden="true"></i>
                 <div class="mb-2">No hay avisos de tormentas activos</div>
               </div>
             {% endif %}

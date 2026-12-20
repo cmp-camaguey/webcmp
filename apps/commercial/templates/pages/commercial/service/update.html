@@ -160,7 +160,7 @@
                   data-bs-target="#documentPdfModal"
                   data-pdf-url="{{ service_pdf_url }}?inline=1"
                   data-pdf-title="{{ object.title|default:'Servicio' }}">
-            <i class="icon ti ti-file-type-pdf"></i>
+            <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
             Ver PDF
           </button>
         </div>
@@ -216,7 +216,7 @@
             <a data-fslightbox="gallery"
                href="{{ object.get_image_url }}"
                class="btn btn-pill bg-primary-lt btn-sm">
-              <i class="icon ti ti-photo"></i>
+              <i class="icon ti ti-photo" aria-hidden="true"></i>
               Ver imagen
             </a>
           </div>

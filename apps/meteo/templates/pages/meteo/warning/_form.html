@@ -2,7 +2,7 @@
 {% include 'includes/dashboard/form_card.html' with card_title='Información General' %}
 <div class="row">
   <div class="col-md-8 mb-3">
-    <label class="form-label required">{{ form.summary.label }}</label>
+    <label class="form-label required" for="{{ form.summary.id_for_label }}">{{ form.summary.label }}</label>
     <input type="text"
            class="form-control
                   {% if form.summary.errors %}is-invalid{% endif %}"
@@ -68,7 +68,7 @@
             data-bs-target="#documentPdfModal"
             data-pdf-url="{{ warning_pdf_url }}?inline=1"
             data-pdf-title="{{ object.summary|default:'Aviso' }}">
-      <i class="icon ti ti-file-type-pdf"></i>
+      <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
       Ver PDF
     </button>
   </div>

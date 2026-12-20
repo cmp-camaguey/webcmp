@@ -1,13 +1,13 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Cliente</th>
-  <th>Tipo de Cliente</th>
-  <th>Identificación</th>
-  <th>Correo Electrónico</th>
-  <th>Número de Teléfono</th>
-  <th>Registro</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Cliente</th>
+  <th scope="col">Tipo de Cliente</th>
+  <th scope="col">Identificación</th>
+  <th scope="col">Correo Electrónico</th>
+  <th scope="col">Número de Teléfono</th>
+  <th scope="col">Registro</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>
@@ -52,7 +52,7 @@
        data-bs-placement="bottom"
        aria-label="Editar"
        data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
+      <i class="icon ti ti-edit" aria-hidden="true"></i>
     </a>
     {% if object.record_active and perms.commercial.delete_customer %}
       <button type="button"
@@ -64,7 +64,7 @@
               data-bs-placement="bottom"
               aria-label="Desactivar"
               data-bs-original-title="Desactivar cliente">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if is_superuser and not object.record_active %}
@@ -77,41 +77,13 @@
               data-bs-placement="bottom"
               aria-label="Eliminar permanentemente"
               data-bs-original-title="Eliminar permanentemente">
-        <i class="icon ti ti-trash-x"></i>
+        <i class="icon ti ti-trash-x" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>
 {% endblock %}
 {% block modal %}
-  <div class="modal modal-blur fade"
-       id="confirmDeleteModal"
-       tabindex="-1"
-       role="dialog"
-       aria-hidden="true"
-       data-bs-backdrop="static"
-       data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title" id="modalTitle"></h5>
-          <button type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-link link-secondary me-auto"
-                  data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Confirmar</button>
-        </div>
-        <form id="deleteForm" method="post" style="display: none;">
-          {% csrf_token %}
-        </form>
-      </div>
-    </div>
-  </div>
+  {% include 'includes/dashboard/modal_delete.html' %}
 {% endblock %}
 {% block extrajs %}
   {{ block.super }}
@@ -193,7 +165,7 @@
         var btn = e.target.closest('.bulk-action-btn');
         if (!btn) return;
         var uuids = Array.from(document.querySelectorAll('.bulk-row-checkbox:checked')).map(function (cb) { return cb.dataset.uuid; });
-        if (uuids.length === 0) { alert('Seleccione al menos un registro.'); return; }
+        if (uuids.length === 0) { showToast('Seleccione al menos un registro.', 'warning'); return; }
         var action = btn.dataset.action;
         var bulkUrl = btn.dataset.bulkUrl;
         if (action === 'export') {
@@ -211,7 +183,7 @@
             a.href = url; a.download = 'export.csv';
             document.body.appendChild(a); a.click();
             document.body.removeChild(a); URL.revokeObjectURL(url);
-          }).catch(function (err) { alert('Error al exportar: ' + err.message); });
+          }).catch(function (err) { showToast('Error al exportar: ' + err.message, 'danger'); });
         } else if (action === 'delete' || action === 'update') {
           window.__bulkActionConfirm = function () {
             var csrfToken = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
@@ -223,10 +195,10 @@
               headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
               body: body
             }).then(function (r) { return r.json(); }).then(function (data) {
-              if (data.error) { alert(data.error); return; }
-              alert('Procesados: ' + data.processed + ', omitidos: ' + data.skipped);
+              if (data.error) { showToast(data.error, 'danger'); return; }
+              showToast('Procesados: ' + data.processed + ', omitidos: ' + data.skipped, 'success');
               window.location.reload();
-            }).catch(function (err) { alert('Error: ' + err.message); });
+            }).catch(function (err) { showToast('Error: ' + err.message, 'danger'); });
           };
           window.__bulkConfirmTitle = btn.dataset.confirmTitle || 'Confirmar acción';
           window.__bulkConfirmMsg = btn.dataset.confirmMessage || '¿Está seguro de realizar esta acción?';

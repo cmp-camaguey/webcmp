@@ -169,12 +169,12 @@
       <table class="table table-bordered mt-3" id="coauthors-table-desktop">
         <thead>
           <tr>
-            <th>Nombres</th>
-            <th>Apellidos</th>
-            <th>Correo Electrónico</th>
-            <th>Institución</th>
-            <th>ORCID ID</th>
-            <th>Eliminar</th>
+            <th scope="col">Nombres</th>
+            <th scope="col">Apellidos</th>
+            <th scope="col">Correo Electrónico</th>
+            <th scope="col">Institución</th>
+            <th scope="col">ORCID ID</th>
+            <th scope="col">Eliminar</th>
           </tr>
         </thead>
         <tbody id="coauthors-table-body-desktop">
@@ -220,8 +220,9 @@
                 <button data-bs-toggle="tooltip"
                         type="button"
                         class="btn btn-icon bg-red-lt btn-sm delete-coauthor"
-                        data-bs-original-title="Eliminar coautor">
-                  <i class="icon ti ti-trash"></i>
+                        data-bs-original-title="Eliminar coautor"
+                        aria-label="Eliminar coautor">
+                  <i class="icon ti ti-trash" aria-hidden="true"></i>
                 </button>
               </td>
             </tr>
@@ -237,50 +238,55 @@
           <div class="card-body">
             <div class="row mb-2">
               <div class="col-12">
-                <label class="form-label">Nombres</label>
+                <label class="form-label" for="{{ form.first_name.id_for_label }}">Nombres</label>
                 <input type="text"
                        class="form-control"
                        name="{{ form.first_name.html_name }}"
+                       id="{{ form.first_name.id_for_label }}"
                        value="{{ form.first_name.value|default:'' }}"
                        placeholder="Nombres">
               </div>
             </div>
             <div class="row mb-2">
               <div class="col-12">
-                <label class="form-label">Apellidos</label>
+                <label class="form-label" for="{{ form.last_name.id_for_label }}">Apellidos</label>
                 <input type="text"
                        class="form-control"
                        name="{{ form.last_name.html_name }}"
+                       id="{{ form.last_name.id_for_label }}"
                        value="{{ form.last_name.value|default:'' }}"
                        placeholder="Apellidos">
               </div>
             </div>
             <div class="row mb-2">
               <div class="col-12">
-                <label class="form-label">Correo Electrónico</label>
+                <label class="form-label" for="{{ form.email.id_for_label }}">Correo Electrónico</label>
                 <input type="email"
                        class="form-control"
                        name="{{ form.email.html_name }}"
+                       id="{{ form.email.id_for_label }}"
                        value="{{ form.email.value|default:'' }}"
                        placeholder="Correo">
               </div>
             </div>
             <div class="row mb-2">
               <div class="col-12">
-                <label class="form-label">Institución</label>
+                <label class="form-label" for="{{ form.institution.id_for_label }}">Institución</label>
                 <input type="text"
                        class="form-control"
                        name="{{ form.institution.html_name }}"
+                       id="{{ form.institution.id_for_label }}"
                        value="{{ form.institution.value|default:'' }}"
                        placeholder="Institución">
               </div>
             </div>
             <div class="row mb-3">
               <div class="col-12">
-                <label class="form-label">ORCID ID</label>
+                <label class="form-label" for="{{ form.orcid_id.id_for_label }}">ORCID ID</label>
                 <input type="text"
                        class="form-control"
                        name="{{ form.orcid_id.html_name }}"
+                       id="{{ form.orcid_id.id_for_label }}"
                        value="{{ form.orcid_id.value|default:'' }}"
                        placeholder="ORCID ID">
               </div>
@@ -332,15 +338,15 @@
     function desktopRowHtml(index) {
       return `
         <tr class="coauthor-row" data-index="${index}">
-          <td><input type="text" class="form-control" name="coauthors-${index}-first_name" placeholder="Nombres"></td>
-          <td><input type="text" class="form-control" name="coauthors-${index}-last_name" placeholder="Apellidos"></td>
-          <td><input type="email" class="form-control" name="coauthors-${index}-email" placeholder="Correo"></td>
-          <td><input type="text" class="form-control" name="coauthors-${index}-institution" placeholder="Institución"></td>
-          <td><input type="text" class="form-control" name="coauthors-${index}-orcid_id" placeholder="ORCID ID"></td>
+          <td><input type="text" class="form-control" name="coauthors-${index}-first_name" id="coauthors-${index}-first_name" placeholder="Nombres"></td>
+          <td><input type="text" class="form-control" name="coauthors-${index}-last_name" id="coauthors-${index}-last_name" placeholder="Apellidos"></td>
+          <td><input type="email" class="form-control" name="coauthors-${index}-email" id="coauthors-${index}-email" placeholder="Correo"></td>
+          <td><input type="text" class="form-control" name="coauthors-${index}-institution" id="coauthors-${index}-institution" placeholder="Institución"></td>
+          <td><input type="text" class="form-control" name="coauthors-${index}-orcid_id" id="coauthors-${index}-orcid_id" placeholder="ORCID ID"></td>
           <td class="align-middle text-center">
             <input type="checkbox" name="coauthors-${index}-DELETE" value="on" hidden>
-            <button data-bs-toggle="tooltip" type="button" class="btn btn-icon bg-red-lt btn-sm delete-coauthor" data-bs-original-title="Eliminar coautor">
-              <i class="icon ti ti-trash"></i>
+            <button data-bs-toggle="tooltip" type="button" class="btn btn-icon bg-red-lt btn-sm delete-coauthor" data-bs-original-title="Eliminar coautor" aria-label="Eliminar coautor">
+              <i class="icon ti ti-trash" aria-hidden="true"></i>
             </button>
           </td>
         </tr>`;
@@ -350,11 +356,11 @@
       return `
         <div class="card mb-3 coauthor-card" data-index="${index}">
           <div class="card-body">
-            <div class="row mb-2"><div class="col-12"><label class="form-label">Nombres</label><input type="text" class="form-control" name="coauthors-${index}-first_name" placeholder="Nombres"></div></div>
-            <div class="row mb-2"><div class="col-12"><label class="form-label">Apellidos</label><input type="text" class="form-control" name="coauthors-${index}-last_name" placeholder="Apellidos"></div></div>
-            <div class="row mb-2"><div class="col-12"><label class="form-label">Correo Electrónico</label><input type="email" class="form-control" name="coauthors-${index}-email" placeholder="Correo"></div></div>
-            <div class="row mb-2"><div class="col-12"><label class="form-label">Institución</label><input type="text" class="form-control" name="coauthors-${index}-institution" placeholder="Institución"></div></div>
-            <div class="row mb-3"><div class="col-12"><label class="form-label">ORCID ID</label><input type="text" class="form-control" name="coauthors-${index}-orcid_id" placeholder="ORCID ID"></div></div>
+            <div class="row mb-2"><div class="col-12"><label class="form-label" for="coauthors-${index}-first_name">Nombres</label><input type="text" class="form-control" name="coauthors-${index}-first_name" id="coauthors-${index}-first_name" placeholder="Nombres"></div></div>
+            <div class="row mb-2"><div class="col-12"><label class="form-label" for="coauthors-${index}-last_name">Apellidos</label><input type="text" class="form-control" name="coauthors-${index}-last_name" id="coauthors-${index}-last_name" placeholder="Apellidos"></div></div>
+            <div class="row mb-2"><div class="col-12"><label class="form-label" for="coauthors-${index}-email">Correo Electrónico</label><input type="email" class="form-control" name="coauthors-${index}-email" id="coauthors-${index}-email" placeholder="Correo"></div></div>
+            <div class="row mb-2"><div class="col-12"><label class="form-label" for="coauthors-${index}-institution">Institución</label><input type="text" class="form-control" name="coauthors-${index}-institution" id="coauthors-${index}-institution" placeholder="Institución"></div></div>
+            <div class="row mb-3"><div class="col-12"><label class="form-label" for="coauthors-${index}-orcid_id">ORCID ID</label><input type="text" class="form-control" name="coauthors-${index}-orcid_id" id="coauthors-${index}-orcid_id" placeholder="ORCID ID"></div></div>
             <div class="row">
               <div class="col-12 text-end">
                 <input type="checkbox" name="coauthors-${index}-DELETE" value="on" hidden>

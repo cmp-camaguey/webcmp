@@ -1,6 +1,8 @@
 {% if field %}
   <div class="mb-3">
-    <label class="form-label{% if field.field.required %} required{% endif %}">{{ field.label }}</label>
+    <label class="form-label{% if field.field.required %}
+                    required{% endif %}"
+           for="{{ field.id_for_label }}">{{ field.label }}</label>
     {{ field }}
     {% if field.help_text %}
       <div class="form-hint">{{ field.help_text }}</div>

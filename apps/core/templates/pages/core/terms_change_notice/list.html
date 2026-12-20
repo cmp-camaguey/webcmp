@@ -1,11 +1,11 @@
 {% extends 'layouts/list.html' %}
 {% load my_filters %}
 {% block columns %}
-  <th>Título</th>
-  <th>Documento afectado</th>
-  <th>Fecha efectiva</th>
-  <th>Publicado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Título</th>
+  <th scope="col">Documento afectado</th>
+  <th scope="col">Fecha efectiva</th>
+  <th scope="col">Publicado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.title }}</td>
@@ -27,7 +27,7 @@
          data-bs-placement="bottom"
          aria-label="Editar"
          data-bs-original-title="Editar">
-        <i class="icon ti ti-edit"></i>
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
     {% endif %}
     {% if request.user|has_permission:'core.delete_termschangenotice' %}
@@ -38,7 +38,7 @@
               data-bs-placement="bottom"
               aria-label="Eliminar"
               data-bs-original-title="Eliminar">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>

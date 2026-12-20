@@ -195,7 +195,7 @@ class Tabler184UpgradeFileContractTests(TestCase):
 
     def test_theme_switcher_script_uses_upstream_storage_contract(self):
         scripts = self._read('templates/includes/base/scripts.html')
-        self.assertIn("dist/js/theme-switcher.js' %}?v=1", scripts)
+        self.assertIn("dist/js/theme-switcher.js' %}?v=3", scripts)
         switcher = self._read('static/dist/js/theme-switcher.js')
         self.assertIn("'tabler-theme'", switcher)
         self.assertIn('(prefers-color-scheme: dark)', switcher)
@@ -204,6 +204,16 @@ class Tabler184UpgradeFileContractTests(TestCase):
         self.assertIn("setAttribute('data-bs-original-title'", switcher)
         self.assertNotIn("setAttribute('title'", switcher)
         self.assertIn("['light', 'dark', 'auto']", switcher)
+
+    def test_theme_switcher_hides_tooltip_on_click(self):
+        # El tooltip se ancla al foco: si no se oculta en el clic, el enlace
+        # conserva el foco y el tooltip queda abierto tras cambiar de tema.
+        switcher = self._read('static/dist/js/theme-switcher.js')
+        self.assertIn('Tooltip.getInstance(toggle)', switcher)
+        self.assertIn('tooltip.hide()', switcher)
+        self.assertIn('tooltip.disable()', switcher)
+        self.assertIn('tooltip.enable()', switcher)
+        self.assertIn('hideTooltip(toggle)', switcher)
 
     def test_layouts_leave_theme_to_auto_default(self):
         for layout in ('templates/layouts/base.html', 'templates/layouts/base-auth.html'):

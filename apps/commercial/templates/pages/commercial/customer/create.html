@@ -27,7 +27,7 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Credenciales de Acceso' %}
   <div class="row">
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.username.label }}</label>
+      <label class="form-label required" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.username.errors %}is-invalid{% endif %}"
@@ -40,7 +40,7 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.password.label }}</label>
+      <label class="form-label required" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
       <input type="password"
              class="form-control
                     {% if form.password.errors %}is-invalid{% endif %}"
@@ -52,7 +52,7 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.password2.label }}</label>
+      <label class="form-label required" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
       <input type="password"
              class="form-control
                     {% if form.password2.errors %}is-invalid{% endif %}"
@@ -70,7 +70,7 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Datos Personales' %}
   <div class="row">
     <div class="col-md-4 mb-3" id="first-name-col">
-      <label class="form-label required">{{ form.first_name.label }}</label>
+      <label class="form-label required" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.first_name.errors %}is-invalid{% endif %}"
@@ -85,7 +85,7 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3" id="last-name-col">
-      <label class="form-label required">{{ form.last_name.label }}</label>
+      <label class="form-label required" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.last_name.errors %}is-invalid{% endif %}"
@@ -100,7 +100,8 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3" id="natural-identity-field">
-      <label class="form-label required">{{ form.identity_document.label }}</label>
+      <label class="form-label required"
+             for="{{ form.identity_document.id_for_label }}">{{ form.identity_document.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.identity_document.errors %}is-invalid{% endif %}"
@@ -121,7 +122,8 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Datos de la Empresa' card_col_id='juridica-fields' %}
   <div class="row">
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.company_name.label }}</label>
+      <label class="form-label required"
+             for="{{ form.company_name.id_for_label }}">{{ form.company_name.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.company_name.errors %}is-invalid{% endif %}"
@@ -134,7 +136,7 @@
       {% endif %}
     </div>
     <div class="col-md-3 mb-3">
-      <label class="form-label required">{{ form.reeup.label }}</label>
+      <label class="form-label required" for="{{ form.reeup.id_for_label }}">{{ form.reeup.label }}</label>
       <input data-bs-toggle="tooltip"
              type="text"
              class="form-control
@@ -153,7 +155,7 @@
       {% endif %}
     </div>
     <div class="col-md-3 mb-3">
-      <label class="form-label required">{{ form.nit.label }}</label>
+      <label class="form-label required" for="{{ form.nit.id_for_label }}">{{ form.nit.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.nit.errors %}is-invalid{% endif %}"
@@ -176,7 +178,7 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Información Bancaria' %}
   <div class="row">
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.account.label }}</label>
+      <label class="form-label required" for="{{ form.account.id_for_label }}">{{ form.account.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.account.errors %}is-invalid{% endif %}"
@@ -193,7 +195,7 @@
       {% endif %}
     </div>
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.agency_bank.label }}</label>
+      <label class="form-label required" for="{{ form.agency_bank.id_for_label }}">{{ form.agency_bank.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.agency_bank.errors %}is-invalid{% endif %}"
@@ -211,7 +213,7 @@
   </div>
   {% include 'includes/dashboard/form_card.html' with card_title='Información de Contacto' %}
   <div class="mb-3">
-    <label class="form-label required">{{ form.address.label }}</label>
+    <label class="form-label required" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
     <textarea class="form-control
                      {% if form.address.errors %}is-invalid{% endif %}"
               id="{{ form.address.id_for_label }}"
@@ -224,7 +226,7 @@
   </div>
   <div class="row">
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.phone.label }}</label>
+      <label class="form-label required" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.phone.errors %}is-invalid{% endif %}"
@@ -241,7 +243,7 @@
       {% endif %}
     </div>
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.email.label }}</label>
+      <label class="form-label required" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
       <input type="email"
              class="form-control
                     {% if form.email.errors %}is-invalid{% endif %}"
@@ -259,7 +261,7 @@
   </div>
   <div class="col-12">
     <div class="alert alert-info mb-0" role="status">
-      <i class="icon ti ti-shield-lock me-2"></i>
+      <i class="icon ti ti-shield-lock me-2" aria-hidden="true"></i>
       Los datos personales se tratan conforme a la
       <a href="{% url 'home:institution_privacy_policy' %}"
          target="_blank"

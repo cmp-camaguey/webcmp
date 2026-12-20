@@ -5,8 +5,9 @@
          class="btn btn-icon bg-green-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         data-bs-original-title="Descargar Factura">
-        <i class="icon ti ti-download"></i>
+         data-bs-original-title="Descargar Factura"
+         aria-label="Descargar Factura">
+        <i class="icon ti ti-download" aria-hidden="true"></i>
       </a>
       <button type="button"
               class="btn btn-icon bg-blue-lt btn-sm"
@@ -18,7 +19,7 @@
               data-bs-placement="bottom"
               aria-label="Ver Factura"
               data-bs-original-title="Ver Factura">
-        <i class="icon ti ti-file-type-pdf"></i>
+        <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if subscription.payment_status == 'paid' %}
@@ -28,8 +29,9 @@
              class="btn btn-icon bg-green-lt btn-sm"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             data-bs-original-title="Descargar Certificado">
-            <i class="icon ti ti-download"></i>
+             data-bs-original-title="Descargar Certificado"
+             aria-label="Descargar Certificado">
+            <i class="icon ti ti-download" aria-hidden="true"></i>
           </a>
           <button type="button"
                   class="btn btn-icon bg-blue-lt btn-sm"
@@ -41,14 +43,15 @@
                   data-bs-placement="bottom"
                   aria-label="Ver Certificado"
                   data-bs-original-title="Ver Certificado">
-            <i class="icon ti ti-file-type-pdf"></i>
+            <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
           </button>
           <a href="{% url 'commercial:certificado_resend' subscription.uuid %}"
              class="btn btn-icon bg-orange-lt btn-sm"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             data-bs-original-title="Reenviar certificado por correo">
-            <i class="icon ti ti-mail-forward"></i>
+             data-bs-original-title="Reenviar certificado por correo"
+             aria-label="Reenviar certificado por correo">
+            <i class="icon ti ti-mail-forward" aria-hidden="true"></i>
           </a>
         {% endif %}
       {% endwith %}
@@ -58,8 +61,9 @@
          class="btn btn-icon bg-blue-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         data-bs-original-title="Facturar">
-        <i class="icon ti ti-file-invoice"></i>
+         data-bs-original-title="Facturar"
+         aria-label="Facturar">
+        <i class="icon ti ti-file-invoice" aria-hidden="true"></i>
       </a>
     {% endif %}
     {% if subscription.record_active and subscription.payment_status == 'pending' %}
@@ -68,8 +72,9 @@
            class="btn btn-icon bg-green-lt btn-sm"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           data-bs-original-title="Aprobar Pago">
-          <i class="icon ti ti-circle-check"></i>
+           data-bs-original-title="Aprobar Pago"
+           aria-label="Aprobar Pago">
+          <i class="icon ti ti-circle-check" aria-hidden="true"></i>
         </a>
       {% endif %}
       {% if subscription.latest_invoice_uuid %}
@@ -82,8 +87,9 @@
                   class="btn btn-icon bg-orange-lt btn-sm"
                   data-bs-toggle="tooltip"
                   data-bs-placement="bottom"
-                  data-bs-original-title="Regenerar factura">
-            <i class="icon ti ti-refresh"></i>
+                  data-bs-original-title="Regenerar factura"
+                  aria-label="Regenerar factura">
+            <i class="icon ti ti-refresh" aria-hidden="true"></i>
           </button>
         </form>
       {% endif %}
@@ -93,8 +99,9 @@
          class="btn btn-icon bg-orange-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         data-bs-original-title="Editar">
-        <i class="icon ti ti-edit"></i>
+         data-bs-original-title="Editar"
+         aria-label="Editar">
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
     {% endif %}
     {% if subscription.record_active and perms.commercial.delete_subscription %}
@@ -106,8 +113,9 @@
               data-action="anular"
               data-uuid="{{ subscription.uuid }}"
               data-customer="{{ subscription.customer.display_name }}"
-              data-service="{{ subscription.service.title }}">
-        <i class="icon ti ti-trash"></i>
+              data-service="{{ subscription.service.title }}"
+              aria-label="Anular suscripción">
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if is_superuser and not subscription.record_active %}
@@ -119,8 +127,9 @@
               data-action="eliminar"
               data-uuid="{{ subscription.uuid }}"
               data-customer="{{ subscription.customer.display_name }}"
-              data-service="{{ subscription.service.title }}">
-        <i class="icon ti ti-trash"></i>
+              data-service="{{ subscription.service.title }}"
+              aria-label="Eliminar permanentemente">
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
   {% else %}
@@ -129,8 +138,9 @@
          class="btn btn-icon bg-green-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         data-bs-original-title="Descargar Factura">
-        <i class="icon ti ti-download"></i>
+         data-bs-original-title="Descargar Factura"
+         aria-label="Descargar Factura">
+        <i class="icon ti ti-download" aria-hidden="true"></i>
       </a>
       <button type="button"
               class="btn btn-icon bg-blue-lt btn-sm"
@@ -142,7 +152,7 @@
               data-bs-placement="bottom"
               aria-label="Ver Factura"
               data-bs-original-title="Ver Factura">
-        <i class="icon ti ti-file-type-pdf"></i>
+        <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if subscription.payment_status == 'paid' %}
@@ -152,8 +162,9 @@
              class="btn btn-icon bg-green-lt btn-sm"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             data-bs-original-title="Descargar Certificado">
-            <i class="icon ti ti-download"></i>
+             data-bs-original-title="Descargar Certificado"
+             aria-label="Descargar Certificado">
+            <i class="icon ti ti-download" aria-hidden="true"></i>
           </a>
           <button type="button"
                   class="btn btn-icon bg-blue-lt btn-sm"
@@ -165,20 +176,21 @@
                   data-bs-placement="bottom"
                   aria-label="Ver Certificado"
                   data-bs-original-title="Ver Certificado">
-            <i class="icon ti ti-file-type-pdf"></i>
+            <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
           </button>
           <a href="{% url 'commercial:certificado_resend' subscription.uuid %}"
              class="btn btn-icon bg-orange-lt btn-sm"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             data-bs-original-title="Reenviar certificado por correo">
-            <i class="icon ti ti-mail-forward"></i>
+             data-bs-original-title="Reenviar certificado por correo"
+             aria-label="Reenviar certificado por correo">
+            <i class="icon ti ti-mail-forward" aria-hidden="true"></i>
           </a>
         {% else %}
           <span data-bs-toggle="tooltip"
                 class="btn btn-icon bg-azure-lt btn-sm disabled"
                 data-bs-original-title="Sin certificado">
-            <i class="icon ti ti-certificate-off"></i>
+            <i class="icon ti ti-certificate-off" aria-hidden="true"></i>
           </span>
         {% endif %}
       {% endwith %}
@@ -188,15 +200,16 @@
            class="btn btn-icon bg-blue-lt btn-sm"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           data-bs-original-title="Pagar con QR">
-          <i class="icon ti ti-qrcode"></i>
+           data-bs-original-title="Pagar con QR"
+           aria-label="Pagar con QR">
+          <i class="icon ti ti-qrcode" aria-hidden="true"></i>
         </a>
       {% endif %}
     {% elif subscription.payment_status == 'requested' %}
       <span data-bs-toggle="tooltip"
             class="btn btn-icon bg-azure-lt btn-sm disabled"
             data-bs-original-title="En espera">
-        <i class="icon ti ti-clock-24"></i>
+        <i class="icon ti ti-clock-24" aria-hidden="true"></i>
       </span>
     {% endif %}
   {% endif %}

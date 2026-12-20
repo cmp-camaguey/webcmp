@@ -42,7 +42,8 @@
           <div class="card-status-top bg-warning"></div>
           <div class="card-body py-3">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"></i></span>
+              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"
+                                                             aria-hidden="true"></i></span>
               <div class="dashboard-eyebrow mb-0">Requiere atención</div>
             </div>
             <div class="text-secondary small">
@@ -88,9 +89,9 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Servicio</th>
-                  <th>Inicio</th>
-                  <th>Estado</th>
+                  <th scope="col">Servicio</th>
+                  <th scope="col">Inicio</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
@@ -139,10 +140,10 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Número</th>
-                  <th>Fecha</th>
-                  <th>Monto</th>
-                  <th>Estado</th>
+                  <th scope="col">Número</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Monto</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
@@ -183,9 +184,9 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Servicio</th>
-                  <th>Emitido</th>
-                  <th class="w-1"></th>
+                  <th scope="col">Servicio</th>
+                  <th scope="col">Emitido</th>
+                  <th scope="col" class="w-1"></th>
                 </tr>
               </thead>
               <tbody>
@@ -196,7 +197,7 @@
                     <td class="text-end">
                       <a href="{% url 'commercial:certificado_pdf' certificate.uuid %}"
                          class="btn btn-sm bg-primary-lt">
-                        <i class="icon ti ti-file-download"></i> Descargar
+                        <i class="icon ti ti-file-download" aria-hidden="true"></i> Descargar
                       </a>
                     </td>
                   </tr>
@@ -226,7 +227,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body">
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-repeat"></i></span>
+                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-repeat"
+                                                                  aria-hidden="true"></i></span>
                     <div class="fw-medium">Mis suscripciones</div>
                   </div>
                   <div class="text-secondary small">Ver estado y detalle de tus suscripciones.</div>
@@ -238,7 +240,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body">
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-package"></i></span>
+                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-package"
+                                                                 aria-hidden="true"></i></span>
                     <div class="fw-medium">Servicios comerciales</div>
                   </div>
                   <div class="text-secondary small">Explorar y solicitar servicios comerciales.</div>

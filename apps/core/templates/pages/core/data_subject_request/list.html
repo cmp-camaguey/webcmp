@@ -1,12 +1,12 @@
 {% extends 'layouts/list.html' %}
 {% load my_filters %}
 {% block columns %}
-  <th>Tipo</th>
-  <th>Solicitante</th>
-  <th>Correo</th>
-  <th>Estado</th>
-  <th>Fecha</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Tipo</th>
+  <th scope="col">Solicitante</th>
+  <th scope="col">Correo</th>
+  <th scope="col">Estado</th>
+  <th scope="col">Fecha</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.get_request_type_display }}</td>
@@ -35,7 +35,7 @@
          data-bs-placement="bottom"
          aria-label="Gestionar"
          data-bs-original-title="Gestionar">
-        <i class="icon ti ti-edit"></i>
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
     {% endif %}
   </td>

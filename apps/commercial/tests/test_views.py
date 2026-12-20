@@ -1364,9 +1364,9 @@ class SubscriptionListStateAndActionsTests(TestCase):
     def test_single_status_column_replaces_payment_and_registry_columns(self):
         self._subscription('paid')
         html = self._render()
-        self.assertIn('<th>Estado</th>', html)
-        self.assertNotIn('<th>Pago</th>', html)
-        self.assertNotIn('<th>Registro</th>', html)
+        self.assertIn('<th scope="col">Estado</th>', html)
+        self.assertNotIn('>Pago</th>', html)
+        self.assertNotIn('>Registro</th>', html)
         # El estado derivado reemplaza a los labels viejos.
         self.assertIn('>Pagado<', html)
         self.assertNotIn('Expirado', html)
@@ -2176,7 +2176,7 @@ class ClientPendingInvoiceButtonsTests(TestCase):
         html = self.client.get(self.url).content.decode()
         # Las dos suscripciones del lote comparten factura -> 2 botones.
         # La que no tiene factura no agrega un tercero.
-        self.assertEqual(html.count('Descargar Factura'), 2)
+        self.assertEqual(html.count('aria-label="Descargar Factura"'), 2)
 
     def test_orphan_subscription_annotation_is_empty(self):
         from apps.commercial.views.subscriptions import SubscriptionListView

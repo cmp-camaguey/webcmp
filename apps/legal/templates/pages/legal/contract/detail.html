@@ -91,14 +91,14 @@
   <div class="col-12">
     <div class="d-flex justify-content-end gap-2 pt-3 mt-3 border-top">
       <a href="{{ url_list }}" class="btn btn-outline-secondary">
-        <i class="icon ti ti-arrow-left"></i> Volver
+        <i class="icon ti ti-arrow-left" aria-hidden="true"></i> Volver
       </a>
       {% if object.record_active and perms.legal.delete_contract %}
         <button type="button"
                 class="btn btn-warning"
                 data-bs-toggle="modal"
                 data-bs-target="#confirmDeleteModal">
-          <i class="icon ti ti-trash"></i> Desactivar
+          <i class="icon ti ti-trash" aria-hidden="true"></i> Desactivar
         </button>
       {% endif %}
       {% if request.user.is_superuser and not object.record_active %}
@@ -106,7 +106,7 @@
                 class="btn btn-danger"
                 data-bs-toggle="modal"
                 data-bs-target="#confirmHardDeleteModal">
-          <i class="icon ti ti-trash-x"></i> Eliminar permanentemente
+          <i class="icon ti ti-trash-x" aria-hidden="true"></i> Eliminar permanentemente
         </button>
       {% endif %}
     </div>
@@ -119,11 +119,12 @@
          role="dialog"
          aria-hidden="true"
          data-bs-backdrop="static"
-         data-bs-keyboard="false">
+         data-bs-keyboard="false"
+         aria-labelledby="confirmDeleteModalLabel">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title">Desactivar contrato</h5>
+            <h5 class="modal-title" id="confirmDeleteModalLabel">Desactivar contrato</h5>
             <button type="button"
                     class="btn-close btn-close-white"
                     data-bs-dismiss="modal"
@@ -152,11 +153,12 @@
          role="dialog"
          aria-hidden="true"
          data-bs-backdrop="static"
-         data-bs-keyboard="false">
+         data-bs-keyboard="false"
+         aria-labelledby="confirmHardDeleteModalLabel">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title">Eliminar permanentemente</h5>
+            <h5 class="modal-title" id="confirmHardDeleteModalLabel">Eliminar permanentemente</h5>
             <button type="button"
                     class="btn-close btn-close-white"
                     data-bs-dismiss="modal"

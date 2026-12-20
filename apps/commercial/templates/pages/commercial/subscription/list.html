@@ -3,12 +3,12 @@
 {% load my_filters %}
 {% block columns %}
   {% if request.user.is_staff %}
-    <th>Cliente</th>
+    <th scope="col">Cliente</th>
   {% endif %}
-  <th>Servicio</th>
-  <th>Inicio</th>
-  <th>Estado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Servicio</th>
+  <th scope="col">Inicio</th>
+  <th scope="col">Estado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   {% with subscription=object %}
@@ -43,7 +43,8 @@
        role="dialog"
        aria-hidden="true"
        data-bs-backdrop="static"
-       data-bs-keyboard="false">
+       data-bs-keyboard="false"
+       aria-labelledby="modalTitle">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header bg-danger text-white">

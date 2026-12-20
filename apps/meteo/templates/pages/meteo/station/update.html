@@ -4,7 +4,7 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Datos de la Estación' %}
   <div class="row">
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.province.label }}</label>
+      <label class="form-label required" for="{{ form.province.id_for_label }}">{{ form.province.label }}</label>
       <select class="form-select
                      {% if form.province.errors %}is-invalid{% endif %}"
               id="{{ form.province.id_for_label }}"
@@ -26,7 +26,7 @@
       {% endif %}
     </div>
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.name.label }}</label>
+      <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.name.errors %}is-invalid{% endif %}"
@@ -40,7 +40,7 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.number.label }}</label>
+      <label class="form-label required" for="{{ form.number.id_for_label }}">{{ form.number.label }}</label>
       <input type="number"
              class="form-control
                     {% if form.number.errors %}is-invalid{% endif %}"
@@ -54,7 +54,7 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.latitude.label }}</label>
+      <label class="form-label required" for="{{ form.latitude.id_for_label }}">{{ form.latitude.label }}</label>
       <input type="number"
              step="any"
              class="form-control
@@ -69,7 +69,7 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.longitude.label }}</label>
+      <label class="form-label required" for="{{ form.longitude.id_for_label }}">{{ form.longitude.label }}</label>
       <input type="number"
              step="any"
              class="form-control

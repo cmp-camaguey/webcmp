@@ -2,11 +2,11 @@
 {% load my_filters %}
 {% load static %}
 {% block columns %}
-  <th>Cliente</th>
-  <th>Servicio</th>
-  <th>Fecha de Emisión</th>
-  <th>Estado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Cliente</th>
+  <th scope="col">Servicio</th>
+  <th scope="col">Fecha de Emisión</th>
+  <th scope="col">Estado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.subscription.customer.display_name }}</td>
@@ -27,7 +27,7 @@
        data-bs-placement="bottom"
        aria-label="Descargar Certificado"
        data-bs-original-title="Descargar Certificado">
-      <i class="icon ti ti-download"></i>
+      <i class="icon ti ti-download" aria-hidden="true"></i>
     </a>
     <button type="button"
             class="btn btn-icon bg-blue-lt btn-sm"
@@ -36,7 +36,7 @@
             data-pdf-url="{% url 'commercial:certificado_pdf' object.uuid %}?inline=1"
             data-pdf-title="Certificado #{{ object.pk }}"
             aria-label="Ver PDF">
-      <i class="icon ti ti-file-type-pdf"></i>
+      <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
     </button>
     {% if object.record_active and perms.commercial.delete_certificate %}
       <button type="button"
@@ -48,7 +48,7 @@
               data-bs-placement="bottom"
               aria-label="Desactivar"
               data-bs-original-title="Desactivar certificado">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if is_superuser and not object.record_active %}
@@ -61,41 +61,13 @@
               data-bs-placement="bottom"
               aria-label="Eliminar permanentemente"
               data-bs-original-title="Eliminar permanentemente">
-        <i class="icon ti ti-trash-x"></i>
+        <i class="icon ti ti-trash-x" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>
 {% endblock %}
 {% block modal %}
-  <div class="modal modal-blur fade"
-       id="confirmDeleteModal"
-       tabindex="-1"
-       role="dialog"
-       aria-hidden="true"
-       data-bs-backdrop="static"
-       data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title" id="modalTitle"></h5>
-          <button type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-link link-secondary me-auto"
-                  data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Confirmar</button>
-        </div>
-        <form id="deleteForm" method="post" style="display: none;">
-          {% csrf_token %}
-        </form>
-      </div>
-    </div>
-  </div>
+  {% include 'includes/dashboard/modal_delete.html' %}
 {% endblock %}
 {% block extrajs %}
   {{ block.super }}

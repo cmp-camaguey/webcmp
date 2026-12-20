@@ -4,7 +4,7 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Datos de la Provincia' %}
   <div class="row">
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.name.label }}</label>
+      <label class="form-label required" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.name.errors %}is-invalid{% endif %}"
@@ -19,7 +19,7 @@
       {% endif %}
     </div>
     <div class="col-md-6 mb-3">
-      <label class="form-label required">{{ form.code.label }}</label>
+      <label class="form-label required" for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.code.errors %}is-invalid{% endif %}"

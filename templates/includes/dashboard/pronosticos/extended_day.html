@@ -9,19 +9,22 @@
 </div>
 <div class="mb-3">
   <label class="form-label{% if form.min_temp.field.required %}
-                  required{% endif %}">Temp. Mín</label>
+                  required{% endif %}"
+         for="{{ form.min_temp.id_for_label }}">Temp. Mín</label>
   {{ form.min_temp|with_invalid }}
   {% if form.min_temp.errors %}<div class="invalid-feedback d-block">{{ form.min_temp.errors.0 }}</div>{% endif %}
 </div>
 <div class="mb-3">
   <label class="form-label{% if form.max_temp.field.required %}
-                  required{% endif %}">Temp. Máx</label>
+                  required{% endif %}"
+         for="{{ form.max_temp.id_for_label }}">Temp. Máx</label>
   {{ form.max_temp|with_invalid }}
   {% if form.max_temp.errors %}<div class="invalid-feedback d-block">{{ form.max_temp.errors.0 }}</div>{% endif %}
 </div>
 <div class="mb-3">
   <label class="form-label{% if form.weather.field.required %}
-                  required{% endif %}">Tiempo</label>
+                  required{% endif %}"
+         for="{{ form.weather.id_for_label }}">Tiempo</label>
   {{ form.weather|with_invalid }}
   {% if form.weather.errors %}<div class="invalid-feedback d-block">{{ form.weather.errors.0 }}</div>{% endif %}
 </div>

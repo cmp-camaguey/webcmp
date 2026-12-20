@@ -79,7 +79,8 @@
                  {% if choice.data.selected %}checked{% endif %}
                  {% if forloop.first and not form.payment_method.value %}checked{% endif %} />
           <span class="form-selectgroup-label">
-            <i class="icon me-1 ti {{ choice.data.value|payment_method_icon }}"></i>
+            <i class="icon me-1 ti {{ choice.data.value|payment_method_icon }}"
+               aria-hidden="true"></i>
             {{ choice.data.label }}
           </span>
         </label>

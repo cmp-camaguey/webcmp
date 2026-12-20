@@ -2,12 +2,12 @@
 {% load my_filters %}
 {% load static %}
 {% block columns %}
-  <th>Resumen</th>
-  <th>Fecha</th>
-  <th>Válido hasta</th>
-  <th>Estado</th>
-  <th>Autor</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Resumen</th>
+  <th scope="col">Fecha</th>
+  <th scope="col">Válido hasta</th>
+  <th scope="col">Estado</th>
+  <th scope="col">Autor</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>
@@ -34,7 +34,7 @@
          data-bs-placement="bottom"
          aria-label="Descargar Alerta"
          data-bs-original-title="Descargar Alerta">
-        <i class="icon ti ti-download"></i>
+        <i class="icon ti ti-download" aria-hidden="true"></i>
       </a>
       <button type="button"
               class="btn btn-icon bg-blue-lt btn-sm"
@@ -43,7 +43,7 @@
               data-pdf-url="{% url 'meteo:alerta_download' object.uuid %}?inline=1"
               data-pdf-title="Alerta: {{ object.summary|truncatechars:40 }}"
               aria-label="Ver PDF">
-        <i class="icon ti ti-file-type-pdf"></i>
+        <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
       </button>
     {% endif %}
     <a href="{% url 'meteo:alerta_temprana_update' object.uuid %}"
@@ -53,7 +53,7 @@
        data-bs-placement="bottom"
        aria-label="Editar"
        data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
+      <i class="icon ti ti-edit" aria-hidden="true"></i>
     </a>
     <button type="button"
             class="btn btn-icon bg-red-lt btn-sm action-btn"
@@ -62,7 +62,7 @@
             data-bs-placement="bottom"
             aria-label="Eliminar"
             data-bs-original-title="Eliminar">
-      <i class="icon ti ti-trash"></i>
+      <i class="icon ti ti-trash" aria-hidden="true"></i>
     </button>
   </td>
 {% endblock %}
