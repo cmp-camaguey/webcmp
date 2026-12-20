@@ -70,7 +70,7 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-blue-lt avatar"><i class="icon ti ti-users"></i></span>
+                      <span class="bg-blue-lt avatar"><i class="icon ti ti-users" aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">{{ active_customers }} cliente{{ active_customers|pluralize }}</div>
@@ -87,7 +87,7 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-green-lt avatar"><i class="icon ti ti-package"></i></span>
+                      <span class="bg-green-lt avatar"><i class="icon ti ti-package" aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">{{ active_services }} servicio{{ active_services|pluralize }}</div>
@@ -104,7 +104,7 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-{% if expiring_contracts %}yellow{% else %}azure{% endif %}-lt avatar"><i class="icon ti ti-file-text"></i></span>
+                      <span class="bg-{% if expiring_contracts %}yellow{% else %}azure{% endif %}-lt avatar"><i class="icon ti ti-file-text" aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">{{ active_contracts }} contrato{{ active_contracts|pluralize }} vigente{{ active_contracts|pluralize }}</div>
@@ -224,7 +224,7 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users"></i></span>
+                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users" aria-hidden="true"></i></span>
                     <div class="fw-medium">Clientes</div>
                   </div>
                 </div>
@@ -237,7 +237,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-package"></i></span>
+                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-package"
+                                                                  aria-hidden="true"></i></span>
                     <div class="fw-medium">Servicios</div>
                   </div>
                 </div>
@@ -250,7 +251,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-repeat"></i></span>
+                    <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-repeat"
+                                                                   aria-hidden="true"></i></span>
                     <div class="fw-medium">Suscripciones</div>
                   </div>
                 </div>
@@ -263,7 +265,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-file-invoice"></i></span>
+                    <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-file-invoice"
+                                                                  aria-hidden="true"></i></span>
                     <div class="fw-medium">Facturación</div>
                   </div>
                 </div>
@@ -276,7 +279,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-file-text"></i></span>
+                    <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-file-text"
+                                                                   aria-hidden="true"></i></span>
                     <div class="fw-medium">Contratos</div>
                   </div>
                 </div>
@@ -289,7 +293,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-teal-lt"><i class="icon ti ti-certificate"></i></span>
+                    <span class="avatar avatar-sm bg-teal-lt"><i class="icon ti ti-certificate"
+                                                                 aria-hidden="true"></i></span>
                     <div class="fw-medium">Certificados</div>
                   </div>
                 </div>
@@ -307,7 +312,8 @@
        role="dialog"
        aria-hidden="true"
        data-bs-backdrop="static"
-       data-bs-keyboard="false">
+       data-bs-keyboard="false"
+       aria-labelledby="subscriptionsModalLabel">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white">

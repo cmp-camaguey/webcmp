@@ -86,7 +86,7 @@
             <div class="col-sm-6 col-lg-4 col-xl">
               <a href="{% url 'meteo:pronostico_list' %}"
                  class="card card-sm h-100 text-decoration-none">
-                <div class="card-body"><div class="row align-items-center"><div class="col-auto"><span class="bg-blue-lt avatar"><i class="icon ti ti-cloud"></i></span></div><div class="col"><div class="font-weight-medium">Pronósticos</div><div class="text-secondary small">{% if forecast_is_current %}Al día{% elif latest_forecast %}Atrasado{% else %}Sin datos{% endif %}</div></div></div></div>
+                <div class="card-body"><div class="row align-items-center"><div class="col-auto"><span class="bg-blue-lt avatar"><i class="icon ti ti-cloud" aria-hidden="true"></i></span></div><div class="col"><div class="font-weight-medium">Pronósticos</div><div class="text-secondary small">{% if forecast_is_current %}Al día{% elif latest_forecast %}Atrasado{% else %}Sin datos{% endif %}</div></div></div></div>
               </a>
             </div>
           {% endif %}
@@ -97,7 +97,8 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-yellow-lt avatar"><i class="icon ti ti-alert-triangle"></i></span>
+                      <span class="bg-yellow-lt avatar"><i class="icon ti ti-alert-triangle"
+                                                           aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">Avisos</div>
@@ -115,7 +116,7 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-teal-lt avatar"><i class="icon ti ti-eye"></i></span>
+                      <span class="bg-teal-lt avatar"><i class="icon ti ti-eye" aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">Observaciones</div>
@@ -133,7 +134,7 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-azure-lt avatar"><i class="icon ti ti-map-pin"></i></span>
+                      <span class="bg-azure-lt avatar"><i class="icon ti ti-map-pin" aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">Estaciones</div>
@@ -155,7 +156,8 @@
           </div>
           <div class="card-body py-3">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"></i></span>
+              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"
+                                                             aria-hidden="true"></i></span>
               <div class="dashboard-eyebrow mb-0">Requiere atención</div>
             </div>
             <div class="row g-2">
@@ -205,7 +207,8 @@
                 <a href="{% if w.file %}{% url 'meteo:alerta_download' w.uuid %}{% else %}{% url 'meteo:alerta_temprana_list' %}{% endif %}"
                    class="list-group-item list-group-item-action px-0 py-2">
                   <div class="d-flex align-items-center">
-                    <span class="avatar avatar-sm bg-blue-lt me-3"><i class="icon ti ti-alert-circle"></i></span>
+                    <span class="avatar avatar-sm bg-blue-lt me-3"><i class="icon ti ti-alert-circle"
+                                                                      aria-hidden="true"></i></span>
                     <div class="flex-fill">
                       <div class="fw-medium">Alerta temprana</div>
                       <div class="text-secondary small">Válida hasta {{ w.valid_until|date:"d/m/Y H:i" }}{% if not w.file %} · Sin PDF{% endif %}</div>
@@ -218,7 +221,8 @@
                 <a href="{% if w.file %}{% url 'meteo:alerta_download' w.uuid %}{% else %}{% url 'meteo:ciclon_tropical_list' %}{% endif %}"
                    class="list-group-item list-group-item-action px-0 py-2">
                   <div class="d-flex align-items-center">
-                    <span class="avatar avatar-sm bg-red-lt me-3"><i class="icon ti ti-wind"></i></span>
+                    <span class="avatar avatar-sm bg-red-lt me-3"><i class="icon ti ti-wind"
+                                                                     aria-hidden="true"></i></span>
                     <div class="flex-fill">
                       <div class="fw-medium">Ciclón tropical</div>
                       <div class="text-secondary small">Válida hasta {{ w.valid_until|date:"d/m/Y H:i" }}{% if not w.file %} · Sin PDF{% endif %}</div>
@@ -231,7 +235,8 @@
                 <a href="{% if w.file %}{% url 'meteo:alerta_download' w.uuid %}{% else %}{% url 'meteo:tormenta_list' %}{% endif %}"
                    class="list-group-item list-group-item-action px-0 py-2">
                   <div class="d-flex align-items-center">
-                    <span class="avatar avatar-sm bg-orange-lt me-3"><i class="icon ti ti-cloud-storm"></i></span>
+                    <span class="avatar avatar-sm bg-orange-lt me-3"><i class="icon ti ti-cloud-storm"
+                                                                        aria-hidden="true"></i></span>
                     <div class="flex-fill">
                       <div class="fw-medium">Tormenta</div>
                       <div class="text-secondary small">Válida hasta {{ w.valid_until|date:"d/m/Y H:i" }}{% if not w.file %} · Sin PDF{% endif %}</div>
@@ -316,7 +321,7 @@
           <div class="card-body">
             <div class="empty">
               <div class="empty-icon">
-                <i class="icon ti ti-cloud-off"></i>
+                <i class="icon ti ti-cloud-off" aria-hidden="true"></i>
               </div>
               <p class="empty-title">Sin pronóstico disponible</p>
               <p class="empty-subtitle text-secondary">Cuando se registre un pronóstico, aparecerá aquí el resumen por regiones.</p>
@@ -394,7 +399,7 @@
                  data-series-south-min="{{ min_temperatures_south }}"></div>
           {% else %}
             <div class="text-center text-secondary py-5">
-              <i class="icon icon-lg mb-2 ti ti-temperature"></i>
+              <i class="icon icon-lg mb-2 ti ti-temperature" aria-hidden="true"></i>
               <div>No hay datos de temperatura para el rango seleccionado.</div>
             </div>
           {% endif %}

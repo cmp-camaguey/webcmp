@@ -74,7 +74,7 @@
     <div class="alert alert-info mb-0" role="alert">
       <div class="d-flex">
         <div>
-          <i class="icon ti ti-lock me-2"></i>
+          <i class="icon ti ti-lock me-2" aria-hidden="true"></i>
         </div>
         <div>
           <h4 class="alert-title">Contraseña</h4>
@@ -205,7 +205,7 @@
             <div id="scope-revoke-warning" class="d-none mt-3">
               <div class="alert alert-warning mb-0" role="alert">
                 <div class="d-flex gap-2">
-                  <i class="icon ti ti-alert-triangle"></i>
+                  <i class="icon ti ti-alert-triangle" aria-hidden="true"></i>
                   <div class="text-secondary small">
                     Al guardar sin Staff se revoca el alcance interno:
                     {% for label in form.current_scope_labels %}<span class="badge bg-yellow-lt">{{ label }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
@@ -245,7 +245,7 @@
     <div class="col-12">
       <div class="alert alert-secondary mb-0" role="alert">
         <div class="d-flex gap-2">
-          <i class="icon ti ti-info-circle"></i>
+          <i class="icon ti ti-info-circle" aria-hidden="true"></i>
           <div class="text-secondary small">
             {% if form.other_groups %}
               <div>
@@ -369,7 +369,7 @@
         <p class="text-secondary small mb-3">Los datos comerciales se editan desde Clientes.</p>
         <a href="{% url 'commercial:cliente_update' client_customer.uuid %}"
            class="btn btn-sm bg-primary-lt">
-          <i class="icon ti ti-external-link"></i> Ver cliente
+          <i class="icon ti ti-external-link" aria-hidden="true"></i> Ver cliente
         </a>
       {% else %}
         <p class="text-secondary small mb-0">
@@ -381,7 +381,7 @@
       <p class="text-secondary small mb-3">Es quien compra en el portal. No lleva módulos ni estación.</p>
       <a href="{% url 'commercial:cliente_create_for_user' object.profile.uuid %}"
          class="btn btn-sm bg-primary-lt">
-        <i class="icon ti ti-user-plus"></i> Crear perfil de cliente
+        <i class="icon ti ti-user-plus" aria-hidden="true"></i> Crear perfil de cliente
       </a>
     {% endif %}
     </div>

@@ -26,7 +26,7 @@
                       <p class="text-secondary mt-2">{{ service.summary }}</p>
                       <div class="d-flex flex-column flex-grow-1 text-secondary mb-3">
                         <div class="mb-2">
-                          <i class="icon me-1 ti ti-calendar"></i>
+                          <i class="icon me-1 ti ti-calendar" aria-hidden="true"></i>
                           Publicado: <strong>{{ service.date|date:'j/n/Y' }}</strong>
                         </div>
                         <div class="mb-2">
@@ -44,7 +44,7 @@
                                   data-bs-target="#documentPdfModal"
                                   data-pdf-url="{{ service_pdf_url }}?inline=1"
                                   data-pdf-title="{{ service.title }}">
-                            <i class="icon ti ti-file-type-pdf"></i>
+                            <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
                             Ver PDF
                           </button>
                         {% else %}

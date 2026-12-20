@@ -11,7 +11,7 @@
     <div class="alert alert-warning" role="alert">
       <div class="d-flex">
         <div>
-          <i class="icon alert-icon ti ti-alert-triangle"></i>
+          <i class="icon alert-icon ti ti-alert-triangle" aria-hidden="true"></i>
         </div>
         <div class="ms-3">
           <h4 class="alert-title">Regenerando la factura de {{ regenerar_sub.service.title }}</h4>
@@ -52,7 +52,7 @@
                   aria-label="Editar datos de la empresa"
                   data-bs-toggle="modal"
                   data-bs-target="#modal-company-settings">
-            <i class="icon ti ti-edit"></i>
+            <i class="icon ti ti-edit" aria-hidden="true"></i>
             Editar
           </button>
         {% endif %}
@@ -80,8 +80,9 @@
                     class="btn btn-sm btn-icon bg-blue-lt"
                     data-bs-toggle="tooltip"
                     data-bs-placement="bottom"
-                    data-bs-original-title="Añadir servicio">
-              <i class="icon ti ti-plus"></i>
+                    data-bs-original-title="Añadir servicio"
+                    aria-label="Añadir servicio">
+              <i class="icon ti ti-plus" aria-hidden="true"></i>
             </button>
           </div>
           <div class="mb-3">
@@ -129,8 +130,9 @@
                               class="btn btn-sm btn-icon bg-red-lt remove-row"
                               data-bs-toggle="tooltip"
                               data-bs-placement="bottom"
-                              data-bs-original-title="Eliminar servicio">
-                        <i class="icon ti ti-trash"></i>
+                              data-bs-original-title="Eliminar servicio"
+                              aria-label="Eliminar servicio">
+                        <i class="icon ti ti-trash" aria-hidden="true"></i>
                       </button>
                     </div>
                   </div>
@@ -149,8 +151,9 @@
                   class="btn btn-sm btn-icon bg-blue-lt add-cost-row"
                   data-bs-toggle="tooltip"
                   data-bs-placement="bottom"
-                  data-bs-original-title="Añadir centro de costo">
-            <i class="icon ti ti-plus"></i>
+                  data-bs-original-title="Añadir centro de costo"
+                  aria-label="Añadir centro de costo">
+            <i class="icon ti ti-plus" aria-hidden="true"></i>
           </button>
         </div>
         <p class="text-muted mb-3">
@@ -208,8 +211,9 @@
                           class="btn btn-sm btn-icon bg-red-lt remove-cost-row"
                           data-bs-toggle="tooltip"
                           data-bs-placement="bottom"
-                          data-bs-original-title="Eliminar centro de costo">
-                    <i class="icon ti ti-trash"></i>
+                          data-bs-original-title="Eliminar centro de costo"
+                          aria-label="Eliminar centro de costo">
+                    <i class="icon ti ti-trash" aria-hidden="true"></i>
                   </button>
                 </div>
               </div>
@@ -228,11 +232,12 @@
        role="dialog"
        aria-hidden="true"
        data-bs-backdrop="static"
-       data-bs-keyboard="false">
+       data-bs-keyboard="false"
+       aria-labelledby="modal-company-settingsLabel">
     <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white">
-          <h5 class="modal-title">Editar Datos de la Empresa</h5>
+          <h5 class="modal-title" id="modal-company-settingsLabel">Editar Datos de la Empresa</h5>
           <button type="button"
                   class="btn-close btn-close-white"
                   data-bs-dismiss="modal"
@@ -718,7 +723,7 @@
           <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="mb-0">Solicitudes por facturar</h5>
             <button type="button" class="btn bg-primary-lt" id="switch-to-manual-btn">
-              <i class="icon me-1 ti ti-plus"></i>
+              <i class="icon me-1 ti ti-plus" aria-hidden="true"></i>
               Facturación manual
             </button>
           </div>

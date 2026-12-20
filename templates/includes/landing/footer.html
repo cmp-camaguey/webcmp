@@ -26,14 +26,14 @@
             <li>
               <a class="link-secondary d-inline-flex align-items-start gap-2"
                  href="tel:+53{{ company.telefonos|default:'32261284' }}">
-                <i class="icon ti ti-phone mt-1 flex-shrink-0"></i>
+                <i class="icon ti ti-phone mt-1 flex-shrink-0" aria-hidden="true"></i>
                 <span>+53 {{ company.telefonos|default:'32 261284' }}</span>
               </a>
             </li>
             <li>
               <a class="link-secondary d-inline-flex align-items-start gap-2"
                  href="mailto:{{ contact_email }}">
-                <i class="icon ti ti-mail mt-1 flex-shrink-0"></i>
+                <i class="icon ti ti-mail mt-1 flex-shrink-0" aria-hidden="true"></i>
                 <span class="text-break">{{ contact_email }}</span>
               </a>
             </li>

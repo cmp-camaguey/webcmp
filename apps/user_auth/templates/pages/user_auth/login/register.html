@@ -2,7 +2,7 @@
 {% load static %}
 {% block body %}d-flex flex-column{% endblock %}
 {% block content %}
-  <div class="page page-center">
+  <div class="page page-center" id="main-content" tabindex="-1">
     <div class="container container-normal py-4">
       <div class="row align-items-center g-4">
         <div class="col-lg">
@@ -153,7 +153,7 @@
                     <h3 class="mb-4">Información del Cliente</h3>
                     <!-- Tipo de Cliente -->
                     <div class="mb-4">
-                      <label class="form-label required">Tipo de Cliente</label>
+                      <div class="form-label required">Tipo de Cliente</div>
                       <div class="d-flex gap-4">
                         {% for value, label in form.client_type.field.choices %}
                           <div class="form-check form-check-inline">

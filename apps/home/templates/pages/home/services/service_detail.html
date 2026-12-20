@@ -16,7 +16,9 @@
           {% else %}
             <div class="bg-light text-secondary d-flex align-items-center justify-content-center rounded w-100"
                  style="aspect-ratio: 4/3">
-              <i class="icon ti ti-photo" style="--tblr-icon-size:48px"></i>
+              <i class="icon ti ti-photo"
+                 style="--tblr-icon-size:48px"
+                 aria-hidden="true"></i>
             </div>
           {% endif %}
         </div>
@@ -27,14 +29,14 @@
             <div class="datagrid-item">
               <div class="datagrid-title">Categoría</div>
               <div class="datagrid-content">
-                <i class="icon me-1 ti ti-tag"></i>
+                <i class="icon me-1 ti ti-tag" aria-hidden="true"></i>
                 <strong>{{ service.get_service_category_display }}</strong>
               </div>
             </div>
             <div class="datagrid-item">
               <div class="datagrid-title">Período</div>
               <div class="datagrid-content">
-                <i class="icon me-1 ti ti-calendar-event"></i>
+                <i class="icon me-1 ti ti-calendar-event" aria-hidden="true"></i>
                 <strong>{{ service.get_billing_period_display }}</strong>
               </div>
             </div>
@@ -42,7 +44,7 @@
               <div class="datagrid-item">
                 <div class="datagrid-title">Precio por {{ service.get_billing_period_display }}</div>
                 <div class="datagrid-content">
-                  <i class="icon me-1 ti ti-currency-dollar"></i>
+                  <i class="icon me-1 ti ti-currency-dollar" aria-hidden="true"></i>
                   <strong>{{ service.price|format_cup }} CUP</strong>
                 </div>
               </div>
@@ -50,7 +52,7 @@
               <div class="datagrid-item">
                 <div class="datagrid-title">Precio</div>
                 <div class="datagrid-content">
-                  <i class="icon me-1 ti ti-point"></i>
+                  <i class="icon me-1 ti ti-point" aria-hidden="true"></i>
                   <strong class="text-success">Gratuito</strong>
                   <span class="text-secondary">(servicio público)</span>
                 </div>
@@ -86,7 +88,7 @@
       {% if user.is_authenticated and user.commercial_customer %}
         {% if in_flight_subscription %}
           <div class="alert alert-info d-flex align-items-center" role="alert">
-            <i class="icon me-2 ti ti-info-circle"></i>
+            <i class="icon me-2 ti ti-info-circle" aria-hidden="true"></i>
             <div>
               {% if in_flight_subscription.payment_status == 'pending' %}
                 Tienes una factura pendiente de pago.
@@ -108,7 +110,7 @@
                    data-tempus-container>
                 {{ form.start_date }}
                 <span class="input-group-text" data-tempus-trigger>
-                  <i class="icon ti ti-calendar"></i>
+                  <i class="icon ti ti-calendar" aria-hidden="true"></i>
                 </span>
               </div>
               {% if form.start_date.errors %}
@@ -141,7 +143,8 @@
                          class="form-selectgroup-input"
                          {% if forloop.first %}checked{% endif %} />
                   <span class="form-selectgroup-label">
-                    <i class="icon me-1 ti {{ choice.data.value|payment_method_icon }}"></i>
+                    <i class="icon me-1 ti {{ choice.data.value|payment_method_icon }}"
+                       aria-hidden="true"></i>
                     {{ choice.data.label }}
                   </span>
                 </label>
@@ -152,21 +155,21 @@
           <div class="d-flex justify-content-end gap-2 pt-3 mt-3 border-top">
             <a href="{% url 'home:services_commercial_public' %}"
                class="btn bg-secondary-lt">
-              <i class="icon ti ti-x"></i> Cancelar
+              <i class="icon ti ti-x" aria-hidden="true"></i> Cancelar
             </a>
             <button type="submit" class="btn bg-primary-lt">
-              <i class="icon ti ti-send"></i> Solicitar
+              <i class="icon ti ti-send" aria-hidden="true"></i> Solicitar
             </button>
           </div>
         </form>
       {% elif user.is_authenticated %}
         <div class="alert alert-warning d-flex align-items-center" role="alert">
-          <i class="icon me-2 ti ti-info-circle"></i>
+          <i class="icon me-2 ti ti-info-circle" aria-hidden="true"></i>
           <div>Necesitas ser un cliente registrado para solicitar servicios comerciales.</div>
         </div>
       {% else %}
         <div class="alert alert-info d-flex align-items-center" role="alert">
-          <i class="icon me-2 ti ti-info-circle"></i>
+          <i class="icon me-2 ti ti-info-circle" aria-hidden="true"></i>
           <div>
             Para solicitar este servicio, debes <a href="{% url 'user_auth:login' %}?next={{ request.path }}"
                                                    class="alert-link">iniciar sesión</a>.
@@ -198,11 +201,11 @@
                   <!-- Metadata del servicio -->
                   <div class="d-flex flex-column flex-grow-1 text-secondary mb-3">
                     <div class="mb-2">
-                      <i class="icon me-1 ti ti-tag"></i>
+                      <i class="icon me-1 ti ti-tag" aria-hidden="true"></i>
                       Categoría: <strong>{{ related.get_service_category_display }}</strong>
                     </div>
                     <div class="mb-2">
-                      <i class="icon me-1 ti ti-calendar-event"></i>
+                      <i class="icon me-1 ti ti-calendar-event" aria-hidden="true"></i>
                       Período: <strong>{{ related.get_billing_period_display }}</strong>
                     </div>
                     <div class="mb-2 mt-3">
@@ -215,25 +218,25 @@
                       {% if user.is_staff or perms.commercial.change_service %}
                         <a href="{% url 'commercial:servicio_update' related.uuid %}"
                            class="btn btn-pill bg-primary-lt">
-                          <i class="icon ti ti-edit"></i> Editar
+                          <i class="icon ti ti-edit" aria-hidden="true"></i> Editar
                         </a>
                       {% endif %}
                       {% if user.is_staff or perms.commercial.add_service %}
                         <a href="{% url 'commercial:servicio_create' %}"
                            class="btn btn-pill bg-primary-lt">
-                          <i class="icon ti ti-plus"></i> Nuevo
+                          <i class="icon ti ti-plus" aria-hidden="true"></i> Nuevo
                         </a>
                       {% endif %}
                     {% endif %}
                     {% if user.commercial_customer %}
                       <a href="{% url 'home:services_commercial_detail' related.uuid %}"
                          class="btn btn-pill bg-primary-lt">
-                        <i class="icon ti ti-send"></i> Solicitar
+                        <i class="icon ti ti-send" aria-hidden="true"></i> Solicitar
                       </a>
                     {% elif not user.is_authenticated %}
                       <a href="{% url 'user_auth:login' %}?next={{ request.path }}"
                          class="btn btn-pill bg-primary-lt">
-                        <i class="icon ti ti-login"></i> Iniciar sesión
+                        <i class="icon ti ti-login" aria-hidden="true"></i> Iniciar sesión
                       </a>
                     {% endif %}
                   </div>

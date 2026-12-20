@@ -4,7 +4,8 @@
      aria-hidden="true"
      data-bs-backdrop="static"
      data-bs-keyboard="false"
-     role="dialog">
+     role="dialog"
+     aria-labelledby="documentPdfModalLabel">
   <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
     <div class="modal-content">
       <div class="modal-header bg-primary text-white">
@@ -25,7 +26,7 @@
              href="{{ pdf_url|default:'' }}"
              download
              class="btn bg-primary-lt">
-            <i class="icon ti ti-download"></i> Descargar
+            <i class="icon ti ti-download" aria-hidden="true"></i> Descargar
           </a>
         </object>
       </div>

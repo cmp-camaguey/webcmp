@@ -21,7 +21,7 @@
       {% endif %}
       {% if date %}
         <span>
-          <i class="icon ti ti-calendar"></i> {{ date }}
+          <i class="icon ti ti-calendar" aria-hidden="true"></i> {{ date }}
         </span>
       {% endif %}
     </div>
@@ -32,7 +32,7 @@
               data-bs-target="#documentPdfModal"
               data-pdf-url="{{ pdf_url }}"
               data-pdf-title="{{ pdf_title|default:title }}">
-        <i class="icon ti ti-file-type-pdf"></i> Ver PDF
+        <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i> Ver PDF
       </button>
     {% endif %}
   </div>

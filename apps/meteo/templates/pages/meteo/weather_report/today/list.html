@@ -19,7 +19,7 @@
        data-bs-placement="bottom"
        aria-label="Descargar Reporte"
        data-bs-original-title="Descargar Reporte">
-      <i class="icon ti ti-download"></i>
+      <i class="icon ti ti-download" aria-hidden="true"></i>
     </a>
     <button type="button"
             class="btn btn-icon bg-blue-lt btn-sm"
@@ -28,7 +28,7 @@
             data-pdf-url="{% url 'meteo:reporte_download' object.uuid %}?inline=1"
             data-pdf-title="Tiempo para Hoy {{ object.date|date:'d/m/Y' }}"
             aria-label="Ver PDF">
-      <i class="icon ti ti-file-type-pdf"></i>
+      <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
     </button>
     <a href="{% url 'meteo:tiempo_hoy_update' object.uuid %}"
        type="button"
@@ -37,7 +37,7 @@
        data-bs-placement="bottom"
        aria-label="Editar"
        data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
+      <i class="icon ti ti-edit" aria-hidden="true"></i>
     </a>
     <button type="button"
             class="btn btn-icon bg-red-lt btn-sm action-btn"
@@ -46,7 +46,7 @@
             data-bs-placement="bottom"
             aria-label="Eliminar"
             data-bs-original-title="Eliminar">
-      <i class="icon ti ti-trash"></i>
+      <i class="icon ti ti-trash" aria-hidden="true"></i>
     </button>
   </td>
 {% endblock %}

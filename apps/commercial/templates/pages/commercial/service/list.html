@@ -50,7 +50,7 @@
        data-bs-placement="bottom"
        aria-label="Editar"
        data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
+      <i class="icon ti ti-edit" aria-hidden="true"></i>
     </a>
     {% if object.record_active and perms.commercial.delete_service %}
       <button type="button"
@@ -62,7 +62,7 @@
               data-bs-placement="bottom"
               aria-label="Desactivar"
               data-bs-original-title="Desactivar servicio">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if not object.record_active and perms.commercial.change_service %}
@@ -75,7 +75,7 @@
               data-bs-placement="bottom"
               aria-label="Reactivar"
               data-bs-original-title="Reactivar servicio">
-        <i class="icon ti ti-arrow-up"></i>
+        <i class="icon ti ti-arrow-up" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if is_superuser and not object.record_active %}
@@ -88,41 +88,13 @@
               data-bs-placement="bottom"
               aria-label="Eliminar permanentemente"
               data-bs-original-title="Eliminar permanentemente">
-        <i class="icon ti ti-trash-x"></i>
+        <i class="icon ti ti-trash-x" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>
 {% endblock %}
 {% block modal %}
-  <div class="modal modal-blur fade"
-       id="confirmDeleteModal"
-       tabindex="-1"
-       role="dialog"
-       aria-hidden="true"
-       data-bs-backdrop="static"
-       data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title" id="modalTitle"></h5>
-          <button type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-link link-secondary me-auto"
-                  data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Confirmar</button>
-        </div>
-        <form id="deleteForm" method="post" style="display: none;">
-          {% csrf_token %}
-        </form>
-      </div>
-    </div>
-  </div>
+  {% include 'includes/dashboard/modal_delete.html' %}
 {% endblock %}
 {% block extrajs %}
   {{ block.super }}

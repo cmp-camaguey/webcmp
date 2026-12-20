@@ -27,7 +27,7 @@
         <tr>
           <td class="text-nowrap fw-medium">
             Acceso de Administrador
-            <i class="icon ti ti-info-circle"></i>
+            <i class="icon ti ti-info-circle" aria-hidden="true"></i>
           </td>
           <td>
             <div class="d-flex justify-content-end">
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var nameField = document.getElementById('{{ form.name.id_for_label }}');
             if (!nameField.value.trim()) {
                 e.preventDefault();
-                alert('Por favor, ingresa un nombre para el grupo.');
+                showToast('Por favor, ingresa un nombre para el grupo.', 'warning');
                 nameField.focus();
                 return false;
             }

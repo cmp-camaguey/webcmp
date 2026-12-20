@@ -7,7 +7,7 @@
   border-top-wide border-primary d-flex flex-column
 {% endblock %}
 {% block content %}
-  <div class="page page-center">
+  <div class="page page-center" id="main-content" tabindex="-1">
     <div class="container-tight py-4">
       <div class="empty">
         <div class="empty-img">{% illustration "not-found" height=128 %}</div>
@@ -18,7 +18,7 @@
           <a href="{% url 'home:index' %}"
              class="btn btn-outline-secondary"
              onclick="if(window.history.length>1){event.preventDefault();history.back()}">
-            <i class="icon ti ti-arrow-left"></i>
+            <i class="icon ti ti-arrow-left" aria-hidden="true"></i>
             Volver
           </a>
         </div>

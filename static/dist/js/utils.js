@@ -14,19 +14,19 @@ function showToast(message, type = 'danger', duration = 3000) {
     let icon, title;
     switch(type) {
       case 'success':
-        icon = '<i class="icon ti ti-circle-check" style="--tblr-icon-size:24px"></i>';
+        icon = '<i class="icon ti ti-circle-check" style="--tblr-icon-size:24px" aria-hidden="true"></i>';
         title = 'Éxito';
         break;
       case 'warning':
-        icon = '<i class="icon ti ti-alert-triangle" style="--tblr-icon-size:24px"></i>';
+        icon = '<i class="icon ti ti-alert-triangle" style="--tblr-icon-size:24px" aria-hidden="true"></i>';
         title = 'Advertencia';
         break;
       case 'info':
-        icon = '<i class="icon ti ti-info-circle" style="--tblr-icon-size:24px"></i>';
+        icon = '<i class="icon ti ti-info-circle" style="--tblr-icon-size:24px" aria-hidden="true"></i>';
         title = 'Información';
         break;
       default:
-        icon = '<i class="icon ti ti-circle-x" style="--tblr-icon-size:24px"></i>';
+        icon = '<i class="icon ti ti-circle-x" style="--tblr-icon-size:24px" aria-hidden="true"></i>';
         title = 'Error';
     }
     const toastHTML = `
@@ -35,7 +35,7 @@ function showToast(message, type = 'danger', duration = 3000) {
           <span class="me-2">${icon}</span>
           <strong class="me-auto">${title}</strong>
           <small class="text-muted">justo ahora</small>
-          <button type="button" class="ms-2 btn-close" data-bs-dismiss="toast"></button>
+          <button type="button" class="ms-2 btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
         </div>
         <div class="toast-body">
           ${safeMessage}

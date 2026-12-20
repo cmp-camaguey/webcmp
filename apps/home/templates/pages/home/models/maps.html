@@ -18,7 +18,9 @@
                        value="{{ initial_date|default:'' }}"
                        data-tempus="date"
                        autocomplete="off">
-                <span class="input-group-text" data-tempus-trigger><i class="icon ti ti-calendar"></i></span>
+                <span class="input-group-text"
+                      data-tempus-trigger><i class="icon ti ti-calendar"
+                                             aria-hidden="true"></i></span>
               </div>
             </div>
           </div>
@@ -62,7 +64,7 @@
                     class="btn bg-primary-lt"
                     data-bs-toggle="modal"
                     data-bs-target="#gifModal">
-              <i class="icon me-1 ti ti-download"></i>
+              <i class="icon me-1 ti ti-download" aria-hidden="true"></i>
               Descargar GIF
             </button>
           </div>
@@ -127,7 +129,7 @@
             </div>
             <div class="alert alert-info">
               <small>
-                <i class="icon me-1 ti ti-info-circle"></i>
+                <i class="icon me-1 ti ti-info-circle" aria-hidden="true"></i>
                 Las imágenes están espaciadas cada 3 horas. Seleccione el rango deseado para el GIF.
                 <br>
                 <strong>Rango máximo: 3 días (72 horas)</strong>
@@ -140,11 +142,11 @@
                   class="btn btn-link link-secondary me-auto"
                   data-bs-dismiss="modal">Cerrar</button>
           <button type="button" class="btn btn-outline-secondary" id="clearGifForm">
-            <i class="icon me-1 ti ti-refresh"></i>
+            <i class="icon me-1 ti ti-refresh" aria-hidden="true"></i>
             Limpiar
           </button>
           <button type="button" class="btn bg-primary-lt" id="confirmDownloadGif">
-            <i class="icon me-1 ti ti-download"></i>
+            <i class="icon me-1 ti ti-download" aria-hidden="true"></i>
             Descargar GIF
           </button>
         </div>
@@ -164,7 +166,7 @@
               display: none">
     <div class="d-flex">
       <div class="toast-body">
-        <i class="icon me-2 ti ti-circle-check"></i>
+        <i class="icon me-2 ti ti-circle-check" aria-hidden="true"></i>
         <span id="toast-message">GIF descargado exitosamente</span>
       </div>
       <button type="button"
@@ -195,7 +197,9 @@
         </div>
         <!-- Estado vacío -->
         <div id="empty-state" class="text-center py-5 d-none">
-          <i class="icon ti ti-cloud text-muted" style="--tblr-icon-size:48px"></i>
+          <i class="icon ti ti-cloud text-muted"
+             style="--tblr-icon-size:48px"
+             aria-hidden="true"></i>
           <h4 class="text-muted">No hay datos disponibles</h4>
           <p class="text-muted">No se encontraron imágenes para los parámetros seleccionados.</p>
         </div>

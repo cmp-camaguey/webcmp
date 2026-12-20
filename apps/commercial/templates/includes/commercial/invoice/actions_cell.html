@@ -6,7 +6,7 @@
        data-bs-placement="bottom"
        aria-label="Descargar Factura"
        data-bs-original-title="Descargar Factura">
-      <i class="icon ti ti-download"></i>
+      <i class="icon ti ti-download" aria-hidden="true"></i>
     </a>
     {% comment %}
       Sin `data-bs-toggle="tooltip"`: el botón ya usa `data-bs-toggle="modal"` y
@@ -22,7 +22,7 @@
             data-pdf-title="Factura {{ invoice.number }}"
             aria-label="Ver Factura"
             data-bs-original-title="Ver Factura">
-      <i class="icon ti ti-file-type-pdf"></i>
+      <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
     </button>
   {% elif invoice.status_display == 'pagada' %}
     {% comment %}
@@ -34,13 +34,13 @@
     <span class="badge bg-orange-lt"
           data-bs-toggle="tooltip"
           data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}">
-      <i class="icon ti ti-file-type-pdf me-1"></i>Pagada sin PDF
+      <i class="icon ti ti-file-type-pdf me-1" aria-hidden="true"></i>Pagada sin PDF
     </span>
   {% elif invoice.pdf_status == 'failed' %}
     <span class="badge bg-red-lt"
           data-bs-toggle="tooltip"
           data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}">
-      <i class="icon ti ti-file-type-pdf me-1"></i>PDF falló
+      <i class="icon ti ti-file-type-pdf me-1" aria-hidden="true"></i>PDF falló
     </span>
   {% endif %}
   {% if not invoice.pdf_ready and not invoice.is_cancelled and perms.commercial.change_invoice %}
@@ -54,7 +54,7 @@
               data-bs-placement="bottom"
               aria-label="Generar PDF"
               data-bs-original-title="Generar PDF">
-        <i class="icon ti ti-refresh"></i>
+        <i class="icon ti ti-refresh" aria-hidden="true"></i>
       </button>
     </form>
   {% endif %}
@@ -66,7 +66,7 @@
          data-bs-placement="bottom"
          data-bs-original-title="Aprobar Pago"
          aria-label="Aprobar el pago de {{ linea.servicio }}">
-        <i class="icon ti ti-circle-check"></i>
+        <i class="icon ti ti-circle-check" aria-hidden="true"></i>
       </a>
     {% endif %}
   {% endwith %}
@@ -75,8 +75,9 @@
        class="btn btn-icon bg-orange-lt btn-sm"
        data-bs-toggle="tooltip"
        data-bs-placement="bottom"
-       data-bs-original-title="{% if invoice.email_status == 'failed' %}Reenviar correo (el anterior falló){% else %}Reenviar correo{% endif %}">
-      <i class="icon ti ti-mail-forward"></i>
+       data-bs-original-title="{% if invoice.email_status == 'failed' %}Reenviar correo (el anterior falló){% else %}Reenviar correo{% endif %}"
+       aria-label="{% if invoice.email_status == 'failed' %}Reenviar correo (el anterior falló){% else %}Reenviar correo{% endif %}">
+      <i class="icon ti ti-mail-forward" aria-hidden="true"></i>
     </a>
   {% endif %}
   {% if not invoice.is_cancelled and perms.commercial.delete_invoice %}
@@ -87,8 +88,9 @@
             data-bs-original-title="Anular factura"
             data-action="anular"
             data-uuid="{{ invoice.uuid }}"
-            data-number="{{ invoice.number }}">
-      <i class="icon ti ti-trash"></i>
+            data-number="{{ invoice.number }}"
+            aria-label="Anular factura">
+      <i class="icon ti ti-trash" aria-hidden="true"></i>
     </button>
   {% endif %}
   {% if is_superuser and invoice.is_cancelled %}
@@ -99,8 +101,9 @@
             data-bs-original-title="Eliminar permanentemente"
             data-action="eliminar"
             data-uuid="{{ invoice.uuid }}"
-            data-number="{{ invoice.number }}">
-      <i class="icon ti ti-trash"></i>
+            data-number="{{ invoice.number }}"
+            aria-label="Eliminar permanentemente">
+      <i class="icon ti ti-trash" aria-hidden="true"></i>
     </button>
   {% endif %}
 </div>

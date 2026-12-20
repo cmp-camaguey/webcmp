@@ -509,3 +509,20 @@ body.modal-open {
 .dropzone.is-invalid:where(.dropzone) .dropzone-area {
   border-color: var(--tblr-form-invalid-border-color);
 }
+
+/* Foco visible coherente para navegación con teclado. Tabler define sus
+   propios anillos en los controles de formulario; esta regla garantiza un
+   indicador visible en cualquier enlace, botón o control interactivo. */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible,
+.page-link:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--tblr-primary);
+  outline-offset: 2px;
+}

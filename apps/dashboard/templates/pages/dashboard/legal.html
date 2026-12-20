@@ -38,7 +38,7 @@
       <div class="card dashboard-card h-100">
         <div class="card-body">
           <div class="d-flex align-items-center">
-            <span class="avatar bg-green-lt me-3"><i class="icon ti ti-file-check"></i></span>
+            <span class="avatar bg-green-lt me-3"><i class="icon ti ti-file-check" aria-hidden="true"></i></span>
             <div>
               <div class="text-secondary small">Contratos vigentes</div>
               <div class="h2 mb-0 dashboard-figure">{{ active_contracts }}</div>
@@ -51,7 +51,8 @@
       <div class="card dashboard-card h-100">
         <div class="card-body">
           <div class="d-flex align-items-center">
-            <span class="avatar bg-yellow-lt me-3"><i class="icon ti ti-clock-exclamation"></i></span>
+            <span class="avatar bg-yellow-lt me-3"><i class="icon ti ti-clock-exclamation"
+                                                      aria-hidden="true"></i></span>
             <div>
               <div class="text-secondary small">Por vencer (30 días)</div>
               <div class="h2 mb-0 dashboard-figure">{{ expiring_contracts }}</div>
@@ -64,7 +65,7 @@
       <div class="card dashboard-card h-100">
         <div class="card-body">
           <div class="d-flex align-items-center">
-            <span class="avatar bg-red-lt me-3"><i class="icon ti ti-file-x"></i></span>
+            <span class="avatar bg-red-lt me-3"><i class="icon ti ti-file-x" aria-hidden="true"></i></span>
             <div>
               <div class="text-secondary small">Contratos vencidos</div>
               <div class="h2 mb-0 dashboard-figure">{{ expired_contracts }}</div>
@@ -77,7 +78,7 @@
       <div class="card dashboard-card h-100">
         <div class="card-body">
           <div class="d-flex align-items-center">
-            <span class="avatar bg-azure-lt me-3"><i class="icon ti ti-inbox"></i></span>
+            <span class="avatar bg-azure-lt me-3"><i class="icon ti ti-inbox" aria-hidden="true"></i></span>
             <div>
               <div class="text-secondary small">Solicitudes pendientes</div>
               <div class="h2 mb-0 dashboard-figure">{{ pending_dsar|add:pending_pir }}</div>

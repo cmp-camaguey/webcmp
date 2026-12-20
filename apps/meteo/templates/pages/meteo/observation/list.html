@@ -17,7 +17,7 @@
     <div class="alert alert-info" role="alert">
       <div class="d-flex">
         <div>
-          <i class="icon ti ti-info-circle me-2"></i>
+          <i class="icon ti ti-info-circle me-2" aria-hidden="true"></i>
         </div>
         <div>
           <h4 class="alert-title">Las observaciones se reciben automáticamente por FTP</h4>
@@ -74,7 +74,7 @@
        data-bs-placement="bottom"
        aria-label="Ver detalle"
        data-bs-original-title="Ver detalle">
-      <i class="icon ti ti-eye"></i>
+      <i class="icon ti ti-eye" aria-hidden="true"></i>
     </a>
     {% if not automatic_mode and request.user|has_permission:'meteo.change_observation' %}
       <a href="{% url 'meteo:observacion_update' object.uuid %}"
@@ -84,7 +84,7 @@
          data-bs-placement="bottom"
          aria-label="Editar"
          data-bs-original-title="Editar">
-        <i class="icon ti ti-edit"></i>
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
     {% endif %}
     {% if not automatic_mode and request.user|has_permission:'meteo.delete_observation' %}
@@ -95,7 +95,7 @@
               data-bs-placement="bottom"
               aria-label="Eliminar"
               data-bs-original-title="Eliminar">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>

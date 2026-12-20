@@ -52,7 +52,7 @@
        data-bs-placement="bottom"
        aria-label="Descargar Publicación"
        data-bs-original-title="Descargar Publicación">
-      <i class="icon ti ti-download"></i>
+      <i class="icon ti ti-download" aria-hidden="true"></i>
     </a>
     <button type="button"
             class="btn btn-icon bg-blue-lt btn-sm"
@@ -64,7 +64,7 @@
             data-bs-placement="bottom"
             aria-label="Ver PDF"
             data-bs-original-title="Ver PDF">
-      <i class="icon ti ti-file-type-pdf"></i>
+      <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
     </button>
     {% if request.user.is_staff %}
       <a href="{% url 'publications:update' object.uuid %}"
@@ -74,7 +74,7 @@
          data-bs-placement="bottom"
          aria-label="Editar"
          data-bs-original-title="Editar">
-        <i class="icon ti ti-edit"></i>
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
     {% endif %}
     {% if is_superuser %}
@@ -85,7 +85,7 @@
               data-bs-placement="bottom"
               aria-label="Eliminar"
               data-bs-original-title="Eliminar">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>
