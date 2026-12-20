@@ -953,8 +953,8 @@ class DashboardNavbarTest(UpdateTestCase):
         # El enlace llevaba un `aria-label` fijo con el mismo texto del `title`
         # del icono. Ademas anulaba el `aria-label` dinamico que el JS escribe en
         # #update-navbar, asi que el lector de pantalla nunca anunciaba el estado
-        # del despliegue. El `title` del icono se conserva: es lo que Bootstrap
-        # lee para el tooltip.
+        # del despliegue. El texto del tooltip vive en `data-bs-original-title`,
+        # sin `title` para que el navegador no pinte tambien su burbuja nativa.
         self.set_deployed()
         self.set_remote()
         self.client.force_login(self.admin)
@@ -965,7 +965,8 @@ class DashboardNavbarTest(UpdateTestCase):
         link = re.search(r'<a\b[^>]*>', update).group(0)
         self.assertNotIn('aria-label=', link)
         icon = re.search(r'<i\b[^>]*id="update-navbar-icon"[^>]*>', update).group(0)
-        self.assertIn('title="Actualizaciones del servidor"', icon)
+        self.assertIn('data-bs-original-title="Actualizaciones del servidor"', icon)
+        self.assertNotIn(' title=', icon)
 
     def test_el_aviso_no_imprime_comentarios_literales(self):
         # Django solo entiende `{# ... #}` cuando cabe en una linea; uno de
@@ -1556,7 +1557,7 @@ class DashboardUpdateScriptTest(TestCase):
         self.assertNotIn('text-white-50 pe-3', source)
 
     def test_el_modal_de_confirmacion_no_usa_bootstrap_global_a_secas(self):
-        # Tabler 1.5.1 expone el bootstrap como `window.tabler.bootstrap`; un
+        # Tabler 1.8.4 expone el bootstrap como `window.tabler.bootstrap`; un
         # `window.bootstrap.Modal` a secas es `undefined` y el boton de
         # desplegar no abre la confirmacion. El resto del proyecto abre modales
         # con el patron `(window.tabler && window.tabler.bootstrap) || window.bootstrap`.
@@ -1571,7 +1572,7 @@ class DashboardUpdateScriptTest(TestCase):
         )
 
     def test_ningun_script_accede_a_window_bootstrap_a_secas(self):
-        # Tabler 1.5.1 expone el bootstrap como `window.tabler.bootstrap`: un
+        # Tabler 1.8.4 expone el bootstrap como `window.tabler.bootstrap`: un
         # acceso a `window.bootstrap.Modal` a secas es `undefined` y tira
         # TypeError, que mata el script ahi (fue el boton Actualizar roto en
         # produccion). El test del archivo del panel cubre solo ese archivo;

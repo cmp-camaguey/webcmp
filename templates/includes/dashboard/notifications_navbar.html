@@ -17,7 +17,7 @@
         <i class="icon ti ti-bell"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="Notificaciones del sistema"></i>
+           data-bs-original-title="Notificaciones del sistema"></i>
         {% comment %}
           El badge se renderiza en servidor con el conteo ya hecho, y desde
           `static/dist/js/notifications-badge.js` se refresca contra
@@ -70,7 +70,7 @@
       <div class="dropdown-divider"></div>
       <div class="px-3 pb-2">
         <a href="{% url 'dashboard:notifications' %}"
-           class="btn btn-sm bg-azure-lt w-100">Ver todas</a>
+           class="btn btn-sm bg-primary-lt w-100">Ver todas</a>
       </div>
     </div>
   </div>

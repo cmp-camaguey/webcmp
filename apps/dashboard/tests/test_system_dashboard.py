@@ -72,6 +72,25 @@ class SystemDashboardViewTests(TestCase):
 
     @patch('apps.dashboard.services.system_dashboard._safe_backup_status', return_value=None)
     @patch('apps.dashboard.services.system_dashboard._safe_backup_manifest', return_value={})
+    def test_menu_marks_only_dashboard_active(self, _manifest, _status):
+        user = User.objects.create_superuser(
+            'snav', 'snav@x.com', 'pass', first_name='A', last_name='B'
+        )
+        self.client.force_login(user)
+
+        html = self.client.get(self.url).content.decode()
+        items = re.findall(
+            r'<li class="nav-item([^"]*)">\s*<a class="nav-link[^"]*"\s+href="([^"]+)"',
+            html,
+            re.S,
+        )
+        classes = {href: value for value, href in items}
+
+        self.assertIn('active', classes.get('/dashboard/', ''))
+        self.assertNotIn('active', classes.get('#navbar-sistema', ''))
+
+    @patch('apps.dashboard.services.system_dashboard._safe_backup_status', return_value=None)
+    @patch('apps.dashboard.services.system_dashboard._safe_backup_manifest', return_value={})
     def test_el_avatar_del_menu_de_usuario_esta_centrado(self, _manifest, _status):
         # Regresion: el avatar quedaba pegado al borde izquierdo del boton de
         # 40px, con 8px de hueco a la derecha. El header y el sidebar tienen

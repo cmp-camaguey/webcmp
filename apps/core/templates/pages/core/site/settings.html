@@ -4,11 +4,10 @@
 {% block title_actions %}
   <div class="col-auto ms-auto d-print-none">
     <button type="button"
-            class="btn bg-red-lt"
+            class="btn bg-primary-lt"
             data-bs-toggle="modal"
             data-bs-target="#reset-theme-modal"
-            aria-label="Restablecer"
-            title="Restablecer">
+            aria-label="Restablecer">
       <i class="icon ti ti-refresh" aria-hidden="true"></i>
       <span class="d-none d-sm-inline">Restablecer</span>
     </button>
@@ -30,59 +29,124 @@
             {% endif %}
           </div>
           <div class="col-md-6 mb-3">
-            <label class="form-label required"
-                   for="{{ form.theme_base.id_for_label }}">{{ form.theme_base.label }}</label>
-            {{ form.theme_base|with_invalid }}
+            <div class="form-label">Paleta Tabler</div>
+            <div class="d-flex flex-wrap gap-2"
+                 role="group"
+                 aria-label="Paleta de colores Tabler">
+              {% for name, hex in theme_palette %}
+                <button type="button"
+                        class="theme-swatch"
+                        data-theme-swatch="{{ hex }}"
+                        aria-label="{{ name }} ({{ hex }})"
+                        aria-pressed="{% if object.primary_color|lower == hex %}true{% else %}false{% endif %}"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        data-bs-original-title="{{ name }} · {{ hex }}"
+                        style="--swatch-color: {{ hex }}"></button>
+              {% endfor %}
+            </div>
+            <small class="text-muted d-block mt-2">Selecciona un color de la paleta o escribe un valor hexadecimal.</small>
+          </div>
+          <div class="col-12 mb-3">
+            <div class="form-label required mb-1" id="theme-base-label">{{ form.theme_base.label }}</div>
+            <div class="form-text mb-2">La paleta de grises detrás de fondos y bordes.</div>
+            <div class="row g-2" role="radiogroup" aria-labelledby="theme-base-label">
+              {% for value, label in form.theme_base.field.choices %}
+                <div class="col-6 col-md-4 col-xl-2">
+                  <label class="form-imagecheck">
+                    <input type="radio"
+                           class="form-imagecheck-input"
+                           name="theme_base_tile"
+                           value="{{ value }}"
+                           data-theme-choice-target="id_theme_base"
+                           {% if form.theme_base.value == value %}checked{% endif %}>
+                    <span class="form-imagecheck-figure p-1">
+                      <svg xmlns="http://www.w3.org/2000/svg"
+                           viewBox="0 0 96 64"
+                           class="form-imagecheck-image w-100"
+                           aria-hidden="true"
+                           focusable="false"
+                           data-bs-theme-base="{{ value }}">
+                        <rect x="0.5" y="0.5" width="95" height="63" rx="6" fill="var(--tblr-bg-surface)" stroke="var(--tblr-border-color)" />
+                        <rect x="10" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-100)" />
+                        <rect x="26" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-300)" />
+                        <rect x="42" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-500)" />
+                        <rect x="58" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-700)" />
+                        <rect x="74" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-900)" />
+                      </svg>
+                      <span class="form-imagecheck-caption">{{ label }}</span>
+                    </span>
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+            {{ form.theme_base.as_hidden }}
             {% if form.theme_base.errors %}
               <div class="invalid-feedback d-block">{{ form.theme_base.errors.0 }}</div>
             {% endif %}
           </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label required"
-                   for="{{ form.theme_font.id_for_label }}">{{ form.theme_font.label }}</label>
-            {{ form.theme_font|with_invalid }}
+          <div class="col-12 mb-3">
+            <div class="form-label required mb-1" id="theme-font-label">{{ form.theme_font.label }}</div>
+            <div class="form-text mb-2">La tipografía usada en todo el sitio.</div>
+            <div class="row g-2" role="radiogroup" aria-labelledby="theme-font-label">
+              {% for value, label in form.theme_font.field.choices %}
+                <div class="col-6 col-md-3">
+                  <label class="form-imagecheck d-block">
+                    <input type="radio"
+                           class="form-imagecheck-input"
+                           name="theme_font_tile"
+                           value="{{ value }}"
+                           data-theme-choice-target="id_theme_font"
+                           {% if form.theme_font.value == value %}checked{% endif %}>
+                    <span class="form-imagecheck-figure p-1">
+                      <span class="form-imagecheck-image text-center py-2 display-6 fw-medium lh-1
+                                   {% if value == 'sans-serif' %}font-sans-serif{% elif value == 'serif' %}font-serif{% elif value == 'monospace' %}font-monospace{% else %}font-comic{% endif %}"
+                            aria-hidden="true">Aa</span>
+                      <span class="form-imagecheck-caption">{{ label }}</span>
+                    </span>
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+            {{ form.theme_font.as_hidden }}
             {% if form.theme_font.errors %}
               <div class="invalid-feedback d-block">{{ form.theme_font.errors.0 }}</div>
             {% endif %}
           </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label required"
-                   for="{{ form.theme_radius.id_for_label }}">{{ form.theme_radius.label }}</label>
-            {{ form.theme_radius|with_invalid }}
+          <div class="col-12 mb-3">
+            <div class="form-label required mb-1" id="theme-radius-label">{{ form.theme_radius.label }}</div>
+            <div class="form-text mb-2">Qué tan redondeadas se dibujan las esquinas.</div>
+            <div class="row g-2"
+                 role="radiogroup"
+                 aria-labelledby="theme-radius-label">
+              {% for value, label in form.theme_radius.field.choices %}
+                <div class="col-6 col-md-4 col-xl-2">
+                  <label class="form-imagecheck">
+                    <input type="radio"
+                           class="form-imagecheck-input"
+                           name="theme_radius_tile"
+                           value="{{ value }}"
+                           data-theme-choice-target="id_theme_radius"
+                           {% if form.theme_radius.value == value %}checked{% endif %}>
+                    <span class="form-imagecheck-figure p-1">
+                      <svg xmlns="http://www.w3.org/2000/svg"
+                           viewBox="0 0 96 64"
+                           class="form-imagecheck-image w-100"
+                           aria-hidden="true"
+                           focusable="false">
+                        <rect x="0.5" y="0.5" width="95" height="63" rx="6" fill="var(--tblr-bg-surface-secondary)" stroke="var(--tblr-border-color)" />
+                        <rect x="28" y="12" width="40" height="40" rx="{% if value == '0' %}0{% elif value == '0.5' %}5{% elif value == '1' %}10{% elif value == '1.5' %}15{% else %}20{% endif %}" fill="var(--tblr-primary)" />
+                      </svg>
+                      <span class="form-imagecheck-caption">{{ label }}</span>
+                    </span>
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+            {{ form.theme_radius.as_hidden }}
             {% if form.theme_radius.errors %}
               <div class="invalid-feedback d-block">{{ form.theme_radius.errors.0 }}</div>
             {% endif %}
-          </div>
-          <div class="modal modal-blur fade"
-               id="reset-theme-modal"
-               tabindex="-1"
-               aria-labelledby="reset-theme-modal-title"
-               aria-hidden="true"
-               data-bs-backdrop="static"
-               data-bs-keyboard="false"
-               role="dialog">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-              <div class="modal-content">
-                <div class="modal-header bg-warning text-dark">
-                  <h5 class="modal-title" id="reset-theme-modal-title">Restablecer</h5>
-                  <button type="button"
-                          class="btn-close"
-                          data-bs-dismiss="modal"
-                          aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body">
-                  <p>¿Seguro que desea restablecer el tema a los valores por defecto? Se perderán los cambios previos en color primario, base, tipografía y radio de esquina.</p>
-                </div>
-                <div class="modal-footer">
-                  <button type="button"
-                          class="btn btn-link link-secondary me-auto"
-                          data-bs-dismiss="modal">Cancelar</button>
-                  <button type="submit" name="reset_theme_defaults" class="btn bg-red-lt">
-                    <i class="icon ti ti-check" aria-hidden="true"></i> Aceptar
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -124,22 +188,22 @@
                 <span class="dropzone-hint">Formatos: JPG, PNG, GIF. No se admiten SVG. Dejar en blanco si no desea cambiar el logo actual.</span>
               </label>
             </div>
-            {% if object.brand_logo %}
-              <div class="mt-2 d-flex gap-2">
-                <a data-fslightbox="site-brand-logo"
-                   href="{{ object.brand_logo.url }}"
-                   class="btn btn-pill bg-blue-lt btn-sm">
-                  <i class="icon ti ti-photo"></i>
-                  Ver imagen
-                </a>
-                <button type="submit"
-                        name="delete_logo"
-                        class="btn btn-pill bg-red-lt btn-sm">
-                  <i class="icon ti ti-trash"></i>
-                  Eliminar
-                </button>
-              </div>
-            {% endif %}
+            <div class="mt-2 d-flex gap-2{% if not object.brand_logo %}
+                          d-none{% endif %}"
+                 id="brand_logo-actions">
+              <a data-fslightbox="site-brand-logo"
+                 href="{% if object.brand_logo %}{{ object.brand_logo.url }}{% else %}#{% endif %}"
+                 class="btn btn-pill bg-primary-lt btn-sm">
+                <i class="icon ti ti-photo"></i>
+                Ver imagen
+              </a>
+              <button type="button"
+                      name="delete_logo"
+                      class="btn btn-pill btn-outline-danger btn-sm">
+                <i class="icon ti ti-trash"></i>
+                Eliminar
+              </button>
+            </div>
             {% if form.brand_logo.errors %}
               <div class="invalid-feedback d-block mt-2">{{ form.brand_logo.errors.0 }}</div>
             {% endif %}
@@ -175,22 +239,22 @@
                 <span class="dropzone-hint">Formatos: JPG, PNG, GIF. No se admiten SVG. Dejar en blanco si no desea cambiar el favicon actual.</span>
               </label>
             </div>
-            {% if object.favicon %}
-              <div class="mt-2 d-flex gap-2">
-                <a data-fslightbox="site-favicon"
-                   href="{{ object.favicon.url }}"
-                   class="btn btn-pill bg-blue-lt btn-sm">
-                  <i class="icon ti ti-photo"></i>
-                  Ver imagen
-                </a>
-                <button type="submit"
-                        name="delete_favicon"
-                        class="btn btn-pill bg-red-lt btn-sm">
-                  <i class="icon ti ti-trash"></i>
-                  Eliminar
-                </button>
-              </div>
-            {% endif %}
+            <div class="mt-2 d-flex gap-2{% if not object.favicon %}
+                          d-none{% endif %}"
+                 id="favicon-actions">
+              <a data-fslightbox="site-favicon"
+                 href="{% if object.favicon %}{{ object.favicon.url }}{% else %}#{% endif %}"
+                 class="btn btn-pill bg-primary-lt btn-sm">
+                <i class="icon ti ti-photo"></i>
+                Ver imagen
+              </a>
+              <button type="button"
+                      name="delete_favicon"
+                      class="btn btn-pill btn-outline-danger btn-sm">
+                <i class="icon ti ti-trash"></i>
+                Eliminar
+              </button>
+            </div>
             {% if form.favicon.errors %}
               <div class="invalid-feedback d-block mt-2">{{ form.favicon.errors.0 }}</div>
             {% endif %}
@@ -242,22 +306,24 @@
             {% endif %}
           </div>
           <div class="col-12 mb-3">
-            <label class="form-label">Vista previa en tiempo real</label>
-            <div class="d-flex flex-wrap gap-3">
-              <div>
-                <div class="text-muted small text-uppercase">UTC</div>
-                <span class="badge bg-primary-lt fs-4 font-monospace py-2" id="clock-utc">--:--:--</span>
+            <div class="form-label">Vista previa en tiempo real</div>
+            <div class="border rounded p-3 preview-border">
+              <div class="d-flex flex-wrap gap-3">
+                <div>
+                  <div class="text-muted small text-uppercase">UTC</div>
+                  <span class="badge bg-primary-lt fs-4 font-monospace py-2" id="clock-utc">--:--:--</span>
+                </div>
+                <div>
+                  <div class="text-muted small text-uppercase">Hora local</div>
+                  <span class="badge bg-success-lt fs-4 font-monospace py-2" id="clock-local">--:--:--</span>
+                </div>
               </div>
-              <div>
-                <div class="text-muted small text-uppercase">Hora local</div>
-                <span class="badge bg-success-lt fs-4 font-monospace py-2" id="clock-local">--:--:--</span>
-              </div>
+              <small class="text-muted d-block mt-2">
+                Relojes en vivo, actualizados cada segundo. La hora local sigue el
+                modo de zona horaria y el formato de hora elegidos; la hora UTC se
+                muestra siempre en formato de 24 horas.
+              </small>
             </div>
-            <small class="text-muted d-block mt-2">
-              Relojes en vivo, actualizados cada segundo. La hora local sigue el
-              modo de zona horaria y el formato de hora elegidos (sin guardar);
-              la hora UTC se muestra siempre en formato de 24 horas.
-            </small>
           </div>
         </div>
       </div>
@@ -289,7 +355,39 @@
       </div>
     </div>
   {% endif %}
+  <div class="modal modal-blur fade"
+       id="reset-theme-modal"
+       tabindex="-1"
+       aria-labelledby="reset-theme-modal-title"
+       aria-hidden="true"
+       data-bs-backdrop="static"
+       data-bs-keyboard="false"
+       role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-dark">
+          <h5 class="modal-title" id="reset-theme-modal-title">Restablecer</h5>
+          <button type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>¿Seguro que desea restablecer el tema a los valores por defecto? Se perderán los cambios previos en color primario, base, tipografía y radio de esquina.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button"
+                  class="btn btn-link link-secondary me-auto"
+                  data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" name="reset_theme_defaults" class="btn btn-warning">
+            <i class="icon ti ti-check" aria-hidden="true"></i> Aceptar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}
+{% block form_actions %}{% endblock %}
 {% block extrastyle %}
   <link href="{% static 'dist/libs/coloris/coloris.min.css' %}"
         rel="stylesheet" />
@@ -314,6 +412,27 @@
     .clr-field input {
       padding-inline-start: 2.5rem;
     }
+    /* Theme palette swatches. */
+    .theme-swatch {
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 1px solid var(--tblr-border-color-translucent);
+      border-radius: var(--tblr-border-radius-pill);
+      background-color: var(--swatch-color);
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .theme-swatch:hover {
+      transform: scale(1.08);
+    }
+    .theme-swatch:focus-visible {
+      outline: 2px solid var(--tblr-primary);
+      outline-offset: 2px;
+    }
+    .theme-swatch[aria-pressed='true'] {
+      box-shadow: 0 0 0 2px var(--tblr-bg-surface), 0 0 0 4px var(--tblr-primary);
+    }
   </style>
 {% endblock extrastyle %}
 {% block extrajs %}
@@ -324,10 +443,12 @@
     // row below. No alpha channel (theme primary is applied solid).
     document.addEventListener('DOMContentLoaded', function () {
       if (window.Coloris) {
-        var css = window.getComputedStyle(document.body);
-        var tabler = function (name, fallback) {
-          return css.getPropertyValue('--tblr-' + name).trim() || fallback;
-        };
+        // Tabler 1.8.4 exposes palette tokens as oklch(); Coloris expects hex,
+        // so build the picker swatches from the rendered palette buttons.
+        var swatches = Array.prototype.map.call(
+          document.querySelectorAll('[data-theme-swatch]'),
+          function (button) { return button.getAttribute('data-theme-swatch'); }
+        );
         // Coloris ships its own light/dark palettes; pick the one that matches
         // the active Tabler theme (data-bs-theme="dark") so the picker does not
         // look white when the dashboard is in dark mode.
@@ -339,40 +460,285 @@
           alpha: false,
           theme: dark ? 'dark' : 'default',
           focusInput: true,
-          swatches: [
-            tabler('blue', '#066fd1'),
-            tabler('azure', '#4299e1'),
-            tabler('indigo', '#4263eb'),
-            tabler('purple', '#ae3ec9'),
-            tabler('pink', '#d6336c'),
-            tabler('red', '#d63939'),
-            tabler('orange', '#f76707'),
-            tabler('yellow', '#f59f00'),
-            tabler('lime', '#74b816'),
-            tabler('green', '#2fb344'),
-            tabler('teal', '#0ca678'),
-            tabler('cyan', '#17a2b8'),
-          ],
+          swatches: swatches,
         });
       }
     });
   </script>
   <script>
-    // El offset solo tiene sentido en modo manual: se deshabilita (y por lo
-    // tanto no se envía) cuando el modo es automático. El formulario conserva
-    // el valor guardado en ese caso.
-    //
-    // La vista previa son dos relojes en vivo: uno con la hora UTC y otro con
-    // la hora local resultante. Reaccionan a los selectores al instante, sin
-    // guardar: en automático usan la zona del servidor (con horario de verano),
-    // en manual la diferencia fija con UTC.
+    // Los cambios de tema, horario e identidad se aplican y se guardan en vivo.
+    // El tema se aplica sobre <html> con las mismas variables que el script de
+    // pre-paint (head.html), así la página real es la vista previa.
     document.addEventListener('DOMContentLoaded', function () {
+      var form = document.querySelector('form.needs-validation');
+      var csrf = '{{ csrf_token }}';
+      var url = '{% url "core:site_configuration" %}';
+      var root = document.documentElement;
+      var hexRe = /^#[0-9a-fA-F]{6}$/;
+      var swatches = document.querySelectorAll('[data-theme-swatch]');
+      var primaryInput = document.getElementById('id_primary_color');
+      var baseInput = document.getElementById('id_theme_base');
+      var fontInput = document.getElementById('id_theme_font');
+      var radiusInput = document.getElementById('id_theme_radius');
       var mode = document.getElementById('id_timezone_mode');
       var offset = document.getElementById('id_utc_offset_hours');
       var format = document.getElementById('id_time_format');
       var utcClock = document.getElementById('clock-utc');
       var localClock = document.getElementById('clock-local');
       var serverTz = '{{ server_timezone|escapejs }}';
+
+      function parseResponse(res) {
+        return res.json().catch(function () { return { ok: false }; }).then(function (data) {
+          if (!res.ok || !data.ok) {
+            var error = new Error('HTTP ' + res.status);
+            error.data = data;
+            throw error;
+          }
+          return data;
+        });
+      }
+
+      function errorMessage(error) {
+        var data = error && error.data;
+        if (data && data.error) {
+          return data.error;
+        }
+        if (data && data.errors) {
+          var parts = [];
+          Object.keys(data.errors).forEach(function (field) {
+            parts = parts.concat(data.errors[field]);
+          });
+          if (parts.length) {
+            return parts.join(' ');
+          }
+        }
+        return 'No se pudo guardar la configuración.';
+      }
+
+      function postFields(fields) {
+        var body = new URLSearchParams();
+        Object.keys(fields).forEach(function (key) {
+          body.append(key, fields[key]);
+        });
+        return fetch(url, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrf,
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          },
+          body: body.toString(),
+        }).then(parseResponse);
+      }
+
+      function postFile(flag, field, file) {
+        var body = new FormData();
+        body.append(flag, '1');
+        body.append(field, file);
+        return fetch(url, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrf,
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: body,
+        }).then(parseResponse);
+      }
+
+      function notify(message, type) {
+        if (typeof showToast === 'function') {
+          showToast(message, type);
+        }
+      }
+
+      // --- Tema ---
+      function hexToRgb(hex) {
+        var value = hex.replace('#', '');
+        var n = parseInt(value, 16);
+        return (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255);
+      }
+
+      function readTheme() {
+        return {
+          primary_color: primaryInput ? primaryInput.value.trim() : '',
+          theme_base: baseInput ? baseInput.value : '',
+          theme_font: fontInput ? fontInput.value : '',
+          theme_radius: radiusInput ? radiusInput.value : '',
+        };
+      }
+
+      var savedTheme = readTheme();
+
+      function applyTheme(theme) {
+        if (theme.primary_color && hexRe.test(theme.primary_color)) {
+          root.setAttribute('data-bs-theme-primary', theme.primary_color);
+          root.style.setProperty('--tblr-primary', theme.primary_color);
+          root.style.setProperty('--tblr-primary-rgb', hexToRgb(theme.primary_color));
+        }
+        if (theme.theme_base) {
+          root.setAttribute('data-bs-theme-base', theme.theme_base);
+        }
+        if (theme.theme_font) {
+          root.setAttribute('data-bs-theme-font', theme.theme_font);
+        }
+        if (theme.theme_radius) {
+          root.setAttribute('data-bs-theme-radius', theme.theme_radius);
+        }
+      }
+
+      function syncSwatches(primary) {
+        var current = (primary || '').toLowerCase();
+        Array.prototype.forEach.call(swatches, function (button) {
+          var hex = (button.getAttribute('data-theme-swatch') || '').toLowerCase();
+          button.setAttribute('aria-pressed', hex === current ? 'true' : 'false');
+        });
+      }
+
+      function syncChoiceRadios(theme) {
+        var values = {
+          id_theme_base: theme.theme_base,
+          id_theme_font: theme.theme_font,
+          id_theme_radius: theme.theme_radius,
+        };
+        Array.prototype.forEach.call(document.querySelectorAll('[data-theme-choice-target]'), function (radio) {
+          radio.checked = values[radio.getAttribute('data-theme-choice-target')] === radio.value;
+        });
+      }
+
+      function restoreTheme(theme) {
+        if (primaryInput) {
+          primaryInput.value = theme.primary_color;
+          primaryInput.classList.remove('is-invalid');
+        }
+        if (baseInput) {
+          baseInput.value = theme.theme_base;
+        }
+        if (fontInput) {
+          fontInput.value = theme.theme_font;
+        }
+        if (radiusInput) {
+          radiusInput.value = theme.theme_radius;
+        }
+        syncChoiceRadios(theme);
+        applyTheme(theme);
+        syncSwatches(theme.primary_color);
+      }
+
+      var themeTimer = null;
+
+      function persistTheme(theme) {
+        postFields({
+          live_theme: '1',
+          primary_color: theme.primary_color,
+          theme_base: theme.theme_base,
+          theme_font: theme.theme_font,
+          theme_radius: theme.theme_radius,
+        })
+          .then(function (data) {
+            if (data.theme) {
+              savedTheme = data.theme;
+            }
+          })
+          .catch(function (error) {
+            restoreTheme(savedTheme);
+            notify(errorMessage(error), 'danger');
+          });
+      }
+
+      function onThemeInput() {
+        var theme = readTheme();
+        syncSwatches(theme.primary_color);
+        if (primaryInput) {
+          primaryInput.classList.toggle('is-invalid', !hexRe.test(theme.primary_color));
+        }
+        if (!hexRe.test(theme.primary_color)) {
+          return;
+        }
+        applyTheme(theme);
+        clearTimeout(themeTimer);
+        themeTimer = setTimeout(function () {
+          persistTheme(theme);
+        }, 300);
+      }
+
+      Array.prototype.forEach.call([primaryInput, baseInput, fontInput, radiusInput], function (input) {
+        if (!input) {
+          return;
+        }
+        input.addEventListener('input', onThemeInput);
+        input.addEventListener('change', onThemeInput);
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-theme-choice-target]'), function (radio) {
+        radio.addEventListener('change', function () {
+          if (!radio.checked) {
+            return;
+          }
+          var target = document.getElementById(radio.getAttribute('data-theme-choice-target'));
+          if (!target) {
+            return;
+          }
+          target.value = radio.value;
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+
+      Array.prototype.forEach.call(swatches, function (button) {
+        button.addEventListener('click', function () {
+          if (!primaryInput) {
+            return;
+          }
+          primaryInput.value = button.getAttribute('data-theme-swatch');
+          primaryInput.dispatchEvent(new Event('input', { bubbles: true }));
+          primaryInput.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+
+      syncSwatches(savedTheme.primary_color);
+
+      // --- Horario y formato de hora ---
+      function setSelectValue(select, value) {
+        if (!select) {
+          return;
+        }
+        if (select.tomselect) {
+          select.tomselect.setValue(value, true);
+        } else {
+          select.value = value;
+        }
+      }
+
+      function readSchedule() {
+        return {
+          timezone_mode: mode ? mode.value : '',
+          utc_offset_hours: offset ? offset.value : '',
+          time_format: format ? format.value : '',
+        };
+      }
+
+      var savedSchedule = readSchedule();
+
+      function persistSchedule() {
+        var payload = {
+          live_schedule: '1',
+          timezone_mode: mode ? mode.value : '',
+          time_format: format ? format.value : '',
+        };
+        if (mode && mode.value === 'manual' && offset) {
+          payload.utc_offset_hours = offset.value;
+        }
+        postFields(payload)
+          .then(function (data) {
+            savedSchedule = readSchedule();
+          })
+          .catch(function (error) {
+            setSelectValue(mode, savedSchedule.timezone_mode);
+            setSelectValue(offset, savedSchedule.utc_offset_hours);
+            setSelectValue(format, savedSchedule.time_format);
+            notify(errorMessage(error), 'danger');
+          });
+      }
 
       // La zona del servidor llega como nombre IANA. Si el navegador no la
       // reconoce, la hora local cae a UTC en lugar de quedar en blanco.
@@ -447,81 +813,173 @@
         }
       }
 
+      function saveAndRenderSchedule() {
+        syncMode();
+        renderClocks();
+        persistSchedule();
+      }
+
       if (mode) {
-        mode.addEventListener('change', function () {
-          syncMode();
-          renderClocks();
-        });
+        mode.addEventListener('change', saveAndRenderSchedule);
       }
       if (offset) {
-        offset.addEventListener('change', renderClocks);
+        offset.addEventListener('change', saveAndRenderSchedule);
       }
       if (format) {
-        format.addEventListener('change', renderClocks);
+        format.addEventListener('change', saveAndRenderSchedule);
       }
       syncMode();
       renderClocks();
       setInterval(renderClocks, 1000);
-    });
-  </script>
-  <script>
-    // Maintenance-mode instant toggle (superuser only). Unlike the theme /
-    // identity fields (saved with the form's "Aceptar"), the maintenance switch
-    // flips immediately, like the old standalone maintenance page. A small
-    // POST carries ONLY the CSRF + the toggle state, so it never drags files or
-    // half-edited theme fields, and the status label updates without reloading.
-    (function () {
-      var switchInput = document.getElementById('maintenance_mode');
-      if (!switchInput) {
-        return;
-      }
-      var status = document.getElementById('maintenance-status');
-      var csrf = '{{ csrf_token }}';
 
-      function render(maintenanceOn) {
-        if (status) {
-          status.textContent = maintenanceOn ? 'Activado' : 'Desactivado';
-          status.classList.toggle('text-primary', maintenanceOn);
-          status.classList.toggle('text-muted', !maintenanceOn);
+      // --- Restablecer tema (modal) ---
+      var resetButton = document.querySelector('[name="reset_theme_defaults"]');
+      var resetModal = document.getElementById('reset-theme-modal');
+
+      function closeModal(modal) {
+        if (!modal) {
+          return;
+        }
+        var closer = modal.querySelector('[data-bs-dismiss="modal"]');
+        if (closer) {
+          closer.click();
         }
       }
 
-      switchInput.addEventListener('change', function () {
-        var wanted = switchInput.checked;
-        render(wanted); // optimistic update; rollback on failure
-        fetch('{% url 'core:site_configuration' %}', {
-          method: 'POST',
-          headers: {
-            'X-CSRFToken': csrf,
-            'X-Requested-With': 'XMLHttpRequest',
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: 'toggle_maintenance=1&maintenance_mode=' + (wanted ? '1' : '0'),
-        })
-          .then(function (res) {
-            if (!res.ok) {
-              throw new Error('HTTP ' + res.status);
-            }
-            return res.json();
-          })
+      function resetTheme() {
+        postFields({ reset_theme_defaults: '1' })
           .then(function (data) {
-            if (!data.ok) {
-              throw new Error(data.error || 'unknown');
+            var theme = data.theme || savedTheme;
+            savedTheme = theme;
+            restoreTheme(theme);
+            if (primaryInput) {
+              var colorField = primaryInput.closest('.clr-field');
+              if (colorField) {
+                colorField.style.color = theme.primary_color;
+              }
             }
-            switchInput.checked = data.maintenance_mode;
-            render(data.maintenance_mode);
-            if (typeof showToast === 'function') {
-              var verb = data.maintenance_mode ? 'activado' : 'desactivado';
-              showToast('El modo de mantenimiento ha sido ' + verb + '.', 'success');
-            }
+            closeModal(resetModal);
+            notify('El tema ha sido restablecido a los valores por defecto.', 'success');
           })
-          .catch(function () {
-            render(!wanted); // rollback to the persisted state
-            if (typeof showToast === 'function') {
-              showToast('No se pudo cambiar el modo de mantenimiento.', 'danger');
-            }
+          .catch(function (error) {
+            notify(errorMessage(error), 'danger');
           });
+      }
+
+      if (resetButton) {
+        resetButton.addEventListener('click', resetTheme);
+      }
+
+      // --- Logo y favicon ---
+      function updateIdentityActions(field, imageUrl) {
+        var container = document.getElementById(field + '-actions');
+        if (!container) {
+          return;
+        }
+        var link = container.querySelector('a[data-fslightbox]');
+        if (link && imageUrl) {
+          link.setAttribute('href', imageUrl);
+        }
+        container.classList.remove('d-none');
+      }
+
+      function deleteImage(field) {
+        var flag = field === 'brand_logo' ? 'delete_logo' : 'delete_favicon';
+        var payload = {};
+        payload[flag] = '1';
+        postFields(payload)
+          .then(function () {
+            var container = document.getElementById(field + '-actions');
+            if (container) {
+              container.classList.add('d-none');
+            }
+            notify(
+              field === 'brand_logo'
+                ? 'El logo ha sido eliminado con éxito.'
+                : 'El favicon ha sido eliminado con éxito.',
+              'success'
+            );
+          })
+          .catch(function (error) {
+            notify(errorMessage(error), 'danger');
+          });
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll('[name="delete_logo"], [name="delete_favicon"]'), function (button) {
+        button.addEventListener('click', function () {
+          deleteImage(button.getAttribute('name') === 'delete_logo' ? 'brand_logo' : 'favicon');
+        });
       });
-    })();
+
+      Array.prototype.forEach.call(document.querySelectorAll('.dropzone'), function (dropzone) {
+        var input = dropzone.querySelector('input[type="file"]');
+        if (!input) {
+          return;
+        }
+        dropzone.addEventListener('added.bs.dropzone', function (event) {
+          var file = event.detail && event.detail.file;
+          if (!file) {
+            return;
+          }
+          var field = input.name;
+          var flag = field === 'brand_logo' ? 'live_logo' : 'live_favicon';
+          postFile(flag, field, file)
+            .then(function (data) {
+              updateIdentityActions(field, data.url);
+              var instance = window.FileDropzone && window.FileDropzone.getOrCreateInstance(dropzone);
+              if (instance) {
+                instance.clear();
+              }
+              notify(
+                field === 'brand_logo' ? 'Logo actualizado.' : 'Favicon actualizado.',
+                'success'
+              );
+            })
+            .catch(function (error) {
+              notify(errorMessage(error), 'danger');
+            });
+        });
+      });
+
+      // Todo se guarda en vivo: evitar envíos accidentales del formulario.
+      if (form) {
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+        });
+      }
+
+      // --- Mantenimiento (solo superusuario) ---
+      var switchInput = document.getElementById('maintenance_mode');
+      if (switchInput) {
+        var status = document.getElementById('maintenance-status');
+
+        var renderMaintenance = function (maintenanceOn) {
+          if (status) {
+            status.textContent = maintenanceOn ? 'Activado' : 'Desactivado';
+            status.classList.toggle('text-primary', maintenanceOn);
+            status.classList.toggle('text-muted', !maintenanceOn);
+          }
+        };
+
+        switchInput.addEventListener('change', function () {
+          var wanted = switchInput.checked;
+          renderMaintenance(wanted); // optimistic update; rollback on failure
+          postFields({
+            toggle_maintenance: '1',
+            maintenance_mode: wanted ? '1' : '0',
+          })
+            .then(function (data) {
+              switchInput.checked = data.maintenance_mode;
+              renderMaintenance(data.maintenance_mode);
+              var verb = data.maintenance_mode ? 'activado' : 'desactivado';
+              notify('El modo de mantenimiento ha sido ' + verb + '.', 'success');
+            })
+            .catch(function () {
+              renderMaintenance(!wanted); // rollback to the persisted state
+              notify('No se pudo cambiar el modo de mantenimiento.', 'danger');
+            });
+        });
+      }
+    });
   </script>
 {% endblock extrajs %}

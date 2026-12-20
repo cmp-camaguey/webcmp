@@ -104,7 +104,7 @@
           <button type="button"
                   class="btn btn-link link-secondary me-auto"
                   data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn bg-red-lt" id="confirmDeleteBtn">Confirmar</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Confirmar</button>
         </div>
         <form id="deleteForm" method="post" style="display: none;">
           {% csrf_token %}
@@ -122,10 +122,22 @@
       if (confirmModal) {
         var modalTitle = document.getElementById('modalTitle');
         var modalBody = document.getElementById('modalBody');
+        var modalHeader = confirmModal.querySelector('.modal-header');
+        var closeBtn = confirmModal.querySelector('.btn-close');
         var confirmBtn = document.getElementById('confirmDeleteBtn');
         var form = document.getElementById('deleteForm');
         var Bootstrap = (window.tabler && window.tabler.bootstrap) || window.bootstrap;
         var modalInstance = (Bootstrap && Bootstrap.Modal) ? Bootstrap.Modal.getOrCreateInstance(confirmModal) : null;
+        var setConfirmTone = function (kind) {
+          var isWarning = kind === 'warning';
+          modalHeader.classList.toggle('bg-warning', isWarning);
+          modalHeader.classList.toggle('text-dark', isWarning);
+          modalHeader.classList.toggle('bg-danger', !isWarning);
+          modalHeader.classList.toggle('text-white', !isWarning);
+          if (closeBtn) closeBtn.classList.toggle('btn-close-white', !isWarning);
+          confirmBtn.classList.toggle('btn-warning', isWarning);
+          confirmBtn.classList.toggle('btn-danger', !isWarning);
+        };
         document.addEventListener('click', function (e) {
           var btn = e.target.closest('.action-btn');
           if (!btn) return;
@@ -136,10 +148,12 @@
             modalTitle.textContent = 'Desactivar cliente';
             modalBody.innerHTML = '<p>\u00BFEst\u00e1 seguro de desactivar el cliente <strong>' + name + '</strong>?</p><p class="text-muted">El registro se desactivar\u00e1 pero se conservar\u00e1 en la base de datos.</p>';
             form.action = '{% url "commercial:cliente_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+            setConfirmTone('warning');
           } else if (action === 'eliminar') {
             modalTitle.textContent = 'Eliminar permanentemente';
             modalBody.innerHTML = '<p>\u00BFEst\u00e1 seguro de <strong class="text-danger">eliminar permanentemente</strong> el cliente <strong>' + name + '</strong>?</p><p class="text-danger">Esta acci\u00f3n no se puede deshacer.</p>';
             form.action = '{% url "commercial:cliente_hard_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+            setConfirmTone('danger');
           }
           if (modalInstance) modalInstance.show();
         });

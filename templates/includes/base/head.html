@@ -12,19 +12,21 @@
         type="image/png"
         href="{% static 'dist/img/favicon.ico' %}" />
 {% endif %}
+<!-- Theme loader: resolves light/dark (auto via prefers-color-scheme) before first paint. -->
+<script src="{% static 'dist/js/tabler-theme.min.js' %}?v=184"></script>
 <!-- CSS files -->
-<link href="{% static 'dist/css/tabler.min.css' %}?v=151" rel="stylesheet" />
-<link href="{% static 'dist/css/tabler-marketing.min.css' %}?v=151"
+<link href="{% static 'dist/css/tabler.min.css' %}?v=184" rel="stylesheet" />
+<link href="{% static 'dist/css/tabler-marketing.min.css' %}?v=184"
       rel="stylesheet" />
 <link href="{% static 'dist/libs/tom-select/tom-select.bootstrap5.min.css' %}"
       rel="stylesheet" />
 <link href="{% static 'dist/css/theme.css' %}" rel="stylesheet" />
 <link href="{% static 'dist/css/emergency.css' %}" rel="stylesheet" />
-<link href="{% static 'dist/css/tabler-themes.min.css' %}?v=151"
+<link href="{% static 'dist/css/tabler-themes.min.css' %}?v=184"
       rel="stylesheet" />
-<link href="{% static 'dist/css/tabler-icons.min.css' %}?v=151"
+<link href="{% static 'dist/css/tabler-icons.min.css' %}?v=184"
       rel="stylesheet" />
-<link href="{% static 'dist/css/tabler-socials.min.css' %}?v=151"
+<link href="{% static 'dist/css/tabler-socials.min.css' %}?v=184"
       rel="stylesheet" />
 <link href="{% static 'dist/libs/tempus-dominus/dist/css/tempus-dominus.min.css' %}"
       rel="stylesheet" />
@@ -41,8 +43,9 @@
 <!-- Aplica el tema antes del primer paint para evitar parpadeo (FOUC). -->
 <script>
 	// Font, radius, base and primary come from the admin-only
-	// SiteConfiguration model. Light/dark is handled separately by
-	// tabler-theme.min.js via ?theme=... / localStorage.
+	// SiteConfiguration model. Light/dark is handled by the upstream
+	// tabler-theme.min.js loaded above (auto via prefers-color-scheme,
+	// overridable with ?theme=... / localStorage).
 	(function () {
 		var swatches = {
 			blue: "#066fd1",
@@ -83,12 +86,5 @@
 				}
 			}
 		}
-		// Apply the visitor light/dark choice before first paint too, so a
-		// saved dark mode does not flash the light palette first. The attribute
-		// is ALWAYS set (never removed): light is the explicit server-side
-		// default, so <html> invariantly carries data-bs-theme in {light, dark}.
-		var theme = new URLSearchParams(window.location.search).get("theme") ||
-			localStorage.getItem("tabler-theme") || "light";
-		root.setAttribute("data-bs-theme", theme);
 	})();
 </script>

@@ -26,7 +26,7 @@
                        class="img-fluid"
                        data-bs-toggle="tooltip"
                        data-bs-placement="bottom"
-                       title="{{ latest_forecast|get_forecast_day:day|get_dict_value:'weather'|get_tiempo_description }}"
+                       data-bs-original-title="{{ latest_forecast|get_forecast_day:day|get_dict_value:'weather'|get_tiempo_description }}"
                        loading="lazy" />
                 </div>
                 <div class="temp-info mt-3">
@@ -71,7 +71,7 @@
                      alt="{{ latest_forecast.lp }}"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="{{ latest_forecast.lp|get_luna_description }}"
+                     data-bs-original-title="{{ latest_forecast.lp|get_luna_description }}"
                      style="height: 110px;
                             width: 110px"
                      loading="lazy" />
@@ -84,7 +84,7 @@
                      alt="{{ latest_forecast.nlp }}"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="{{ latest_forecast.nlp|get_luna_description }}"
+                     data-bs-original-title="{{ latest_forecast.nlp|get_luna_description }}"
                      style="height: 33px;
                             width: 33px"
                      loading="lazy" />
@@ -111,7 +111,7 @@
                      alt="Amanecer"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="{{ 'sunrise'|get_sol_description }}"
+                     data-bs-original-title="{{ 'sunrise'|get_sol_description }}"
                      style="height: 75px;
                             width: 75px"
                      loading="lazy" />
@@ -127,7 +127,7 @@
                      alt="Puesta de sol"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="{{ 'sunset'|get_sol_description }}"
+                     data-bs-original-title="{{ 'sunset'|get_sol_description }}"
                      style="height: 75px;
                             width: 75px"
                      loading="lazy" />
@@ -239,49 +239,49 @@
              class="h3 mb-4 text-center"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="Fecha de la Observación"></p>
+             data-bs-original-title="Fecha de la Observación"></p>
           <p id="station-title"
              class="h3 mb-4 text-center"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="Nombre y Número de la estación"></p>
+             data-bs-original-title="Nombre y Número de la estación"></p>
           <p id="station-weather"
              class="h5 mb-4 text-center"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="Estado del cielo"></p>
+             data-bs-original-title="Estado del cielo"></p>
           <p id="station-temperature"
              class="display-2 text-center"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="Temperatura actual"></p>
+             data-bs-original-title="Temperatura actual"></p>
           <div id="station-temperatures"
                class="text-center"
                data-bs-toggle="tooltip"
                data-bs-placement="bottom"
-               title="Temperaturas máxima y mínima"></div>
+               data-bs-original-title="Temperaturas máxima y mínima"></div>
           <br />
           <div id="station-humidity"
                class="text-center"
                data-bs-toggle="tooltip"
                data-bs-placement="bottom"
-               title="Humedad relativa"></div>
+               data-bs-original-title="Humedad relativa"></div>
           <div class="weather__status d-flex flex-row justify-content-center align-items-center mt-3">
             <div id="station-wind"
                  class="p-1 d-flex flex-column justify-content-center align-items-center"
                  data-bs-toggle="tooltip"
                  data-bs-placement="bottom"
-                 title="Velocidad y dirección del viento"></div>
+                 data-bs-original-title="Velocidad y dirección del viento"></div>
             <div id="station-rain-3h"
                  class="p-1 d-flex flex-column justify-content-center align-items-center"
                  data-bs-toggle="tooltip"
                  data-bs-placement="bottom"
-                 title="Precipitaciones en las últimas 3h"></div>
+                 data-bs-original-title="Precipitaciones en las últimas 3h"></div>
             <div id="station-rain-24h"
                  class="p-1 d-flex flex-column justify-content-center align-items-center"
                  data-bs-toggle="tooltip"
                  data-bs-placement="bottom"
-                 title="Precipitaciones en las últimas 24h"></div>
+                 data-bs-original-title="Precipitaciones en las últimas 24h"></div>
           </div>
         </div>
       </div>

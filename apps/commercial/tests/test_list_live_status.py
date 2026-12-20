@@ -221,7 +221,7 @@ class SubscriptionStatusEndpointTests(_LiveStatusBase):
         self.assertTrue(data['pending'])
         row = data['rows'][0]
         self.assertTrue(row['pending'])
-        self.assertNotIn('title="Aprobar Pago"', row['actions_html'])
+        self.assertNotIn('data-bs-original-title="Aprobar Pago"', row['actions_html'])
 
     def test_pending_subscription_with_ready_pdf_shows_approve_and_is_not_pending(self):
         self._link_invoice(self.sub, number='LIVE-SUB-1')
@@ -231,7 +231,7 @@ class SubscriptionStatusEndpointTests(_LiveStatusBase):
         self.assertFalse(data['pending'])
         row = data['rows'][0]
         self.assertFalse(row['pending'])
-        self.assertIn('title="Aprobar Pago"', row['actions_html'])
+        self.assertIn('data-bs-original-title="Aprobar Pago"', row['actions_html'])
 
     def test_owner_only_receives_own_subscriptions(self):
         other_customer = natural_customer(username='liveother')
@@ -267,14 +267,20 @@ class SubscriptionStatusEndpointTests(_LiveStatusBase):
         self._link_invoice(cancelled, number='LIVE-SUB-CANCEL')
         self.client.force_login(self.admin)
         response = self.client.get(self.url, {'uuids': str(cancelled.uuid)})
-        self.assertNotIn('title="Aprobar Pago"', response.json()['rows'][0]['actions_html'])
+        self.assertNotIn(
+            'data-bs-original-title="Aprobar Pago"',
+            response.json()['rows'][0]['actions_html'],
+        )
 
     def test_paid_subscription_hides_approve_even_with_ready_pdf(self):
         paid = self._subscription(payment_status='paid')
         self._link_invoice(paid, number='LIVE-SUB-PAID')
         self.client.force_login(self.admin)
         response = self.client.get(self.url, {'uuids': str(paid.uuid)})
-        self.assertNotIn('title="Aprobar Pago"', response.json()['rows'][0]['actions_html'])
+        self.assertNotIn(
+            'data-bs-original-title="Aprobar Pago"',
+            response.json()['rows'][0]['actions_html'],
+        )
 
     def test_non_staff_without_customer_is_denied(self):
         user = _user('liveoutsider')
@@ -303,11 +309,11 @@ class SubscriptionListMarkersTests(_LiveStatusBase):
         self._link_invoice(sub, number='LIVE-MARK-1', pdf_status=Invoice.PdfStatus.PENDING)
         html = self.client.get(self.url).content.decode()
         self.assertIn('data-live-pending="1"', html)
-        self.assertNotIn('title="Aprobar Pago"', html)
+        self.assertNotIn('data-bs-original-title="Aprobar Pago"', html)
 
     def test_stops_marking_pending_once_the_pdf_is_ready(self):
         sub = self._subscription(payment_status='pending')
         self._link_invoice(sub, number='LIVE-MARK-2')
         html = self.client.get(self.url).content.decode()
         self.assertNotIn('data-live-pending="1"', html)
-        self.assertIn('title="Aprobar Pago"', html)
+        self.assertIn('data-bs-original-title="Aprobar Pago"', html)

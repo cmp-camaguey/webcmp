@@ -7,16 +7,14 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
-      <h2 class="page-title">{{ title }}</h2>
+      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user|has_permission:'legal.view_contract' %}
           <a href="{% url 'legal:contrato_list' %}"
-             class="btn bg-blue-lt"
-             aria-label="Contratos"
-             title="Contratos">
+             class="btn bg-primary-lt"
+             aria-label="Contratos">
             <i class="icon ti ti-file-text me-1" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Contratos</span>
           </a>
@@ -148,7 +146,7 @@
             </div>
             {% if request.user|has_permission:'core.view_datasubjectrequest' %}
               <a href="{% url 'core:data_subject_request_list' %}"
-                 class="btn btn-sm bg-azure-lt">Ver todas ({{ pending_dsar }})</a>
+                 class="btn btn-sm bg-primary-lt">Ver todas ({{ pending_dsar }})</a>
             {% endif %}
           </div>
         </div>
@@ -194,7 +192,7 @@
             </div>
             {% if request.user|has_permission:'core.view_publicinformationrequest' %}
               <a href="{% url 'core:public_information_request_list' %}"
-                 class="btn btn-sm bg-azure-lt">Ver todas ({{ pending_pir }})</a>
+                 class="btn btn-sm bg-primary-lt">Ver todas ({{ pending_pir }})</a>
             {% endif %}
           </div>
         </div>

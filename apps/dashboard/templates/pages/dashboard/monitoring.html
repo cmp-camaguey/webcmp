@@ -230,24 +230,21 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <div class="page-pretitle">{{ parent|pretitle }}</div>
-      <h2 class="page-title">{{ title }}</h2>
+      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         <button type="button"
-                class="btn bg-azure-lt"
+                class="btn bg-primary-lt"
                 id="monitoringToggle"
-                aria-label="Pausar"
-                title="Pausar">
+                aria-label="Pausar">
           <i class="icon ti ti-player-pause me-1" aria-hidden="true"></i>
           <span class="d-none d-sm-inline" data-toggle-label>Pausar</span>
         </button>
         <button type="button"
-                class="btn bg-blue-lt"
+                class="btn bg-primary-lt"
                 id="monitoringRefresh"
-                aria-label="Refrescar"
-                title="Refrescar">
+                aria-label="Refrescar">
           <i class="icon ti ti-refresh me-1" aria-hidden="true"></i>
           <span class="d-none d-sm-inline">Refrescar</span>
         </button>
@@ -701,7 +698,7 @@
                       aria-hidden="true"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title="2xx: {{ snapshot.http.status.2xx|num }} peticiones exitosas"><i class="icon ti ti-check me-1" aria-hidden="true"></i><strong data-live="http.status.2xx" data-fmt="int">{{ snapshot.http.status.2xx|num }}</strong></span>
+                      data-bs-original-title="2xx: {{ snapshot.http.status.2xx|num }} peticiones exitosas"><i class="icon ti ti-check me-1" aria-hidden="true"></i><strong data-live="http.status.2xx" data-fmt="int">{{ snapshot.http.status.2xx|num }}</strong></span>
               </span>
               <span class="d-flex align-items-center">
                 <span class="status status-info me-1"
@@ -709,7 +706,7 @@
                       aria-hidden="true"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title="3xx: {{ snapshot.http.status.3xx|num }} redirecciones"><i class="icon ti ti-arrow-up-right me-1" aria-hidden="true"></i><strong data-live="http.status.3xx" data-fmt="int">{{ snapshot.http.status.3xx|num }}</strong></span>
+                      data-bs-original-title="3xx: {{ snapshot.http.status.3xx|num }} redirecciones"><i class="icon ti ti-arrow-up-right me-1" aria-hidden="true"></i><strong data-live="http.status.3xx" data-fmt="int">{{ snapshot.http.status.3xx|num }}</strong></span>
               </span>
               <span class="d-flex align-items-center">
                 <span class="status status-warning me-1"
@@ -717,7 +714,7 @@
                       aria-hidden="true"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title="4xx: {{ snapshot.http.status.4xx|num }} errores del cliente"><i class="icon ti ti-alert-triangle me-1" aria-hidden="true"></i><strong data-live="http.status.4xx" data-fmt="int">{{ snapshot.http.status.4xx|num }}</strong></span>
+                      data-bs-original-title="4xx: {{ snapshot.http.status.4xx|num }} errores del cliente"><i class="icon ti ti-alert-triangle me-1" aria-hidden="true"></i><strong data-live="http.status.4xx" data-fmt="int">{{ snapshot.http.status.4xx|num }}</strong></span>
               </span>
               <span class="d-flex align-items-center">
                 <span class="status status-danger me-1"
@@ -725,7 +722,7 @@
                       aria-hidden="true"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title="5xx: {{ snapshot.http.status.5xx|num }} errores del servidor"><i class="icon ti ti-x me-1" aria-hidden="true"></i><strong data-live="http.status.5xx" data-fmt="int">{{ snapshot.http.status.5xx|num }}</strong></span>
+                      data-bs-original-title="5xx: {{ snapshot.http.status.5xx|num }} errores del servidor"><i class="icon ti ti-x me-1" aria-hidden="true"></i><strong data-live="http.status.5xx" data-fmt="int">{{ snapshot.http.status.5xx|num }}</strong></span>
               </span>
             </div>
             <div class="datagrid monitoring-pairs mt-3">
@@ -880,14 +877,14 @@
             <div class="d-flex align-items-center justify-content-end gap-2 mt-2 invisible"
                  data-paginator-for="top_pages">
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-prev
                       aria-label="Página anterior">
                 <i class="icon ti ti-chevron-left" aria-hidden="true"></i>
               </button>
               <span class="text-secondary small" data-page-label>1 / 1</span>
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-next
                       aria-label="Página siguiente">
                 <i class="icon ti ti-chevron-right" aria-hidden="true"></i>
@@ -933,14 +930,14 @@
             <div class="d-flex align-items-center justify-content-end gap-2 mt-2 invisible"
                  data-paginator-for="referrers">
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-prev
                       aria-label="Página anterior">
                 <i class="icon ti ti-chevron-left" aria-hidden="true"></i>
               </button>
               <span class="text-secondary small" data-page-label>1 / 1</span>
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-next
                       aria-label="Página siguiente">
                 <i class="icon ti ti-chevron-right" aria-hidden="true"></i>
@@ -1051,14 +1048,14 @@
             <div class="d-flex align-items-center justify-content-end gap-2 mt-2 invisible"
                  data-paginator-for="errors">
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-prev
                       aria-label="Página anterior">
                 <i class="icon ti ti-chevron-left" aria-hidden="true"></i>
               </button>
               <span class="text-secondary small" data-page-label>1 / 1</span>
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-next
                       aria-label="Página siguiente">
                 <i class="icon ti ti-chevron-right" aria-hidden="true"></i>

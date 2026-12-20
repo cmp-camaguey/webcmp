@@ -5,7 +5,7 @@
          class="btn btn-icon bg-green-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         title="Descargar Factura">
+         data-bs-original-title="Descargar Factura">
         <i class="icon ti ti-download"></i>
       </a>
       <button type="button"
@@ -28,7 +28,7 @@
              class="btn btn-icon bg-green-lt btn-sm"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="Descargar Certificado">
+             data-bs-original-title="Descargar Certificado">
             <i class="icon ti ti-download"></i>
           </a>
           <button type="button"
@@ -47,7 +47,7 @@
              class="btn btn-icon bg-orange-lt btn-sm"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="Reenviar certificado por correo">
+             data-bs-original-title="Reenviar certificado por correo">
             <i class="icon ti ti-mail-forward"></i>
           </a>
         {% endif %}
@@ -58,7 +58,7 @@
          class="btn btn-icon bg-blue-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         title="Facturar">
+         data-bs-original-title="Facturar">
         <i class="icon ti ti-file-invoice"></i>
       </a>
     {% endif %}
@@ -68,7 +68,7 @@
            class="btn btn-icon bg-green-lt btn-sm"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="Aprobar Pago">
+           data-bs-original-title="Aprobar Pago">
           <i class="icon ti ti-circle-check"></i>
         </a>
       {% endif %}
@@ -82,7 +82,7 @@
                   class="btn btn-icon bg-orange-lt btn-sm"
                   data-bs-toggle="tooltip"
                   data-bs-placement="bottom"
-                  title="Regenerar factura">
+                  data-bs-original-title="Regenerar factura">
             <i class="icon ti ti-refresh"></i>
           </button>
         </form>
@@ -93,7 +93,7 @@
          class="btn btn-icon bg-orange-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         title="Editar">
+         data-bs-original-title="Editar">
         <i class="icon ti ti-edit"></i>
       </a>
     {% endif %}
@@ -102,7 +102,7 @@
               class="btn btn-icon bg-red-lt btn-sm action-btn"
               data-bs-toggle="tooltip"
               data-bs-placement="bottom"
-              title="Anular suscripción"
+              data-bs-original-title="Anular suscripción"
               data-action="anular"
               data-uuid="{{ subscription.uuid }}"
               data-customer="{{ subscription.customer.display_name }}"
@@ -115,7 +115,7 @@
               class="btn btn-icon bg-red-lt btn-sm action-btn"
               data-bs-toggle="tooltip"
               data-bs-placement="bottom"
-              title="Eliminar permanentemente"
+              data-bs-original-title="Eliminar permanentemente"
               data-action="eliminar"
               data-uuid="{{ subscription.uuid }}"
               data-customer="{{ subscription.customer.display_name }}"
@@ -129,7 +129,7 @@
          class="btn btn-icon bg-green-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         title="Descargar Factura">
+         data-bs-original-title="Descargar Factura">
         <i class="icon ti ti-download"></i>
       </a>
       <button type="button"
@@ -152,7 +152,7 @@
              class="btn btn-icon bg-green-lt btn-sm"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="Descargar Certificado">
+             data-bs-original-title="Descargar Certificado">
             <i class="icon ti ti-download"></i>
           </a>
           <button type="button"
@@ -171,13 +171,13 @@
              class="btn btn-icon bg-orange-lt btn-sm"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="Reenviar certificado por correo">
+             data-bs-original-title="Reenviar certificado por correo">
             <i class="icon ti ti-mail-forward"></i>
           </a>
         {% else %}
           <span data-bs-toggle="tooltip"
                 class="btn btn-icon bg-azure-lt btn-sm disabled"
-                title="Sin certificado">
+                data-bs-original-title="Sin certificado">
             <i class="icon ti ti-certificate-off"></i>
           </span>
         {% endif %}
@@ -188,14 +188,14 @@
            class="btn btn-icon bg-blue-lt btn-sm"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="Pagar con QR">
+           data-bs-original-title="Pagar con QR">
           <i class="icon ti ti-qrcode"></i>
         </a>
       {% endif %}
     {% elif subscription.payment_status == 'requested' %}
       <span data-bs-toggle="tooltip"
             class="btn btn-icon bg-azure-lt btn-sm disabled"
-            title="En espera">
+            data-bs-original-title="En espera">
         <i class="icon ti ti-clock-24"></i>
       </span>
     {% endif %}

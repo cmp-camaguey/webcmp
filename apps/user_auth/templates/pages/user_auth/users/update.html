@@ -19,7 +19,7 @@
           <span class="badge bg-purple-lt"
                 data-bs-toggle="tooltip"
                 data-bs-placement="bottom"
-                title="Usuario LDAP">LDAP</span>
+                data-bs-original-title="Usuario LDAP">LDAP</span>
         {% endif %}
         {% if object.is_superuser %}
           <span class="badge bg-green-lt">Superusuario</span>
@@ -368,7 +368,7 @@
       {% if client_card_actions %}
         <p class="text-secondary small mb-3">Los datos comerciales se editan desde Clientes.</p>
         <a href="{% url 'commercial:cliente_update' client_customer.uuid %}"
-           class="btn btn-sm bg-blue-lt">
+           class="btn btn-sm bg-primary-lt">
           <i class="icon ti ti-external-link"></i> Ver cliente
         </a>
       {% else %}
@@ -380,7 +380,7 @@
       <div class="fw-medium mb-1">Sin perfil de cliente</div>
       <p class="text-secondary small mb-3">Es quien compra en el portal. No lleva módulos ni estación.</p>
       <a href="{% url 'commercial:cliente_create_for_user' object.profile.uuid %}"
-         class="btn btn-sm bg-blue-lt">
+         class="btn btn-sm bg-primary-lt">
         <i class="icon ti ti-user-plus"></i> Crear perfil de cliente
       </a>
     {% endif %}

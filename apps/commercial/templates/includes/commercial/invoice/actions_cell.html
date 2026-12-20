@@ -33,15 +33,13 @@
     {% endcomment %}
     <span class="badge bg-orange-lt"
           data-bs-toggle="tooltip"
-          data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}"
-          title="La factura está pagada pero su PDF no está generado. Reintentá la generación.">
+          data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}">
       <i class="icon ti ti-file-type-pdf me-1"></i>Pagada sin PDF
     </span>
   {% elif invoice.pdf_status == 'failed' %}
     <span class="badge bg-red-lt"
           data-bs-toggle="tooltip"
-          data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}"
-          title="No se pudo generar el PDF. Reintentá desde el monitoreo de tareas.">
+          data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}">
       <i class="icon ti ti-file-type-pdf me-1"></i>PDF falló
     </span>
   {% endif %}
@@ -66,7 +64,7 @@
          class="btn btn-icon bg-green-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         title="Aprobar Pago"
+         data-bs-original-title="Aprobar Pago"
          aria-label="Aprobar el pago de {{ linea.servicio }}">
         <i class="icon ti ti-circle-check"></i>
       </a>
@@ -77,7 +75,7 @@
        class="btn btn-icon bg-orange-lt btn-sm"
        data-bs-toggle="tooltip"
        data-bs-placement="bottom"
-       title="{% if invoice.email_status == 'failed' %}Reenviar correo (el anterior falló){% else %}Reenviar correo{% endif %}">
+       data-bs-original-title="{% if invoice.email_status == 'failed' %}Reenviar correo (el anterior falló){% else %}Reenviar correo{% endif %}">
       <i class="icon ti ti-mail-forward"></i>
     </a>
   {% endif %}
@@ -86,7 +84,7 @@
             class="btn btn-icon bg-red-lt btn-sm action-btn"
             data-bs-toggle="tooltip"
             data-bs-placement="bottom"
-            title="Anular factura"
+            data-bs-original-title="Anular factura"
             data-action="anular"
             data-uuid="{{ invoice.uuid }}"
             data-number="{{ invoice.number }}">
@@ -98,7 +96,7 @@
             class="btn btn-icon bg-red-lt btn-sm action-btn"
             data-bs-toggle="tooltip"
             data-bs-placement="bottom"
-            title="Eliminar permanentemente"
+            data-bs-original-title="Eliminar permanentemente"
             data-action="eliminar"
             data-uuid="{{ invoice.uuid }}"
             data-number="{{ invoice.number }}">

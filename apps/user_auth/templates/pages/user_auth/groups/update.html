@@ -179,7 +179,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!profileSelect || !profileDescription) return;
         var opt = profileSelect.selectedOptions[0];
         profileDescription.textContent = (opt && opt.value) ? (opt.dataset.description || '') : '';
-        profileDescription.title = profileDescription.textContent;
     }
 
     if (profileSelect) {

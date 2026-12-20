@@ -270,13 +270,14 @@ class MonitoringPanelLayoutTests(TestCase):
     def test_cabecera_hora_leyenda_y_cola_se_ordenen_en_movil(self):
         panel = self.html.split('id="monitoringRoot"', 1)[1]
         # El título ocupa su propia fila en móvil: los botones no deben
-        # comprimir "Monitoreo" hasta partirlo en dos líneas.
+        # comprimir "Monitoreo" hasta partirlo en dos líneas. El encabezado
+        # muestra sólo el `parent` como `page-title` (sin pretitle).
         # La cabecera se renderiza fuera de monitoringRoot.
         self.assertRegex(
             self.html,
             r'<div class="row g-2 align-items-center">\s*'
             r'<div class="col">\s*'
-            r'<div class="page-pretitle">',
+            r'<h2 class="page-title">',
         )
         self.assertIn('<div class="col-auto ms-auto d-print-none">', self.html)
 

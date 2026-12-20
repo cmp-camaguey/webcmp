@@ -30,7 +30,7 @@ class GoToTopRenderTests(TestCase):
             'aria-label="Go to top"',
             'data-bs-toggle="tooltip"',
             'data-bs-placement="bottom"',
-            'title="Volver arriba"',
+            'data-bs-original-title="Volver arriba"',
             'tabler-icon tabler-icon-chevron-up',
             '<path d="M6 15l6 -6l6 6"></path>',
             'dist/js/go-to-top.js?v=1',

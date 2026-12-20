@@ -7,8 +7,7 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
-      <h2 class="page-title">{{ title }}</h2>
+      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
     </div>
   </div>
 {% endblock %}
@@ -80,7 +79,8 @@
               <div class="dashboard-eyebrow mb-1">Suscripciones</div>
               <h3 class="card-title mb-0">Mis suscripciones</h3>
             </div>
-            <a href="{% url 'commercial:suscripcion_list' %}" class="btn btn-sm">Ver todas</a>
+            <a href="{% url 'commercial:suscripcion_list' %}"
+               class="btn btn-sm bg-primary-lt">Ver todas</a>
           </div>
         </div>
         {% if client_all_subs %}
@@ -195,7 +195,7 @@
                     <td class="text-secondary">{{ certificate.issued_date|date:'d/m/Y' }}</td>
                     <td class="text-end">
                       <a href="{% url 'commercial:certificado_pdf' certificate.uuid %}"
-                         class="btn btn-sm">
+                         class="btn btn-sm bg-primary-lt">
                         <i class="icon ti ti-file-download"></i> Descargar
                       </a>
                     </td>

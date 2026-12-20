@@ -2,11 +2,10 @@
 {% block title_actions %}
   <div class="col-auto ms-auto d-print-none">
     <button type="button"
-            class="btn bg-blue-lt"
+            class="btn bg-primary-lt"
             data-bs-toggle="modal"
             data-bs-target="#env-preview-modal"
-            aria-label="Ver .env"
-            title="Ver .env">
+            aria-label="Ver .env">
       <i class="icon ti ti-file-code me-1" aria-hidden="true"></i>
       <span class="d-none d-sm-inline">Ver .env</span>
     </button>
@@ -181,7 +180,7 @@
               action="{% url 'core:environment_maintenance_disable' %}"
               class="m-0">
           {% csrf_token %}
-          <button type="submit" class="btn bg-green-lt">
+          <button type="submit" class="btn bg-primary-lt">
             <i class="icon ti ti-check" aria-hidden="true"></i> Desactivar mantenimiento
           </button>
         </form>
@@ -321,13 +320,13 @@
     </div>
     <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-3 border-top">
       <button type="submit"
-              class="btn bg-blue-lt"
+              class="btn bg-primary-lt"
               {% if not can_write %}disabled{% endif %}>
         <i class="icon ti ti-check" aria-hidden="true"></i> Aceptar
       </button>
       {# El modal comparte el form: `formaction` evita duplicar todos los campos. #}
       <button type="button"
-              class="btn bg-orange-lt"
+              class="btn bg-primary-lt"
               data-bs-toggle="modal"
               data-bs-target="#apply-changes-modal"
               {% if not can_write or not can_apply %}disabled{% endif %}>
@@ -398,7 +397,7 @@ mantenimiento y dejará de responder unos segundos.
             riesgo de que los dos se separen.
 {% endcomment %}
 <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">Cancelar</button>
-<button type="submit" id="env-apply-submit" formaction="{% url 'core:environment_apply' %}" data-apply-url="{% url 'core:environment_apply' %}" data-status-url="{% url 'core:environment_apply_status' %}" data-return-url="{{ request.path }}" class="btn bg-blue-lt" {% if not can_write or not can_apply %}disabled{% endif %}>
+<button type="submit" id="env-apply-submit" formaction="{% url 'core:environment_apply' %}" data-apply-url="{% url 'core:environment_apply' %}" data-status-url="{% url 'core:environment_apply_status' %}" data-return-url="{{ request.path }}" class="btn bg-primary-lt" {% if not can_write or not can_apply %}disabled{% endif %}>
 <i class="icon ti ti-check" aria-hidden="true"></i> Aceptar
 </button>
 </div>
@@ -426,7 +425,7 @@ Guardando la configuración y solicitando el reinicio. No cierre esta página.
 {% endif %}
 <div id="env-apply-error" class="alert alert-danger text-start d-none mb-3" role="alert"></div>
 <div class="d-flex justify-content-center gap-2 flex-wrap">
-<a id="env-apply-reload" href="{{ request.path }}" class="btn bg-blue-lt d-none">
+<a id="env-apply-reload" href="{{ request.path }}" class="btn btn-outline-secondary d-none">
 <i class="icon ti ti-refresh" aria-hidden="true"></i> Volver al panel
 </a>
 </div>

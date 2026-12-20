@@ -81,6 +81,14 @@ class DashboardContextTests(TestCase):
         self.assertEqual(context['segment'], 'dashboard')
         self.assertEqual(context['available_dashboards'], [])
 
+    def test_dashboard_header_shows_only_parent_label(self):
+        staff = _make_user('staffdb_header', is_staff=True)
+        self.client.force_login(staff)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<h2 class="page-title">Dashboard</h2>', html=True)
+        self.assertNotContains(response, 'page-pretitle')
+
     def test_superuser_redirects_to_system(self):
         staff = _make_superuser('staffdb3')
         self.client.force_login(staff)

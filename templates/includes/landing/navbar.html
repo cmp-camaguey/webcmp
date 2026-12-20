@@ -35,22 +35,7 @@
                href="{% url 'home:institution_public_information' %}">Solicitud de información pública</a>
           </div>
         </li>
-        <div class="nav-item d-none d-md-flex">
-          <a href="?theme=dark"
-             class="nav-link px-0 hide-theme-dark"
-             title="Habilitar el modo oscuro"
-             data-bs-toggle="tooltip"
-             data-bs-placement="bottom">
-            <i class="icon ti ti-moon"></i>
-          </a>
-          <a href="?theme=light"
-             class="nav-link px-0 hide-theme-light"
-             title="Habilitar el modo claro"
-             data-bs-toggle="tooltip"
-             data-bs-placement="bottom">
-            <i class="icon ti ti-sun"></i>
-          </a>
-        </div>
+        <li class="nav-item">{% include 'includes/theme_switcher.html' %}</li>
         <li class="nav-item mt-2 mt-md-0">
           {% if request.user.is_authenticated %}
             <div class="d-flex justify-content-center justify-content-md-start">

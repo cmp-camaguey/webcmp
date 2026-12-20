@@ -214,8 +214,9 @@ class NotificationListTests(TestCase):
 
         response = self.client.get(reverse('dashboard:notifications'))
 
-        self.assertContains(response, 'btn btn-icon bg-green-lt btn-sm')
-        self.assertContains(response, 'btn btn-icon bg-red-lt btn-sm')
+        html = response.content.decode()
+        self.assertEqual(html.count('btn btn-icon bg-green-lt btn-sm'), 1)
+        self.assertIn('btn btn-icon bg-red-lt btn-sm', html)
         self.assertContains(response, 'ti ti-check')
         self.assertContains(
             response,
@@ -224,7 +225,8 @@ class NotificationListTests(TestCase):
         # El tooltip va en el icono: el boton de eliminar ya usa
         # `data-bs-toggle="modal"` y un elemento no puede llevar los dos.
         self.assertContains(response, 'data-bs-toggle="tooltip"')
-        self.assertContains(response, 'title="Marcar como leída"')
+        self.assertContains(response, 'data-bs-original-title="Marcar como leída"')
+        self.assertNotContains(response, ' title="Marcar como leída"')
 
     def test_el_submit_del_modal_nace_deshabilitado(self):
         """Sin accion el formulario heredaria la URL del historial y daria 405.
