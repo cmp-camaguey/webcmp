@@ -47,4 +47,5 @@ def illustration(name: str, **kwargs) -> str:
         attrs += f' style="height:{height_px}px;width:auto"'
 
     rendered = re.sub(r'<svg\s', f'<svg {attrs} ', svg, count=1)
-    return mark_safe(rendered)
+    # attrs escapes css_class and height is an int; svg comes from a vendored file.
+    return mark_safe(rendered)  # nosec B703, B308
