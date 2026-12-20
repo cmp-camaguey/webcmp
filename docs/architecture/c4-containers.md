@@ -6,7 +6,7 @@ sources:
   - config/settings/production.py
   - config/huey.py
   - deploy/docker/install-docker-units.sh
-verified: 1fe89846
+verified: 7d34c59a
 status: current
 ---
 

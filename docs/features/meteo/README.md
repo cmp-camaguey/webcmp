@@ -5,7 +5,7 @@ sources:
   - apps/meteo/
   - apps/meteo/templates/
   - apps/api/
-verified: 1fe89846
+verified: 7d34c59a
 status: current
 ---
 

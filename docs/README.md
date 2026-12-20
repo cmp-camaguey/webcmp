@@ -1,64 +1,71 @@
 # Documentation Map — Centro Meteorológico Provincial Camagüey
 
-This is the central map for all project documentation. Each document is grounded in code: every statement points at the file, symbol, or command it describes.
+Este es el mapa central de toda la documentación del proyecto. Cada documento está
+grounded en código: cada señalamiento apunta al archivo, símbolo o comando que lo
+describe.
 
-## Documents by type
+## Documentos por tipo
 
-| Category | Path | Description |
+| Categoría | Ruta | Descripción |
 |---|---|---|
-| **Architecture** | `docs/architecture/` | C4 context, containers, deployment, NFRs |
-| **ADRs** | `docs/adr/` | Architecture decision records (global numbering) |
-| **Security** | `docs/security/` | Auth, data classification, threat model |
-| **Operations** | `docs/operations/` | Local setup, deploy & rollback, config, errors, runbooks |
-| **API** | `docs/api/` | Generated API contracts |
-| **Features** | `docs/features/<name>/` | Per-feature docs: README, data, states, flows |
-| **Glossary** | `docs/glossary.md` | Defined terms, linked from other docs |
+| **Arquitectura** | `docs/architecture/` | C4 context, containers, deployment, NFRs |
+| **ADRs** | `docs/adr/` | Architecture decision records (numeración global) |
+| **Seguridad** | `docs/security/` | Auth, clasificación de datos, threat model |
+| **Operaciones** | `docs/operations/` | Local setup, deploy & rollback, config, errors, monitoreo |
+| **API** | `docs/api/` | Contratos de API generados |
+| **Features** | `docs/features/<nombre>/` | Docs por feature: README, data, states, flows |
+| **Glosario** | `docs/glossary.md` | Términos definidos, link desde otros docs |
 
-## How to use this map
+## Cómo usar este mapa
 
-- Start here to understand the project layout.
-- Every document includes a `verified` front-matter field: the short git commit hash when it was last checked against its sources.
-- If a document says `TBD` for a value, it means the information could not be grounded in code — ask the owner or check the **Open questions** section.
-- Link to the glossary (`docs/glossary.md`) for defined terms; other docs link to it instead of repeating definitions.
+- Empezá acá para entender la disposición del proyecto.
+- Cada documento incluye un campo `verified` en el front matter: el hash corto del
+  commit de git en que se verificó por última vez contra sus fuentes.
+- Si un documento dice `TBD` para un valor, significa que la información no pudo
+  groundarse en código — preguntá al owner o revisá la sección **Open questions**.
+- Link al glosario (`docs/glossary.md`) para los términos definidos; otros docs
+  link a él en vez de repetir definiciones.
 
-## Documents created during init
+## Documentos
 
-The following documents were created as part of the initial repository mapping. Each is grounded in the code it describes; check the `sources` field to see which code changes would make it stale.
-
-- `docs/architecture/c4-context.md` — Context diagram (C4 level 1)
-- `docs/architecture/c4-containers.md` — Container diagram (C4 level 2)
-- `docs/architecture/deployment.md` — Deployment & upgrade flow
-- `docs/architecture/nfr.md` — Non-functional requirements
-- `docs/security/auth.md` — Authentication flow and backends
-- `docs/security/data-classification.md` — Personal-data categories and handling
-- `docs/security/threat-model.md` — STRIDE per trust boundary
-- `docs/glossary.md` — Terms and definitions
-- `docs/operations/local-setup.md` — Local development setup
-- `docs/operations/deploy-and-rollback.md` — Deploy and rollback process
-- `docs/operations/config.md` — Environment variables and feature flags
-- `docs/operations/errors.md` — HTTP error catalog
-- `docs/api/README.md` — Generated API contracts (drf-spectacular)
-- `docs/features/meteo/README.md` — Meteo feature overview
-- `docs/features/meteo/data.md` — Meteo entities and dictionary
-- `docs/features/meteo/states.md` — Meteo lifecycles
-- `docs/features/meteo/flows.md` — Meteo critical flows
-- `docs/features/commercial/README.md` — Commercial feature overview
-- `docs/features/commercial/data.md` — Commercial entities and dictionary
-- `docs/features/commercial/states.md` — Commercial lifecycles
-- `docs/features/commercial/flows.md` — Commercial critical flows
+- `docs/architecture/c4-context.md` — Diagrama de contexto (C4 nivel 1)
+- `docs/architecture/c4-containers.md` — Diagrama de contenedores (C4 nivel 2)
+- `docs/architecture/deployment.md` — Despliegue y flujo de actualización (systemd + Docker)
+- `docs/architecture/nfr.md` — Requisitos no funcionales
+- `docs/security/auth.md` — Flujo de autenticación y backends
+- `docs/security/data-classification.md` — Categorías de datos personales y manejo
+- `docs/security/threat-model.md` — STRIDE por borde de confianza
+- `docs/glossary.md` — Términos y definiciones
+- `docs/operations/local-setup.md` — Setup local (sin Docker y con Docker, perfil de producción)
+- `docs/operations/deploy-and-rollback.md` — Proceso de deploy y rollback
+- `docs/operations/config.md` — Variables de entorno y feature flags
+- `docs/operations/errors.md` — Catálogo de errores HTTP
+- `docs/operations/monitoreo.md` — Monitoreo RUM, métricas HTTP, retención y poda
+- `docs/api/README.md` — Contratos de API generados (drf-spectacular)
+- `docs/features/meteo/README.md` — Vistazo de la feature meteo
+- `docs/features/meteo/data.md` — Entidades meteo y diccionario de datos
+- `docs/features/meteo/states.md` — Ciclos de vida meteo
+- `docs/features/meteo/flows.md` — Flujos críticos meteo
+- `docs/features/commercial/README.md` — Vistazo de la feature commercial
+- `docs/features/commercial/data.md` — Entidades commercial y diccionario de datos
+- `docs/features/commercial/states.md` — Ciclos de vida commercial
+- `docs/features/commercial/flows.md` — Flujos críticos commercial
 
 ## Quick links
 
-- [Architecture](#) → `docs/architecture/`
-- [Security](#) → `docs/security/`
-- [Operations](#) → `docs/operations/`
-- [API contracts](#) → `docs/api/`
+- [Arquitectura](#) → `docs/architecture/`
+- [Seguridad](#) → `docs/security/`
+- [Operaciones](#) → `docs/operations/`
+- [Contratos de API](#) → `docs/api/`
 - [Feature: meteo](#) → `docs/features/meteo/README.md`
 - [Feature: commercial](#) → `docs/features/commercial/README.md`
-- [Glossary](#) → `docs/glossary.md`
+- [Glosario](#) → `docs/glossary.md`
 
-No ADRs exist yet: none of the decisions recorded in this repo required one. Add `docs/adr/NNNN-title.md` when a decision is made.
+No hay ADRs todavía: ninguna decisión registrada en este repo requirió uno. Agregá
+`docs/adr/NNNN-titulo.md` cuando se tome una decisión.
 
 ---
 
-*Last verified: check the `verified` field in each document. If you find a document that is stale (sources changed since `verified`), run `node scripts/docs-check.mjs` from the repository root.*
+*Verificá el campo `verified` de cada documento. Si encontrás un documento desactualizado
+(fuentes cambiadas desde `verified`), ejecutá `node scripts/docs-check.mjs` desde la
+raíz del repositorio.*

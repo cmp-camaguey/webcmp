@@ -6,7 +6,7 @@ sources:
   - apps/meteo/services/
   - apps/meteo/tasks.py
   - apps/api/views.py
-verified: 1fe89846
+verified: 7d34c59a
 status: current
 ---
 
