@@ -3,7 +3,7 @@ title: Meteo — states
 owner: TBD
 sources:
   - apps/meteo/models.py
-verified: 1fe89846
+verified: 7d34c59a
 status: current
 ---
 

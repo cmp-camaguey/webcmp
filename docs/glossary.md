@@ -6,7 +6,7 @@ sources:
   - apps/meteo/models.py
   - apps/commercial/models.py
   - config/huey.py
-verified: 1fe89846
+verified: 7d34c59a
 status: current
 ---
 

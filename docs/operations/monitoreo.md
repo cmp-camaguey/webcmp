@@ -1,14 +1,14 @@
 ---
-title: 3 · Monitoreo
+title: Monitoreo — Centro Meteorológico Provincial Camagüey
 owner: TBD
 sources:
   - apps/monitoring/
   - config/settings/
-verified: 1fe89846
+verified: 7d34c59a
 status: current
 ---
 
-# 3 · Monitoreo
+# Monitoreo — Centro Meteorológico Provincial Camagüey
 
 Qué mide la app `apps/monitoring`, de dónde salen los datos, cuánto se guardan y
 qué rompe si se toca.
@@ -18,7 +18,7 @@ qué rompe si se toca.
 Dos familias que no se mezclan:
 
 | Origen | Modelo | Qué registra |
-| --- | --- | --- |
+|---|---|---|
 | Middleware del servidor | `RequestMetric` | Una fila por petición: método, ruta, código y duración del backend |
 | Beacon del navegador | `PageView` | Ruta, referrer, dispositivo, navegador, sistema, peso y recursos lentos |
 | Beacon del navegador | `WebVital` | LCP, FCP, INP aproximado y CLS |
@@ -55,7 +55,7 @@ y el JS a la vez.
 ## Retención y poda
 
 | Variable | Por defecto | Qué poda |
-| --- | --- | --- |
+|---|---|---|
 | `MONITORING_HTTP_RETENTION_DAYS` | 14 | `RequestMetric` |
 | `MONITORING_RETENTION_DAYS` | 30 | `PageView`, `WebVital`, `JavaScriptError` |
 
