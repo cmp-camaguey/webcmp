@@ -25,7 +25,9 @@
 {% include 'includes/dashboard/form_card.html' with card_title='Adjuntar PDF' %}
 <div class="dropzone{% if form.file.errors %}
               is-invalid{% endif %}"
-     data-bs-toggle="dropzone">
+     data-bs-toggle="dropzone"
+     data-bs-text-remove="Quitar archivo"
+     data-bs-text-invalid-type="Este tipo de archivo no está permitido">
   <label class="dropzone-area">
     <input class="dropzone-input"
            type="file"

@@ -120,7 +120,9 @@
   <label class="form-label" for="{{ form.pdf.id_for_label }}">{{ form.pdf.label }}</label>
   <div class="dropzone{% if form.pdf.errors %}
                 is-invalid{% endif %}"
-       data-bs-toggle="dropzone">
+       data-bs-toggle="dropzone"
+       data-bs-text-remove="Quitar archivo"
+       data-bs-text-invalid-type="Este tipo de archivo no está permitido">
     <label class="dropzone-area">
       <input class="dropzone-input"
              type="file"
