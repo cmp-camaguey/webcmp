@@ -214,8 +214,9 @@ class NotificationListTests(TestCase):
 
         response = self.client.get(reverse('dashboard:notifications'))
 
-        self.assertContains(response, 'btn btn-icon bg-green-lt btn-sm')
-        self.assertContains(response, 'btn btn-icon bg-red-lt btn-sm')
+        html = response.content.decode()
+        self.assertEqual(html.count('btn btn-icon bg-green-lt btn-sm'), 1)
+        self.assertIn('btn btn-icon bg-red-lt btn-sm', html)
         self.assertContains(response, 'ti ti-check')
         self.assertContains(
             response,

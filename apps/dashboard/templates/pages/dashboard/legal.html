@@ -146,7 +146,7 @@
             </div>
             {% if request.user|has_permission:'core.view_datasubjectrequest' %}
               <a href="{% url 'core:data_subject_request_list' %}"
-                 class="btn btn-sm bg-azure-lt">Ver todas ({{ pending_dsar }})</a>
+                 class="btn btn-sm bg-primary-lt">Ver todas ({{ pending_dsar }})</a>
             {% endif %}
           </div>
         </div>
@@ -192,7 +192,7 @@
             </div>
             {% if request.user|has_permission:'core.view_publicinformationrequest' %}
               <a href="{% url 'core:public_information_request_list' %}"
-                 class="btn btn-sm bg-azure-lt">Ver todas ({{ pending_pir }})</a>
+                 class="btn btn-sm bg-primary-lt">Ver todas ({{ pending_pir }})</a>
             {% endif %}
           </div>
         </div>

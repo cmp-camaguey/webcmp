@@ -411,7 +411,7 @@
       confirmTarget.textContent = targetLabel(current);
     }
     if (!confirmModal) {
-      // El global de Tabler 1.5.1 es `window.tabler.bootstrap`; `window.bootstrap`
+      // El global de Tabler 1.8.4 es `window.tabler.bootstrap`; `window.bootstrap`
       // no existe. Mismo patron que tasks-monitor/document-modal/utils: el
       // proyecto entero abre modales asi. Sin bootstrap, el confirm nativo
       // tambien impide el disparo accidental.

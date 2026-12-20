@@ -115,7 +115,7 @@
           <button type="button"
                   class="btn btn-link link-secondary me-auto"
                   data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn bg-red-lt" id="confirmDeleteBtn">Confirmar</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Confirmar</button>
         </div>
         <form id="deleteForm" method="post" style="display: none;">
           {% csrf_token %}
@@ -141,17 +141,20 @@
       const modalInstance = (Bootstrap && Bootstrap.Modal) ? Bootstrap.Modal.getOrCreateInstance(confirmModal) : null;
 
       function setupModalStyles(kind) {
-        if (kind === 'success') {
-          modalHeader.classList.remove('bg-danger', 'text-white');
-          modalHeader.classList.add('bg-success');
-          confirmBtn.classList.remove('btn-danger');
-          confirmBtn.classList.add('btn-success');
-        } else {
-          modalHeader.classList.remove('bg-success');
+        var closeBtn = confirmModal.querySelector('.btn-close');
+        modalHeader.classList.remove('bg-danger', 'bg-success', 'bg-warning', 'text-white', 'text-dark');
+        confirmBtn.classList.remove('btn-danger', 'btn-warning', 'bg-primary-lt');
+        if (kind === 'warning') {
+          modalHeader.classList.add('bg-warning', 'text-dark');
+          confirmBtn.classList.add('btn-warning');
+        } else if (kind === 'danger') {
           modalHeader.classList.add('bg-danger', 'text-white');
-          confirmBtn.classList.remove('btn-success');
           confirmBtn.classList.add('btn-danger');
+        } else {
+          modalHeader.classList.add('bg-success', 'text-white');
+          confirmBtn.classList.add('bg-primary-lt');
         }
+        if (closeBtn) closeBtn.classList.toggle('btn-close-white', kind !== 'warning');
       }
 
       document.addEventListener('click', function (e) {
@@ -166,12 +169,12 @@
           modalTitle.textContent = 'Desactivar servicio';
           modalBody.innerHTML = `<p>¿Está seguro de desactivar el servicio <strong>${name}</strong>?</p><p class="text-muted">El registro se desactivará pero se conservará en la base de datos.</p>`;
           form.action = '{% url "commercial:servicio_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
-          setupModalStyles('danger');
+          setupModalStyles('warning');
         } else if (action === 'reactivar') {
           modalTitle.textContent = 'Reactivar servicio';
           modalBody.innerHTML = `<p>¿Está seguro de reactivar el servicio <strong>${name}</strong>?</p><p class="text-muted">El servicio volverá a estar visible en el portal público.</p>`;
           form.action = '{% url "commercial:servicio_reactivate" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
-          setupModalStyles('success');
+          setupModalStyles('primary');
         } else if (action === 'eliminar') {
           modalTitle.textContent = 'Eliminar permanentemente';
           modalBody.innerHTML = `<p>¿Está seguro de <strong class="text-danger">eliminar permanentemente</strong> el servicio <strong>${name}</strong>?</p><p class="text-danger">Esta acción no se puede deshacer.</p>`;

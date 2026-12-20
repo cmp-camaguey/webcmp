@@ -104,7 +104,7 @@
               <h3 class="card-title mb-0">Ejecuciones recientes</h3>
             </div>
             {% if request.user.is_superuser %}
-              <a href="{% url 'dashboard:tasks' %}" class="btn btn-sm bg-azure-lt">Ver tareas</a>
+              <a href="{% url 'dashboard:tasks' %}" class="btn btn-sm bg-primary-lt">Ver tareas</a>
             {% endif %}
           </div>
           <div class="row g-3 align-items-stretch">
@@ -233,7 +233,8 @@
               <h3 class="card-title mb-0">Base de datos</h3>
             </div>
             {% if request.user.is_superuser %}
-              <a href="{% url 'dashboard:database' %}" class="btn btn-sm bg-green-lt">Gestionar</a>
+              <a href="{% url 'dashboard:database' %}"
+                 class="btn btn-sm bg-primary-lt">Gestionar</a>
             {% endif %}
           </div>
           <div class="d-flex align-items-center justify-content-between mb-3">

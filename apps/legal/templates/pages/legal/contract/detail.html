@@ -90,12 +90,12 @@
   </div>
   <div class="col-12">
     <div class="d-flex justify-content-end gap-2 pt-3 mt-3 border-top">
-      <a href="{{ url_list }}" class="btn bg-azure-lt">
+      <a href="{{ url_list }}" class="btn btn-outline-secondary">
         <i class="icon ti ti-arrow-left"></i> Volver
       </a>
       {% if object.record_active and perms.legal.delete_contract %}
         <button type="button"
-                class="btn bg-red-lt"
+                class="btn btn-warning"
                 data-bs-toggle="modal"
                 data-bs-target="#confirmDeleteModal">
           <i class="icon ti ti-trash"></i> Desactivar
@@ -103,7 +103,7 @@
       {% endif %}
       {% if request.user.is_superuser and not object.record_active %}
         <button type="button"
-                class="btn bg-red-lt"
+                class="btn btn-danger"
                 data-bs-toggle="modal"
                 data-bs-target="#confirmHardDeleteModal">
           <i class="icon ti ti-trash-x"></i> Eliminar permanentemente
@@ -138,7 +138,7 @@
                     data-bs-dismiss="modal">Cancelar</button>
             <form method="post" action="{% url 'legal:contrato_delete' object.uuid %}">
               {% csrf_token %}
-              <button type="submit" class="btn bg-red-lt">Confirmar</button>
+              <button type="submit" class="btn btn-warning">Confirmar</button>
             </form>
           </div>
         </div>
@@ -172,7 +172,7 @@
             <form method="post"
                   action="{% url 'legal:contrato_hard_delete' object.uuid %}">
               {% csrf_token %}
-              <button type="submit" class="btn bg-red-lt">Confirmar</button>
+              <button type="submit" class="btn btn-danger">Confirmar</button>
             </form>
           </div>
         </div>
