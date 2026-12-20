@@ -109,7 +109,9 @@
           <label class="form-label" for="avatar-input">{{ form.avatar.label }}</label>
           <div class="dropzone{% if form.avatar.errors %}
                         is-invalid{% endif %}"
-               data-bs-toggle="dropzone">
+               data-bs-toggle="dropzone"
+               data-bs-text-remove="Quitar archivo"
+               data-bs-text-invalid-type="Este tipo de archivo no está permitido">
             <label class="dropzone-area">
               <input class="dropzone-input"
                      type="file"

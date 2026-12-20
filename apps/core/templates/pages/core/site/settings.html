@@ -161,7 +161,9 @@
             <label class="form-label" for="{{ form.brand_logo.id_for_label }}">{{ form.brand_logo.label }}</label>
             <div class="dropzone{% if form.brand_logo.errors %}
                           is-invalid{% endif %}"
-                 data-bs-toggle="dropzone">
+                 data-bs-toggle="dropzone"
+                 data-bs-text-remove="Quitar archivo"
+                 data-bs-text-invalid-type="Este tipo de archivo no está permitido">
               <label class="dropzone-area">
                 <input class="dropzone-input"
                        type="file"
@@ -212,7 +214,9 @@
             <label class="form-label" for="{{ form.favicon.id_for_label }}">{{ form.favicon.label }}</label>
             <div class="dropzone{% if form.favicon.errors %}
                           is-invalid{% endif %}"
-                 data-bs-toggle="dropzone">
+                 data-bs-toggle="dropzone"
+                 data-bs-text-remove="Quitar archivo"
+                 data-bs-text-invalid-type="Este tipo de archivo no está permitido">
               <label class="dropzone-area">
                 <input class="dropzone-input"
                        type="file"
@@ -917,7 +921,7 @@
           return;
         }
         dropzone.addEventListener('added.bs.dropzone', function (event) {
-          var file = event.detail && event.detail.file;
+          var file = event.file;
           if (!file) {
             return;
           }
@@ -926,7 +930,7 @@
           postFile(flag, field, file)
             .then(function (data) {
               updateIdentityActions(field, data.url);
-              var instance = window.FileDropzone && window.FileDropzone.getOrCreateInstance(dropzone);
+              var instance = window.tabler && window.tabler.Dropzone && window.tabler.Dropzone.getInstance(dropzone);
               if (instance) {
                 instance.clear();
               }

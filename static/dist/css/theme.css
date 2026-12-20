@@ -504,3 +504,8 @@ body.modal-open {
   max-width: 100%;
   height: auto;
 }
+
+/* Django field errors keep the same invalid border as other form controls. */
+.dropzone.is-invalid:where(.dropzone) .dropzone-area {
+  border-color: var(--tblr-form-invalid-border-color);
+}
