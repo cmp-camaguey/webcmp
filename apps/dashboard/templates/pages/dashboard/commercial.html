@@ -381,7 +381,7 @@
               var list = subsLists[cfg.dataPointIndex] || [];
               var html = '<div class="text-center text-muted py-4">No hay suscripciones en esta categoría</div>';
               if (list.length) {
-                html = '<div class="table-responsive"><table class="table table-sm table-vcenter mb-0"><thead><tr><th>Cliente</th><th>Servicio</th><th>Período</th><th>Inicio</th><th>Pago</th></tr></thead><tbody>';
+                html = '<div class="table-responsive"><table class="table table-sm table-vcenter mb-0"><thead><tr><th scope="col">Cliente</th><th scope="col">Servicio</th><th scope="col">Período</th><th scope="col">Inicio</th><th scope="col">Pago</th></tr></thead><tbody>';
                 for (var i = 0; i < list.length; i++) {
                   var s = list[i];
                   html += '<tr><td>' + esc(s.customer) + '</td><td>' + esc(s.service) + '</td><td>' + esc(s.period || 'Sin definir') + '</td><td>' + s.start_date + '</td><td>' + esc(s.payment_method || 'Sin definir') + '</td></tr>';

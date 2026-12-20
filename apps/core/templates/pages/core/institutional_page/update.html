@@ -123,12 +123,13 @@
                   <tr>
                     {% for col in block.row_columns %}
                       {% if block.row_table_layout == 'auto' %}
-                        <th {% if col.suffix != 'descripcion' %}style="width: 16%;"{% endif %}>{{ col.label }}</th>
+                        <th scope="col"
+                            {% if col.suffix != 'descripcion' %}style="width: 16%;"{% endif %}>{{ col.label }}</th>
                       {% else %}
-                        <th>{{ col.label }}</th>
+                        <th scope="col">{{ col.label }}</th>
                       {% endif %}
                     {% endfor %}
-                    <th style="width: 56px;"></th>
+                    <th scope="col" style="width: 56px;"></th>
                   </tr>
                 </thead>
                 <tbody>

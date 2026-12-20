@@ -2,14 +2,14 @@
 {% load static %}
 {% load my_filters %}
 {% block columns %}
-  <th>Título</th>
-  <th>Precio</th>
-  <th>Fecha</th>
-  <th>Usuario</th>
-  <th>Tipo</th>
-  <th>Suscripciones</th>
-  <th>Registro</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Título</th>
+  <th scope="col">Precio</th>
+  <th scope="col">Fecha</th>
+  <th scope="col">Usuario</th>
+  <th scope="col">Tipo</th>
+  <th scope="col">Suscripciones</th>
+  <th scope="col">Registro</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.title }}</td>

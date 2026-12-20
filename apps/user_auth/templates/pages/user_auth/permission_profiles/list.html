@@ -1,10 +1,10 @@
 {% extends 'layouts/list.html' %}
 {% load static my_filters %}
 {% block columns %}
-  <th>Perfil</th>
-  <th>Descripción</th>
-  <th>Permisos</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Perfil</th>
+  <th scope="col">Descripción</th>
+  <th scope="col">Permisos</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td class="fw-medium">{{ object.name }}</td>

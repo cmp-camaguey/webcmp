@@ -1,13 +1,13 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Número</th>
-  <th>Fecha</th>
-  <th>Cliente</th>
-  <th>Servicio(s)</th>
-  <th>Monto</th>
-  <th>Estado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Número</th>
+  <th scope="col">Fecha</th>
+  <th scope="col">Cliente</th>
+  <th scope="col">Servicio(s)</th>
+  <th scope="col">Monto</th>
+  <th scope="col">Estado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   {% with invoice=object %}

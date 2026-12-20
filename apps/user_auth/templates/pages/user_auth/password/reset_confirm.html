@@ -15,7 +15,8 @@
               {% endfor %}
             {% endif %}
             <div class="mb-3">
-              <label class="form-label">{{ form.new_password1.label }}</label>
+              <label class="form-label"
+                     for="{{ form.new_password1.id_for_label }}">{{ form.new_password1.label }}</label>
               <input type="password"
                      class="form-control"
                      id="{{ form.new_password1.id_for_label }}"
@@ -27,7 +28,8 @@
               {% endif %}
             </div>
             <div class="mb-3">
-              <label class="form-label">{{ form.new_password2.label }}</label>
+              <label class="form-label"
+                     for="{{ form.new_password2.id_for_label }}">{{ form.new_password2.label }}</label>
               <input type="password"
                      class="form-control"
                      id="{{ form.new_password2.id_for_label }}"

@@ -1,7 +1,7 @@
 {% load static %}
 {% include 'includes/dashboard/form_card.html' with card_title='Información General' %}
 <div class="mb-3">
-  <label class="form-label required">{{ form.summary.label }}</label>
+  <label class="form-label required" for="{{ form.summary.id_for_label }}">{{ form.summary.label }}</label>
   <input type="text"
          class="form-control
                 {% if form.summary.errors %}is-invalid{% endif %}"

@@ -2,10 +2,10 @@
 {% load my_filters %}
 {% load static %}
 {% block columns %}
-  <th>Fecha</th>
-  <th>Hora</th>
-  <th>Autor</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Fecha</th>
+  <th scope="col">Hora</th>
+  <th scope="col">Autor</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.date|date:'j \d\e F \d\e Y' }}</td>

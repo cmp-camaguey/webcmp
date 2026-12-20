@@ -1,11 +1,11 @@
 {% extends 'layouts/list.html' %}
 {% load my_filters %}
 {% block columns %}
-  <th>Título</th>
-  <th>Documento afectado</th>
-  <th>Fecha efectiva</th>
-  <th>Publicado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Título</th>
+  <th scope="col">Documento afectado</th>
+  <th scope="col">Fecha efectiva</th>
+  <th scope="col">Publicado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.title }}</td>

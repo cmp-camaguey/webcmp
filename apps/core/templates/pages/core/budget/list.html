@@ -1,11 +1,11 @@
 {% extends 'layouts/list.html' %}
 {% load my_filters %}
 {% block columns %}
-  <th>Año</th>
-  <th>Título</th>
-  <th>Publicado</th>
-  <th>Partidas</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Año</th>
+  <th scope="col">Título</th>
+  <th scope="col">Publicado</th>
+  <th scope="col">Partidas</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.year }}</td>

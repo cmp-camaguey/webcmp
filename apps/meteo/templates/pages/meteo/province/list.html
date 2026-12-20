@@ -1,11 +1,11 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Nombre</th>
-  <th>Código</th>
-  <th>Municipios</th>
-  <th>Estaciones</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Nombre</th>
+  <th scope="col">Código</th>
+  <th scope="col">Municipios</th>
+  <th scope="col">Estaciones</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td class="fw-medium">{{ object.name }}</td>

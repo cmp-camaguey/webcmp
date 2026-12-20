@@ -1,12 +1,12 @@
 {% extends 'layouts/list.html' %}
 {% load my_filters %}
 {% block columns %}
-  <th>Solicitante</th>
-  <th>Correo</th>
-  <th>Forma de respuesta</th>
-  <th>Estado</th>
-  <th>Fecha</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Solicitante</th>
+  <th scope="col">Correo</th>
+  <th scope="col">Forma de respuesta</th>
+  <th scope="col">Estado</th>
+  <th scope="col">Fecha</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.subject_name }}</td>

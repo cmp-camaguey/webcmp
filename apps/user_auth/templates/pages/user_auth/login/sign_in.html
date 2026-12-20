@@ -27,7 +27,8 @@
                     </div>
                   {% endif %}
                   <div class="mb-3">
-                    <label class="form-label required">{{ form.username.label }}</label>
+                    <label class="form-label required"
+                           for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
                     <input type="text"
                            class="form-control
                                   {% if form.username.errors %}is-invalid{% endif %}"
@@ -43,7 +44,8 @@
                     {% endif %}
                   </div>
                   <div class="mb-2">
-                    <label class="form-label required">{{ form.password.label }}</label>
+                    <label class="form-label required"
+                           for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
                     <div class="input-group input-group-flat">
                       <input type="password"
                              class="form-control

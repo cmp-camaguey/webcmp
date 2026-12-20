@@ -1,12 +1,12 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Provincia</th>
-  <th>Nombre</th>
-  <th>Número</th>
-  <th>Latitud</th>
-  <th>Longitud</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Provincia</th>
+  <th scope="col">Nombre</th>
+  <th scope="col">Número</th>
+  <th scope="col">Latitud</th>
+  <th scope="col">Longitud</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.province.name|default:'—' }}</td>

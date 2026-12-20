@@ -3,7 +3,7 @@
 {% block form %}
   {% include 'includes/dashboard/form_card.html' with card_title='Información del Grupo' %}
   <div class="mb-3">
-    <label class="form-label required">Nombre del Grupo</label>
+    <label class="form-label required" for="{{ form.name.id_for_label }}">Nombre del Grupo</label>
     <input type="text"
            class="form-control
                   {% if form.name.errors %}is-invalid{% endif %}"

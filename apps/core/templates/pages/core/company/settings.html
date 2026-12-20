@@ -7,14 +7,15 @@
         <h3 class="subheader text-muted fw-medium mb-3">Datos de la empresa</h3>
         <div class="row">
           <div class="col-md-6 mb-3">
-            <label class="form-label required">{{ form.nombre.label }}</label>
+            <label class="form-label required" for="{{ form.nombre.id_for_label }}">{{ form.nombre.label }}</label>
             {{ form.nombre|with_invalid }}
             {% if form.nombre.errors %}
               <div class="invalid-feedback d-block">{{ form.nombre.errors.0 }}</div>
             {% endif %}
           </div>
           <div class="col-md-6 mb-3">
-            <label class="form-label required">{{ form.direccion.label }}</label>
+            <label class="form-label required"
+                   for="{{ form.direccion.id_for_label }}">{{ form.direccion.label }}</label>
             {{ form.direccion|with_invalid }}
             {% if form.direccion.errors %}
               <div class="invalid-feedback d-block">{{ form.direccion.errors.0 }}</div>
@@ -23,21 +24,23 @@
         </div>
         <div class="row">
           <div class="col-md-4 mb-3">
-            <label class="form-label required">{{ form.codigo_reeup.label }}</label>
+            <label class="form-label required"
+                   for="{{ form.codigo_reeup.id_for_label }}">{{ form.codigo_reeup.label }}</label>
             {{ form.codigo_reeup|with_invalid }}
             {% if form.codigo_reeup.errors %}
               <div class="invalid-feedback d-block">{{ form.codigo_reeup.errors.0 }}</div>
             {% endif %}
           </div>
           <div class="col-md-4 mb-3">
-            <label class="form-label required">{{ form.nit.label }}</label>
+            <label class="form-label required" for="{{ form.nit.id_for_label }}">{{ form.nit.label }}</label>
             {{ form.nit|with_invalid }}
             {% if form.nit.errors %}
               <div class="invalid-feedback d-block">{{ form.nit.errors.0 }}</div>
             {% endif %}
           </div>
           <div class="col-md-4 mb-3">
-            <label class="form-label required">{{ form.registro_comercial.label }}</label>
+            <label class="form-label required"
+                   for="{{ form.registro_comercial.id_for_label }}">{{ form.registro_comercial.label }}</label>
             {{ form.registro_comercial|with_invalid }}
             {% if form.registro_comercial.errors %}
               <div class="invalid-feedback d-block">{{ form.registro_comercial.errors.0 }}</div>
@@ -46,21 +49,24 @@
         </div>
         <div class="row">
           <div class="col-md-4 mb-3">
-            <label class="form-label required">{{ form.cuenta_bancaria.label }}</label>
+            <label class="form-label required"
+                   for="{{ form.cuenta_bancaria.id_for_label }}">{{ form.cuenta_bancaria.label }}</label>
             {{ form.cuenta_bancaria|with_invalid }}
             {% if form.cuenta_bancaria.errors %}
               <div class="invalid-feedback d-block">{{ form.cuenta_bancaria.errors.0 }}</div>
             {% endif %}
           </div>
           <div class="col-md-4 mb-3">
-            <label class="form-label required">{{ form.agencia_bancaria.label }}</label>
+            <label class="form-label required"
+                   for="{{ form.agencia_bancaria.id_for_label }}">{{ form.agencia_bancaria.label }}</label>
             {{ form.agencia_bancaria|with_invalid }}
             {% if form.agencia_bancaria.errors %}
               <div class="invalid-feedback d-block">{{ form.agencia_bancaria.errors.0 }}</div>
             {% endif %}
           </div>
           <div class="col-md-4 mb-3">
-            <label class="form-label required">{{ form.telefonos.label }}</label>
+            <label class="form-label required"
+                   for="{{ form.telefonos.id_for_label }}">{{ form.telefonos.label }}</label>
             {{ form.telefonos|with_invalid }}
             {% if form.telefonos.errors %}
               <div class="invalid-feedback d-block">{{ form.telefonos.errors.0 }}</div>

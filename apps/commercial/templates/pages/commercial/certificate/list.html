@@ -2,11 +2,11 @@
 {% load my_filters %}
 {% load static %}
 {% block columns %}
-  <th>Cliente</th>
-  <th>Servicio</th>
-  <th>Fecha de Emisión</th>
-  <th>Estado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Cliente</th>
+  <th scope="col">Servicio</th>
+  <th scope="col">Fecha de Emisión</th>
+  <th scope="col">Estado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.subscription.customer.display_name }}</td>

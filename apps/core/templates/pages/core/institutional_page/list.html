@@ -1,9 +1,9 @@
 {% extends 'layouts/list.html' %}
 {% load my_filters %}
 {% block columns %}
-  <th>Página</th>
-  <th>Última actualización</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Página</th>
+  <th scope="col">Última actualización</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.get_page_key_display }}</td>
