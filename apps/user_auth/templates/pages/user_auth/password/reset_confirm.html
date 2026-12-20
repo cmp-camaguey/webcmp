@@ -1,12 +1,9 @@
 {% extends 'layouts/base-auth.html' %}
-{% load static %}
+{% load static illustrations %}
 {% block content %}
   <div class="page page-center">
     <div class="container container-tight py-4">
-      <div class="text-center mb-4">
-        <img src="{% static 'dist/img/webp/boy-with-key.webp' %}"
-             alt="boy-with-key" />
-      </div>
+      <div class="text-center mb-4">{% illustration "boy-with-key" %}</div>
       <div class="card card-md">
         <div class="card-body">
           <h2 class="card-title text-center mb-4">Establecer Nueva Contraseña</h2>
