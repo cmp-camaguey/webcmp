@@ -350,7 +350,7 @@ body.modal-open {
 }
 
 /*
- * Tom Select (selects con búsqueda). Tabler 1.5.1 no define variables --bs-*,
+ * Tom Select (selects con búsqueda). Tabler 1.8.4 no define variables --bs-*,
  * que el tema bootstrap5 de Tom Select espera; se mapean a las --tblr-* para
  * que claro/oscuro y el color de marca salgan de las variables del sitio.
  */
@@ -482,4 +482,25 @@ body.modal-open {
   margin-inline-start: 0;
   border-top-left-radius: var(--tblr-border-radius);
   border-bottom-left-radius: var(--tblr-border-radius);
+}
+
+/* Selector de tema del navbar (un único botón que alterna claro, oscuro y
+   automático). theme-switcher.js marca el estado en data-theme-current y
+   solo se muestra el icono correspondiente. */
+.theme-switcher .theme-icon {
+  display: none;
+}
+
+.theme-switcher [data-theme-current="light"] .theme-icon-light,
+.theme-switcher [data-theme-current="dark"] .theme-icon-dark,
+.theme-switcher [data-theme-current="auto"] .theme-icon-auto {
+  display: inline-block;
+}
+
+/* Tabler Illustrations inline: the SVG inherits the site primary color and
+   follows data-bs-theme, so it needs no variant swap. */
+.tabler-illustration {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
