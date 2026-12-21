@@ -85,7 +85,7 @@ def get_icon_for_action(action_flag):
         6: 'ti-settings',
     }
     classes = icons.get(action_flag, 'ti-info-circle text-secondary')
-    return mark_safe(f'<i class="icon ti {classes}"></i>')  # nosec B703
+    return mark_safe(f'<i class="icon ti {classes}" aria-hidden="true"></i>')  # nosec B703
 
 
 @register.filter

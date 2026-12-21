@@ -5,6 +5,7 @@ import json
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView
 
+from apps.commercial.activity import customer_activity_log
 from apps.commercial.models import Certificate, Customer, Invoice, ServiceSubscription
 from apps.commercial.scope import is_client
 
@@ -22,7 +23,9 @@ class ClientDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
         subs = ServiceSubscription.objects.none()
         invoices = Invoice.objects.none()
         certificates = Certificate.objects.none()
+        activity = []
         if customer:
+            activity = list(customer_activity_log(customer, limit=5))
             subs = ServiceSubscription.objects.filter(
                 customer=customer, record_active=True
             ).select_related('service')
@@ -52,6 +55,7 @@ class ClientDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
                 'client_subs_count': all_subs.count(),
                 'client_invoices': invoices,
                 'client_certificates': certificates,
+                'client_activity': activity,
                 'subs_chart_labels': json.dumps(['Activas', 'Pendientes', 'Solicitadas']),
                 'subs_chart_values': json.dumps([active, pending, requested]),
             }

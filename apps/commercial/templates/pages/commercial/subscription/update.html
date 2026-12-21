@@ -3,94 +3,143 @@
 {% load my_filters %}
 {% load static %}
 {% block form %}
-  {% include 'includes/dashboard/form_card.html' with card_title='Datos de la Solicitud' %}
-  <div class="row">
-    <div class="col-md-6 mb-3">
-      <label class="form-label required" for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
-      <select class="form-select
-                     {% if form.customer.errors %}is-invalid{% endif %}"
-              id="{{ form.customer.id_for_label }}"
-              name="{{ form.customer.name }}"
-              required>
-        {% for choice_value, choice_label in form.fields.customer.choices %}
-          <option value="{{ choice_value }}"
-                  {% if form.customer.value == choice_value|stringformat:'s' %}selected{% endif %}>{{ choice_label }}</option>
+  <div class="col-12">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                id="suscripcion-datos-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#suscripcion-datos"
+                type="button"
+                role="tab"
+                aria-controls="suscripcion-datos"
+                aria-selected="true">Datos</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="suscripcion-actividad-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#suscripcion-actividad"
+                type="button"
+                role="tab"
+                aria-controls="suscripcion-actividad"
+                aria-selected="false">Actividad</button>
+      </li>
+    </ul>
+  </div>
+  <div class="col-12">
+    <div class="tab-content">
+      <div class="tab-pane fade show active"
+           id="suscripcion-datos"
+           role="tabpanel"
+           aria-labelledby="suscripcion-datos-tab">
+        <div class="row row-cards">
+          {% include 'includes/dashboard/form_card.html' with card_title='Datos de la Solicitud' %}
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label required"
+                     for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
+              <select class="form-select
+                             {% if form.customer.errors %}is-invalid{% endif %}"
+                      id="{{ form.customer.id_for_label }}"
+                      name="{{ form.customer.name }}"
+                      required>
+                {% for choice_value, choice_label in form.fields.customer.choices %}
+                  <option value="{{ choice_value }}"
+                          {% if form.customer.value == choice_value|stringformat:'s' %}selected{% endif %}>{{ choice_label }}</option>
+                {% endfor %}
+              </select>
+              {% if form.customer.errors %}
+                <div class="invalid-feedback d-block">{{ form.customer.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label required" for="{{ form.service.id_for_label }}">{{ form.service.label }}</label>
+              <select class="form-select
+                             {% if form.service.errors %}is-invalid{% endif %}"
+                      id="{{ form.service.id_for_label }}"
+                      name="{{ form.service.name }}"
+                      required>
+                {% for choice_value, choice_label in form.fields.service.choices %}
+                  <option value="{{ choice_value }}"
+                          {% if form.service.value == choice_value|stringformat:'s' %}selected{% endif %}>{{ choice_label }}</option>
+                {% endfor %}
+              </select>
+              {% if form.service.errors %}
+                <div class="invalid-feedback d-block">{{ form.service.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {% include 'includes/dashboard/date_field.html' with field=form.start_date value=form.start_date.value|fmt_date mode='date' placeholder='dd/mm/aaaa' %}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label required"
+                     for="{{ form.quantity.id_for_label }}"
+                     data-period-quantity-label>{{ form.quantity.label }}</label>
+              <input type="number"
+                     min="1"
+                     class="form-control
+                            {% if form.quantity.errors %}is-invalid{% endif %}"
+                     id="{{ form.quantity.id_for_label }}"
+                     name="{{ form.quantity.name }}"
+                     value="{{ form.quantity.value|default:'' }}"
+                     required>
+              <small class="form-hint" id="{{ form.quantity.auto_id }}_helptext">{{ form.quantity.help_text }}</small>
+              {% if form.quantity.errors %}
+                <div class="invalid-feedback d-block">{{ form.quantity.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% include 'includes/dashboard/form_card.html' with card_title='Método de pago' card_title_id='payment_method_group' %}
+    <div class="mb-3">
+      <div class="form-selectgroup flex-column flex-md-row
+                  {% if form.payment_method.errors %}is-invalid{% endif %}"
+           role="radiogroup"
+           aria-labelledby="payment_method_group"
+           {% if form.payment_method.errors %}aria-invalid="true"{% endif %}>
+        {% for choice in form.payment_method %}
+          <label class="form-selectgroup-item flex-md-fill">
+            <input type="radio"
+                   class="form-selectgroup-input"
+                   name="payment_method"
+                   value="{{ choice.data.value }}"
+                   {% if choice.data.selected %}checked{% endif %}
+                   {% if forloop.first and not form.payment_method.value %}checked{% endif %} />
+            <span class="form-selectgroup-label">
+              <i class="icon me-1 ti {{ choice.data.value|payment_method_icon }}"
+                 aria-hidden="true"></i>
+              {{ choice.data.label }}
+            </span>
+          </label>
         {% endfor %}
-      </select>
-      {% if form.customer.errors %}
-        <div class="invalid-feedback d-block">{{ form.customer.errors.0 }}</div>
+      </div>
+      {% if form.payment_method.errors %}
+        <div class="invalid-feedback d-block">{{ form.payment_method.errors.0 }}</div>
       {% endif %}
-    </div>
-    <div class="col-md-6 mb-3">
-      <label class="form-label required" for="{{ form.service.id_for_label }}">{{ form.service.label }}</label>
-      <select class="form-select
-                     {% if form.service.errors %}is-invalid{% endif %}"
-              id="{{ form.service.id_for_label }}"
-              name="{{ form.service.name }}"
-              required>
-        {% for choice_value, choice_label in form.fields.service.choices %}
-          <option value="{{ choice_value }}"
-                  {% if form.service.value == choice_value|stringformat:'s' %}selected{% endif %}>{{ choice_label }}</option>
-        {% endfor %}
-      </select>
-      {% if form.service.errors %}
-        <div class="invalid-feedback d-block">{{ form.service.errors.0 }}</div>
-      {% endif %}
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-md-6 mb-3">
-      {% include 'includes/dashboard/date_field.html' with field=form.start_date value=form.start_date.value|fmt_date mode='date' placeholder='dd/mm/aaaa' %}
-    </div>
-    <div class="col-md-6 mb-3">
-      <label class="form-label required"
-             for="{{ form.quantity.id_for_label }}"
-             data-period-quantity-label>{{ form.quantity.label }}</label>
-      <input type="number"
-             min="1"
-             class="form-control
-                    {% if form.quantity.errors %}is-invalid{% endif %}"
-             id="{{ form.quantity.id_for_label }}"
-             name="{{ form.quantity.name }}"
-             value="{{ form.quantity.value|default:'' }}"
-             required>
-      <small class="form-hint" id="{{ form.quantity.auto_id }}_helptext">{{ form.quantity.help_text }}</small>
-      {% if form.quantity.errors %}
-        <div class="invalid-feedback d-block">{{ form.quantity.errors.0 }}</div>
-      {% endif %}
+      {% include 'includes/dashboard/payment_method_help.html' with payment_method=form.payment_method.value %}
     </div>
   </div>
   </div>
   </div>
   </div>
-  {% include 'includes/dashboard/form_card.html' with card_title='Método de pago' card_title_id='payment_method_group' %}
-  <div class="mb-3">
-    <div class="form-selectgroup flex-column flex-md-row
-                {% if form.payment_method.errors %}is-invalid{% endif %}"
-         role="radiogroup"
-         aria-labelledby="payment_method_group"
-         {% if form.payment_method.errors %}aria-invalid="true"{% endif %}>
-      {% for choice in form.payment_method %}
-        <label class="form-selectgroup-item flex-md-fill">
-          <input type="radio"
-                 class="form-selectgroup-input"
-                 name="payment_method"
-                 value="{{ choice.data.value }}"
-                 {% if choice.data.selected %}checked{% endif %}
-                 {% if forloop.first and not form.payment_method.value %}checked{% endif %} />
-          <span class="form-selectgroup-label">
-            <i class="icon me-1 ti {{ choice.data.value|payment_method_icon }}"
-               aria-hidden="true"></i>
-            {{ choice.data.label }}
-          </span>
-        </label>
-      {% endfor %}
-    </div>
-    {% if form.payment_method.errors %}
-      <div class="invalid-feedback d-block">{{ form.payment_method.errors.0 }}</div>
-    {% endif %}
-    {% include 'includes/dashboard/payment_method_help.html' with payment_method=form.payment_method.value %}
   </div>
+  <div class="tab-pane fade"
+       id="suscripcion-actividad"
+       role="tabpanel"
+       aria-labelledby="suscripcion-actividad-tab">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Actividad de la suscripción</h3>
+      </div>
+      <div class="card-body">
+        {% include 'includes/commercial/activity_timeline.html' with activity=activity_entries empty_title='Sin actividad registrada' empty_message='Esta suscripción todavía no tiene movimientos registrados.' %}
+      </div>
+    </div>
   </div>
   </div>
   </div>
