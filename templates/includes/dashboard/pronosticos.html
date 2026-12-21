@@ -91,11 +91,7 @@
               </div>
             {% endwith %}
           {% else %}
-            <div class="text-center text-muted py-3">
-              <i class="icon icon-lg text-muted mb-2 ti ti-cloud-off"
-                 aria-hidden="true"></i>
-              <div>No hay pronósticos disponibles.</div>
-            </div>
+            {% include 'includes/empty_state.html' with icon='cloud-off' title='Sin pronóstico' message='No hay pronósticos disponibles.' compact=True %}
           {% endif %}
         </div>
       </div>
@@ -177,11 +173,7 @@
               </div>
             {% endwith %}
           {% else %}
-            <div class="text-center text-muted py-3">
-              <i class="icon icon-lg text-muted mb-2 ti ti-cloud-off"
-                 aria-hidden="true"></i>
-              <div>No hay pronósticos disponibles.</div>
-            </div>
+            {% include 'includes/empty_state.html' with icon='cloud-off' title='Sin pronóstico' message='No hay pronósticos disponibles.' compact=True %}
           {% endif %}
         </div>
       </div>
@@ -272,11 +264,7 @@
               </div>
             {% endwith %}
           {% else %}
-            <div class="text-center text-muted py-3">
-              <i class="icon icon-lg text-muted mb-2 ti ti-cloud-off"
-                 aria-hidden="true"></i>
-              <div>No hay pronósticos disponibles.</div>
-            </div>
+            {% include 'includes/empty_state.html' with icon='cloud-off' title='Sin pronóstico' message='No hay pronósticos disponibles.' compact=True %}
           {% endif %}
         </div>
       </div>
@@ -335,11 +323,7 @@
                  data-series-south-max="{{ max_temperatures_south }}"
                  data-series-south-min="{{ min_temperatures_south }}"></div>
           {% else %}
-            <div class="text-center text-muted py-5">
-              <i class="icon icon-lg text-muted mb-2 ti ti-temperature"
-                 aria-hidden="true"></i>
-              <div class="mb-2">No hay datos de temperaturas disponibles para el rango seleccionado</div>
-            </div>
+            {% include 'includes/empty_state.html' with icon='temperature' title='Sin datos de temperaturas' message='No hay datos de temperaturas disponibles para el rango seleccionado' compact=True %}
           {% endif %}
         </div>
       </div>

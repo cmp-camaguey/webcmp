@@ -108,7 +108,9 @@
           {% endfor %}
         {% empty %}
           <tr>
-            <td colspan="2" class="text-center text-muted">No se encontraron modelos con permisos definidos</td>
+            <td colspan="2" class="p-0">
+              {% include 'includes/empty_state.html' with icon='shield-off' title='Sin modelos con permisos' message='No se encontraron modelos con permisos definidos' compact=True %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>

@@ -63,7 +63,9 @@
             </div>
           </li>
         {% empty %}
-          <li class="text-center text-muted py-3">No hay registros recientes.</li>
+          <li>
+            {% include 'includes/empty_state.html' with icon='history' title='Sin actividad reciente' message='No hay registros recientes.' compact=True %}
+          </li>
         {% endfor %}
       </ul>
       <!-- Controles de paginación -->

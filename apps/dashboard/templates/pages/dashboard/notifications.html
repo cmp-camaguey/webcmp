@@ -121,7 +121,9 @@
           </div>
         </div>
       {% empty %}
-        <div class="card-body py-5 text-center text-secondary">No hay notificaciones.</div>
+        <div class="card-body">
+          {% include 'includes/empty_state.html' with icon='bell-off' title='Sin notificaciones' message='No hay notificaciones.' compact=True %}
+        </div>
       {% endfor %}
     </div>
     {% include 'includes/pagination.html' with page_obj=page_obj param_name='page' %}

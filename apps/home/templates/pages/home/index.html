@@ -50,7 +50,7 @@
           <div class="card h-100 shadow-sm">
             <div class="card-body">
               <div class="col-12">
-                {% include 'includes/home/empty_state.html' with icon='forecast' message='No hay pronósticos disponibles.' %}
+                {% include 'includes/empty_state.html' with icon='cloud-off' title='Sin pronóstico' message='No hay pronósticos disponibles.' compact=True %}
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@
               </div>
             </div>
           {% else %}
-            {% include 'includes/home/empty_state.html' with icon='astronomy' message='No hay datos astronómicos disponibles.' %}
+            {% include 'includes/empty_state.html' with icon='moon-stars' title='Sin datos astronómicos' message='No hay datos astronómicos disponibles.' compact=True %}
           {% endif %}
         </div>
       </div>
@@ -140,7 +140,7 @@
               </div>
             </div>
           {% else %}
-            {% include 'includes/home/empty_state.html' with icon='astronomy_sun' message='No hay datos astronómicos disponibles.' %}
+            {% include 'includes/empty_state.html' with icon='sunset-2' title='Sin datos astronómicos' message='No hay datos astronómicos disponibles.' compact=True %}
           {% endif %}
         </div>
       </div>
@@ -213,7 +213,7 @@
         </small>
       </div>
 {% else %}
-  {% include 'includes/home/empty_state.html' with icon='uv' message='No hay datos de índice UV disponibles.' %}
+  {% include 'includes/empty_state.html' with icon='uv-index' title='Sin índice UV' message='No hay datos de índice UV disponibles.' compact=True %}
 {% endif %}
 </div>
 </div>
