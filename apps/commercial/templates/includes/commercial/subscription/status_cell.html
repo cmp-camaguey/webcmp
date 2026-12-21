@@ -1,9 +1,20 @@
-{% if subscription.status_display == 'pagado' %}
-  <span class="badge bg-green-lt">Pagado</span>
-{% elif subscription.status_display == 'pendiente' %}
-  <span class="badge bg-orange-lt">Pendiente</span>
-{% elif subscription.status_display == 'solicitado' %}
-  <span class="badge bg-blue-lt">Solicitado</span>
+{% comment %}
+Estado de cobro como stepper de tres pasos (Solicitado -> Pendiente -> Pagado).
+La suscripción cancelada no es un paso del cobro: se muestra como píldora de
+estado con su punto, igual que una factura anulada.
+{% endcomment %}
+{% if subscription.status_display == 'cancelada' %}
+  <span class="status status-danger"><span class="status-dot"></span>Cancelada</span>
 {% else %}
-  <span class="badge bg-red-lt">Cancelada</span>
+  <ul class="steps" aria-label="Estado del pago">
+    <li class="step-item{% if subscription.status_display == 'solicitado' %}
+                 active{% endif %}"
+        {% if subscription.status_display == 'solicitado' %}aria-current="step"{% endif %}>Solicitado</li>
+    <li class="step-item{% if subscription.status_display == 'pendiente' %}
+                 active{% endif %}"
+        {% if subscription.status_display == 'pendiente' %}aria-current="step"{% endif %}>Pendiente</li>
+    <li class="step-item{% if subscription.status_display == 'pagado' %}
+                 active{% endif %}"
+        {% if subscription.status_display == 'pagado' %}aria-current="step"{% endif %}>Pagado</li>
+  </ul>
 {% endif %}

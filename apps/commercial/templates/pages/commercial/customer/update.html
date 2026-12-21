@@ -1,78 +1,109 @@
 {% extends 'layouts/form.html' %}
 {% load static %}
 {% block form %}
-  {% include 'includes/dashboard/form_card.html' with card_title='Tipo de Cliente' %}
-  <div class="mb-3">
-    <div class="mt-1">
-      {% for value, label in form.client_type.field.choices %}
-        <div class="form-check form-check-inline">
-          <input class="form-check-input"
-                 type="radio"
-                 name="client_type"
-                 id="client_type_{{ value }}"
-                 value="{{ value }}"
-                 {% if form.client_type.value|default:form.client_type.field.initial == value %}checked{% endif %}
-                 onchange="toggleClientType(this.value)">
-          <label class="form-check-label" for="client_type_{{ value }}">{{ label }}</label>
+  <div class="col-12">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                id="cliente-datos-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#cliente-datos"
+                type="button"
+                role="tab"
+                aria-controls="cliente-datos"
+                aria-selected="true">Datos</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="cliente-actividad-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#cliente-actividad"
+                type="button"
+                role="tab"
+                aria-controls="cliente-actividad"
+                aria-selected="false">Actividad</button>
+      </li>
+    </ul>
+  </div>
+  <div class="col-12">
+    <div class="tab-content">
+      <div class="tab-pane fade show active"
+           id="cliente-datos"
+           role="tabpanel"
+           aria-labelledby="cliente-datos-tab">
+        <div class="row row-cards">
+          {% include 'includes/dashboard/form_card.html' with card_title='Tipo de Cliente' %}
+          <div class="mb-3">
+            <div class="mt-1">
+              {% for value, label in form.client_type.field.choices %}
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input"
+                         type="radio"
+                         name="client_type"
+                         id="client_type_{{ value }}"
+                         value="{{ value }}"
+                         {% if form.client_type.value|default:form.client_type.field.initial == value %}checked{% endif %}
+                         onchange="toggleClientType(this.value)">
+                  <label class="form-check-label" for="client_type_{{ value }}">{{ label }}</label>
+                </div>
+              {% endfor %}
+            </div>
+            {% if form.client_type.errors %}
+              <div class="invalid-feedback d-block">{{ form.client_type.errors.0 }}</div>
+            {% endif %}
+          </div>
         </div>
-      {% endfor %}
+      </div>
     </div>
-    {% if form.client_type.errors %}
-      <div class="invalid-feedback d-block">{{ form.client_type.errors.0 }}</div>
-    {% endif %}
-  </div>
-  </div>
-  </div>
-  </div>
-  {% include 'includes/dashboard/form_card.html' with card_title='Datos Personales' %}
-  <div class="row" id="personal-data-row">
-    <div class="col-md-4 mb-3" id="first-name-col">
-      <label class="form-label required" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
-      <input type="text"
-             class="form-control
-                    {% if form.first_name.errors %}is-invalid{% endif %}"
-             id="{{ form.first_name.id_for_label }}"
-             name="{{ form.first_name.name }}"
-             value="{{ form.first_name.value|default:form.first_name.initial|default:'' }}"
-             placeholder="Nombre"
-             maxlength="150"
-             autocomplete="given-name">
-      {% if form.first_name.errors %}
-        <div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>
-      {% endif %}
+    {% include 'includes/dashboard/form_card.html' with card_title='Datos Personales' %}
+    <div class="row" id="personal-data-row">
+      <div class="col-md-4 mb-3" id="first-name-col">
+        <label class="form-label required" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+        <input type="text"
+               class="form-control
+                      {% if form.first_name.errors %}is-invalid{% endif %}"
+               id="{{ form.first_name.id_for_label }}"
+               name="{{ form.first_name.name }}"
+               value="{{ form.first_name.value|default:form.first_name.initial|default:'' }}"
+               placeholder="Nombre"
+               maxlength="150"
+               autocomplete="given-name">
+        {% if form.first_name.errors %}
+          <div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>
+        {% endif %}
+      </div>
+      <div class="col-md-4 mb-3" id="last-name-col">
+        <label class="form-label required" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+        <input type="text"
+               class="form-control
+                      {% if form.last_name.errors %}is-invalid{% endif %}"
+               id="{{ form.last_name.id_for_label }}"
+               name="{{ form.last_name.name }}"
+               value="{{ form.last_name.value|default:form.last_name.initial|default:'' }}"
+               placeholder="Apellidos"
+               maxlength="150"
+               autocomplete="family-name">
+        {% if form.last_name.errors %}
+          <div class="invalid-feedback d-block">{{ form.last_name.errors.0 }}</div>
+        {% endif %}
+      </div>
+      <div class="col-md-4 mb-3" id="natural-identity-field">
+        <label class="form-label required"
+               for="{{ form.identity_document.id_for_label }}">{{ form.identity_document.label }}</label>
+        <input type="text"
+               class="form-control
+                      {% if form.identity_document.errors %}is-invalid{% endif %}"
+               id="{{ form.identity_document.id_for_label }}"
+               name="{{ form.identity_document.name }}"
+               value="{{ form.identity_document.value|default:'' }}"
+               placeholder="34111234567"
+               maxlength="20"
+               autocomplete="off">
+        {% if form.identity_document.errors %}
+          <div class="invalid-feedback d-block">{{ form.identity_document.errors.0 }}</div>
+        {% endif %}
+      </div>
     </div>
-    <div class="col-md-4 mb-3" id="last-name-col">
-      <label class="form-label required" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
-      <input type="text"
-             class="form-control
-                    {% if form.last_name.errors %}is-invalid{% endif %}"
-             id="{{ form.last_name.id_for_label }}"
-             name="{{ form.last_name.name }}"
-             value="{{ form.last_name.value|default:form.last_name.initial|default:'' }}"
-             placeholder="Apellidos"
-             maxlength="150"
-             autocomplete="family-name">
-      {% if form.last_name.errors %}
-        <div class="invalid-feedback d-block">{{ form.last_name.errors.0 }}</div>
-      {% endif %}
-    </div>
-    <div class="col-md-4 mb-3" id="natural-identity-field">
-      <label class="form-label required"
-             for="{{ form.identity_document.id_for_label }}">{{ form.identity_document.label }}</label>
-      <input type="text"
-             class="form-control
-                    {% if form.identity_document.errors %}is-invalid{% endif %}"
-             id="{{ form.identity_document.id_for_label }}"
-             name="{{ form.identity_document.name }}"
-             value="{{ form.identity_document.value|default:'' }}"
-             placeholder="34111234567"
-             maxlength="20"
-             autocomplete="off">
-      {% if form.identity_document.errors %}
-        <div class="invalid-feedback d-block">{{ form.identity_document.errors.0 }}</div>
-      {% endif %}
-    </div>
-  </div>
   </div>
   </div>
   </div>
@@ -265,4 +296,21 @@ function toggleClientType(value) {
   if (checked) toggleClientType(checked.value);
 })();
   </script>
+  </div>
+  </div>
+  <div class="tab-pane fade"
+       id="cliente-actividad"
+       role="tabpanel"
+       aria-labelledby="cliente-actividad-tab">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Actividad del cliente</h3>
+      </div>
+      <div class="card-body">
+        {% include 'includes/commercial/activity_timeline.html' with activity=activity_entries empty_title='Sin actividad registrada' empty_message='Este cliente todavía no tiene movimientos registrados.' %}
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
 {% endblock %}
