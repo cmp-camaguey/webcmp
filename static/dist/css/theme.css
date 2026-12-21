@@ -505,6 +505,35 @@ body.modal-open {
   height: auto;
 }
 
+/* Estado vacío reutilizable: el icono webfont hereda el tamaño de
+   `.empty-icon` (3rem) y la variante compacta lo reduce para tablas y
+   tarjetas pequeñas. */
+.empty-icon .icon {
+  --tblr-icon-size: 1em;
+}
+
+.empty.empty-compact {
+  padding: 1.25rem 1rem;
+}
+
+.empty-compact .empty-icon {
+  --tblr-empty-icon-size: 2rem;
+  --tblr-empty-icon-margin-bottom: 0.5rem;
+}
+
+.empty-compact .empty-title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.empty-compact .empty-subtitle {
+  font-size: 0.875rem;
+}
+
+.empty-compact .empty-img {
+  --tblr-empty-img-margin-bottom: 1rem;
+}
+
 /* Django field errors keep the same invalid border as other form controls. */
 .dropzone.is-invalid:where(.dropzone) .dropzone-area {
   border-color: var(--tblr-form-invalid-border-color);

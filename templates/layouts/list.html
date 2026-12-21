@@ -23,7 +23,9 @@
       <table id="{{ list_id|default:'example' }}"
              class="table"
              style="width:100%"
-             data-empty-message="{{ empty_table_message|default:'' }}">
+             data-empty-message="{{ empty_table_message|default:'' }}"
+             data-empty-title="{{ empty_table_title|default:'' }}"
+             data-empty-icon="{{ empty_table_icon|default:'' }}">
         <thead>
           <tr>
             {% block columns %}{% endblock %}
@@ -39,6 +41,9 @@
       </table>
     </div>
   </div>
+  <template id="{{ list_id|default:'example' }}-empty">
+    {% include 'includes/empty_state.html' with icon='database-off' title='No hay datos' message='Ningún registro para mostrar.' compact=True %}
+  </template>
   {% include 'includes/home/document_pdf_modal.html' %}
 {% endblock %}
 {% block extrajs %}
@@ -64,10 +69,23 @@
       // El template no renderiza una fila de "no hay nada" con colspan: una fila
       // de 1 celda para N columnas hace que DataTables proteste con
       // "Requested unknown parameter" y deja la tabla a medio construir. El
-      // estado vacío lo pinta DataTables, y la vista puede declarar el mensaje
-      // (en listados con filtros, el genérico pierde el matiz).
-      var emptyMessage = el.getAttribute('data-empty-message');
-      if (emptyMessage) cfg.language.emptyTable = emptyMessage;
+      // estado vacío lo pinta DataTables con el componente `.empty`, y la vista
+      // puede declarar título, icono y mensaje (en listados con filtros, el
+      // genérico pierde el matiz).
+      var emptyState = document.getElementById(el.id + '-empty');
+      if (emptyState) {
+        var emptyNode = emptyState.content.firstElementChild.cloneNode(true);
+        var emptyTitle = el.getAttribute('data-empty-title');
+        var emptyIcon = el.getAttribute('data-empty-icon');
+        var emptyMessage = el.getAttribute('data-empty-message');
+        var titleNode = emptyNode.querySelector('.empty-title');
+        var subtitleNode = emptyNode.querySelector('.empty-subtitle');
+        var iconNode = emptyNode.querySelector('.empty-icon .icon');
+        if (titleNode && emptyTitle) titleNode.textContent = emptyTitle;
+        if (subtitleNode && emptyMessage) subtitleNode.textContent = emptyMessage;
+        if (iconNode && emptyIcon) iconNode.className = 'icon ti ti-' + emptyIcon;
+        cfg.language.emptyTable = emptyNode.outerHTML;
+      }
       window.dataTableConfigs[el.id] = cfg;
       window.dataTableInstances[el.id] = new DataTable(selector, cfg);
     })

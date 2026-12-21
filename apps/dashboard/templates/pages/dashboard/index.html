@@ -41,7 +41,9 @@
     {% empty %}
       <div class="col-12">
         <div class="card">
-          <div class="card-body text-secondary">No hay dashboards disponibles para tu perfil.</div>
+          <div class="card-body">
+            {% include 'includes/empty_state.html' with icon='layout-dashboard' title='Sin dashboards' message='No hay dashboards disponibles para tu perfil.' compact=True %}
+          </div>
         </div>
       </div>
     {% endfor %}

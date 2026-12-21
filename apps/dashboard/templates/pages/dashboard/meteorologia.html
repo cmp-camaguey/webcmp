@@ -319,13 +319,7 @@
           </div>
         {% else %}
           <div class="card-body">
-            <div class="empty">
-              <div class="empty-icon">
-                <i class="icon ti ti-cloud-off" aria-hidden="true"></i>
-              </div>
-              <p class="empty-title">Sin pronóstico disponible</p>
-              <p class="empty-subtitle text-secondary">Cuando se registre un pronóstico, aparecerá aquí el resumen por regiones.</p>
-            </div>
+            {% include 'includes/empty_state.html' with icon='cloud-off' title='Sin pronóstico disponible' message='Cuando se registre un pronóstico, aparecerá aquí el resumen por regiones.' %}
           </div>
         {% endif %}
       </div>
@@ -398,10 +392,7 @@
                  data-series-south-max="{{ max_temperatures_south }}"
                  data-series-south-min="{{ min_temperatures_south }}"></div>
           {% else %}
-            <div class="text-center text-secondary py-5">
-              <i class="icon icon-lg mb-2 ti ti-temperature" aria-hidden="true"></i>
-              <div>No hay datos de temperatura para el rango seleccionado.</div>
-            </div>
+            {% include 'includes/empty_state.html' with icon='temperature' title='Sin datos de temperatura' message='No hay datos de temperatura para el rango seleccionado.' compact=True %}
           {% endif %}
         </div>
       </div>
@@ -419,7 +410,7 @@
     var values = JSON.parse(el.dataset.values || '[]');
     var total = values.reduce(function (a, b) { return a + b; }, 0);
     if (total === 0) {
-      el.innerHTML = '<div class="text-secondary text-center py-4">Sin alertas activas.</div>';
+      el.innerHTML = '<div class="empty empty-compact"><div class="empty-icon"><i class="icon ti ti-bell-off" aria-hidden="true"></i></div><p class="empty-title">Sin alertas</p><p class="empty-subtitle text-secondary">Sin alertas activas.</p></div>';
       return;
     }
     new ApexCharts(el, {

@@ -109,7 +109,9 @@
           {% endfor %}
         {% empty %}
           <tr>
-            <td colspan="2" class="text-center text-muted">Sin permisos disponibles</td>
+            <td colspan="2" class="p-0">
+              {% include 'includes/empty_state.html' with icon='shield-lock' title='Sin permisos' message='Sin permisos disponibles' compact=True %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>

@@ -25,13 +25,7 @@
           <div class="col-12">
             <div class="card">
               <div class="card-body">
-                <div class="text-center py-5">
-                  <img src="{% static 'dist/img/webp/boy-refresh.webp' %}"
-                       class="img-fluid w-25"
-                       alt="No hay publicaciones" />
-                  <p class="empty-title mt-4">Nada que mostrar...</p>
-                  <p class="empty-subtitle text-secondary">No hay avisos disponibles por el momento.</p>
-                </div>
+                {% include 'includes/empty_state.html' with image='dist/img/webp/boy-refresh.webp' image_class='img-fluid w-25' title='Sin avisos' message='No hay avisos disponibles por el momento.' %}
               </div>
             </div>
           </div>
