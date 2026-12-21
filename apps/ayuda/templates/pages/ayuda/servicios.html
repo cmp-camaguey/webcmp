@@ -1,0 +1,80 @@
+{% extends 'layouts/home.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'ayuda:index' %}">Guía de usuario</a></li>
+          <li class="breadcrumb-item active">Servicios comerciales</li>
+        </ol>
+      </nav>
+      <h2 class="page-title">Servicios comerciales</h2>
+      <p class="page-subtitle">Contratar servicios, suscribirse, pagar facturas y descargar certificados.</p>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body">
+            <h3>Catálogo de servicios</h3>
+            <p>Desde el portal público puedes consultar los servicios disponibles, públicos y comerciales, con sus precios en CUP y descripción.</p>
+          </div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-body">
+            <h3>Suscripciones</h3>
+            <p>Una vez suscrito a un servicio, el ciclo de la suscripción es:</p>
+            <div class="row g-3 mt-3">
+              <div class="col-auto">
+                <span class="badge bg-blue-lt px-3 py-2">Requested</span>
+              </div>
+              <div class="col-auto align-self-center">
+                <i class="icon ti ti-arrow-right text-muted"></i>
+              </div>
+              <div class="col-auto">
+                <span class="badge bg-blue-lt px-3 py-2">Pending</span>
+              </div>
+              <div class="col-auto align-self-center">
+                <i class="icon ti ti-arrow-right text-muted"></i>
+              </div>
+              <div class="col-auto">
+                <span class="badge bg-green-lt px-3 py-2">Paid</span>
+              </div>
+              <div class="col-auto align-self-center">
+                <i class="icon ti ti-arrow-right text-muted"></i>
+              </div>
+              <div class="col-auto">
+                <span class="badge bg-yellow-lt px-3 py-2">Expired</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-body">
+            <h3>Facturas y certificados</h3>
+            <p>Cada suscripción genera una factura con cálculo automático del importe. Al pagar, puedes descargar el certificado asociado en PDF desde tu historial.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card sticky-top" style="top: 100px;">
+          <div class="card-header">
+            <h5 class="card-title">Pasos rápidos</h5>
+          </div>
+          <div class="card-body">
+            <ol class="list-group list-group-flush small">
+              <li class="list-group-item">Elige un servicio del catálogo</li>
+              <li class="list-group-item">Suscríbete y espera la aprobación</li>
+              <li class="list-group-item">Paga la factura generada</li>
+              <li class="list-group-item">Descarga tu certificado</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

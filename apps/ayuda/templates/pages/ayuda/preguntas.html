@@ -1,0 +1,82 @@
+{% extends 'layouts/home.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'ayuda:index' %}">Guía de usuario</a></li>
+          <li class="breadcrumb-item active">Preguntas frecuentes</li>
+        </ol>
+      </nav>
+      <h2 class="page-title">Preguntas frecuentes</h2>
+      <p class="page-subtitle">Respuestas a las dudas más comunes sobre el uso del sistema.</p>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="container-xl">
+    <div class="accordion" id="faqAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#faq1">¿Necesito cuenta para consultar el pronóstico?</button>
+        </h2>
+        <div id="faq1"
+             class="accordion-collapse collapse show"
+             data-bs-parent="#faqAccordion">
+          <div class="accordion-body">
+            No. El portal público es de acceso libre: puedes ver pronósticos y avisos sin iniciar sesión. Solo necesitas cuenta para gestionar servicios comerciales o usar el panel administrativo.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#faq2">¿Cómo me suscribo a un servicio comercial?</button>
+        </h2>
+        <div id="faq2"
+             class="accordion-collapse collapse"
+             data-bs-parent="#faqAccordion">
+          <div class="accordion-body">
+            Inicia sesión, elige un servicio del catálogo comercial y solicita la suscripción. El estado pasará a <em>Requested</em> hasta que sea aprobado, luego podrás pagar la factura.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#faq3">¿Dónde descargo mi certificado?</button>
+        </h2>
+        <div id="faq3"
+             class="accordion-collapse collapse"
+             data-bs-parent="#faqAccordion">
+          <div class="accordion-body">
+            Desde el historial de tu suscripción, una vez pagada la factura, aparece la opción de descargar el certificado en PDF.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#faq4">¿Qué hago si olvido mi contraseña?</button>
+        </h2>
+        <div id="faq4"
+             class="accordion-collapse collapse"
+             data-bs-parent="#faqAccordion">
+          <div class="accordion-body">
+            En la página de inicio de sesión, haz clic en "¿Olvidaste tu contraseña?" y sigue los pasos para restablecerla mediante tu correo electrónico.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

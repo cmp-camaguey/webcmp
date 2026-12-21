@@ -1,0 +1,103 @@
+{% extends 'layouts/home.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <h2 class="page-title">Guía de usuario</h2>
+      <p class="page-subtitle">Todo lo que necesitas para usar el portal meteorológico del Centro Meteorológico Provincial Camagüey.</p>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="container-xl">
+    <div class="row g-4">
+      <!-- Navegación de la guía -->
+      <div class="col-lg-3">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Contenido</h5>
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled">
+              <li class="mb-3">
+                <a href="{% url 'ayuda:comenzando' %}"
+                   class="text-dark text-decoration-none d-flex align-items-center">
+                  <span class="badge bg-primary-lt rounded me-2">1</span>
+                  Comenzando
+                </a>
+              </li>
+              <li class="mb-3">
+                <a href="{% url 'ayuda:portal' %}"
+                   class="text-dark text-decoration-none d-flex align-items-center">
+                  <span class="badge bg-blue-lt rounded me-2">2</span>
+                  Portal público
+                </a>
+              </li>
+              <li class="mb-3">
+                <a href="{% url 'ayuda:panel' %}"
+                   class="text-dark text-decoration-none d-flex align-items-center">
+                  <span class="badge bg-blue-lt rounded me-2">3</span>
+                  Panel administrativo
+                </a>
+              </li>
+              <li class="mb-3">
+                <a href="{% url 'ayuda:servicios' %}"
+                   class="text-dark text-decoration-none d-flex align-items-center">
+                  <span class="badge bg-blue-lt rounded me-2">4</span>
+                  Servicios comerciales
+                </a>
+              </li>
+              <li class="mb-3">
+                <a href="{% url 'ayuda:preguntas' %}"
+                   class="text-dark text-decoration-none d-flex align-items-center">
+                  <span class="badge bg-blue-lt rounded me-2">5</span>
+                  Preguntas frecuentes
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <!-- Contenido principal -->
+      <div class="col-lg-9">
+        <div class="card">
+          <div class="card-body">
+            <h3>Bienvenido a la guía de usuario</h3>
+            <p>Esta guía te ayuda a usar el sistema meteorológico del Centro Meteorológico Provincial Camagüey: consultar el tiempo, ver avisos, gestionar servicios comerciales y usar el panel administrativo.</p>
+            <div class="row g-3 mt-4">
+              <div class="col-md-4">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h5 class="card-title"><i class="icon ti ti-compass me-2"></i>Comenzando</h5>
+                    <p class="card-text text-sm text-muted">Crear cuenta, iniciar sesión y primeros pasos en el portal.</p>
+                    <a href="{% url 'ayuda:comenzando' %}"
+                       class="btn btn-sm btn-outline-primary">Ir a Comenzando</a>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h5 class="card-title"><i class="icon ti ti-thermometer me-2"></i>Portal público</h5>
+                    <p class="card-text text-sm text-muted">Consultar pronósticos, avisos meteorológicos y boletines del tiempo.</p>
+                    <a href="{% url 'ayuda:portal' %}"
+                       class="btn btn-sm btn-outline-primary">Ir a Portal público</a>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h5 class="card-title"><i class="icon ti ti-layout-dashboard me-2"></i>Panel administrativo</h5>
+                    <p class="card-text text-sm text-muted">Gestionar estaciones, pronósticos, avisos y usuarios del sistema.</p>
+                    <a href="{% url 'ayuda:panel' %}" class="btn btn-sm btn-outline-primary">Ir a Panel</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

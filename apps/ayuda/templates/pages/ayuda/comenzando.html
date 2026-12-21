@@ -1,0 +1,61 @@
+{% extends 'layouts/home.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'ayuda:index' %}">Guía de usuario</a></li>
+          <li class="breadcrumb-item active">Comenzando</li>
+        </ol>
+      </nav>
+      <h2 class="page-title">Comenzando</h2>
+      <p class="page-subtitle">Crear cuenta, iniciar sesión y primeros pasos en el portal meteorológico.</p>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body">
+            <h3>1. Crear tu cuenta</h3>
+            <p>Desde el portal público, accede a <strong>Registrarse</strong> en la esquina superior derecha y completa el formulario con tus datos. Recibirás un correo de confirmación para activar la cuenta.</p>
+            <ul class="list-unstyled mt-3">
+              <li class="mb-2"><i class="icon ti ti-check text-success me-2"></i> Correo electrónico válido</li>
+              <li class="mb-2"><i class="icon ti ti-check text-success me-2"></i> Contraseña segura (mínimo 8 caracteres)</li>
+              <li class="mb-2"><i class="icon ti ti-check text-success me-2"></i> Datos personales completos</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-body">
+            <h3>2. Iniciar sesión</h3>
+            <p>Ve a <strong>Iniciar sesión</strong> e ingresa tu correo y contraseña. Si olvidaste tu contraseña, usa <strong>¿Olvidaste tu contraseña?</strong> para restablecerla.</p>
+          </div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-body">
+            <h3>3. Configurar tu perfil</h3>
+            <p>Una vez dentro, accede a tu perfil desde el menú superior para editar tus datos personales y activar o desactivar el boletín de noticias.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card sticky-top" style="top: 100px;">
+          <div class="card-header">
+            <h5 class="card-title">En esta guía</h5>
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled small">
+              <li class="mb-2"><a href="#crear-cuenta" class="text-decoration-none">Crear tu cuenta</a></li>
+              <li class="mb-2"><a href="#iniciar-sesion" class="text-decoration-none">Iniciar sesión</a></li>
+              <li class="mb-2"><a href="#configurar-perfil" class="text-decoration-none">Configurar tu perfil</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

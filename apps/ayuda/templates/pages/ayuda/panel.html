@@ -1,0 +1,83 @@
+{% extends 'layouts/home.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'ayuda:index' %}">Guía de usuario</a></li>
+          <li class="breadcrumb-item active">Panel administrativo</li>
+        </ol>
+      </nav>
+      <h2 class="page-title">Panel administrativo</h2>
+      <p class="page-subtitle">Gestión de estaciones, pronósticos, avisos y usuarios del sistema meteorológico.</p>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body">
+            <h3>Acceso al panel</h3>
+            <p>El panel está disponible en <strong>/admin/</strong> y requiere cuenta de usuario con permisos de staff o superusuario. Desde allí puedes gestionar:</p>
+            <ul class="list-unstyled mt-3">
+              <li class="mb-2"><i class="icon ti ti-building text-blue me-2"></i> Estaciones meteorológicas</li>
+              <li class="mb-2"><i class="icon ti ti-file-text text-blue me-2"></i> Pronósticos y boletines</li>
+              <li class="mb-2"><i class="icon ti ti-alert-triangle text-blue me-2"></i> Avisos meteorológicos</li>
+              <li class="mb-2"><i class="icon ti ti-users text-blue me-2"></i> Usuarios y permisos</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-body">
+            <h3>Permisos</h3>
+            <p>Cada modelo del sistema tiene cuatro permisos personalizados en español:</p>
+            <table class="table table-hover mt-3">
+              <thead>
+                <tr>
+                  <th>Permiso</th>
+                  <th>Qué permite</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Ver</td>
+                  <td>Consultar registros del modelo.</td>
+                </tr>
+                <tr>
+                  <td>Añadir</td>
+                  <td>Crear nuevos registros.</td>
+                </tr>
+                <tr>
+                  <td>Cambiar</td>
+                  <td>Editar registros existentes.</td>
+                </tr>
+                <tr>
+                  <td>Eliminar</td>
+                  <td>Eliminar (soft delete) registros.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card sticky-top" style="top: 100px;">
+          <div class="card-header">
+            <h5 class="card-title">Secciones del panel</h5>
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled small">
+              <li class="mb-2">Meteorología</li>
+              <li class="mb-2">Comercial</li>
+              <li class="mb-2">Usuario</li>
+              <li class="mb-2">Sistema</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
