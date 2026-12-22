@@ -8,7 +8,7 @@ sources:
   - deploy/docker/webcmp-deploy-docker.sh
   - apps/commercial/models.py
   - AGENTS.md
-verified: 7d34c59a
+verified: 65d38aa2
 status: current
 ---
 

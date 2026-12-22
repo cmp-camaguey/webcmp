@@ -6,7 +6,7 @@ sources:
   - apps/core/middleware.py
   - config/settings/base.py
   - apps/user_auth/views/users.py
-verified: 7d34c59a
+verified: 65d38aa2
 status: current
 ---
 

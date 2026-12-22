@@ -5,8 +5,8 @@ sources:
   - deploy/README-deploy.md
   - deploy/docker/
   - deploy/systemd/
-  - openspec/changes/056-deploy-docker/
-verified: 1fe89846
+  - openspec/specs/056-deploy-docker/spec.md
+verified: 65d38aa2
 status: current
 ---
 

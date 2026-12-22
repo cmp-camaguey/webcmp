@@ -6,7 +6,7 @@ sources:
   - config/settings/production.py
   - apps/core/middleware.py
   - deploy/nginx/webcmp.conf.example
-verified: 7d34c59a
+verified: 65d38aa2
 status: current
 ---
 

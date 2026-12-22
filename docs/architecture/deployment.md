@@ -6,9 +6,8 @@ sources:
   - deploy/docker/
   - deploy/systemd/
   - deploy/docker/install-docker-units.sh
-  - openspec/changes/056-deploy-docker/design.md
-  - openspec/changes/056-deploy-docker/proposal.md
-verified: 7d34c59a
+  - openspec/specs/056-deploy-docker/spec.md
+verified: 65d38aa2
 status: current
 ---
 
