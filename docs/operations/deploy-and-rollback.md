@@ -6,7 +6,7 @@ sources:
   - deploy/docker/
   - deploy/systemd/
   - openspec/specs/056-deploy-docker/spec.md
-verified: 65d38aa2
+verified: 8a4fed9a
 status: current
 ---
 

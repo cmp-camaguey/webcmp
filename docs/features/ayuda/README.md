@@ -3,7 +3,7 @@ title: Feature: Ayuda — Centro Meteorológico Provincial Camagüey
 owner: TBD
 sources:
   - apps/ayuda/
-verified: 65d38aa2
+verified: 8a4fed9a
 status: current
 ---
 

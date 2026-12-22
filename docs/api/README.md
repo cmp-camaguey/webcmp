@@ -4,7 +4,7 @@ owner: TBD
 sources:
   - apps/api/
   - config/settings/base.py
-verified: 65d38aa2
+verified: 8a4fed9a
 status: current
 ---
 

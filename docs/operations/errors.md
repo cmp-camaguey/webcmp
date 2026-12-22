@@ -5,7 +5,7 @@ sources:
   - config/urls.py
   - apps/core/utils.py
   - apps/core/middleware.py
-verified: 65d38aa2
+verified: 8a4fed9a
 status: current
 ---
 

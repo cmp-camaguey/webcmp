@@ -7,7 +7,7 @@ sources:
   - deploy/systemd/
   - deploy/docker/install-docker-units.sh
   - openspec/specs/056-deploy-docker/spec.md
-verified: 65d38aa2
+verified: 8a4fed9a
 status: current
 ---
 
