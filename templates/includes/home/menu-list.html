@@ -208,15 +208,12 @@
   {#                        </a>#}
   {#                    </li>#}
   <!-- Ayuda -->
-  <li class="nav-item
-             {% if 'ayuda' in segment %}active{% endif %}> <a class="
-      nav-link
-      "
-      href="{% url 'ayuda:index' %}">
-    <span class="nav-link-icon d-md-none d-lg-inline-block">
-      <i class="icon ti ti-help" aria-hidden="true"></i>
-    </span>
-    <span class="nav-link-title">Ayuda</span>
-  </a>
-</li>
+  <li class="nav-item {% if 'ayuda' in segment %}active{% endif %}">
+    <a class="nav-link" href="{% url 'ayuda:index' %}">
+      <span class="nav-link-icon d-md-none d-lg-inline-block">
+        <i class="icon ti ti-help" aria-hidden="true"></i>
+      </span>
+      <span class="nav-link-title">Ayuda</span>
+    </a>
+  </li>
 </ul>

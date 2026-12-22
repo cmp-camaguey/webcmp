@@ -3,12 +3,6 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <nav>
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="{% url 'ayuda:index' %}">Guía de usuario</a></li>
-          <li class="breadcrumb-item active">Servicios comerciales</li>
-        </ol>
-      </nav>
       <h2 class="page-title">Servicios comerciales</h2>
       <p class="page-subtitle">Contratar servicios, suscribirse, pagar facturas y descargar certificados.</p>
     </div>
@@ -30,25 +24,25 @@
             <p>Una vez suscrito a un servicio, el ciclo de la suscripción es:</p>
             <div class="row g-3 mt-3">
               <div class="col-auto">
-                <span class="badge bg-blue-lt px-3 py-2">Requested</span>
+                <span class="badge bg-primary-lt px-3 py-2">Requested</span>
               </div>
               <div class="col-auto align-self-center">
                 <i class="icon ti ti-arrow-right text-muted"></i>
               </div>
               <div class="col-auto">
-                <span class="badge bg-blue-lt px-3 py-2">Pending</span>
+                <span class="badge bg-primary-lt px-3 py-2">Pending</span>
               </div>
               <div class="col-auto align-self-center">
                 <i class="icon ti ti-arrow-right text-muted"></i>
               </div>
               <div class="col-auto">
-                <span class="badge bg-green-lt px-3 py-2">Paid</span>
+                <span class="badge bg-success-lt px-3 py-2">Paid</span>
               </div>
               <div class="col-auto align-self-center">
                 <i class="icon ti ti-arrow-right text-muted"></i>
               </div>
               <div class="col-auto">
-                <span class="badge bg-yellow-lt px-3 py-2">Expired</span>
+                <span class="badge bg-warning-lt px-3 py-2">Expired</span>
               </div>
             </div>
           </div>

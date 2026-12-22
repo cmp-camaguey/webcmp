@@ -1,16 +1,10 @@
-{% extends 'layouts/home.html' %}
+{% extends 'layouts/dashboard.html' %}
 {% load static my_filters %}
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <nav>
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="{% url 'ayuda:index' %}">Guía de usuario</a></li>
-          <li class="breadcrumb-item active">Panel administrativo</li>
-        </ol>
-      </nav>
       <h2 class="page-title">Panel administrativo</h2>
-      <p class="page-subtitle">Gestión de estaciones, pronósticos, avisos y usuarios del sistema meteorológico.</p>
+      <p class="page-subtitle">Gestión de estaciones, pronósticos, avisos y usuarios desde el dashboard.</p>
     </div>
   </div>
 {% endblock %}
@@ -21,12 +15,13 @@
         <div class="card">
           <div class="card-body">
             <h3>Acceso al panel</h3>
-            <p>El panel está disponible en <strong>/admin/</strong> y requiere cuenta de usuario con permisos de staff o superusuario. Desde allí puedes gestionar:</p>
+            <p>El panel administrativo está disponible en <strong>/dashboard/</strong> y requiere una cuenta con permisos de staff o superusuario. Desde allí puedes gestionar:</p>
             <ul class="list-unstyled mt-3">
               <li class="mb-2"><i class="icon ti ti-building text-blue me-2"></i> Estaciones meteorológicas</li>
-              <li class="mb-2"><i class="icon ti ti-file-text text-blue me-2"></i> Pronósticos y boletines</li>
+              <li class="mb-2"><i class="icon ti ti-file-text text-blue me-2"></i> Pronósticos y boletines del tiempo</li>
               <li class="mb-2"><i class="icon ti ti-alert-triangle text-blue me-2"></i> Avisos meteorológicos</li>
               <li class="mb-2"><i class="icon ti ti-users text-blue me-2"></i> Usuarios y permisos</li>
+              <li class="mb-2"><i class="icon ti ti-credit-card text-blue me-2"></i> Servicios comerciales y facturación</li>
             </ul>
           </div>
         </div>
@@ -70,10 +65,15 @@
           </div>
           <div class="card-body">
             <ul class="list-unstyled small">
-              <li class="mb-2">Meteorología</li>
-              <li class="mb-2">Comercial</li>
-              <li class="mb-2">Usuario</li>
-              <li class="mb-2">Sistema</li>
+              <li class="mb-2"><a href="{% url 'dashboard:index' %}"
+                                  class="text-decoration-none">Dashboard principal</a></li>
+              <li class="mb-2"><a href="{% url 'dashboard:meteorologia' %}"
+                                  class="text-decoration-none">Meteorología</a></li>
+              <li class="mb-2"><a href="{% url 'dashboard:commercial' %}"
+                                  class="text-decoration-none">Comercial</a></li>
+              <li class="mb-2"><a href="{% url 'dashboard:sistema' %}" class="text-decoration-none">Sistema</a></li>
+              <li class="mb-2"><a href="{% url 'dashboard:update_status' %}"
+                                  class="text-decoration-none">Actualizaciones</a></li>
             </ul>
           </div>
         </div>

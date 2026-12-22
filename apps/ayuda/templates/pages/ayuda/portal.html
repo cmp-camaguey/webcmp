@@ -3,12 +3,6 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <nav>
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="{% url 'ayuda:index' %}">Guía de usuario</a></li>
-          <li class="breadcrumb-item active">Portal público</li>
-        </ol>
-      </nav>
       <h2 class="page-title">Portal público</h2>
       <p class="page-subtitle">Consultar pronósticos, avisos meteorológicos y boletines del tiempo sin necesidad de cuenta.</p>
     </div>
@@ -21,12 +15,12 @@
         <div class="card">
           <div class="card-body">
             <h3>Pronóstico del tiempo</h3>
-            <p>En la página principal encontrarás el pronóstico para hoy, mañana y los próximos días, organizado por regiones del Camagüey (norte, interior y sur).</p>
+            <p>En la página principal encontrarás el pronóstico para hoy, mañana y los próximos días, organizado por regiones de Camagüey (norte, interior y sur).</p>
             <ul class="list-unstyled mt-3">
-              <li class="mb-2"><i class="icon ti ti-thermometer text-blue me-2"></i> Temperaturas mínima y máxima</li>
-              <li class="mb-2"><i class="icon ti ti-wind text-blue me-2"></i> Viento y humedad</li>
-              <li class="mb-2"><i class="icon ti ti-cloud-rain text-blue me-2"></i> Probabilidad de precipitación</li>
-              <li class="mb-2"><i class="icon ti ti-sun text-blue me-2"></i> Índice UV y horas de sol</li>
+              <li class="mb-2"><i class="icon ti ti-thermometer text-primary me-2"></i> Temperaturas mínima y máxima</li>
+              <li class="mb-2"><i class="icon ti ti-wind text-primary me-2"></i> Viento y humedad</li>
+              <li class="mb-2"><i class="icon ti ti-cloud-rain text-primary me-2"></i> Probabilidad de precipitación</li>
+              <li class="mb-2"><i class="icon ti ti-sun text-primary me-2"></i> Índice UV y horas de sol</li>
             </ul>
           </div>
         </div>
@@ -43,36 +37,19 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><span class="badge bg-orange-lt">Alerta temprana</span></td>
+                  <td><span class="badge bg-warning-lt">Alerta temprana</span></td>
                   <td>Condiciones vigentes o inminentes que requieren atención.</td>
                 </tr>
                 <tr>
-                  <td><span class="badge bg-red-lt">Ciclón tropical</span></td>
+                  <td><span class="badge bg-danger-lt">Ciclón tropical</span></td>
                   <td>Sistema tropical con potencial de impacto en la provincia.</td>
                 </tr>
                 <tr>
-                  <td><span class="badge bg-yellow-lt">Tormenta</span></td>
+                  <td><span class="badge bg-warning-lt">Tormenta</span></td>
                   <td>Tormentas severas con riesgo localizado.</td>
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="card sticky-top" style="top: 100px;">
-          <div class="card-header">
-            <h5 class="card-title">Navegación rápida</h5>
-          </div>
-          <div class="card-body">
-            <ul class="list-unstyled small">
-              <li class="mb-2"><a href="{% url 'home:weather_today' %}"
-                                  class="text-decoration-none">Pronóstico de hoy</a></li>
-              <li class="mb-2"><a href="{% url 'home:weather_tomorrow' %}"
-                                  class="text-decoration-none">Pronóstico de mañana</a></li>
-              <li class="mb-2"><a href="{% url 'home:warnings_early' %}"
-                                  class="text-decoration-none">Alerta temprana</a></li>
-            </ul>
           </div>
         </div>
       </div>
