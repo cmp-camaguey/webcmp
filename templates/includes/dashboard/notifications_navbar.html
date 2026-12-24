@@ -1,12 +1,13 @@
 {% if visible %}
-  <div class="nav-item dropdown d-flex"
+  <div class="nav-item d-flex"
        id="notifications-navbar"
        data-csrf-token="{{ csrf_token }}"
        data-unread-url="{% url 'notifications:unread' %}">
     <a href="#"
        class="nav-link px-0"
-       data-bs-toggle="dropdown"
-       data-bs-auto-close="outside"
+       data-bs-toggle="offcanvas"
+       data-bs-target="#notifications-offcanvas"
+       aria-controls="notifications-offcanvas"
        aria-label="Notificaciones del sistema{% if unread %} ({{ unread }} sin leer){% endif %}">
       {% comment %}
         El badge se ancla a un contenedor del tamaño del icono, no al enlace: el
@@ -32,47 +33,5 @@
               aria-hidden="true">{{ badge }}</span>
       </span>
     </a>
-    <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow"
-         style="min-width: 22rem;
-                max-width: 92vw">
-      {% if recent %}
-        <ul class="list-unstyled mb-0">
-          {% for notification in recent %}
-            <li>
-              {% comment %}
-                Sin titulo de seccion ni "Marcar todas": el desplegable muestra
-                solo lo pendiente y el pie alcanza con "Ver todas". El clic
-                marca leida y navega (static/dist/js/notifications.js); el
-                `href` sigue siendo un enlace real para no romper ctrl+clic.
-              {% endcomment %}
-              <a href="{% if notification.link %}{{ notification.link }}{% else %}#{% endif %}"
-                 class="dropdown-item text-wrap py-2"
-                 data-notification-read="{% url 'dashboard:notification_read' notification.uuid %}">
-                <span class="d-flex align-items-start gap-2">
-                  {% if notification.severity == 'error' %}
-                    <i class="icon ti ti-alert-circle text-danger" aria-hidden="true"></i>
-                  {% elif notification.severity == 'warning' %}
-                    <i class="icon ti ti-alert-triangle text-warning" aria-hidden="true"></i>
-                  {% else %}
-                    <i class="icon ti ti-info-circle text-info" aria-hidden="true"></i>
-                  {% endif %}
-                  <span class="flex-fill">
-                    <span class="d-block fw-medium">{{ notification.title }}</span>
-                    <span class="d-block small text-secondary">{{ notification.created_at|timesince }} atrás</span>
-                  </span>
-                </span>
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        {% include 'includes/empty_state.html' with icon='bell-off' title='Sin notificaciones' message='No hay notificaciones.' compact=True %}
-      {% endif %}
-      <div class="dropdown-divider"></div>
-      <div class="px-3 pb-2">
-        <a href="{% url 'dashboard:notifications' %}"
-           class="btn btn-sm bg-primary-lt w-100">Ver todas</a>
-      </div>
-    </div>
   </div>
 {% endif %}

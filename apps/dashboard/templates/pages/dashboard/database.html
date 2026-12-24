@@ -1,6 +1,7 @@
 {% extends 'layouts/dashboard.html' %}
 {% load static my_filters %}
 {% block page_header %}
+  {% include 'includes/dashboard/breadcrumbs.html' %}
   <div class="row g-2 align-items-center">
     <div class="col">
       <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>

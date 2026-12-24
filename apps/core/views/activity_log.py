@@ -65,6 +65,9 @@ class ActivityLogListView(ListView):
         context['title'] = 'Auditoría'
         context['parent'] = 'Sistema'
         context['segment'] = 'core:activity_log'
+        context['current_view'] = (
+            'timeline' if self.request.GET.get('view') == 'timeline' else 'table'
+        )
         context['users'] = (
             User.objects.filter(activity_logs__isnull=False).distinct().order_by('username')
         )

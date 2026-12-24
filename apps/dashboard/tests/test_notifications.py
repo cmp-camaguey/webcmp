@@ -62,7 +62,9 @@ def _navbar_html(user):
     """Renderiza solo el tag del navbar, sin montar el dashboard entero."""
     request = RequestFactory().get('/dashboard/')
     request.user = user
-    template = Template('{% load notification_tags %}{% notifications_navbar %}')
+    template = Template(
+        '{% load notification_tags %}{% notifications_navbar %}{% notifications_offcanvas %}'
+    )
     return template.render(Context({'request': request}))
 
 

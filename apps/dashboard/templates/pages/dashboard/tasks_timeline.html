@@ -1,0 +1,125 @@
+{% load my_filters %}
+{% if executions %}
+  <ul class="timeline">
+    {% for execution in executions %}
+      <li class="timeline-event">
+        <div class="timeline-event-icon
+                    {% if execution.status == 'ENQUEUED' %}bg-info-lt
+                    {% elif execution.status == 'EXECUTING' %}bg-primary-lt
+                    {% elif execution.status == 'SUCCESS' %}bg-success-lt
+                    {% elif execution.status == 'ERROR' %}bg-danger-lt
+                    {% elif execution.status == 'RETRYING' %}bg-warning-lt
+                    {% elif execution.status == 'REVOKED' %}bg-red-lt
+                    {% else %}bg-secondary-lt{% endif %}">
+          {% if execution.status == 'ENQUEUED' %}
+            <i class="icon ti ti-clock" aria-hidden="true"></i>
+          {% elif execution.status == 'EXECUTING' %}
+            <i class="icon ti ti-loader" aria-hidden="true"></i>
+          {% elif execution.status == 'SUCCESS' %}
+            <i class="icon ti ti-check" aria-hidden="true"></i>
+          {% elif execution.status == 'ERROR' %}
+            <i class="icon ti ti-alert-triangle" aria-hidden="true"></i>
+          {% elif execution.status == 'RETRYING' %}
+            <i class="icon ti ti-refresh" aria-hidden="true"></i>
+          {% elif execution.status == 'REVOKED' %}
+            <i class="icon ti ti-ban" aria-hidden="true"></i>
+          {% else %}
+            <i class="icon ti ti-info-circle" aria-hidden="true"></i>
+          {% endif %}
+        </div>
+        <div class="card timeline-event-card">
+          <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <span class="fw-medium text-break">{{ execution.task_name }}</span>
+              {% if execution.status == 'ENQUEUED' %}
+                <span class="badge bg-info-lt">En cola</span>
+              {% elif execution.status == 'EXECUTING' %}
+                <span class="badge bg-primary-lt">En ejecución</span>
+              {% elif execution.status == 'SUCCESS' %}
+                <span class="badge bg-success-lt">Correcto</span>
+              {% elif execution.status == 'ERROR' %}
+                <span class="badge bg-danger-lt">Error</span>
+              {% elif execution.status == 'RETRYING' %}
+                <span class="badge bg-warning-lt">Reintentando</span>
+              {% elif execution.status == 'REVOKED' %}
+                <span class="badge bg-red-lt">Revocada</span>
+              {% endif %}
+            </div>
+            <div class="text-secondary small mb-1">
+              {% if execution.summary %}
+                {{ execution.summary }}
+              {% else %}
+                Sistema
+              {% endif %}
+              · Intentos: {{ execution.attempts }}
+            </div>
+            <dl class="row g-1 small mb-2">
+              <dt class="col-auto text-secondary">En cola</dt>
+              <dd class="col-auto mb-0">
+                {{ execution.enqueued_at|local_datetime_seconds:"d/m/Y"|default:"Sin registrar" }}
+              </dd>
+              <dt class="col-auto text-secondary">Inicio</dt>
+              <dd class="col-auto mb-0">
+                {{ execution.started_at|local_datetime_seconds:"d/m/Y"|default:"Sin iniciar" }}
+              </dd>
+              <dt class="col-auto text-secondary">Fin</dt>
+              <dd class="col-auto mb-0">
+                {{ execution.finished_at|local_datetime_seconds:"d/m/Y"|default:"Sin finalizar" }}
+              </dd>
+            </dl>
+            <div class="btn-list">
+              {% if execution.status == 'ERROR' %}
+                <button type="button"
+                        class="btn btn-icon bg-blue-lt btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#tb-{{ execution.uuid }}"
+                        aria-label="Ver traceback"
+                        data-bs-original-title="Ver traceback">
+                  <i class="icon ti ti-code" aria-hidden="true"></i>
+                </button>
+                {% if execution.func_name and execution.func_args %}
+                  <button type="submit"
+                          class="btn btn-icon bg-azure-lt btn-sm"
+                          form="retry-{{ execution.uuid }}"
+                          data-bs-toggle="tooltip"
+                          data-bs-placement="bottom"
+                          aria-label="Reintentar"
+                          data-bs-original-title="Reintentar">
+                    <i class="icon ti ti-refresh" aria-hidden="true"></i>
+                  </button>
+                {% endif %}
+              {% endif %}
+              <button type="button"
+                      class="btn btn-icon bg-red-lt btn-sm action-btn"
+                      data-action="eliminar"
+                      data-uuid="{{ execution.uuid }}"
+                      data-name="{{ execution.task_name }}"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="bottom"
+                      aria-label="Eliminar"
+                      data-bs-original-title="Eliminar">
+                <i class="icon ti ti-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+            {% if execution.status == 'ERROR' and execution.func_name and execution.func_args %}
+              <form id="retry-{{ execution.uuid }}"
+                    action="{% url 'dashboard:tasks_action' execution.uuid %}"
+                    method="post"
+                    class="d-none">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="retry" />
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% if current_status %}
+    {% include 'includes/empty_state.html' with icon='list-check' title='Sin tareas' message='No hay tareas que coincidan con el filtro.' compact=True %}
+  {% else %}
+    {% include 'includes/empty_state.html' with icon='list-check' title='Sin tareas' message='No hay tareas registradas.' compact=True %}
+  {% endif %}
+{% endif %}
+{% include 'pages/dashboard/tasks_modals.html' %}

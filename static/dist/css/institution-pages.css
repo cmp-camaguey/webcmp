@@ -227,6 +227,64 @@
   }
 }
 
+/* ─── Acordeón institucional: procedimientos y TOC plegable ─── */
+
+.section-institutional .accordion-item {
+  border: 1px solid var(--inst-line);
+  background: transparent;
+  color: var(--inst-fg);
+}
+
+.section-institutional .accordion-button {
+  background: transparent;
+  color: var(--inst-fg);
+  box-shadow: none;
+}
+
+.section-institutional .accordion-button:not(.collapsed) {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--inst-fg);
+  box-shadow: none;
+}
+
+.section-institutional .accordion-button:focus-visible {
+  box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.25);
+}
+
+.section-institutional .accordion-body {
+  color: inherit;
+}
+
+[data-bs-theme="light"] .section-institutional .accordion-item {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+[data-bs-theme="light"] .section-institutional .accordion-button:not(.collapsed) {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+[data-bs-theme="light"] .section-institutional .accordion-button::after {
+  filter: brightness(0) invert(1);
+}
+
+.institution-toc-accordion .institution-toc {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+@media (min-width: 992px) {
+  .institution-toc-accordion {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .institution-toc-accordion .institution-toc--rail {
+    position: static;
+  }
+}
+
 /* ─── Tabla de definiciones: derechos, plazos y datos afines ─── */
 
 .institution-facts {

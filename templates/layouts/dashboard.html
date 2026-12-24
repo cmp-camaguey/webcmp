@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static my_filters %}
+{% load static my_filters notification_tags %}
 {% block body %}
   layout-fluid
 {% endblock %}
@@ -11,12 +11,14 @@
   <!-- Navbar -->
   {% block navbar %}
     {% include 'includes/dashboard/navbar.html' %}
+    {% notifications_offcanvas %}
   {% endblock %}
   <div class="page-wrapper" id="main-content" tabindex="-1">
     <!-- Page header -->
     <div class="page-header d-print-none mx-3">
       <div class="container-xl">
         {% block page_header %}
+          {% include 'includes/dashboard/breadcrumbs.html' %}
           <div class="row g-2 align-items-center">
             <div class="col">
               <!-- Page pre-title -->

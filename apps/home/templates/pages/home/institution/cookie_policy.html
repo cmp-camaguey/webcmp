@@ -9,22 +9,40 @@
 {% block institution_content %}
   <div class="row g-4 align-items-start">
     <div class="col-lg-4">
-      <nav class="institution-toc institution-toc--rail"
-           aria-label="En esta página">
-        <div class="institution-label">En esta página</div>
-        <ol class="institution-toc__list">
-          <li><a href="#que-son">¿Qué son las cookies?</a></li>
-          <li><a href="#categorias">Categorías de cookies que usamos</a></li>
-          <li><a href="#detalle">Detalle de cookies utilizadas</a></li>
-          <li><a href="#consentimiento">Cómo gestionar tu consentimiento</a></li>
-          <li><a href="#desactivar">Cómo desactivar o borrar cookies desde el navegador</a></li>
-          <li><a href="#contacto">Responsable y contacto</a></li>
-          <li><a href="#actualizaciones">Actualizaciones</a></li>
-          {% for section in extra_sections %}
-            <li><a href="#extra-{{ section.index }}">{{ section.title|default:"Punto adicional" }}</a></li>
-          {% endfor %}
-        </ol>
-      </nav>
+      <div class="accordion institution-toc-accordion" id="cookie-toc-accordion">
+        <div class="accordion-item">
+          <div class="accordion-header" id="cookie-toc-heading">
+            <button class="accordion-button"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#cookie-toc-collapse"
+                    aria-expanded="true"
+                    aria-controls="cookie-toc-collapse">En esta página</button>
+          </div>
+          <div id="cookie-toc-collapse"
+               class="accordion-collapse collapse show"
+               aria-labelledby="cookie-toc-heading"
+               data-bs-parent="#cookie-toc-accordion">
+            <div class="accordion-body">
+              <nav class="institution-toc institution-toc--rail"
+                   aria-label="En esta página">
+                <ol class="institution-toc__list">
+                  <li><a href="#que-son">¿Qué son las cookies?</a></li>
+                  <li><a href="#categorias">Categorías de cookies que usamos</a></li>
+                  <li><a href="#detalle">Detalle de cookies utilizadas</a></li>
+                  <li><a href="#consentimiento">Cómo gestionar tu consentimiento</a></li>
+                  <li><a href="#desactivar">Cómo desactivar o borrar cookies desde el navegador</a></li>
+                  <li><a href="#contacto">Responsable y contacto</a></li>
+                  <li><a href="#actualizaciones">Actualizaciones</a></li>
+                  {% for section in extra_sections %}
+                    <li><a href="#extra-{{ section.index }}">{{ section.title|default:"Punto adicional" }}</a></li>
+                  {% endfor %}
+                </ol>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="col-lg-8">
       <div class="card">

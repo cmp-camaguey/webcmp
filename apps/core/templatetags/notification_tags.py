@@ -16,20 +16,22 @@ register = template.Library()
 BADGE_CAP = 9
 
 
-@register.inclusion_tag('includes/dashboard/notifications_navbar.html', takes_context=True)
-def notifications_navbar(context):
-    """Datos del icono de avisos, o `visible=False` para no renderizarlo.
-
-    Desde el cambio 030 la campana es de cualquiera con sesión: los admins ven
-    sus avisos operativos y los clientes los de sus facturas y servicios. No hace
-    falta comprobar rol porque el queryset siempre filtra por `recipient`: un
-    usuario sin avisos ve el icono con el badge apagado, que es el estado
-    correcto y no una fuga.
-
-    Lo que sí se comprueba es el interruptor global del sistema: apagarlo es una
-    decisión de operación, no un permiso.
-    """
+def _notifications_context(context):
     request = context.get('request')
+    # El navbar y el offcanvas son dos tags separados sobre la misma peticion.
+    # Se memoiza en el request para no repetir el conteo ni la lista de no
+    # leidas (dos consultas extra por pagina del panel).
+    cached = getattr(request, '_notifications_context', None)
+    if cached is not None:
+        return cached
+
+    result = _build_notifications_context(request)
+    if request is not None:
+        request._notifications_context = result
+    return result
+
+
+def _build_notifications_context(request):
     user = getattr(request, 'user', None)
 
     if not getattr(settings, 'NOTIFICATIONS_ENABLED', True):
@@ -60,3 +62,25 @@ def notifications_navbar(context):
         'badge': f'{BADGE_CAP}+' if unread > BADGE_CAP else unread,
         'recent': recent,
     }
+
+
+@register.inclusion_tag('includes/dashboard/notifications_navbar.html', takes_context=True)
+def notifications_navbar(context):
+    """Datos del icono de avisos, o `visible=False` para no renderizarlo.
+
+    Desde el cambio 030 la campana es de cualquiera con sesión: los admins ven
+    sus avisos operativos y los clientes los de sus facturas y servicios. No hace
+    falta comprobar rol porque el queryset siempre filtra por `recipient`: un
+    usuario sin avisos ve el icono con el badge apagado, que es el estado
+    correcto y no una fuga.
+
+    Lo que sí se comprueba es el interruptor global del sistema: apagarlo es una
+    decisión de operación, no un permiso.
+    """
+    return _notifications_context(context)
+
+
+@register.inclusion_tag('includes/dashboard/notifications_offcanvas.html', takes_context=True)
+def notifications_offcanvas(context):
+    """Panel lateral de avisos, fuera del navbar para no heredar su layout."""
+    return _notifications_context(context)

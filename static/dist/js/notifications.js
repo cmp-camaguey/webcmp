@@ -43,51 +43,60 @@
     }
 
     var csrfToken = root.getAttribute('data-csrf-token');
+    // El panel lateral se renderiza fuera del navbar (ver
+    // `notifications_offcanvas.html`), asi que el clic tambien se escucha ahi.
+    var targets = [root];
+    var panel = document.getElementById('notifications-offcanvas');
+    if (panel) {
+      targets.push(panel);
+    }
 
-    root.addEventListener('click', function (event) {
-      var item = event.target.closest('[data-notification-read]');
-      if (!item) {
-        return;
-      }
+    targets.forEach(function (target) {
+      target.addEventListener('click', function (event) {
+        var item = event.target.closest('[data-notification-read]');
+        if (!item) {
+          return;
+        }
 
-      // Clic con modificador o boton distinto del principal: el usuario esta
-      // abriendo en otra pestaña o ventana. No lo leyo todavia, no se marca.
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
+        // Clic con modificador o boton distinto del principal: el usuario esta
+        // abriendo en otra pestaña o ventana. No lo leyo todavia, no se marca.
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
 
-      var readUrl = item.getAttribute('data-notification-read');
-      if (!readUrl) {
-        return;
-      }
+        var readUrl = item.getAttribute('data-notification-read');
+        if (!readUrl) {
+          return;
+        }
 
-      // `keepalive` deja que la peticion termine aunque el enlace navegue en el
-      // acto. Sin `preventDefault` para el destino normal: el navegador sigue
-      // siendo el que navega.
-      var request = window.fetch(readUrl, {
-        method: 'POST',
-        credentials: 'same-origin',
-        keepalive: true,
-        headers: {
-          'X-CSRFToken': csrfToken,
-          'X-Requested-With': 'fetch',
-          Accept: 'application/json',
-        },
+        // `keepalive` deja que la peticion termine aunque el enlace navegue en el
+        // acto. Sin `preventDefault` para el destino normal: el navegador sigue
+        // siendo el que navega.
+        var request = window.fetch(readUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          keepalive: true,
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'fetch',
+            Accept: 'application/json',
+          },
+        });
+
+        // Un aviso sin destino no navega: se recarga para que salga de la lista.
+        // Con destino, la navegacion ya trae la pagina nueva.
+        if (item.getAttribute('href') === '#') {
+          event.preventDefault();
+          request.then(reload, reload);
+        }
       });
-
-      // Un aviso sin destino no navega: se recarga para que salga de la lista.
-      // Con destino, la navegacion ya trae la pagina nueva.
-      if (item.getAttribute('href') === '#') {
-        event.preventDefault();
-        request.then(reload, reload);
-      }
     });
   }
 
