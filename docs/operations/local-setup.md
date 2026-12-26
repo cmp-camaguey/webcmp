@@ -3,13 +3,13 @@ title: Local Setup — Centro Meteorológico Provincial Camagüey
 owner: TBD
 sources:
   - Makefile
-  - requirements/
+  - requirements/**
   - manage.py
   - docker-compose.yml
   - .env.docker
-  - config/settings/
+  - config/settings/**
   - run_huey.sh
-verified: 7d34c59a
+verified: 06153b6e
 status: current
 ---
 

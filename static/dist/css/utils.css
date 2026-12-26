@@ -95,3 +95,59 @@
       transition: none;
     }
   }
+  /* Pestañas de ayuda con desplazamiento horizontal y sin barra visible:
+     se deslizan con trackpad, rueda horizontal o gesto táctil. */
+  .nav-tabs-scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Guía Comenzando: dos columnas con las tarjetas laterales alineadas a los
+     pasos 1 y 3; en pantallas menores a lg se apilan en una columna. */
+  .ayuda-split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .ayuda-comenzando-grid {
+    grid-template-areas:
+      "cuenta requisitos"
+      "sesion datos"
+      "perfil datos";
+  }
+  .ayuda-comenzando-cuenta {
+    grid-area: cuenta;
+  }
+  .ayuda-comenzando-sesion {
+    grid-area: sesion;
+  }
+  .ayuda-comenzando-perfil {
+    grid-area: perfil;
+  }
+  .ayuda-comenzando-requisitos {
+    grid-area: requisitos;
+  }
+  .ayuda-comenzando-datos {
+    grid-area: datos;
+  }
+  @media (max-width: 991.98px) {
+    .ayuda-split-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ayuda-comenzando-grid {
+      grid-template-areas:
+        "cuenta"
+        "sesion"
+        "perfil"
+        "requisitos"
+        "datos";
+    }
+  }
+

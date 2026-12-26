@@ -34,6 +34,7 @@ urlpatterns = [
     path('dashboard/', include('apps.dashboard.urls')),
     path('rum/', include('apps.monitoring.urls')),
     path('publications/', include('apps.publications.urls')),
+    path('ayuda/', include('apps.ayuda.urls')),
     path('', include('apps.home.urls')),
 ]
 

@@ -3,10 +3,10 @@ title: Deploy and Rollback — Centro Meteorológico Provincial Camagüey
 owner: TBD
 sources:
   - deploy/README-deploy.md
-  - deploy/docker/
-  - deploy/systemd/
-  - openspec/changes/056-deploy-docker/
-verified: 1fe89846
+  - deploy/docker/**
+  - deploy/systemd/**
+  - openspec/specs/056-deploy-docker/spec.md
+verified: 8a4fed9a
 status: current
 ---
 

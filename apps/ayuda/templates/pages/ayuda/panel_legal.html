@@ -1,0 +1,320 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
+      <h2 class="page-title">{{ role.title }}</h2>
+      <div class="text-secondary mt-1">
+        {{ role.summary }} Guía para el rol <strong>{{ role.role_label }}</strong>.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        <a href="{% url 'ayuda:panel' %}"
+           class="btn btn-outline-secondary"
+           aria-label="Todas las guías">
+          <i class="icon ti ti-arrow-left me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Todas las guías</span>
+        </a>
+        <a href="{% url 'dashboard:legal' %}"
+           class="btn bg-primary-lt"
+           aria-label="Dashboard legal">
+          <i class="icon ti ti-dashboard me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Dashboard legal</span>
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_panel_nav.html' %}</div>
+    <div class="col-12">
+      <div class="alert alert-blue" role="status">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <i class="icon ti ti-user-check" aria-hidden="true"></i>
+          <div>
+            Tu nivel en esta área es <span class="badge bg-green-lt">{{ role_level }}</span>.
+            El área legal reúne contratos y los contenidos de transparencia y cumplimiento que se
+            publican en el portal.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-scale me-2" aria-hidden="true"></i>
+            Mapa de secciones legales
+          </h3>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Sección</th>
+                  <th scope="col">Qué resuelve</th>
+                  <th scope="col">Ruta</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-medium">Contratos</td>
+                  <td>Contratos vigentes de clientes jurídicos y su vigencia.</td>
+                  <td><a href="{% url 'legal:contrato_list' %}">/legal/contratos/</a></td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Derechos ARCO/ARCOP</td>
+                  <td>Solicitudes de acceso, rectificación, cancelación, oposición y portabilidad.</td>
+                  <td>
+                    <a href="{% url 'core:data_subject_request_list' %}">Solicitudes de derechos</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Información pública</td>
+                  <td>Solicitudes de acceso a la información pública (Ley 168/2024).</td>
+                  <td>
+                    <a href="{% url 'core:public_information_request_list' %}">Solicitudes de información</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Avisos de cambios legales</td>
+                  <td>Comunicación previa de cambios en documentos legales y políticas.</td>
+                  <td>
+                    <a href="{% url 'core:terms_change_notice_list' %}">Avisos de cambios</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Presupuestos</td>
+                  <td>Períodos presupuestarios y sus partidas planificadas y ejecutadas.</td>
+                  <td><a href="{% url 'core:budget_period_list' %}">Presupuestos</a></td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Rendición de cuentas</td>
+                  <td>Informes anuales con su archivo PDF.</td>
+                  <td>
+                    <a href="{% url 'core:accountability_report_list' %}">Rendición de cuentas</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Procedimientos de cumplimiento</td>
+                  <td>Procedimientos de respuesta a incidentes y de respaldo/restauración.</td>
+                  <td>
+                    <a href="{% url 'core:compliance_procedure_list' %}">Procedimientos</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Páginas institucionales</td>
+                  <td>Contenido editable de misión, visión, quiénes somos, aviso legal y políticas.</td>
+                  <td>
+                    <a href="{% url 'core:institutional_page_list' %}">Páginas institucionales</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Checklist legal</h3>
+          <ul class="list-unstyled text-secondary mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Los contratos de clientes jurídicos cubren el período que se va a facturar?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Hay solicitudes pendientes o en proceso sin responsable asignado?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Los avisos de cambios legales tienen la antelación de 90 días y están publicados?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Los presupuestos e informes del año están publicados con su PDF vigente?
+            </li>
+            <li>
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Las páginas institucionales reflejan el texto legal aprobado?
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Permisos de esta área</h3>
+          <ul class="text-secondary small mb-0">
+            <li class="mb-2">
+              <strong>Ver</strong>: consultar cada sección; el acceso depende del permiso
+              específico de cada módulo (<code>legal</code> o <code>core</code>).
+            </li>
+            <li class="mb-2">
+              <strong>Editar</strong>: crear o modificar registros según la sección.
+            </li>
+            <li><strong>Gestionar</strong>: además, eliminar registros donde aplique.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-building me-2" aria-hidden="true"></i>
+              Páginas institucionales
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'core:institutional_page_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+            </div>
+          </div>
+          <p class="text-secondary mb-0">
+            Plantillas fijas de misión, visión, quiénes somos, aviso legal, derechos del titular,
+            cookies y privacidad. Se editan por bloques y se publican al guardar.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-file-certificate me-2" aria-hidden="true"></i>
+              Contratos y facturación
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'legal:contrato_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if request.user.is_superuser or request.user|has_permission:'legal.add_contract' %}
+                <a href="{% url 'legal:contrato_create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-plus me-1" aria-hidden="true"></i>
+                  Nuevo contrato
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            Un contrato pertenece a un cliente y se identifica por <strong>número</strong> y
+            <strong>fecha de inicio</strong>. La fecha de fin no se escribe: se deriva de la
+            fecha de inicio más los <strong>años de vigencia</strong>. El área comercial consulta
+            los contratos para saber si una persona jurídica puede facturarse en un período
+            determinado.
+          </p>
+          <ul class="text-secondary mb-0">
+            <li class="mb-2">
+              Un contrato debe cubrir cada mes del rango facturado. Con renovaciones encadenadas
+              el rango puede repartirse entre varios contratos del mismo cliente.
+            </li>
+            <li class="mb-2">
+              Si un contrato se desactiva (borrado lógico), deja de autorizar facturas; el
+              historial se conserva. El borrado permanente es solo para superusuarios.
+            </li>
+            <li>
+              Antes de crear un contrato nuevo, revisa el listado y el dashboard legal: un
+              contrato duplicado o vencido impide emitir facturas al cliente.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="row row-deck row-cards">
+        <div class="col-12 col-lg-6">
+          <div class="card card-sm h-100">
+            <div class="card-body">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <h3 class="card-title mb-0">
+                  <i class="icon ti ti-inbox me-2" aria-hidden="true"></i>
+                  Solicitudes de derechos y de información pública
+                </h3>
+                <div class="d-flex flex-wrap gap-2">
+                  <a href="{% url 'core:data_subject_request_list' %}"
+                     class="btn btn-sm btn-outline-secondary">Derechos ARCO/ARCOP</a>
+                  <a href="{% url 'core:public_information_request_list' %}"
+                     class="btn btn-sm btn-outline-secondary">Información pública</a>
+                </div>
+              </div>
+              <p class="text-secondary">
+                Ambas bandejas reciben solicitudes ciudadanas desde el portal. El estado se gestiona
+                en cuatro pasos:
+              </p>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-yellow-lt">Pendiente</span>
+                <span class="badge bg-blue-lt">En proceso</span>
+                <span class="badge bg-green-lt">Completada</span>
+                <span class="badge bg-red-lt">Rechazada</span>
+              </div>
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <div class="card card-sm h-100">
+                    <div class="card-body">
+                      <h4 class="card-title mb-2">Derechos ARCO/ARCOP</h4>
+                      <p class="text-secondary small mb-0">
+                        Solicitudes de acceso, rectificación, cancelación, oposición o portabilidad.
+                        Abre la solicitud para ver tipo, titular, correo y descripción; actualiza el
+                        <strong>estado</strong> y añade notas. Al completarla o rechazarla se
+                        registra la fecha de cierre.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="card card-sm h-100">
+                    <div class="card-body">
+                      <h4 class="card-title mb-2">Información pública</h4>
+                      <p class="text-secondary small mb-0">
+                        Cada solicitud tiene 15 días hábiles de límite. Al gestionarla asigna un
+                        responsable, indica el canal de entrega, adjunta la respuesta o deja la causa
+                        de rechazo; el solicitante recibe el resultado por correo.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="card card-sm h-100">
+            <div class="card-body">
+              <h3 class="card-title mb-2">
+                <i class="icon ti ti-file-report me-2" aria-hidden="true"></i>
+                Transparencia: avisos, presupuestos y rendición de cuentas
+              </h3>
+              <p class="text-secondary">
+                Todo lo que se marca como <strong>Publicado</strong> aparece en el portal público; si
+                queda como borrador solo se ve en el panel.
+              </p>
+              <ul class="text-secondary mb-0">
+                <li class="mb-2">
+                  <strong>Avisos de cambios legales:</strong> al publicar un aviso o cambiar su fecha
+                  efectiva, la fecha debe ser al menos <strong>90 días</strong> posterior a hoy, para
+                  cumplir el aviso previo de tres meses.
+                </li>
+                <li class="mb-2">
+                  <strong>Presupuestos:</strong> cada período tiene año, título y partidas con importe
+                  planificado y ejecutado. Las partidas se editan en la misma pantalla del período.
+                </li>
+                <li class="mb-2">
+                  <strong>Rendición de cuentas:</strong> informe anual con título, descripción y
+                  archivo PDF opcional. El archivo se descarga desde el portal cuando está publicado.
+                </li>
+                <li>
+                  <strong>Procedimientos de cumplimiento:</strong> hay dos tipos fijos
+                  (notificación de incidentes y respaldo/restauración); cada uno tiene título,
+                  contenido y estado publicado.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

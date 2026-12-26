@@ -171,6 +171,14 @@ class NotificationListTests(TestCase):
         response = self.client.get(reverse('dashboard:notifications'))
 
         self.assertEqual(response.context['title'], 'Notificaciones')
+        self.assertContains(response, '<h2 class="page-title">Notificaciones</h2>', html=True)
+        self.assertContains(response, '<div class="page-pretitle">Dashboard</div>', html=True)
+
+    def test_sin_avisos_muestra_la_imagen_de_estado_vacio(self):
+        response = self.client.get(reverse('dashboard:notifications'))
+
+        self.assertContains(response, 'dist/img/webp/notifications.webp')
+        self.assertContains(response, 'empty-title')
 
     def test_el_historial_ofrece_eliminar_todas(self):
         _notification(self.admin, title='Mia')
