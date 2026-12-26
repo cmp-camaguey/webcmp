@@ -2,9 +2,9 @@
 title: API contracts
 owner: TBD
 sources:
-  - apps/api/
+  - apps/api/**
   - config/settings/base.py
-verified: 8a4fed9a
+verified: 06153b6e
 status: current
 ---
 

@@ -1,0 +1,375 @@
+{% extends 'layouts/home.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">Ayuda</div>
+      <h2 class="page-title">Guía del cliente</h2>
+      <div class="text-secondary mt-1">
+        Todo lo que puedes hacer con tu cuenta de cliente: suscripciones, pagos, facturas,
+        certificados y datos de tu empresa.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      {% if viewer_is_client %}
+        <a href="{% url 'dashboard:cliente' %}"
+           class="btn bg-primary-lt"
+           aria-label="Ir a mi panel">
+          <i class="icon ti ti-dashboard me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Ir a mi panel</span>
+        </a>
+      {% else %}
+        <a href="{% url 'user_auth:customer_register' %}"
+           class="btn bg-primary-lt"
+           aria-label="Crear cuenta">
+          <i class="icon ti ti-user-plus me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Crear cuenta</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_public_nav.html' %}</div>
+    <div class="col-12">
+      {% if viewer_is_client %}
+        <div class="alert alert-green" role="status">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <strong>Tu cuenta de cliente está activa.</strong>
+              Entra a tu panel para revisar el estado de tus solicitudes, pagos y certificados.
+            </div>
+            <div class="btn-list">
+              <a href="{% url 'home:services_commercial' %}"
+                 class="btn btn-sm bg-primary-lt">Mis Servicios</a>
+              <a href="{% url 'commercial:suscripcion_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Mis Suscripciones</a>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="alert alert-blue" role="status">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <strong>Esta guía es para clientes con cuenta.</strong>
+              Si todavía no contratas servicios, crea tu cuenta de cliente: el registro toma unos
+              minutos y te pedirá tus datos personales y fiscales.
+            </div>
+            <div class="btn-list">
+              <a href="{% url 'user_auth:customer_register' %}"
+                 class="btn btn-sm bg-primary-lt">Registrarse</a>
+              <a href="{% url 'user_auth:login' %}"
+                 class="btn btn-sm btn-outline-secondary">Iniciar sesión</a>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="steps steps-counter">
+            <a href="#panel" class="step-item flex-shrink-0 text-nowrap px-2">Tu panel</a>
+            <a href="#suscripciones"
+               class="step-item flex-shrink-0 text-nowrap px-2">Tus suscripciones</a>
+            <a href="#facturas" class="step-item flex-shrink-0 text-nowrap px-2">Facturas y pagos</a>
+            <a href="#certificados" class="step-item flex-shrink-0 text-nowrap px-2">Certificados</a>
+            <a href="#perfil" class="step-item flex-shrink-0 text-nowrap px-2">Tu perfil</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm" id="panel">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-dashboard me-2" aria-hidden="true"></i>
+            Tu panel de cliente
+          </h3>
+          <p class="text-secondary">
+            Cuando inicias sesión con una cuenta que tiene perfil comercial, el portal te muestra
+            <strong>Mis Servicios</strong> y el panel de cliente. Desde ahí ves de un vistazo tus
+            suscripciones activas, las pendientes de pago y tus certificados.
+          </p>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-repeat me-1" aria-hidden="true"></i>
+                    Suscripciones
+                  </h4>
+                  <p class="text-secondary mb-2">
+                    Cada servicio contratado con su estado: solicitado, pendiente de pago, pagado o
+                    cancelado.
+                  </p>
+                  <a href="{% url 'commercial:suscripcion_list' %}"
+                     class="btn btn-sm btn-outline-secondary">Ver mis suscripciones</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-file-invoice me-1" aria-hidden="true"></i>
+                    Facturas
+                  </h4>
+                  <p class="text-secondary mb-2">
+                    Descarga el PDF de cada factura, revisa su importe y su estado de pago.
+                  </p>
+                  <a href="{% url 'commercial:suscripcion_list' %}"
+                     class="btn btn-sm btn-outline-secondary">Ver mis facturas</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-certificate me-1" aria-hidden="true"></i>
+                    Certificados
+                  </h4>
+                  <p class="text-secondary mb-2">
+                    Constancias en PDF de los servicios contratados que ya fueron emitidos.
+                  </p>
+                  <a href="{% url 'commercial:suscripcion_list' %}"
+                     class="btn btn-sm btn-outline-secondary">Ver mis certificados</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-user me-1" aria-hidden="true"></i>
+                    Perfil y datos fiscales
+                  </h4>
+                  <p class="text-secondary mb-2">
+                    Actualiza tu teléfono, correo, dirección, cuenta bancaria y datos de empresa.
+                  </p>
+                  <a href="{% url 'user_auth:profile_detail' %}"
+                     class="btn btn-sm btn-outline-secondary">Ir a mi perfil</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3" id="suscripciones">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-repeat me-2" aria-hidden="true"></i>
+            Tus suscripciones paso a paso
+          </h3>
+          <ol class="text-secondary">
+            <li class="mb-2">
+              Elige un servicio en el
+              <a href="{% url 'home:services_commercial_public' %}">catálogo comercial</a> y revisa
+              su precio, categoría y ficha PDF.
+            </li>
+            <li class="mb-2">
+              Solicita la suscripción con la <strong>cantidad</strong> que necesitas (meses para
+              servicios agrometeorológicos, días para pronósticos) y tu <strong>método de
+              pago</strong>.
+            </li>
+            <li class="mb-2">
+              La solicitud queda como <span class="badge bg-azure-lt">Solicitado</span>. El equipo
+              comercial la revisa y, si está en orden, la pasa a
+              <span class="badge bg-orange-lt">Pendiente de pago</span> y emite la factura.
+            </li>
+            <li class="mb-2">
+              Paga la factura por el método elegido. Cuando el pago se registra, la suscripción
+              queda <span class="badge bg-green-lt">Pagado</span> y el servicio activo.
+            </li>
+            <li>
+              Si necesitas darla de baja, usa la acción <strong>Cancelar</strong> en tu listado de
+              suscripciones.
+            </li>
+          </ol>
+          <div class="table-responsive mt-2">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Qué significa</th>
+                  <th scope="col">Qué puedes hacer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge bg-azure-lt">Solicitado</span></td>
+                  <td>La solicitud fue recibida y espera revisión.</td>
+                  <td>Ver el detalle y la cantidad solicitada.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-orange-lt">Pendiente de pago</span></td>
+                  <td>La solicitud fue aprobada y la factura está emitida.</td>
+                  <td>Descargar y pagar la factura.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-green-lt">Pagado</span></td>
+                  <td>El pago fue confirmado; el servicio está activo.</td>
+                  <td>Usar el servicio y descargar el certificado.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-red-lt">Cancelada</span></td>
+                  <td>La suscripción fue anulada y queda en el historial.</td>
+                  <td>Solicitar una nueva suscripción.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3" id="facturas">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-receipt me-2" aria-hidden="true"></i>
+            Facturas y pagos
+          </h3>
+          <p class="text-secondary">
+            La factura agrupa una o varias suscripciones. Su importe se calcula a partir del precio
+            de cada servicio y la cantidad solicitada: no se escribe a mano. El estado de la
+            factura se deriva de sus líneas:
+          </p>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <span class="badge bg-green-lt mb-2">Pagada</span>
+                  <div class="text-secondary small">Todas las suscripciones incluidas están pagadas.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <span class="badge bg-orange-lt mb-2">Pendiente</span>
+                  <div class="text-secondary small">Aún falta registrar el pago de alguna suscripción.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <span class="badge bg-red-lt mb-2">Anulada</span>
+                  <div class="text-secondary small">La factura fue cancelada y no debe pagarse.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="text-secondary mb-2">
+            Cada factura tiene un PDF oficial que se genera en segundo plano y también se envía a
+            tu correo. Si el PDF tardó o no llegó, el área comercial puede reintentar la
+            generación o el reenvío desde el listado de facturación.
+          </p>
+          <div class="alert alert-warning" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-alert-triangle mt-1" aria-hidden="true"></i>
+              <div>
+                <strong>Personas jurídicas:</strong> la factura debe quedar cubierta por un
+                contrato vigente con el Centro. Si el período solicitado queda fuera del contrato
+                o el contrato está por vencer, el centro debe actualizarlo antes de facturar.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3" id="certificados">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-certificate me-2" aria-hidden="true"></i>
+            Certificados
+          </h3>
+          <p class="text-secondary mb-0">
+            Cuando un servicio contratado se completa o queda pagado, se emite un
+            <strong>certificado en PDF</strong> asociado a tu suscripción. Lo encuentras en tu
+            panel y en <a href="{% url 'commercial:suscripcion_list' %}">Mis Suscripciones</a>;
+            puedes descargarlo o reenviarlo a tu correo.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Métodos de pago</h3>
+          <p class="text-secondary mb-2">Al solicitar la suscripción eliges cómo pagarás la factura:</p>
+          <div class="list-group list-group-flush">
+            <div class="list-group-item px-0 d-flex align-items-center gap-2">
+              <span class="avatar avatar-sm bg-blue-lt">
+                <i class="icon ti ti-qrcode" aria-hidden="true"></i>
+              </span>
+              <div>
+                <div class="fw-medium">Código QR</div>
+                <div class="text-secondary small">Escanea el código al pagar.</div>
+              </div>
+            </div>
+            <div class="list-group-item px-0 d-flex align-items-center gap-2">
+              <span class="avatar avatar-sm bg-blue-lt">
+                <i class="icon ti ti-building-bank" aria-hidden="true"></i>
+              </span>
+              <div>
+                <div class="fw-medium">Transferencia bancaria</div>
+                <div class="text-secondary small">Transfiere a la cuenta del centro.</div>
+              </div>
+            </div>
+            <div class="list-group-item px-0 d-flex align-items-center gap-2">
+              <span class="avatar avatar-sm bg-blue-lt">
+                <i class="icon ti ti-credit-card" aria-hidden="true"></i>
+              </span>
+              <div>
+                <div class="fw-medium">Pago presencial</div>
+                <div class="text-secondary small">Acude a la oficina del centro.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3" id="perfil">
+        <div class="card-body">
+          <img src="{% static 'dist/img/webp/building.webp' %}"
+               class="img-fluid rounded mb-3"
+               alt="Ilustración de institución">
+          <h3 class="card-title mb-2">Mantén tu perfil actualizado</h3>
+          <p class="text-secondary mb-2">
+            Tus datos fiscales salen en la factura y en el certificado. Si cambias de empresa,
+            cuenta bancaria o teléfono, actualízalos antes de solicitar el próximo servicio.
+          </p>
+          <div class="list-group list-group-flush">
+            <a href="{% url 'user_auth:profile_detail' %}"
+               class="list-group-item list-group-item-action px-0">
+              <i class="icon ti ti-user me-2" aria-hidden="true"></i>
+              Información Personal
+            </a>
+            <a href="{% url 'user_auth:password_change' %}"
+               class="list-group-item list-group-item-action px-0">
+              <i class="icon ti ti-key me-2" aria-hidden="true"></i>
+              Cambiar contraseña
+            </a>
+            <a href="{% url 'ayuda:preguntas' %}"
+               class="list-group-item list-group-item-action px-0">
+              <i class="icon ti ti-question-mark me-2" aria-hidden="true"></i>
+              Preguntas frecuentes
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <img src="{% static 'dist/img/webp/contract.webp' %}"
+               class="img-fluid rounded mb-3"
+               alt="Ilustración de contrato">
+          <h3 class="card-title mb-2">¿Necesitas ayuda del centro?</h3>
+          <p class="text-secondary mb-0">
+            Si una factura no coincide con lo solicitado, un pago no aparece registrado o tu
+            contrato necesita renovarse, contacta con el área comercial del Centro Meteorológico
+            Provincial Camagüey indicando tu número de factura o suscripción.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

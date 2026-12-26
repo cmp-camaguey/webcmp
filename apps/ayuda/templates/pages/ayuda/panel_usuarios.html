@@ -1,0 +1,282 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
+      <h2 class="page-title">{{ role.title }}</h2>
+      <div class="text-secondary mt-1">
+        {{ role.summary }} Guía para el rol <strong>{{ role.role_label }}</strong>.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        <a href="{% url 'ayuda:panel' %}"
+           class="btn btn-outline-secondary"
+           aria-label="Todas las guías">
+          <i class="icon ti ti-arrow-left me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Todas las guías</span>
+        </a>
+        <a href="{% url 'user_auth:users_list' %}"
+           class="btn bg-primary-lt"
+           aria-label="Ir a usuarios">
+          <i class="icon ti ti-users me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Ir a usuarios</span>
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_panel_nav.html' %}</div>
+    <div class="col-12">
+      <div class="alert alert-blue" role="status">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <i class="icon ti ti-user-check" aria-hidden="true"></i>
+          <div>
+            Tu nivel en esta área es <span class="badge bg-green-lt">{{ role_level }}</span>.
+            Desde aquí das de alta cuentas y repartes permisos de módulo y de estación dentro de
+            tu alcance.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-key me-2" aria-hidden="true"></i>
+            Cómo se reparten los permisos
+          </h3>
+          <p class="text-secondary">
+            El acceso al panel se organiza en dos alcances que se combinan en la ficha del
+            usuario:
+          </p>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-layers-subtract me-1" aria-hidden="true"></i>
+                    Permisos por módulo
+                  </h4>
+                  <p class="text-secondary small mb-2">
+                    Cada módulo (Meteorología, Comercial, Publicaciones, Legal, Configuración,
+                    Usuarios) tiene un nivel único por usuario. Los permisos se acumulan dentro
+                    del módulo y no se heredan entre módulos.
+                  </p>
+                  <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-blue-lt">Ver</span>
+                    <span class="badge bg-green-lt">Editar</span>
+                    <span class="badge bg-orange-lt">Gestionar</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-map-pin me-1" aria-hidden="true"></i>
+                    Rol de estación
+                  </h4>
+                  <p class="text-secondary small mb-2">
+                    El alcance sobre las observaciones se asigna por estación y rol. Un usuario
+                    puede tener una sola estación asignada desde esta ficha.
+                  </p>
+                  <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-blue-lt">Observador</span>
+                    <span class="badge bg-green-lt">Revisor</span>
+                    <span class="badge bg-orange-lt">Jefe</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive mt-3">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Nivel</th>
+                  <th scope="col">Qué permite</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge bg-blue-lt">Ver</span></td>
+                  <td>Consultar listados y fichas del módulo.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-green-lt">Editar</span></td>
+                  <td>Además, añadir y modificar registros.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-orange-lt">Gestionar</span></td>
+                  <td>Además, eliminar registros.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="alert alert-azure mt-3 mb-0" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-info-circle mt-1" aria-hidden="true"></i>
+              <div>
+                En la ficha del usuario cada permiso de módulo se elige con botones de radio: un
+                solo nivel por módulo. Los grupos con nombre <code>Módulo - Nivel</code> y
+                <code>Estacion NNNNN - Rol</code> siguen siendo el contrato visible en la pantalla
+                de Grupos; no los renombres, porque quien estaba en ese grupo pierde el acceso.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-users me-2" aria-hidden="true"></i>
+              Usuarios
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'user_auth:users_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if can_create_users %}
+                <a href="{% url 'user_auth:user_create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-user-plus me-1" aria-hidden="true"></i>
+                  Nuevo usuario
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            El listado muestra avatar, usuario, correo, rol (grupos o superusuario), estado y
+            último acceso. El botón de editar abre la ficha; el de eliminar solo aparece cuando tu
+            alcance te permite borrar esa cuenta.
+          </p>
+          <ol class="text-secondary mb-3">
+            <li class="mb-2">
+              <strong>Alta:</strong> crea la cuenta con usuario, contraseña y datos personales. La
+              cuenta nace activa y sin permisos; el alta es solo credenciales.
+            </li>
+            <li class="mb-2">
+              <strong>Permisos y estación:</strong> en la edición, elige el nivel de cada módulo y
+              la estación con su rol. Si tu cuenta es un manager delegado, solo ves los niveles
+              de los módulos que administras y los roles que puedes otorgar en tus estaciones.
+            </li>
+            <li class="mb-2">
+              <strong>Credenciales:</strong> el superusuario puede cambiar la contraseña desde la
+              ficha del usuario con <strong>este formulario</strong>. Las contraseñas no se
+              almacenan en claro ni se pueden ver.
+            </li>
+            <li>
+              <strong>Perfil de cliente:</strong> un cliente del portal no tiene módulos de
+              trabajo. Para darle permisos primero hay que revocar su perfil de cliente.
+            </li>
+          </ol>
+          <div class="alert alert-warning mb-0" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-alert-triangle mt-1" aria-hidden="true"></i>
+              <div>
+                Protecciones del alcance delegado: nadie se borra a sí mismo, las cuentas
+                superusuario no se eliminan desde el panel y una cuenta con alcance interno solo
+                la elimina el superusuario. Un manager parcial no puede cambiar el correo ni el
+                nombre de usuario de alguien que también opera otro módulo; la ficha muestra esos
+                campos deshabilitados.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Checklist de alta</h3>
+          <ul class="list-unstyled text-secondary mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿La cuenta tiene el nivel correcto en cada módulo que necesita?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El trabajador de estación tiene estación y rol asignados?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿La cuenta está activa? Una cuenta inactiva no puede iniciar sesión.
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El usuario tiene correo válido para restablecer su contraseña?
+            </li>
+            <li>
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El usuario LDAP lleva su badge y conserva la autenticación del directorio?
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Permisos de esta área</h3>
+          <ul class="text-secondary small mb-0">
+            <li class="mb-2">
+              <strong>Ver</strong>: consultar el padrón completo de usuarios.
+            </li>
+            <li class="mb-2">
+              <strong>Editar</strong>: crear usuarios y administrar permisos dentro de tu alcance.
+            </li>
+            <li>
+              <strong>Gestionar</strong>: además, eliminar cuentas fuera de tu propio alcance,
+              según las protecciones descritas arriba.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-users-group me-2" aria-hidden="true"></i>
+              Grupos y perfiles de permisos
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'user_auth:groups_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Grupos</a>
+              <a href="{% url 'user_auth:permission_profiles_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Perfiles de permisos</a>
+            </div>
+          </div>
+          <p class="text-secondary">
+            La pantalla de <strong>Grupos</strong> administra los grupos de Django y sus permisos.
+            Además de los grupos de rol y de estación, se conservan otros grupos que no siguen la
+            convención y se muestran como badges neutros cuando aparecen en la ficha.
+          </p>
+          <ul class="text-secondary mb-0">
+            <li class="mb-2">
+              Un <strong>perfil de permisos</strong> es un conjunto reutilizable de permisos con
+              nombre. Al crear o editar un grupo, el selector de perfil permite aplicarlos de una
+              vez a las casillas de permisos.
+            </li>
+            <li class="mb-2">
+              Los grupos de estación (<code>Estacion NNNNN - Jefe|Revisor|Observador</code>) se
+              crean o reparan al guardar la estación y también al asignar su rol en la ficha del
+              usuario.
+            </li>
+            <li>
+              El módulo <strong>Usuarios</strong> cubre las apps <code>user_auth</code> y
+              <code>auth</code>. No se delega desde la pantalla de permisos: solo el superusuario
+              lo reparte.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

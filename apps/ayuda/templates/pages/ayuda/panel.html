@@ -3,78 +3,250 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <h2 class="page-title">Panel administrativo</h2>
-      <p class="page-subtitle">Gestión de estaciones, pronósticos, avisos y usuarios desde el dashboard.</p>
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
+      <h2 class="page-title">Ayuda del panel</h2>
+      <div class="text-secondary mt-1">
+        Guías por área de trabajo. Cada guía explica los módulos, las rutas y los pasos que te
+        corresponden según tu rol.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        <a href="{% url 'home:landing' %}"
+           class="btn btn-outline-secondary"
+           aria-label="Ver el portal">
+          <i class="icon ti ti-home me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Ver el portal</span>
+        </a>
+        <a href="{% url 'dashboard:index' %}"
+           class="btn bg-primary-lt"
+           aria-label="Ir al dashboard">
+          <i class="icon ti ti-dashboard me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Ir al dashboard</span>
+        </a>
+      </div>
     </div>
   </div>
 {% endblock %}
 {% block content %}
-  <div class="container-xl">
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="card">
-          <div class="card-body">
-            <h3>Acceso al panel</h3>
-            <p>El panel administrativo está disponible en <strong>/dashboard/</strong> y requiere una cuenta con permisos de staff o superusuario. Desde allí puedes gestionar:</p>
-            <ul class="list-unstyled mt-3">
-              <li class="mb-2"><i class="icon ti ti-building text-blue me-2"></i> Estaciones meteorológicas</li>
-              <li class="mb-2"><i class="icon ti ti-file-text text-blue me-2"></i> Pronósticos y boletines del tiempo</li>
-              <li class="mb-2"><i class="icon ti ti-alert-triangle text-blue me-2"></i> Avisos meteorológicos</li>
-              <li class="mb-2"><i class="icon ti ti-users text-blue me-2"></i> Usuarios y permisos</li>
-              <li class="mb-2"><i class="icon ti ti-credit-card text-blue me-2"></i> Servicios comerciales y facturación</li>
-            </ul>
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_panel_nav.html' %}</div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <div class="text-secondary small mb-1">Tu alcance en el panel</div>
+              {% if access_summary.is_admin %}
+                <div class="d-flex align-items-center gap-2">
+                  <span class="avatar avatar-sm bg-red-lt">
+                    <i class="icon ti ti-shield-check" aria-hidden="true"></i>
+                  </span>
+                  <div>
+                    <div class="fw-medium">Superusuario</div>
+                    <div class="text-secondary small">Acceso total a todos los módulos y a todas las guías.</div>
+                  </div>
+                </div>
+              {% else %}
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  {% for grant in access_summary.module_grants %}
+                    <span class="badge bg-blue-lt">{{ grant.module }} · {{ grant.level }}</span>
+                  {% endfor %}
+                  {% for station in access_summary.station_roles %}
+                    <span class="badge bg-cyan-lt">Estación {{ station.number }} · {{ station.roles }}</span>
+                  {% endfor %}
+                  {% if not access_summary.module_grants and not access_summary.station_roles %}
+                    <span class="badge bg-yellow-lt">Sin roles asignados</span>
+                  {% endif %}
+                </div>
+                {% if not access_summary.module_grants and not access_summary.station_roles %}
+                  <div class="text-secondary small">
+                    Tu cuenta es de staff pero todavía no tiene permisos de módulo ni roles de
+                    estación. Pide a un administrador que te asigne el grupo o permiso que
+                    necesitas.
+                  </div>
+                {% else %}
+                  <div class="text-secondary small">
+                    Estos son los módulos y roles guardados en tu cuenta. Si un módulo no aparece,
+                    tu cuenta no tiene acceso a él.
+                  </div>
+                {% endif %}
+              {% endif %}
+            </div>
+            <div class="d-none d-lg-block">
+              <img src="{% static 'dist/img/webp/shield.webp' %}"
+                   alt="Ilustración de seguridad y permisos"
+                   style="max-height: 96px">
+            </div>
           </div>
         </div>
-        <div class="card mt-4">
-          <div class="card-body">
-            <h3>Permisos</h3>
-            <p>Cada modelo del sistema tiene cuatro permisos personalizados en español:</p>
-            <table class="table table-hover mt-3">
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+          <h3 class="mb-1">Guías según tu rol</h3>
+          <div class="text-secondary">Solo se muestran las áreas que tu cuenta puede consultar o gestionar.</div>
+        </div>
+      </div>
+      <div class="row row-deck row-cards">
+        {% for card in role_cards %}
+          <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{% url card.url_name card.key %}"
+               class="card card-sm h-100 text-decoration-none">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                  <span class="avatar bg-blue-lt me-3">
+                    <i class="icon ti {{ card.icon }}" aria-hidden="true"></i>
+                  </span>
+                  <div>
+                    <h4 class="card-title mb-0">{{ card.title }}</h4>
+                    <div class="text-secondary small">{{ card.role_label }}</div>
+                  </div>
+                </div>
+                <p class="text-secondary mb-3">{{ card.summary }}</p>
+                <div class="d-flex flex-wrap gap-2 mt-auto">
+                  <span class="badge bg-green-lt">{{ card.level }}</span>
+                  <span class="badge bg-blue-lt">Abrir guía</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="card card-sm">
+              <div class="card-body text-center py-4">
+                <img src="{% static 'dist/img/webp/boy-refresh.webp' %}"
+                     class="img-fluid mb-3"
+                     alt="Ilustración de usuario sin roles"
+                     style="max-height: 120px">
+                <h3 class="card-title mb-2">Aún no tienes una guía de área asignada</h3>
+                <p class="text-secondary mb-0">
+                  Tu cuenta tiene acceso al panel, pero no tiene grupos de módulo ni roles de
+                  estación. Pide a un administrador que te asigne el rol que usarás (por ejemplo
+                  <em>Meteorología · Ver</em> o <em>Comercial · Editar</em>) y vuelve a abrir esta
+                  ayuda.
+                </p>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card card-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex align-items-center mb-3">
+                <span class="avatar bg-purple-lt me-3">
+                  <i class="icon ti ti-link" aria-hidden="true"></i>
+                </span>
+                <div>
+                  <h4 class="card-title mb-0">Otros accesos</h4>
+                  <div class="text-secondary small">Todo el personal</div>
+                </div>
+              </div>
+              <div class="list-group list-group-flush mt-auto">
+                <a href="{% url 'user_auth:profile_detail' %}"
+                   class="list-group-item list-group-item-action px-0 py-1">
+                  <i class="icon ti ti-user me-2" aria-hidden="true"></i>
+                  Mi perfil
+                </a>
+                <a href="{% url 'dashboard:notifications' %}"
+                   class="list-group-item list-group-item-action px-0 py-1">
+                  <i class="icon ti ti-bell me-2" aria-hidden="true"></i>
+                  Notificaciones
+                </a>
+                <a href="{% url 'user_auth:password_change' %}"
+                   class="list-group-item list-group-item-action px-0 py-1">
+                  <i class="icon ti ti-key me-2" aria-hidden="true"></i>
+                  Cambiar contraseña
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-list-check me-2" aria-hidden="true"></i>
+            Cómo funcionan los niveles de módulo
+          </h3>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Permiso</th>
-                  <th>Qué permite</th>
+                  <th scope="col">Nivel</th>
+                  <th scope="col">Permisos que incluye</th>
+                  <th scope="col">Ejemplo</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Ver</td>
-                  <td>Consultar registros del modelo.</td>
+                  <td><span class="badge bg-blue-lt">Ver</span></td>
+                  <td>Consultar listados y fichas.</td>
+                  <td>Abrir el listado de pronósticos o clientes.</td>
                 </tr>
                 <tr>
-                  <td>Añadir</td>
-                  <td>Crear nuevos registros.</td>
+                  <td><span class="badge bg-green-lt">Editar</span></td>
+                  <td>Lo anterior + añadir y editar registros.</td>
+                  <td>Crear un pronóstico o actualizar un cliente.</td>
                 </tr>
                 <tr>
-                  <td>Cambiar</td>
-                  <td>Editar registros existentes.</td>
-                </tr>
-                <tr>
-                  <td>Eliminar</td>
-                  <td>Eliminar (soft delete) registros.</td>
+                  <td><span class="badge bg-orange-lt">Gestionar</span></td>
+                  <td>Lo anterior + eliminar registros.</td>
+                  <td>Anular una factura o eliminar un servicio.</td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <div class="text-secondary small">
+            Los niveles son acumulativos dentro de un mismo módulo y no se heredan entre módulos:
+            un rol <em>Comercial · Gestionar</em> no da permisos sobre pronósticos. Quien necesite
+            dos áreas recibe dos grupos o permisos.
+          </div>
         </div>
       </div>
-      <div class="col-lg-4">
-        <div class="card sticky-top" style="top: 100px;">
-          <div class="card-header">
-            <h5 class="card-title">Secciones del panel</h5>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-map-pin me-2" aria-hidden="true"></i>
+            Roles de estación
+          </h3>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Rol</th>
+                  <th scope="col">Qué permite en las observaciones</th>
+                  <th scope="col">Ejemplo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge bg-blue-lt">Observador</span></td>
+                  <td>Ver las observaciones de su estación y añadir nuevas.</td>
+                  <td class="text-secondary">Registrar la observación de las 08:00.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-green-lt">Revisor</span></td>
+                  <td>Además, corregir observaciones existentes.</td>
+                  <td class="text-secondary">Corregir la temperatura de una observación.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-orange-lt">Jefe</span></td>
+                  <td>Además, eliminar observaciones de su estación.</td>
+                  <td class="text-secondary">Eliminar una observación duplicada.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="card-body">
-            <ul class="list-unstyled small">
-              <li class="mb-2"><a href="{% url 'dashboard:index' %}"
-                                  class="text-decoration-none">Dashboard principal</a></li>
-              <li class="mb-2"><a href="{% url 'dashboard:meteorologia' %}"
-                                  class="text-decoration-none">Meteorología</a></li>
-              <li class="mb-2"><a href="{% url 'dashboard:commercial' %}"
-                                  class="text-decoration-none">Comercial</a></li>
-              <li class="mb-2"><a href="{% url 'dashboard:sistema' %}" class="text-decoration-none">Sistema</a></li>
-              <li class="mb-2"><a href="{% url 'dashboard:update_status' %}"
-                                  class="text-decoration-none">Actualizaciones</a></li>
-            </ul>
+          <div class="text-secondary small">
+            El alcance por estación se guarda en grupos con el nombre
+            <code>Estacion NNNNN - Rol</code>. El superusuario queda fuera de la restricción y ve
+            todas las estaciones.
           </div>
         </div>
       </div>

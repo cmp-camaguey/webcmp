@@ -2,9 +2,9 @@
 title: Monitoreo — Centro Meteorológico Provincial Camagüey
 owner: TBD
 sources:
-  - apps/monitoring/
-  - config/settings/
-verified: 7d34c59a
+  - apps/monitoring/**
+  - config/settings/**
+verified: 06153b6e
 status: current
 ---
 

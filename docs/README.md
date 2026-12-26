@@ -50,6 +50,7 @@ describe.
 - `docs/features/commercial/data.md` — Entidades commercial y diccionario de datos
 - `docs/features/commercial/states.md` — Ciclos de vida commercial
 - `docs/features/commercial/flows.md` — Flujos críticos commercial
+- `docs/features/ayuda/README.md` — Ayuda pública (visitantes y clientes) y ayuda del panel (staff)
 
 ## Quick links
 

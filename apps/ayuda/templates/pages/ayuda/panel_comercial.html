@@ -1,0 +1,395 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
+      <h2 class="page-title">{{ role.title }}</h2>
+      <div class="text-secondary mt-1">
+        {{ role.summary }} Guía para el rol <strong>{{ role.role_label }}</strong>.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        <a href="{% url 'ayuda:panel' %}"
+           class="btn btn-outline-secondary"
+           aria-label="Todas las guías">
+          <i class="icon ti ti-arrow-left me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Todas las guías</span>
+        </a>
+        <a href="{% url 'dashboard:commercial' %}"
+           class="btn bg-primary-lt"
+           aria-label="Dashboard comercial">
+          <i class="icon ti ti-dashboard me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Dashboard comercial</span>
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_panel_nav.html' %}</div>
+    <div class="col-12">
+      <div class="alert alert-blue" role="status">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <i class="icon ti ti-user-check" aria-hidden="true"></i>
+          <div>
+            Tu nivel en esta área es <span class="badge bg-green-lt">{{ role_level }}</span>.
+            Desde aquí gestionas clientes, servicios, suscripciones, facturación y certificados.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-building-store me-2" aria-hidden="true"></i>
+            Mapa de la operación comercial
+          </h3>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Sección</th>
+                  <th scope="col">Qué resuelve</th>
+                  <th scope="col">Ruta</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-medium">Clientes</td>
+                  <td>Datos fiscales y de contacto de personas naturales y jurídicas.</td>
+                  <td><a href="{% url 'commercial:cliente_list' %}">/commercial/clientes/</a></td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Servicios</td>
+                  <td>Catálogo público y comercial con precio en CUP, ficha PDF e imagen.</td>
+                  <td><a href="{% url 'commercial:servicio_list' %}">/commercial/servicios/</a></td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Suscripciones</td>
+                  <td>Solicitudes de clientes, estado de pago y acciones de facturación.</td>
+                  <td><a href="{% url 'commercial:suscripcion_list' %}">/commercial/suscripciones/</a></td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Facturación</td>
+                  <td>Facturas, PDF, correo, anulación y estado de cobro.</td>
+                  <td><a href="{% url 'commercial:factura_list' %}">/commercial/facturacion/</a></td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Certificados</td>
+                  <td>Certificados PDF asociados a suscripciones pagadas.</td>
+                  <td><a href="{% url 'commercial:certificado_list' %}">/commercial/certificados/</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-users me-2" aria-hidden="true"></i>
+              Clientes
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'commercial:cliente_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if request.user.is_superuser or request.user|has_permission:'commercial.add_customer' %}
+                <a href="{% url 'commercial:cliente_create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-plus me-1" aria-hidden="true"></i>
+                  Nuevo cliente
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            El formulario de cliente pide los datos fiscales que salen en la factura y el
+            certificado.
+          </p>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <span class="badge bg-blue-lt mb-2">Persona natural</span>
+                  <ul class="text-secondary small mb-0">
+                    <li>Documento de identidad obligatorio y único (11 dígitos).</li>
+                    <li>Nombre, apellidos, teléfono, dirección y correo.</li>
+                    <li>Cuenta bancaria de 16 dígitos y agencia.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <span class="badge bg-green-lt mb-2">Persona jurídica</span>
+                  <ul class="text-secondary small mb-0">
+                    <li>Razón social, REEUP y NIT.</li>
+                    <li>Cuenta bancaria, agencia, dirección y teléfono.</li>
+                    <li>Necesita contrato vigente para facturar.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-azure mt-3" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-info-circle mt-1" aria-hidden="true"></i>
+              <div>
+                Los clientes usan <strong>borrado lógico</strong>: al eliminar uno se desactiva y
+                deja de operar, pero conserva su historial de suscripciones, facturas y
+                certificados.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-package me-2" aria-hidden="true"></i>
+              Servicios
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'commercial:servicio_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if request.user.is_superuser or request.user|has_permission:'commercial.add_service' %}
+                <a href="{% url 'commercial:servicio_create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-plus me-1" aria-hidden="true"></i>
+                  Nuevo servicio
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            El catálogo distingue servicios <strong>públicos</strong> (información gratuita del
+            portal) y <strong>comerciales</strong> (con precio en CUP). Cada servicio comercial
+            tiene código, categoría, precio, duración de facturación, ficha PDF e imagen que se
+            muestran en el catálogo del portal.
+          </p>
+          <ul class="text-secondary mb-0">
+            <li class="mb-2">
+              Al crear o editar un servicio, revisa que el <strong>precio</strong> y la
+              <strong>categoría</strong> coincidan con la ficha PDF publicada.
+            </li>
+            <li>
+              La <strong>cantidad</strong> de una suscripción se expresa en meses para servicios
+              agrometeorológicos o en días para pronósticos.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-certificate me-2" aria-hidden="true"></i>
+              Certificados
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'commercial:certificado_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+            </div>
+          </div>
+          <p class="text-secondary mb-0">
+            Los certificados son PDF asociados a una suscripción pagada. Se generan al aprobar el
+            pago desde <strong>Aprobar Pago</strong> o pueden crearse desde
+            <a href="{% url 'commercial:certificado_create' %}">Nuevo certificado</a>. En el
+            listado puedes descargarlos, verlos o eliminarlos; desde el listado de suscripciones
+            también puedes reenviar el certificado al correo del cliente.
+          </p>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-repeat me-2" aria-hidden="true"></i>
+              Suscripciones y aprobación de pagos
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'commercial:suscripcion_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+            </div>
+          </div>
+          <p class="text-secondary">
+            La suscripción recorre tres estados de pago. Las acciones disponibles en cada fila
+            dependen del estado y de tus permisos:
+          </p>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Qué significa</th>
+                  <th scope="col">Acción principal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge bg-azure-lt">Solicitado</span></td>
+                  <td>El cliente pidió el servicio; falta emitir la factura.</td>
+                  <td>
+                    <strong>Facturar</strong>: abre la facturación con el cliente cargado y
+                    permite incluir la suscripción. Al confirmar, la suscripción pasa a pendiente
+                    de pago.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-orange-lt">Pendiente de pago</span></td>
+                  <td>La factura existe y espera el pago.</td>
+                  <td>
+                    <strong>Aprobar Pago</strong>: cuando el PDF de la factura está listo, abre el
+                    formulario para subir el certificado PDF; al guardar, la suscripción pasa a
+                    pagada, se emite el certificado y se envía al cliente.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-green-lt">Pagado</span></td>
+                  <td>Pago confirmado y servicio activo.</td>
+                  <td>
+                    Descargar o ver la factura y el certificado; reenviar el certificado por
+                    correo.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="text-secondary mt-3 mb-0">
+            <li class="mb-2">
+              <strong>Regenerar factura</strong> (disponible mientras está pendiente) abre el
+              formulario de facturación. La factura anterior se anula y su certificado se da de
+              baja solo cuando confirmas la nueva; si cierras el formulario, no se anula nada.
+            </li>
+            <li class="mb-2">
+              <strong>Anular suscripción</strong> es un borrado lógico: la suscripción queda
+              inactiva y conserva su historial. El superusuario puede eliminarla definitivamente
+              cuando ya está inactiva.
+            </li>
+            <li>
+              El listado se actualiza solo mientras espera el PDF de la factura: el botón
+              <strong>Aprobar Pago</strong> aparece cuando el PDF está listo.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4 d-flex flex-column">
+      <div class="card card-sm">
+        <div class="card-body">
+          <img src="{% static 'dist/img/webp/payment.webp' %}"
+               class="img-fluid rounded mb-3"
+               alt="Ilustración de pago en línea">
+          <h3 class="card-title mb-2">Métodos de pago</h3>
+          <ul class="list-unstyled text-secondary mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-qrcode me-2" aria-hidden="true"></i>
+              <strong>Código QR</strong>: el cliente paga desde el portal.
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-building-bank me-2" aria-hidden="true"></i>
+              <strong>Transferencia bancaria</strong>: conciliar con el comprobante.
+            </li>
+            <li>
+              <i class="icon ti ti-credit-card me-2" aria-hidden="true"></i>
+              <strong>Pago presencial</strong>: registrar el cobro en la oficina.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <img src="{% static 'dist/img/webp/contract.webp' %}"
+               class="img-fluid rounded mb-3"
+               alt="Ilustración de contrato">
+          <h3 class="card-title mb-2">Personas jurídicas y contratos</h3>
+          <p class="text-secondary mb-2">
+            Antes de facturar a una persona jurídica, confirma que exista un
+            <a href="{% url 'legal:contrato_list' %}">contrato</a> vigente que cubra el período.
+            Si el contrato venció o no cubre las fechas, la factura no se puede emitir.
+          </p>
+          <a href="{% url 'ayuda:panel_rol' 'legal' %}"
+             class="btn btn-sm btn-outline-secondary">Ver guía legal</a>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Checklist diario</h3>
+          <ul class="list-unstyled text-secondary mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              Revisar suscripciones <strong>Solicitado</strong> para facturar.
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              Confirmar pagos pendientes y subir el certificado.
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              Revisar facturas con PDF fallido o correo no enviado.
+            </li>
+            <li>
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              Revisar contratos próximos a vencer con Legal.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3 flex-grow-1">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-file-invoice me-2" aria-hidden="true"></i>
+              Facturación
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'commercial:factura_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if request.user.is_superuser or request.user|has_permission:'commercial.add_invoice' %}
+                <a href="{% url 'commercial:factura_create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-plus me-1" aria-hidden="true"></i>
+                  Nueva factura
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            La factura se genera desde las suscripciones del cliente: el importe sale del precio
+            del servicio por la cantidad. En <strong>Nueva factura</strong> eliges cliente,
+            registro comercial y suscripciones; si reparte entre centros de costo, debe sumar
+            100 %.
+          </p>
+          <p class="text-secondary">
+            El estado se deriva de sus líneas: <span class="badge bg-orange-lt">Pendiente</span>
+            mientras falte algún pago, <span class="badge bg-green-lt">Pagada</span> cuando todas
+            las suscripciones están pagadas y <span class="badge bg-red-lt">Anulada</span> cuando
+            no debe pagarse.
+          </p>
+          <p class="text-secondary">
+            El PDF y el correo se generan en segundo plano. En cada fila: <strong>Generar
+            PDF</strong> para reintentar un PDF fallido, <strong>Reenviar correo</strong> si el
+            envío falló y <strong>Anular factura</strong> si corresponde.
+          </p>
+          <div class="alert alert-warning mb-0" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-alert-triangle mt-1" aria-hidden="true"></i>
+              <div>
+                Una factura puede quedar <strong>pagada sin PDF</strong> si el render falla; es
+                grave porque hay dinero cobrado sin comprobante. Reintenta o avisa al
+                administrador.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

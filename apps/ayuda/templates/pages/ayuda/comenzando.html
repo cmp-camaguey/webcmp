@@ -3,50 +3,311 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
+      <div class="page-pretitle">Ayuda</div>
       <h2 class="page-title">Comenzando</h2>
-      <p class="page-subtitle">Crear cuenta, iniciar sesión y primeros pasos en el sistema.</p>
+      <div class="text-secondary mt-1">
+        Crea tu cuenta de cliente, inicia sesión y deja tu perfil listo para contratar servicios.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      {% if viewer_is_client %}
+        <a href="{% url 'user_auth:profile_detail' %}"
+           class="btn btn-outline-secondary"
+           aria-label="Ir a mi perfil">
+          <i class="icon ti ti-user me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Ir a mi perfil</span>
+        </a>
+      {% else %}
+        <a href="{% url 'user_auth:customer_register' %}"
+           class="btn bg-primary-lt"
+           aria-label="Crear cuenta">
+          <i class="icon ti ti-user-plus me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Crear cuenta</span>
+        </a>
+      {% endif %}
     </div>
   </div>
 {% endblock %}
 {% block content %}
-  <div class="container-xl">
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="card">
-          <div class="card-body">
-            <h3>1. Crear tu cuenta</h3>
-            <p>Desde el portal público, accede a <strong>Registrarse</strong> en la esquina superior derecha y completa el formulario con tus datos. Recibirás un correo de confirmación para activar la cuenta.</p>
-            <ul class="list-unstyled mt-3">
-              <li class="mb-2"><i class="icon ti ti-check text-success me-2"></i> Correo electrónico válido</li>
-              <li class="mb-2"><i class="icon ti ti-check text-success me-2"></i> Contraseña segura (mínimo 8 caracteres)</li>
-              <li class="mb-2"><i class="icon ti ti-check text-success me-2"></i> Datos personales completos</li>
-            </ul>
-          </div>
-        </div>
-        <div class="card mt-4">
-          <div class="card-body">
-            <h3>2. Iniciar sesión</h3>
-            <p>Ve a <strong>Iniciar sesión</strong> e ingresa tu correo y contraseña. Si olvidaste tu contraseña, usa <strong>¿Olvidaste tu contraseña?</strong> para restablecerla.</p>
-          </div>
-        </div>
-        <div class="card mt-4">
-          <div class="card-body">
-            <h3>3. Configurar tu perfil</h3>
-            <p>Una vez dentro, accede a tu perfil desde el menú superior para editar tus datos personales y activar o desactivar el boletín de noticias.</p>
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_public_nav.html' %}</div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="steps steps-counter">
+            <a href="#paso-cuenta" class="step-item flex-shrink-0 text-nowrap px-2">Crea tu cuenta</a>
+            <a href="#paso-sesion" class="step-item flex-shrink-0 text-nowrap px-2">Inicia sesión</a>
+            <a href="#paso-perfil" class="step-item flex-shrink-0 text-nowrap px-2">Completa tu perfil</a>
+            <a href="#paso-portal" class="step-item flex-shrink-0 text-nowrap px-2">Usa el portal</a>
           </div>
         </div>
       </div>
-      <div class="col-lg-4">
-        <div class="card sticky-top" style="top: 100px;">
-          <div class="card-header">
-            <h5 class="card-title">En esta guía</h5>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm" id="paso-cuenta">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <span class="badge bg-blue-lt me-2">Paso 1</span>
+            Crear tu cuenta
+          </h3>
+          <p class="text-secondary">
+            Entra en <strong>Registrarse</strong> (esquina superior derecha del portal) o abre
+            directamente el
+            <a href="{% url 'user_auth:customer_register' %}">formulario de registro</a>.
+          </p>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Paso del formulario</th>
+                  <th scope="col">Qué escribir</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Información personal</td>
+                  <td>
+                    <strong>Nombre</strong>, <strong>Apellido</strong> y
+                    <strong>Teléfono</strong> (8 dígitos por número; varios separados por coma,
+                    espacio o guion).
+                  </td>
+                </tr>
+                <tr>
+                  <td>Credenciales de acceso</td>
+                  <td>
+                    <strong>Usuario</strong>, <strong>Correo electrónico</strong> y
+                    <strong>Contraseña</strong> (mínimo 8 caracteres, repetida para confirmar).
+                  </td>
+                </tr>
+                <tr>
+                  <td>Información del cliente</td>
+                  <td>
+                    <strong>Tipo de cliente</strong> (Persona Natural o Persona Jurídica), datos
+                    fiscales, <strong>cuenta bancaria</strong> de 16 dígitos, agencia y dirección.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Confirmación</td>
+                  <td>
+                    Aceptar los Términos de Servicio y la Política de Privacidad. Opcionalmente,
+                    marcar que deseas recibir novedades por correo electrónico.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="card-body">
-            <ul class="list-unstyled small">
-              <li class="mb-2"><a href="#crear-cuenta" class="text-decoration-none">Crear tu cuenta</a></li>
-              <li class="mb-2"><a href="#iniciar-sesion" class="text-decoration-none">Iniciar sesión</a></li>
-              <li class="mb-2"><a href="#configurar-perfil" class="text-decoration-none">Configurar tu perfil</a></li>
-            </ul>
+          <div class="alert alert-azure mt-3" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-info-circle mt-1" aria-hidden="true"></i>
+              <div>
+                Al terminar el registro entrarás al catálogo de
+                <a href="{% url 'home:services_commercial_public' %}">Servicios Comerciales</a>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3" id="paso-sesion">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <span class="badge bg-blue-lt me-2">Paso 2</span>
+            Iniciar sesión
+          </h3>
+          <p class="text-secondary">
+            Entra por
+            <a href="{% url 'user_auth:login' %}">Iniciar sesión</a> con tu usuario o correo y tu
+            contraseña. Si ya tienes una sesión abierta, el portal te avisa y te lleva a los
+            servicios comerciales.
+          </p>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-key me-2" aria-hidden="true"></i>
+              ¿Olvidaste tu contraseña? Usa
+              <a href="{% url 'user_auth:password_reset' %}">restablecer contraseña</a>: el enlace
+              llega a tu correo, es de un solo uso y caduca.
+            </li>
+            <li>
+              <i class="icon ti ti-logout me-2" aria-hidden="true"></i>
+              Para cerrar la sesión en un equipo compartido, abre el menú de usuario y elige
+              <strong>Cerrar sesión</strong>.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3" id="paso-perfil">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <span class="badge bg-blue-lt me-2">Paso 3</span>
+            Completar tu perfil
+          </h3>
+          <p class="text-secondary">
+            Desde el menú de usuario entra a <strong>Mi Perfil</strong>. La pantalla de
+            <a href="{% url 'user_auth:profile_update' %}">editar perfil</a> tiene dos pestañas:
+          </p>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">Información Personal</h4>
+                  <ul class="text-secondary mb-0">
+                    <li>Avatar (imagen de tu cuenta).</li>
+                    <li>Nombre, apellidos y correo electrónico.</li>
+                    <li>Casilla para recibir novedades por email.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">Datos del Cliente</h4>
+                  <ul class="text-secondary mb-0">
+                    <li>Nombre de la empresa (si eres persona jurídica).</li>
+                    <li>REEUP y NIT (persona jurídica).</li>
+                    <li>Cuenta bancaria, agencia, dirección y teléfonos.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="text-secondary mt-3 mb-0">
+            Para cambiar la contraseña usa
+            <a href="{% url 'user_auth:password_change' %}">Cambiar contraseña</a> en el menú de
+            usuario.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card card-sm">
+        <div class="card-body">
+          <img src="{% static 'dist/img/webp/boy-with-key.webp' %}"
+               class="img-fluid rounded mb-3"
+               alt="Ilustración de acceso seguro a la cuenta">
+          <h3 class="card-title mb-2">Qué necesitas antes de empezar</h3>
+          <ul class="list-unstyled text-secondary mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              Un correo electrónico que uses habitualmente.
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              Tu documento de identidad si eres persona natural.
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              REEUP y NIT si eres persona jurídica.
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              Número de cuenta bancaria (16 dígitos) y agencia.
+            </li>
+            <li>
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              Dirección y teléfonos de contacto.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Persona Natural vs. Persona Jurídica</h3>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Dato</th>
+                  <th scope="col">Natural</th>
+                  <th scope="col">Jurídica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Documento de identidad</td>
+                  <td><span class="badge bg-green-lt">Obligatorio</span></td>
+                  <td class="text-secondary">No</td>
+                </tr>
+                <tr>
+                  <td>Nombre o razón social</td>
+                  <td class="text-secondary">No</td>
+                  <td><span class="badge bg-green-lt">Obligatorio</span></td>
+                </tr>
+                <tr>
+                  <td>REEUP</td>
+                  <td class="text-secondary">No</td>
+                  <td><span class="badge bg-green-lt">Obligatorio</span></td>
+                </tr>
+                <tr>
+                  <td>NIT</td>
+                  <td class="text-secondary">No</td>
+                  <td><span class="badge bg-green-lt">Obligatorio</span></td>
+                </tr>
+                <tr>
+                  <td>Cuenta bancaria y agencia</td>
+                  <td><span class="badge bg-green-lt">Obligatorio</span></td>
+                  <td><span class="badge bg-green-lt">Obligatorio</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-secondary small">
+            Formato del REEUP: 3 dígitos, punto, 1 o 2 dígitos, punto, 4 o 5 dígitos (por ejemplo
+            <code>211.0.6749</code>). El NIT debe tener 11 dígitos numéricos.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12" id="paso-portal">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Paso 4 · ¿Y ahora qué?</h3>
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <a href="{% url 'ayuda:portal' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-1">
+                    <span class="avatar avatar-sm bg-cyan-lt me-2">
+                      <i class="icon ti ti-thermometer" aria-hidden="true"></i>
+                    </span>
+                    <span class="fw-medium">Consultar el tiempo</span>
+                  </div>
+                  <div class="text-secondary small">
+                    Pronóstico, avisos e imágenes satelitales sin necesidad de cuenta.
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-12 col-md-4">
+              <a href="{% url 'ayuda:servicios' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-1">
+                    <span class="avatar avatar-sm bg-green-lt me-2">
+                      <i class="icon ti ti-credit-card" aria-hidden="true"></i>
+                    </span>
+                    <span class="fw-medium">Contratar un servicio</span>
+                  </div>
+                  <div class="text-secondary small">Catálogo comercial, suscripción, pago y certificados.</div>
+                </div>
+              </a>
+            </div>
+            <div class="col-12 col-md-4">
+              <a href="{% url 'ayuda:cliente' %}"
+                 class="card card-sm h-100 text-decoration-none">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-1">
+                    <span class="avatar avatar-sm bg-azure-lt me-2">
+                      <i class="icon ti ti-user-check" aria-hidden="true"></i>
+                    </span>
+                    <span class="fw-medium">Tu guía de cliente</span>
+                  </div>
+                  <div class="text-secondary small">
+                    Tus suscripciones, facturas y certificados en el panel de cliente.
+                  </div>
+                </div>
+              </a>
+            </div>
           </div>
         </div>
       </div>

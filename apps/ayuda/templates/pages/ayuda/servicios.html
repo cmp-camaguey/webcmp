@@ -3,70 +3,241 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
+      <div class="page-pretitle">Ayuda</div>
       <h2 class="page-title">Servicios comerciales</h2>
-      <p class="page-subtitle">Contratar servicios, suscribirse, pagar facturas y descargar certificados.</p>
+      <div class="text-secondary mt-1">
+        Catálogo, solicitud de suscripción, estados de pago, facturas y certificados explicados
+        paso a paso.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <a href="{% url 'home:services_commercial_public' %}"
+         class="btn bg-primary-lt"
+         aria-label="Ver catálogo">
+        <i class="icon ti ti-building-store me-1" aria-hidden="true"></i>
+        <span class="d-none d-sm-inline">Ver catálogo</span>
+      </a>
     </div>
   </div>
 {% endblock %}
 {% block content %}
-  <div class="container-xl">
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="card">
-          <div class="card-body">
-            <h3>Catálogo de servicios</h3>
-            <p>Desde el portal público puedes consultar los servicios disponibles, públicos y comerciales, con sus precios en CUP y descripción.</p>
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_public_nav.html' %}</div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="steps steps-counter">
+            <a href="#contratar" class="step-item flex-shrink-0 text-nowrap px-2">Elige un servicio</a>
+            <a href="#suscribir" class="step-item flex-shrink-0 text-nowrap px-2">Solicita la suscripción</a>
+            <a href="#pagar" class="step-item flex-shrink-0 text-nowrap px-2">Paga la factura</a>
+            <a href="#certificado" class="step-item flex-shrink-0 text-nowrap px-2">Descarga tu certificado</a>
           </div>
         </div>
-        <div class="card mt-4">
-          <div class="card-body">
-            <h3>Suscripciones</h3>
-            <p>Una vez suscrito a un servicio, el ciclo de la suscripción es:</p>
-            <div class="row g-3 mt-3">
-              <div class="col-auto">
-                <span class="badge bg-primary-lt px-3 py-2">Requested</span>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm" id="contratar">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-building-store me-2" aria-hidden="true"></i>
+            Catálogo de servicios
+          </h3>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <span class="badge bg-green-lt me-2">Público</span>
+                    Servicios públicos
+                  </h4>
+                  <p class="text-secondary mb-2">Información y productos meteorológicos de acceso gratuito.</p>
+                  <a href="{% url 'home:services_public' %}"
+                     class="btn btn-sm btn-outline-secondary">Ver servicios públicos</a>
+                </div>
               </div>
-              <div class="col-auto align-self-center">
-                <i class="icon ti ti-arrow-right text-muted"></i>
-              </div>
-              <div class="col-auto">
-                <span class="badge bg-primary-lt px-3 py-2">Pending</span>
-              </div>
-              <div class="col-auto align-self-center">
-                <i class="icon ti ti-arrow-right text-muted"></i>
-              </div>
-              <div class="col-auto">
-                <span class="badge bg-success-lt px-3 py-2">Paid</span>
-              </div>
-              <div class="col-auto align-self-center">
-                <i class="icon ti ti-arrow-right text-muted"></i>
-              </div>
-              <div class="col-auto">
-                <span class="badge bg-warning-lt px-3 py-2">Expired</span>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <span class="badge bg-blue-lt me-2">Comercial</span>
+                    Servicios comerciales
+                  </h4>
+                  <p class="text-secondary mb-2">
+                    Servicios con precio en CUP, categoría agrometeorológica o de pronóstico y
+                    ficha con PDF e imagen.
+                  </p>
+                  <a href="{% url 'home:services_commercial_public' %}"
+                     class="btn btn-sm btn-outline-secondary">Ver servicios comerciales</a>
+                </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="card mt-4">
-          <div class="card-body">
-            <h3>Facturas y certificados</h3>
-            <p>Cada suscripción genera una factura con cálculo automático del importe. Al pagar, puedes descargar el certificado asociado en PDF desde tu historial.</p>
+      </div>
+      <div class="card card-sm mt-3" id="suscribir">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-repeat me-2" aria-hidden="true"></i>
+            Solicitar y seguir una suscripción
+          </h3>
+          <ol class="text-secondary">
+            <li class="mb-2">
+              <a href="{% url 'user_auth:login' %}">Inicia sesión</a> con tu cuenta de cliente
+              (si aún no tienes, revisa <a href="{% url 'ayuda:comenzando' %}">Comenzando</a>).
+            </li>
+            <li class="mb-2">
+              Elige el servicio en el
+              <a href="{% url 'home:services_commercial_public' %}">catálogo comercial</a>.
+            </li>
+            <li class="mb-2">
+              Solicita la suscripción indicando la <strong>cantidad</strong> (meses para servicios
+              agrometeorológicos, días para pronósticos) y el <strong>método de pago</strong>:
+              <span class="badge bg-blue-lt">Pago por Código QR</span>
+              <span class="badge bg-blue-lt">Transferencia Bancaria</span>
+              <span class="badge bg-blue-lt">Pago Presencial</span>.
+            </li>
+            <li class="mb-2">
+              La suscripción nace como <strong>Solicitado</strong>; cuando el centro la revisa pasa
+              a <strong>Pendiente de pago</strong> y se emite la factura.
+            </li>
+            <li>
+              Consulta el avance en
+              <a href="{% url 'commercial:suscripcion_list' %}">Mis Suscripciones</a> y en
+              <a href="{% url 'home:services_commercial' %}">Mis Servicios</a>.
+            </li>
+          </ol>
+          <div class="table-responsive mt-2">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Qué significa</th>
+                  <th scope="col">Qué puedes hacer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge bg-azure-lt">Solicitado</span></td>
+                  <td>La solicitud llegó al centro y espera revisión.</td>
+                  <td>Esperar la aprobación o el pedido de datos.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-orange-lt">Pendiente de pago</span></td>
+                  <td>La solicitud fue aprobada y la factura está emitida.</td>
+                  <td>Pagar la factura por el método elegido.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-green-lt">Pagado</span></td>
+                  <td>El pago fue confirmado; el servicio está activo.</td>
+                  <td>Usar el servicio y descargar el certificado.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge bg-red-lt">Cancelada</span></td>
+                  <td>La suscripción fue anulada (baja lógica).</td>
+                  <td>Consultar el historial o solicitar uno nuevo.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
-      <div class="col-lg-4">
-        <div class="card sticky-top" style="top: 100px;">
-          <div class="card-header">
-            <h5 class="card-title">Pasos rápidos</h5>
+      <div class="card card-sm mt-3" id="pagar">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-receipt me-2" aria-hidden="true"></i>
+            Facturas y pagos
+          </h3>
+          <p class="text-secondary">
+            Cada factura agrupa una o varias suscripciones y calcula su importe automáticamente a
+            partir del precio del servicio y la cantidad solicitada. El estado de la factura se
+            deriva de sus líneas:
+          </p>
+          <ul class="text-secondary">
+            <li>
+              <span class="badge bg-green-lt">Pagada</span> cuando todas las suscripciones que
+              incluye están pagadas.
+            </li>
+            <li>
+              <span class="badge bg-orange-lt">Pendiente</span> cuando aún falta algún pago.
+            </li>
+            <li>
+              <span class="badge bg-red-lt">Anulada</span> si la factura fue cancelada.
+            </li>
+          </ul>
+          <p class="text-secondary mb-0">
+            El PDF de la factura se genera en segundo plano y también se envía por correo. El
+            listado de <strong>Facturación</strong> muestra el estado del PDF y permite reintentar
+            su generación o reenvío.
+          </p>
+        </div>
+      </div>
+      <div class="card card-sm mt-3" id="certificado">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-certificate me-2" aria-hidden="true"></i>
+            Certificados
+          </h3>
+          <p class="text-secondary mb-0">
+            Cuando un servicio contratado se completa o queda pagado, se emite un
+            <strong>certificado</strong> en PDF asociado a la suscripción. Puedes descargarlo desde
+            tu panel de cliente o desde
+            <a href="{% url 'commercial:suscripcion_list' %}">Mis Suscripciones</a>. El certificado
+            también puede reenviarse a tu correo electrónico.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4 d-flex flex-column">
+      <div class="card card-sm">
+        <div class="card-body">
+          <img src="{% static 'dist/img/webp/payment.webp' %}"
+               class="img-fluid rounded mb-3"
+               alt="Ilustración de pago en línea">
+          <h3 class="card-title mb-2">Métodos de pago</h3>
+          <div class="list-group list-group-flush">
+            <div class="list-group-item px-0 d-flex align-items-center gap-2">
+              <span class="avatar avatar-sm bg-blue-lt">
+                <i class="icon ti ti-qrcode" aria-hidden="true"></i>
+              </span>
+              <div>
+                <div class="fw-medium">Pago por Código QR</div>
+                <div class="text-secondary small">Escanea el código al pagar la factura.</div>
+              </div>
+            </div>
+            <div class="list-group-item px-0 d-flex align-items-center gap-2">
+              <span class="avatar avatar-sm bg-blue-lt">
+                <i class="icon ti ti-building-bank" aria-hidden="true"></i>
+              </span>
+              <div>
+                <div class="fw-medium">Transferencia Bancaria</div>
+                <div class="text-secondary small">Transfiere a la cuenta del centro.</div>
+              </div>
+            </div>
+            <div class="list-group-item px-0 d-flex align-items-center gap-2">
+              <span class="avatar avatar-sm bg-blue-lt">
+                <i class="icon ti ti-credit-card" aria-hidden="true"></i>
+              </span>
+              <div>
+                <div class="fw-medium">Pago Presencial</div>
+                <div class="text-secondary small">Acude a la oficina del centro.</div>
+              </div>
+            </div>
           </div>
-          <div class="card-body">
-            <ol class="list-group list-group-flush small">
-              <li class="list-group-item">Elige un servicio del catálogo</li>
-              <li class="list-group-item">Suscríbete y espera la aprobación</li>
-              <li class="list-group-item">Paga la factura generada</li>
-              <li class="list-group-item">Descarga tu certificado</li>
-            </ol>
-          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3 flex-grow-1">
+        <div class="card-body">
+          <img src="{% static 'dist/img/webp/contract.webp' %}"
+               class="img-fluid rounded mb-3"
+               alt="Ilustración de contrato de servicios">
+          <h3 class="card-title mb-2">¿Persona natural o jurídica?</h3>
+          <p class="text-secondary mb-2">
+            Persona natural: sin contrato. Persona jurídica: contrato vigente que cubra el período
+            o no se emite factura.
+          </p>
+          <a href="{% url 'ayuda:cliente' %}"
+             class="btn btn-sm btn-outline-secondary">Ver guía del cliente</a>
         </div>
       </div>
     </div>

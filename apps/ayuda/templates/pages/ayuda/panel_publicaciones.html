@@ -1,0 +1,191 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
+      <h2 class="page-title">{{ role.title }}</h2>
+      <div class="text-secondary mt-1">
+        {{ role.summary }} Guía para el rol <strong>{{ role.role_label }}</strong>.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        <a href="{% url 'ayuda:panel' %}"
+           class="btn btn-outline-secondary"
+           aria-label="Todas las guías">
+          <i class="icon ti ti-arrow-left me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Todas las guías</span>
+        </a>
+        <a href="{% url 'publications:list' %}"
+           class="btn bg-primary-lt"
+           aria-label="Ir a publicaciones">
+          <i class="icon ti ti-article me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Ir a publicaciones</span>
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_panel_nav.html' %}</div>
+    <div class="col-12">
+      <div class="alert alert-blue" role="status">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <i class="icon ti ti-user-check" aria-hidden="true"></i>
+          <div>
+            Tu nivel en esta área es <span class="badge bg-green-lt">{{ role_level }}</span>.
+            Desde aquí mantienes el catálogo de publicaciones científicas que se muestra en el
+            portal público.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-file-text me-2" aria-hidden="true"></i>
+              Qué es una publicación científica
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'publications:list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if request.user.is_superuser or request.user|has_permission:'publications.add_scientific_publication' %}
+                <a href="{% url 'publications:create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-plus me-1" aria-hidden="true"></i>
+                  Nueva publicación
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            Cada publicación tiene título, un <strong>autor principal</strong> con su
+            institución y ORCID opcional, coautores, fecha de publicación, resumen y el
+            <strong>archivo PDF</strong> del trabajo. Las publicaciones se ordenan por fecha
+            descendente y aparecen en la sección de publicaciones del portal público.
+          </p>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Qué se registra</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-medium">Título</td>
+                  <td>Título completo del trabajo (obligatorio).</td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Autor principal</td>
+                  <td>Nombres y apellidos obligatorios; correo, institución y ORCID opcionales.</td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Coautores</td>
+                  <td>
+                    Se añaden o quitan en el mismo formulario como filas de la tabla de
+                    coautores. Cada coautor tiene nombre, apellidos, correo, institución y ORCID.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Fecha de publicación</td>
+                  <td>Fecha del trabajo; define el orden del catálogo.</td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Resumen</td>
+                  <td>Texto que se muestra en la ficha pública de la publicación.</td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Archivo PDF</td>
+                  <td>
+                    PDF obligatorio. Es el documento que se descarga desde el portal y el que
+                    valida el visor de PDF.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4 d-flex flex-column">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Checklist antes de guardar</h3>
+          <ul class="list-unstyled text-secondary mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El PDF es la versión final y se abre correctamente?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Autor principal y coautores tienen nombre y apellidos completos?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El correo del autor es el correcto para evitar duplicados?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El ORCID tiene el formato estándar cuando lo incluyes?
+            </li>
+            <li>
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El resumen describe el contenido para el visitante del portal?
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3 flex-grow-1">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Permisos y eliminación</h3>
+          <ul class="text-secondary small mb-2">
+            <li class="mb-2"><strong>Ver</strong>: listado y descarga del PDF desde el panel.</li>
+            <li class="mb-2"><strong>Editar</strong>: crear y actualizar publicaciones.</li>
+            <li><strong>Gestionar</strong>: además, eliminar publicaciones.</li>
+          </ul>
+          <p class="text-secondary small mb-0">
+            Eliminar una publicación la quita del listado y del portal público, y borra su PDF.
+            Pide permiso de eliminación y confirmación desde la fila.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-list-check me-2" aria-hidden="true"></i>
+            Cómo cargar una publicación paso a paso
+          </h3>
+          <ol class="text-secondary mb-0">
+            <li class="mb-2">
+              Entra en <strong>Nueva publicación</strong> desde el listado.
+            </li>
+            <li class="mb-2">Completa título y fecha de publicación.</li>
+            <li class="mb-2">
+              Escribe los datos del <strong>autor principal</strong>. Si el correo ya existe
+              en la base, el sistema reutiliza ese autor en lugar de duplicarlo; si cambias sus
+              datos, se actualizan.
+            </li>
+            <li class="mb-2">
+              Añade los coautores con las filas de la tabla. El mismo criterio de correo evita
+              autores duplicados.
+            </li>
+            <li class="mb-2">Escribe el resumen y adjunta el archivo PDF.</li>
+            <li>
+              Guarda. La publicación aparece en el listado y en el portal público. Para corregir
+              un dato o cambiar el PDF, usa el botón de editar de su fila y reemplaza el archivo en
+              lugar de crear una publicación duplicada.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

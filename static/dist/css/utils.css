@@ -95,3 +95,16 @@
       transition: none;
     }
   }
+  /* Pestañas de ayuda con desplazamiento horizontal y sin barra visible:
+     se deslizan con trackpad, rueda horizontal o gesto táctil. */
+  .nav-tabs-scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }

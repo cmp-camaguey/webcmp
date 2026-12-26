@@ -7,7 +7,7 @@ sources:
   - config/settings/production.py
   - config/settings/testing.py
   - scripts/generate_env.py
-verified: 8a4fed9a
+verified: 06153b6e
 status: current
 ---
 

@@ -7,7 +7,7 @@ sources:
   - apps/commercial/models.py
   - deploy/docker/webcmp-deploy-docker.sh
   - config/huey.py
-verified: 8a4fed9a
+verified: 06153b6e
 status: current
 ---
 
