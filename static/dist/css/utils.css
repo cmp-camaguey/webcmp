@@ -108,3 +108,41 @@
   .nav-tabs-scroll::-webkit-scrollbar {
     display: none;
   }
+
+  /* Guía Comenzando: dos columnas con las tarjetas laterales alineadas a los
+     pasos 1 y 3/4; el layout se colapsa a una columna en pantallas menores a lg. */
+  .ayuda-comenzando-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "cuenta requisitos"
+      "sesion datos"
+      "perfil datos";
+    gap: 1rem;
+  }
+  .ayuda-comenzando-cuenta {
+    grid-area: cuenta;
+  }
+  .ayuda-comenzando-sesion {
+    grid-area: sesion;
+  }
+  .ayuda-comenzando-perfil {
+    grid-area: perfil;
+  }
+  .ayuda-comenzando-requisitos {
+    grid-area: requisitos;
+  }
+  .ayuda-comenzando-datos {
+    grid-area: datos;
+  }
+  @media (max-width: 991.98px) {
+    .ayuda-comenzando-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "cuenta"
+        "sesion"
+        "perfil"
+        "requisitos"
+        "datos";
+    }
+  }
