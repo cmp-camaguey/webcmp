@@ -41,9 +41,7 @@ def _superuser(username='ui_admin'):
 def _navbar_html(user):
     request = RequestFactory().get('/dashboard/')
     request.user = user
-    template = Template(
-        '{% load notification_tags %}{% notifications_navbar %}{% notifications_offcanvas %}'
-    )
+    template = Template('{% load notification_tags %}{% notifications_navbar %}')
     return template.render(Context({'request': request}))
 
 
@@ -338,13 +336,13 @@ class LegalAccordionTests(TestCase):
         )
 
 
-class NotificationsOffcanvasTests(TestCase):
+class NotificationsDropdownTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         _disable_maintenance()
         cls.admin = _superuser()
 
-    def test_campana_abre_offcanvas_derecho(self):
+    def test_campana_abre_desplegable(self):
         Notification.objects.create(
             recipient=self.admin,
             severity='error',
@@ -354,20 +352,15 @@ class NotificationsOffcanvasTests(TestCase):
         )
         html = _navbar_html(self.admin)
 
-        self.assertIn('offcanvas offcanvas-end', html)
-        self.assertIn('id="notifications-offcanvas"', html)
-        self.assertIn('aria-labelledby="notifications-offcanvas-title"', html)
-        self.assertIn('id="notifications-offcanvas-title"', html)
-        self.assertIn('data-bs-toggle="offcanvas"', html)
-        self.assertIn('data-bs-target="#notifications-offcanvas"', html)
+        self.assertIn('dropdown-menu dropdown-menu-end dropdown-menu-arrow', html)
+        self.assertIn('data-bs-toggle="dropdown"', html)
         self.assertIn('id="notifications-navbar"', html)
         self.assertIn('id="notifications-navbar-badge"', html)
         self.assertIn('Aviso visible', html)
         self.assertIn('Ver todas', html)
-        self.assertNotIn('dropdown-menu', html)
-        self.assertNotIn('Avisos', html)
+        self.assertNotIn('offcanvas', html)
 
-    def test_offcanvas_sin_avisos_muestra_estado_vacio(self):
+    def test_desplegable_sin_avisos_muestra_estado_vacio(self):
         html = _navbar_html(self.admin)
 
         self.assertIn('Sin notificaciones', html)
