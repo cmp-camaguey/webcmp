@@ -1,0 +1,412 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
+      <h2 class="page-title">{{ role.title }}</h2>
+      <div class="text-secondary mt-1">
+        {{ role.summary }} Guía para el rol <strong>{{ role.role_label }}</strong>.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        <a href="{% url 'ayuda:panel' %}"
+           class="btn btn-outline-secondary"
+           aria-label="Todas las guías">
+          <i class="icon ti ti-arrow-left me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Todas las guías</span>
+        </a>
+        {% if request.user.is_superuser or request.user|has_permission:'meteo.view_forecast' or request.user|has_permission:'meteo.view_warning' %}
+          <a href="{% url 'dashboard:meteorologia' %}"
+             class="btn bg-primary-lt"
+             aria-label="Dashboard meteorológico">
+            <i class="icon ti ti-dashboard me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Dashboard meteorológico</span>
+          </a>
+        {% else %}
+          <a href="{% url 'meteo:observacion_list' %}"
+             class="btn bg-primary-lt"
+             aria-label="Ir a observaciones">
+            <i class="icon ti ti-clipboard-list me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Ir a observaciones</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_panel_nav.html' %}</div>
+    <div class="col-12">
+      <div class="alert alert-blue" role="status">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <i class="icon ti ti-user-check" aria-hidden="true"></i>
+          <div>
+            Tu nivel en esta área es <span class="badge bg-green-lt">{{ role_level }}</span>.
+            Los botones de creación y edición aparecen según tus permisos; si no los ves, tu
+            cuenta solo tiene consulta.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-map-2 me-2" aria-hidden="true"></i>
+            Geografía: provincias, municipios y estaciones
+          </h3>
+          <p class="text-secondary">
+            La geografía del centro se organiza en tres niveles. Las estaciones usan un número de
+            estación y se vinculan al municipio donde operan.
+          </p>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">Provincias</h4>
+                  <p class="text-secondary small mb-2">
+                    Listado base del territorio. Consulta y edita nombre y datos generales.
+                  </p>
+                  <a href="{% url 'meteo:provincia_list' %}"
+                     class="btn btn-sm btn-outline-secondary">Abrir provincias</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">Municipios</h4>
+                  <p class="text-secondary small mb-2">
+                    Cada municipio pertenece a una provincia y agrupa estaciones.
+                  </p>
+                  <a href="{% url 'meteo:municipio_list' %}"
+                     class="btn btn-sm btn-outline-secondary">Abrir municipios</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">Estaciones</h4>
+                  <p class="text-secondary small mb-2">
+                    Estaciones con número, coordenadas y municipio. Cada estación genera sus
+                    grupos de rol.
+                  </p>
+                  <a href="{% url 'meteo:estacion_list' %}"
+                     class="btn btn-sm btn-outline-secondary">Abrir estaciones</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-azure mb-0" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-info-circle mt-1" aria-hidden="true"></i>
+              <div>
+                Al crear o actualizar una estación se crean o reparan sus grupos
+                <code>Estacion NNNNN - Jefe</code>, <code>- Revisor</code> y
+                <code>- Observador</code>. Asignar un usuario a esos grupos es lo que le da
+                alcance sobre las observaciones de esa estación.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <img src="{% static 'dist/img/weather_icon/despejado_a.png' %}"
+               class="img-fluid mb-2"
+               alt="Icono de tiempo despejado"
+               style="max-height: 48px">
+          <h3 class="card-title mb-2">Iconos del estado del cielo</h3>
+          <p class="text-secondary mb-2">
+            El portal muestra el estado del tiempo con los iconos del proyecto. Al cargar
+            pronósticos o reportes, usa el mismo código que se ve en los listados para mantener
+            la correspondencia con el portal.
+          </p>
+          <div class="list-group list-group-flush">
+            <a href="{% url 'meteo:pronostico_list' %}"
+               class="list-group-item list-group-item-action px-0">Pronósticos del día</a>
+            <a href="{% url 'meteo:alerta_temprana_list' %}"
+               class="list-group-item list-group-item-action px-0">Alertas tempranas</a>
+            <a href="{% url 'ayuda:portal' %}"
+               class="list-group-item list-group-item-action px-0">Ver la ayuda del portal público</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-cloud me-2" aria-hidden="true"></i>
+              Pronósticos
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'meteo:pronostico_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if request.user.is_superuser or request.user|has_permission:'meteo.add_forecast' %}
+                <a href="{% url 'meteo:pronostico_create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-plus me-1" aria-hidden="true"></i>
+                  Nuevo pronóstico
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            Cada pronóstico corresponde a una fecha y se compone de tres regiones
+            (<strong>Costa Norte</strong>, <strong>Interior</strong> y <strong>Costa Sur</strong>),
+            tres períodos por región (mañana, tarde y noche) y cinco días extendidos.
+            En cada período se registran temperatura, estado del tiempo, dirección y velocidad del
+            viento y estado del mar en las costas. El pronóstico alimenta el portal público y la
+            API.
+          </p>
+          <ol class="text-secondary mb-3">
+            <li class="mb-2">
+              En el listado usa el selector de fecha para consultar un día concreto y pulsa
+              <strong>Actualizar</strong>.
+            </li>
+            <li class="mb-2">
+              Para crear uno nuevo entra en <strong>Nuevo pronóstico</strong>. Si tienes el parte
+              en Excel, descarga la
+              <a href="{% url 'meteo:excel_template' %}">plantilla</a>, complétala y cárgala con
+              <strong>Cargar desde Excel</strong>; el formulario se rellena solo.
+            </li>
+            <li class="mb-2">
+              Revisa los tres períodos de cada región y los cinco días extendidos antes de
+              guardar. Los valores se validan al enviar el formulario.
+            </li>
+            <li>
+              Un pronóstico por fecha: si ya existe el de ese día, busca la fecha en el listado
+              para editarlo o eliminarlo según tu permiso.
+            </li>
+          </ol>
+          <div class="alert alert-warning mb-0" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-alert-triangle mt-1" aria-hidden="true"></i>
+              <div>
+                La edición y eliminación de pronósticos está restringida al superusuario. Si
+                detectas un error en un pronóstico publicado, avisa a un administrador con la
+                fecha del pronóstico.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-eye me-2" aria-hidden="true"></i>
+              Observaciones de estación
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'meteo:observacion_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if request.user.is_superuser or request.user|has_permission:'meteo.add_observation' %}
+                <a href="{% url 'meteo:observacion_create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-plus me-1" aria-hidden="true"></i>
+                  Nueva observación
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            Las observaciones son el registro operativo de cada estación con datos de nubosidad,
+            visibilidad, viento, temperatura, presión, precipitación y fenómenos presentes.
+            La vista filtra automáticamente por las estaciones donde tu cuenta tiene rol.
+          </p>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <span class="badge bg-blue-lt mb-2">Observador</span>
+                  <div class="text-secondary small">Consulta las observaciones de su estación y registra nuevas.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <span class="badge bg-green-lt mb-2">Revisor</span>
+                  <div class="text-secondary small">Además, corrige observaciones cargadas por otros.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <span class="badge bg-orange-lt mb-2">Jefe</span>
+                  <div class="text-secondary small">Además, elimina observaciones de su estación.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="text-secondary mb-0">
+            Al crear una observación elige la estación, la hora UTC y completa los grupos de
+            campos que tengan datos; el formulario agrupa nubosidad, nubes, viento, temperatura y
+            tiempo presente. En la ficha puedes revisar todos los valores guardados.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Checklist antes de publicar</h3>
+          <ul class="list-unstyled text-secondary mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El pronóstico tiene las tres regiones y los tres períodos completos?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿La fecha del pronóstico coincide con la del parte?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El aviso tiene PDF y vigencia correcta?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El reporte debe enviarse por correo o solo guardarse?
+            </li>
+            <li>
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Las observaciones corresponden a tu estación y a la hora UTC correcta?
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="row row-deck row-cards">
+        <div class="col-12 col-lg-6">
+          <div class="card card-sm h-100">
+            <div class="card-body">
+              <h3 class="card-title mb-2">
+                <i class="icon ti ti-file-text me-2" aria-hidden="true"></i>
+                Reportes del tiempo
+              </h3>
+              <p class="text-secondary">
+                Los reportes son los boletines que se publican en el portal y se envían por correo.
+                Comparten un formulario con resumen, contenido, PDF opcional y la casilla
+                <strong>Enviar por correo</strong>.
+              </p>
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Reporte</th>
+                      <th scope="col">Uso</th>
+                      <th scope="col">Listado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="fw-medium">Tiempo Hoy</td>
+                      <td>Boletín del día en el portal y API.</td>
+                      <td><a href="{% url 'meteo:tiempo_hoy_list' %}">Abrir</a></td>
+                    </tr>
+                    <tr>
+                      <td class="fw-medium">Tiempo Mañana</td>
+                      <td>Pronóstico del día siguiente.</td>
+                      <td><a href="{% url 'meteo:tiempo_manana_list' %}">Abrir</a></td>
+                    </tr>
+                    <tr>
+                      <td class="fw-medium">Comentario del Tiempo</td>
+                      <td>Comentario extendido para el portal.</td>
+                      <td><a href="{% url 'meteo:comentario_tiempo_list' %}">Abrir</a></td>
+                    </tr>
+                    <tr>
+                      <td class="fw-medium">Nota Meteorológica</td>
+                      <td>Nota informativa sobre un fenómeno.</td>
+                      <td><a href="{% url 'meteo:nota_meteorologica_list' %}">Abrir</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert alert-azure mt-3 mb-0" role="note">
+                <div class="d-flex align-items-start gap-2">
+                  <i class="icon ti ti-mail mt-1" aria-hidden="true"></i>
+                  <div>
+                    <strong>Enviar por correo</strong> está desmarcado por defecto para no enviar
+                    ruido en cada corrección. Márcalo solo cuando quieras que el reporte salga a los
+                    suscriptores; el formulario te indica a cuántos suscriptores llegaría.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="card card-sm h-100">
+            <div class="card-body">
+              <h3 class="card-title mb-2">
+                <i class="icon ti ti-alert-triangle me-2" aria-hidden="true"></i>
+                Avisos meteorológicos
+              </h3>
+              <p class="text-secondary">
+                Los avisos usan un solo modelo con tres tipos. Cada aviso tiene título, resumen,
+                fecha <strong>Válido hasta</strong>, PDF oficial y envío opcional por correo.
+                Mientras está vigente aparece en el portal y en la franja de emergencia cuando
+                corresponde.
+              </p>
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Tipo</th>
+                      <th scope="col">Cuándo usarlo</th>
+                      <th scope="col">Listado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="badge bg-orange-lt">Alerta Temprana</span></td>
+                      <td>Condiciones vigentes o inminentes que requieren preparación.</td>
+                      <td><a href="{% url 'meteo:alerta_temprana_list' %}">Abrir</a></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge bg-red-lt">Ciclón Tropical</span></td>
+                      <td>Sistema tropical con potencial de impacto en la provincia.</td>
+                      <td><a href="{% url 'meteo:ciclon_tropical_list' %}">Abrir</a></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge bg-red-lt">Tormenta</span></td>
+                      <td>Tormentas severas con riesgo localizado.</td>
+                      <td><a href="{% url 'meteo:tormenta_list' %}">Abrir</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul class="text-secondary mt-3 mb-0">
+                <li class="mb-2">
+                  La fecha <strong>Válido hasta</strong> es obligatoria y decide cuándo deja de
+                  mostrarse como vigente. Usa formato de fecha y hora local.
+                </li>
+                <li class="mb-2">
+                  El PDF es el documento oficial que descargan los usuarios y el que viaja por correo.
+                  Súbelo antes de marcar el envío.
+                </li>
+                <li>
+                  Los avisos se eliminan físicamente y requieren el permiso de eliminación; no usan
+                  borrado lógico como otros módulos.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

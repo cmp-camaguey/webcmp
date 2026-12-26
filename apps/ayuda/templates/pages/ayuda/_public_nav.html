@@ -1,0 +1,58 @@
+<nav aria-label="Secciones de la ayuda" class="mb-3">
+  <ul class="nav nav-tabs flex-nowrap overflow-x-auto nav-tabs-scroll">
+    <li class="nav-item">
+      <a href="{% url 'ayuda:index' %}"
+         class="nav-link text-nowrap{% if segment == 'ayuda' %}
+                  active{% endif %}"
+         {% if segment == 'ayuda' %}aria-current="page"{% endif %}>
+        <i class="icon ti ti-help me-1" aria-hidden="true"></i>
+        Inicio
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{% url 'ayuda:comenzando' %}"
+         class="nav-link text-nowrap{% if segment == 'ayuda_comenzando' %}
+                  active{% endif %}"
+         {% if segment == 'ayuda_comenzando' %}aria-current="page"{% endif %}>
+        <i class="icon ti ti-compass me-1" aria-hidden="true"></i>
+        Comenzando
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{% url 'ayuda:portal' %}"
+         class="nav-link text-nowrap{% if segment == 'ayuda_portal' %}
+                  active{% endif %}"
+         {% if segment == 'ayuda_portal' %}aria-current="page"{% endif %}>
+        <i class="icon ti ti-thermometer me-1" aria-hidden="true"></i>
+        Portal público
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{% url 'ayuda:servicios' %}"
+         class="nav-link text-nowrap{% if segment == 'ayuda_servicios' %}
+                  active{% endif %}"
+         {% if segment == 'ayuda_servicios' %}aria-current="page"{% endif %}>
+        <i class="icon ti ti-credit-card me-1" aria-hidden="true"></i>
+        Servicios comerciales
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{% url 'ayuda:cliente' %}"
+         class="nav-link text-nowrap{% if segment == 'ayuda_cliente' %}
+                  active{% endif %}"
+         {% if segment == 'ayuda_cliente' %}aria-current="page"{% endif %}>
+        <i class="icon ti ti-user-check me-1" aria-hidden="true"></i>
+        Guía del cliente
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{% url 'ayuda:preguntas' %}"
+         class="nav-link text-nowrap{% if segment == 'ayuda_preguntas' %}
+                  active{% endif %}"
+         {% if segment == 'ayuda_preguntas' %}aria-current="page"{% endif %}>
+        <i class="icon ti ti-question-mark me-1" aria-hidden="true"></i>
+        Preguntas frecuentes
+      </a>
+    </li>
+  </ul>
+</nav>

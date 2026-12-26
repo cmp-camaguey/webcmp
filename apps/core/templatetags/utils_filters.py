@@ -37,6 +37,7 @@ _PRETITLE_LABELS = {
     'Panel': 'Dashboard',
     'Sistema': 'Sistema',
     'Inicio': 'Inicio',
+    'ayuda': 'Ayuda',
 }
 
 

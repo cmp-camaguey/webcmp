@@ -26,7 +26,8 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
+      <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="d-flex gap-2 flex-wrap justify-content-end">
@@ -122,7 +123,7 @@
         </div>
       {% empty %}
         <div class="card-body">
-          {% include 'includes/empty_state.html' with icon='bell-off' title='Sin notificaciones' message='No hay notificaciones.' compact=True %}
+          {% include 'includes/empty_state.html' with image='dist/img/webp/notifications.webp' title='Sin notificaciones' message='No hay notificaciones por el momento.' compact=True %}
         </div>
       {% endfor %}
     </div>

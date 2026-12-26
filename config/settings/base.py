@@ -223,6 +223,7 @@ INSTALLED_APPS = [
     'apps.legal.apps.LegalConfig',
     'apps.dashboard.apps.DashboardConfig',
     'apps.monitoring.apps.MonitoringConfig',
+    'apps.ayuda.apps.AyudaConfig',
 ]
 
 whitenoise_middleware = 'whitenoise.middleware.WhiteNoiseMiddleware'

@@ -2,10 +2,10 @@
 title: Feature: Meteo — Centro Meteorológico Provincial Camagüey
 owner: TBD
 sources:
-  - apps/meteo/
-  - apps/meteo/templates/
-  - apps/api/
-verified: 7d34c59a
+  - apps/meteo/**
+  - apps/meteo/templates/**
+  - apps/api/**
+verified: 06153b6e
 status: current
 ---
 

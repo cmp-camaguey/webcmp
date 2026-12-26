@@ -1,0 +1,24 @@
+<nav aria-label="Guías por área" class="mb-3">
+  <ul class="nav nav-tabs flex-nowrap overflow-x-auto nav-tabs-scroll">
+    <li class="nav-item">
+      <a href="{% url 'ayuda:panel' %}"
+         class="nav-link text-nowrap{% if not role_key %}
+                  active{% endif %}"
+         {% if not role_key %}aria-current="page"{% endif %}>
+        <i class="icon ti ti-help me-1" aria-hidden="true"></i>
+        Todas las guías
+      </a>
+    </li>
+    {% for card in role_cards %}
+      <li class="nav-item">
+        <a href="{% url card.url_name card.key %}"
+           class="nav-link text-nowrap{% if role_key == card.key %}
+                    active{% endif %}"
+           {% if role_key == card.key %}aria-current="page"{% endif %}>
+          <i class="icon ti {{ card.icon }} me-1" aria-hidden="true"></i>
+          {{ card.title }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
