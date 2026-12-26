@@ -101,15 +101,7 @@
                     <td class="text-secondary">
                       {% if sub.start_date %}{{ sub.start_date|date:'d/m/Y' }}{% else %}-{% endif %}
                     </td>
-                    <td>
-                      {% if sub.payment_status == 'paid' %}
-                        <span class="badge bg-green-lt">Activa</span>
-                      {% elif sub.payment_status == 'pending' %}
-                        <span class="badge bg-yellow-lt">Pendiente</span>
-                      {% else %}
-                        <span class="badge bg-azure-lt">Solicitada</span>
-                      {% endif %}
-                    </td>
+                    <td>{% include 'includes/commercial/subscription/status_cell.html' with subscription=sub %}</td>
                   </tr>
                 {% endfor %}
               </tbody>
@@ -214,6 +206,19 @@
         {% endif %}
       </div>
     </div>
+    <div class="col-12 col-lg-8">
+      <div class="card h-100">
+        <div class="card-body pb-0">
+          <div class="mb-3">
+            <div class="dashboard-eyebrow mb-1">Actividad</div>
+            <h3 class="card-title mb-0">Actividad reciente</h3>
+          </div>
+        </div>
+        <div class="card-body pt-0">
+          {% include 'includes/commercial/activity_timeline.html' with activity=client_activity empty_title='Sin actividad reciente' empty_message='Acá vas a ver los cambios recientes de tus servicios y facturas.' %}
+        </div>
+      </div>
+    </div>
     <div class="col-12 col-lg-4">
       <div class="card h-100">
         <div class="card-body">
@@ -263,7 +268,10 @@
     var labels = JSON.parse(el.dataset.labels || '[]');
     var values = JSON.parse(el.dataset.values || '[]');
     var total = values.reduce(function (a, b) { return a + b; }, 0);
-    if (total === 0) { el.innerHTML = '<div class="text-secondary text-center py-5">Sin suscripciones registradas.</div>'; return; }
+    if (total === 0) {
+      el.innerHTML = '<div class="empty empty-compact"><div class="empty-icon"><i class="icon ti ti-file-off" aria-hidden="true"></i></div><p class="empty-title">Sin suscripciones</p><p class="empty-subtitle text-secondary">Sin suscripciones registradas.</p></div>';
+      return;
+    }
     var perc = values.map(function (v) { return total ? Math.round((v / total) * 100) : 0; });
     new ApexCharts(el, {
       chart: { type: 'radialBar', height: 280, fontFamily: 'inherit', animations: { enabled: false } },

@@ -55,11 +55,7 @@
                 </div>
               {% endfor %}
             {% else %}
-              <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-alert-triangle"
-                   aria-hidden="true"></i>
-                <div class="mb-2">No hay alertas tempranas activas</div>
-              </div>
+              {% include 'includes/empty_state.html' with icon='alert-triangle' title='Sin alertas tempranas' message='No hay alertas tempranas activas' compact=True %}
             {% endif %}
           </div>
         </div>
@@ -114,10 +110,7 @@
                 </div>
               {% endfor %}
             {% else %}
-              <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-storm" aria-hidden="true"></i>
-                <div class="mb-2">No hay ciclones tropicales activos</div>
-              </div>
+              {% include 'includes/empty_state.html' with icon='storm' title='Sin ciclones tropicales' message='No hay ciclones tropicales activos' compact=True %}
             {% endif %}
           </div>
         </div>
@@ -172,11 +165,7 @@
                 </div>
               {% endfor %}
             {% else %}
-              <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-cloud-storm"
-                   aria-hidden="true"></i>
-                <div class="mb-2">No hay avisos de tormentas activos</div>
-              </div>
+              {% include 'includes/empty_state.html' with icon='cloud-storm' title='Sin avisos de tormentas' message='No hay avisos de tormentas activos' compact=True %}
             {% endif %}
           </div>
         </div>

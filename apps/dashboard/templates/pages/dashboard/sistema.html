@@ -166,7 +166,7 @@
                   {% endfor %}
                 </div>
               {% else %}
-                <div class="text-secondary small">No hay ejecuciones registradas.</div>
+                {% include 'includes/empty_state.html' with icon='activity' title='Sin ejecuciones' message='No hay ejecuciones registradas.' compact=True %}
               {% endif %}
             </div>
           </div>

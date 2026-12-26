@@ -379,8 +379,8 @@ class MonitoringPanelLayoutTests(TestCase):
         # nuevas, y el refresco debe reconstruirla con su propio renderer.
         for name in ('devices', 'browsers'):
             with self.subTest(tabla=name):
-                bloque = self.template.split(f'<tbody data-table="{name}">', 1)[1]
-                bloque = bloque.split('</tbody>', 1)[0]
+                bloque = self.template.split(f'data-table="{name}"', 1)[1]
+                bloque = bloque.split('>', 1)[1].split('</tbody>', 1)[0]
                 self.assertIn('monitoring-share-bar', bloque)
                 self.assertIn('percent_of:snapshot.traffic.pageviews_30m', bloque)
 

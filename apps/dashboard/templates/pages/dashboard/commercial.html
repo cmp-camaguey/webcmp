@@ -341,7 +341,21 @@
       try { return JSON.parse(el.dataset[attr] || '[]'); } catch (e) { return []; }
     }
     function empty(el, msg) {
-      el.innerHTML = '<div class="text-secondary text-center py-5">' + msg + '</div>';
+      el.innerHTML = '';
+      var wrap = document.createElement('div');
+      wrap.className = 'empty';
+      var iconWrap = document.createElement('div');
+      iconWrap.className = 'empty-icon';
+      var icon = document.createElement('i');
+      icon.className = 'icon ti ti-chart-bar-off';
+      icon.setAttribute('aria-hidden', 'true');
+      iconWrap.appendChild(icon);
+      var title = document.createElement('p');
+      title.className = 'empty-title';
+      title.textContent = msg;
+      wrap.appendChild(iconWrap);
+      wrap.appendChild(title);
+      el.appendChild(wrap);
     }
 
     var incomeEl = document.getElementById('incomeChart');
@@ -385,7 +399,7 @@
             type: 'radialBar', height: 280, fontFamily: 'inherit', animations: { enabled: false },
             events: { dataPointSelection: function (_e, _c, cfg) {
               var list = subsLists[cfg.dataPointIndex] || [];
-              var html = '<div class="text-center text-muted py-4">No hay suscripciones en esta categoría</div>';
+              var html = '<div class="empty empty-compact"><div class="empty-icon"><i class="icon ti ti-chart-donut" aria-hidden="true"></i></div><p class="empty-title">Sin suscripciones</p><p class="empty-subtitle text-secondary">No hay suscripciones en esta categoría.</p></div>';
               if (list.length) {
                 html = '<div class="table-responsive"><table class="table table-sm table-vcenter mb-0"><thead><tr><th scope="col">Cliente</th><th scope="col">Servicio</th><th scope="col">Período</th><th scope="col">Inicio</th><th scope="col">Pago</th></tr></thead><tbody>';
                 for (var i = 0; i < list.length; i++) {

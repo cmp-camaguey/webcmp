@@ -257,7 +257,9 @@
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="16" class="text-center text-muted py-4">No hay pronósticos para esta fecha</td>
+                  <td colspan="16" class="p-0">
+                    {% include 'includes/empty_state.html' with icon='cloud-off' title='Sin pronósticos' message='No hay pronósticos para esta fecha' compact=True %}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -275,7 +277,9 @@
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="4" class="text-center text-muted py-3">No hay datos</td>
+                  <td colspan="4" class="p-0">
+                    {% include 'includes/empty_state.html' with icon='database-off' title='Sin datos' compact=True %}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -293,7 +297,9 @@
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="4" class="text-center text-muted py-3">No hay datos</td>
+                  <td colspan="4" class="p-0">
+                    {% include 'includes/empty_state.html' with icon='database-off' title='Sin datos' compact=True %}
+                  </td>
                 </tr>
               </tbody>
             </table>

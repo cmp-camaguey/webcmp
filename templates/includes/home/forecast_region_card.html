@@ -102,7 +102,7 @@
           </div>
         {% endwith %}
       {% else %}
-        {% include 'includes/home/empty_state.html' with icon='forecast' %}
+        {% include 'includes/empty_state.html' with icon='cloud-off' title='Sin pronóstico' message='No hay pronósticos disponibles.' compact=True %}
       {% endif %}
     </div>
   </div>

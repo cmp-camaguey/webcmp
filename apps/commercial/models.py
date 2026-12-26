@@ -632,6 +632,21 @@ class Invoice(SoftDeleteModel, FileHandlerMixin):
         return self.pdf_status == self.PdfStatus.READY and bool(self.pdf)
 
     @property
+    def delivery_progress(self):
+        """Porcentaje de entrega de la factura: PDF listo (50%) + correo (50%).
+
+        Se calcula en lectura con los campos que la vista ya tiene cargados:
+        no agrega consultas ni guarda un estado paralelo al de `pdf_status` y
+        `email_status`.
+        """
+        progress = 0
+        if self.pdf_ready:
+            progress += 50
+        if self.email_status == self.EmailStatus.SENT:
+            progress += 50
+        return progress
+
+    @property
     def period_label(self):
         """La frase del período facturado que imprime el PDF.
 

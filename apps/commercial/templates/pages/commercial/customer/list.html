@@ -45,41 +45,45 @@
     {% endif %}
   </td>
   <td class="text-end">
-    <a href="{% url 'commercial:cliente_update' object.uuid %}"
-       type="button"
-       class="btn btn-icon bg-orange-lt btn-sm"
-       data-bs-toggle="tooltip"
-       data-bs-placement="bottom"
-       aria-label="Editar"
-       data-bs-original-title="Editar">
-      <i class="icon ti ti-edit" aria-hidden="true"></i>
-    </a>
-    {% if object.record_active and perms.commercial.delete_customer %}
-      <button type="button"
-              class="btn btn-icon bg-red-lt btn-sm action-btn"
-              data-action="desactivar"
-              data-uuid="{{ object.uuid }}"
-              data-name="{{ object }}"
-              data-bs-toggle="tooltip"
-              data-bs-placement="bottom"
-              aria-label="Desactivar"
-              data-bs-original-title="Desactivar cliente">
-        <i class="icon ti ti-trash" aria-hidden="true"></i>
-      </button>
-    {% endif %}
-    {% if is_superuser and not object.record_active %}
-      <button type="button"
-              class="btn btn-icon bg-red-lt btn-sm action-btn"
-              data-action="eliminar"
-              data-uuid="{{ object.uuid }}"
-              data-name="{{ object }}"
-              data-bs-toggle="tooltip"
-              data-bs-placement="bottom"
-              aria-label="Eliminar permanentemente"
-              data-bs-original-title="Eliminar permanentemente">
-        <i class="icon ti ti-trash-x" aria-hidden="true"></i>
-      </button>
-    {% endif %}
+    <div class="d-flex flex-wrap justify-content-end gap-2">
+      <div class="dropdown">
+        <button type="button"
+                class="btn btn-icon bg-primary-lt btn-sm"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="Acciones">
+          <i class="icon ti ti-dots-vertical" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end"
+             data-bs-popper-config='{"strategy":"fixed"}'>
+          <a href="{% url 'commercial:cliente_update' object.uuid %}"
+             class="dropdown-item"
+             aria-label="Editar">
+            <i class="icon ti ti-edit me-2 text-orange" aria-hidden="true"></i>Editar
+          </a>
+          {% if object.record_active and perms.commercial.delete_customer %}
+            <button type="button"
+                    class="dropdown-item action-btn"
+                    data-action="desactivar"
+                    data-uuid="{{ object.uuid }}"
+                    data-name="{{ object }}"
+                    aria-label="Desactivar">
+              <i class="icon ti ti-trash me-2 text-danger" aria-hidden="true"></i>Desactivar cliente
+            </button>
+          {% endif %}
+          {% if is_superuser and not object.record_active %}
+            <button type="button"
+                    class="dropdown-item action-btn"
+                    data-action="eliminar"
+                    data-uuid="{{ object.uuid }}"
+                    data-name="{{ object }}"
+                    aria-label="Eliminar permanentemente">
+              <i class="icon ti ti-trash-x me-2 text-danger" aria-hidden="true"></i>Eliminar permanentemente
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </td>
 {% endblock %}
 {% block modal %}

@@ -133,7 +133,9 @@
             </table>
           </div>
         {% else %}
-          <div class="card-body pt-0 text-secondary">No hay contratos vigentes registrados.</div>
+          <div class="card-body pt-0">
+            {% include 'includes/empty_state.html' with icon='file-certificate' title='Sin contratos vigentes' message='No hay contratos vigentes registrados.' compact=True %}
+          </div>
         {% endif %}
       </div>
     </div>
@@ -179,7 +181,9 @@
             </table>
           </div>
         {% else %}
-          <div class="card-body pt-0 text-secondary">No hay solicitudes ARCO/ARCOP pendientes.</div>
+          <div class="card-body pt-0">
+            {% include 'includes/empty_state.html' with icon='file-search' title='Sin solicitudes ARCO/ARCOP' message='No hay solicitudes ARCO/ARCOP pendientes.' compact=True %}
+          </div>
         {% endif %}
       </div>
     </div>
@@ -225,7 +229,9 @@
             </table>
           </div>
         {% else %}
-          <div class="card-body pt-0 text-secondary">No hay solicitudes de información pública pendientes.</div>
+          <div class="card-body pt-0">
+            {% include 'includes/empty_state.html' with icon='file-search' title='Sin solicitudes de información pública' message='No hay solicitudes de información pública pendientes.' compact=True %}
+          </div>
         {% endif %}
       </div>
     </div>

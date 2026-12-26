@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView, View
 
+from apps.commercial.activity import customer_activity_log
 from apps.commercial.forms.customer import (
     CustomerForm,
     CustomerForUserForm,
@@ -111,6 +112,7 @@ class CustomerUpdateView(
         context['parent'] = 'comercial'
         context['segment'] = 'cliente'
         context['url_list'] = self.success_url
+        context['activity_entries'] = customer_activity_log(self.object)
         return context
 
     def test_func(self):

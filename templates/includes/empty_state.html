@@ -1,0 +1,38 @@
+{% load static %}
+{% comment %}
+  Estado vacío reutilizable basado en el componente `.empty` de Tabler.
+
+  Parámetros:
+  - icon: nombre del icono Tabler sin el prefijo `ti-` (por defecto `database-off`).
+  - image: ruta relativa a `static/`; si se indica, reemplaza al icono.
+  - image_class: clases del `<img>` (por defecto `img-fluid w-25`).
+  - title: título corto (por defecto «No hay datos»).
+  - message: texto de apoyo; si falta, no se renderiza.
+  - action_url / action_label: enlace de acción opcional.
+  - compact: reduce el espaciado para tarjetas, tablas y paneles pequeños.
+
+  La imagen es decorativa (`alt=""`): el título y el mensaje ya describen el
+  estado, y repetirlos en el alt duplica la lectura del lector de pantalla.
+{% endcomment %}
+<div class="empty{% if compact %} empty-compact{% endif %}">
+  {% if image %}
+    <div class="empty-img">
+      <img src="{% static image %}"
+           class="{{ image_class|default:'img-fluid w-25' }}"
+           alt=""
+           loading="lazy" />
+    </div>
+  {% else %}
+    <div class="empty-icon">
+      <i class="icon ti ti-{{ icon|default:'database-off' }}"
+         aria-hidden="true"></i>
+    </div>
+  {% endif %}
+  <p class="empty-title">{{ title|default:'No hay datos' }}</p>
+  {% if message %}<p class="empty-subtitle text-secondary">{{ message }}</p>{% endif %}
+  {% if action_url and action_label %}
+    <div class="empty-action">
+      <a href="{{ action_url }}" class="btn bg-primary-lt">{{ action_label }}</a>
+    </div>
+  {% endif %}
+</div>

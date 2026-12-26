@@ -169,7 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function buildSubsTable(category) {
       var data = subsData[category];
       if (!data.list.length) {
-        return '<div class="text-center text-muted py-5">No hay suscripciones en esta categoría</div>';
+        return '<div class="empty empty-compact"><div class="empty-icon"><i class="icon ti ti-chart-donut" aria-hidden="true"></i></div><p class="empty-title">Sin suscripciones</p><p class="empty-subtitle text-secondary">No hay suscripciones en esta categoría.</p></div>';
       }
       var html = '<div class="table-responsive"><table class="table table-sm table-hover table-vcenter table-bordered mb-0"><thead><tr><th>Cliente</th><th>Servicio</th><th>Inicio</th></tr></thead><tbody>';
       for (var i = 0; i < data.list.length; i++) {

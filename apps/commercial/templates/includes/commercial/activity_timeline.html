@@ -1,0 +1,25 @@
+{% load my_filters %}
+{% comment %}
+Timeline reutilizable de `ActivityLog` para una ficha o el dashboard del
+cliente. El llamador pasa `activity` (QuerySet o lista ya filtrada por
+`apps.commercial.activity`) y, opcionalmente, `empty_title`/`empty_message`.
+{% endcomment %}
+{% if activity %}
+  <ul class="timeline">
+    {% for entry in activity %}
+      <li class="timeline-event">
+        <div class="timeline-event-icon bg-primary-lt">{{ entry.action_flag|get_icon_for_action }}</div>
+        <div class="card timeline-event-card">
+          <div class="card-body">
+            <div class="text-secondary small mb-1">{{ entry.action_time|time_since }}</div>
+            <div class="fw-medium">{{ entry.action_flag|action_description }}</div>
+            <p class="text-secondary small mb-1">{{ entry.object_repr }}</p>
+            {% if entry.message %}<p class="mb-0">{{ entry.message }}</p>{% endif %}
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% include 'includes/empty_state.html' with icon='history' title=empty_title|default:'Sin actividad reciente' message=empty_message|default:'No hay registros recientes.' compact=True %}
+{% endif %}

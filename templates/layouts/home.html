@@ -53,13 +53,7 @@
             <div class="col-12">
               <div class="card">
                 <div class="card-body">
-                  <div class="text-center py-5">
-                    <img src="{% static 'dist/img/webp/building.webp' %}"
-                         class="img-fluid w-50"
-                         alt="building" />
-                    <p class="empty-title">Página en construcción</p>
-                    <p class="empty-subtitle text-secondary">Estamos trabajando para ponerla en marcha lo antes posible.</p>
-                  </div>
+                  {% include 'includes/empty_state.html' with image='dist/img/webp/building.webp' image_class='img-fluid w-50' title='Página en construcción' message='Estamos trabajando para ponerla en marcha lo antes posible.' %}
                 </div>
               </div>
             </div>

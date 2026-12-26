@@ -31,7 +31,9 @@
                   </tr>
                 {% empty %}
                   <tr>
-                    <td colspan="4" class="text-secondary">No hay partidas publicadas para este período.</td>
+                    <td colspan="4" class="p-0">
+                      {% include 'includes/empty_state.html' with icon='receipt' title='Sin partidas' message='No hay partidas publicadas para este período.' compact=True %}
+                    </td>
                   </tr>
                 {% endfor %}
               </tbody>

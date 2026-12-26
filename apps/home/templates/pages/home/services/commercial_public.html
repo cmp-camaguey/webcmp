@@ -78,13 +78,7 @@
             <div class="col-12">
               <div class="card h-100">
                 <div class="card-body">
-                  <div class="text-center py-5">
-                    <img src="{% static 'dist/img/webp/boy-refresh.webp' %}"
-                         class="img-fluid w-25"
-                         alt="No hay publicaciones" />
-                    <p class="empty-title mt-4">Nada que mostrar...</p>
-                    <p class="empty-subtitle text-secondary">No hay servicios comerciales disponibles en este momento.</p>
-                  </div>
+                  {% include 'includes/empty_state.html' with image='dist/img/webp/boy-refresh.webp' image_class='img-fluid w-25' title='Sin servicios comerciales' message='No hay servicios comerciales disponibles en este momento.' %}
                 </div>
               </div>
             </div>
