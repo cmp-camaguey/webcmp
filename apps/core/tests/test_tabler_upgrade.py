@@ -1,4 +1,4 @@
-"""Tabler 1.8.4 vendor contracts (tabler-core-vendor + tema auto).
+"""Tabler 1.8.6 vendor contracts (tabler-core-vendor + tema auto).
 
 Contracts the vendored assets must satisfy:
 - AUTO-THEME-DEFAULT: layouts no longer hardcode ``data-bs-theme="light"``.
@@ -6,7 +6,7 @@ Contracts the vendored assets must satisfy:
   resolves light/dark with ``prefers-color-scheme`` and follows OS changes
   through ``matchMedia``. The server-side model theme (base/font/primary/
   radius) is still injected before first paint and re-applied on load.
-- CACHE-BUSTING: the core Tabler assets are cache-busted with ``?v=184``.
+- CACHE-BUSTING: the core Tabler assets are cache-busted with ``?v=186``.
 - NO-CDN-NO-BUILD: no cdn.jsdelivr.net / unpkg.com reference in templates or
   in the vendored Tabler assets.
 - UMD-EXPOSURE-CONTRACT: maps.js builds its toast through the
@@ -25,20 +25,20 @@ from apps.core.models import SiteConfiguration
 
 BASE_DIR = Path(settings.BASE_DIR)
 
-# ?v=184 cache busting on the vendored Tabler assets referenced by head.html
+# ?v=186 cache busting on the vendored Tabler assets referenced by head.html
 # and scripts.html.
 VENDORED_CACHE_BUSTED_LINKS = [
-    'dist/css/tabler.min.css?v=184',
-    'dist/css/tabler-marketing.min.css?v=184',
-    'dist/css/tabler-themes.min.css?v=184',
-    'dist/css/tabler-icons.min.css?v=184',
-    'dist/css/tabler-socials.min.css?v=184',
-    'dist/js/tabler-theme.min.js?v=184',
-    'dist/js/tabler.min.js?v=184',
+    'dist/css/tabler.min.css?v=186',
+    'dist/css/tabler-marketing.min.css?v=186',
+    'dist/css/tabler-themes.min.css?v=186',
+    'dist/css/tabler-icons.min.css?v=186',
+    'dist/css/tabler-socials.min.css?v=186',
+    'dist/js/tabler-theme.min.js?v=186',
+    'dist/js/tabler.min.js?v=186',
 ]
 
 # La misma lista, pero para aserciones sobre el TEXTO DEL ARCHIVO. No se puede
-# buscar `path?v=184` como substring contiguo: el `{% static %}` ya no lleva el
+# buscar `path?v=186` como substring contiguo: el `{% static %}` ya no lleva el
 # `''`: eso era lo roto, porque `{% static '' %}` devuelve solo el prefijo de
 # STATIC_URL y no pasa por el manifest de WhiteNoise, con lo que en produccion
 # los assets se piden por su nombre sin hash y no existen: asi que entre la
@@ -46,16 +46,16 @@ VENDORED_CACHE_BUSTED_LINKS = [
 #
 # Lo que el contrato exige de verdad es que el cache-buster siga UNIDO a la
 # ruta correcta, no que la ruta y la query sean adyacentes. Por eso se busca el
-# cierre del tag en medio: si alguien saca el `?v=184` o lo mueve a otro link,
+# cierre del tag en medio: si alguien saca el `?v=186` o lo mueve a otro link,
 # esto falla.
 VENDORED_CACHE_BUSTED_LINKS_IN_SOURCE = [
-    "dist/css/tabler.min.css' %}?v=184",
-    "dist/css/tabler-marketing.min.css' %}?v=184",
-    "dist/css/tabler-themes.min.css' %}?v=184",
-    "dist/css/tabler-icons.min.css' %}?v=184",
-    "dist/css/tabler-socials.min.css' %}?v=184",
-    "dist/js/tabler-theme.min.js' %}?v=184",
-    "dist/js/tabler.min.js' %}?v=184",
+    "dist/css/tabler.min.css' %}?v=186",
+    "dist/css/tabler-marketing.min.css' %}?v=186",
+    "dist/css/tabler-themes.min.css' %}?v=186",
+    "dist/css/tabler-icons.min.css' %}?v=186",
+    "dist/css/tabler-socials.min.css' %}?v=186",
+    "dist/js/tabler-theme.min.js' %}?v=186",
+    "dist/js/tabler.min.js' %}?v=186",
 ]
 
 TABLER_ASSETS = [
@@ -73,7 +73,7 @@ def _html_tag(page):
     return '<html' + page.split('<html', 1)[1].split('>', 1)[0] + '>'
 
 
-class Tabler184UpgradeRenderTests(TestCase):
+class Tabler186UpgradeRenderTests(TestCase):
     """Rendered HTML leaves theme to auto and carries cache-busted links."""
 
     @classmethod
@@ -126,7 +126,7 @@ class Tabler184UpgradeRenderTests(TestCase):
         self.assertContains(response, '"theme-primary": "red"')
 
 
-class Tabler184UpgradeFileContractTests(TestCase):
+class Tabler186UpgradeFileContractTests(TestCase):
     """Source-level contracts: pre-paint script, layouts, maps.js, CDN absence."""
 
     @staticmethod
@@ -136,11 +136,11 @@ class Tabler184UpgradeFileContractTests(TestCase):
     def test_vendored_assets_are_184(self):
         for rel in TABLER_ASSETS:
             content = self._read(rel)
-            self.assertIn('1.8.4', content[:600], msg=rel)
+            self.assertIn('1.8.6', content[:600], msg=rel)
 
     def test_theme_loader_is_upstream_auto_with_matchmedia(self):
         loader = self._read('static/dist/js/tabler-theme.min.js')
-        self.assertIn('Tabler v1.8.4', loader)
+        self.assertIn('Tabler v1.8.6', loader)
         self.assertIn('theme:"auto"', loader)
         self.assertIn('(prefers-color-scheme: dark)', loader)
         self.assertIn('matchMedia', loader)
@@ -222,7 +222,7 @@ class Tabler184UpgradeFileContractTests(TestCase):
             self.assertNotIn('data-bs-theme="light"', content)
 
     def test_dashboard_layout_declares_vertical_navbar_position(self):
-        # Tabler 1.8.4 hides .navbar-vertical when .page contains a horizontal
+        # Tabler 1.8.6 hides .navbar-vertical when .page contains a horizontal
         # navbar and <html> lacks data-bs-navbar-position="vertical". The CMP
         # dashboard keeps BOTH navbars, so the vertical position is the default
         # declared by base.html; the public home layout blanks the block.
@@ -234,13 +234,13 @@ class Tabler184UpgradeFileContractTests(TestCase):
 
     def test_layouts_header_comment_bumped_to_184(self):
         for layout in ('templates/layouts/base.html', 'templates/layouts/base-auth.html'):
-            self.assertIn('@version 1.8.4', self._read(layout))
+            self.assertIn('@version 1.8.6', self._read(layout))
 
     def test_button_light_variants_follow_primary_color(self):
         # Los botones de accion sin icono derivan del color primario elegido en
         # SiteConfiguration: ninguno conserva un color -lt fijo con matiz propio
         # (azure, green, orange, yellow, red, blue). Las acciones principales
-        # usan bg-primary-lt (Tabler 1.8.4 lo calcula desde --tblr-primary) y
+        # usan bg-primary-lt (Tabler 1.8.6 lo calcula desde --tblr-primary) y
         # Cancelar usa bg-secondary-lt, el mismo estilo suave en tono neutro.
         # Los iconos de accion de fila (btn-icon) conservan su color semantico
         # suave: naranja editar, rojo eliminar, azul ver/descargar, verde

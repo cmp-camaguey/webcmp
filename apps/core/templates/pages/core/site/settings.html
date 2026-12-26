@@ -509,7 +509,7 @@
     // row below. No alpha channel (theme primary is applied solid).
     document.addEventListener('DOMContentLoaded', function () {
       if (window.Coloris) {
-        // Tabler 1.8.4 exposes palette tokens as oklch(); Coloris expects hex,
+        // Tabler 1.8.6 exposes palette tokens as oklch(); Coloris expects hex,
         // so build the picker swatches from the rendered palette buttons.
         var swatches = Array.prototype.map.call(
           document.querySelectorAll('[data-theme-swatch]'),

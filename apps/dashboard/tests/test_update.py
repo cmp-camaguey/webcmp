@@ -1557,7 +1557,7 @@ class DashboardUpdateScriptTest(TestCase):
         self.assertNotIn('text-white-50 pe-3', source)
 
     def test_el_modal_de_confirmacion_no_usa_bootstrap_global_a_secas(self):
-        # Tabler 1.8.4 expone el bootstrap como `window.tabler.bootstrap`; un
+        # Tabler 1.8.6 expone el bootstrap como `window.tabler.bootstrap`; un
         # `window.bootstrap.Modal` a secas es `undefined` y el boton de
         # desplegar no abre la confirmacion. El resto del proyecto abre modales
         # con el patron `(window.tabler && window.tabler.bootstrap) || window.bootstrap`.
@@ -1572,7 +1572,7 @@ class DashboardUpdateScriptTest(TestCase):
         )
 
     def test_ningun_script_accede_a_window_bootstrap_a_secas(self):
-        # Tabler 1.8.4 expone el bootstrap como `window.tabler.bootstrap`: un
+        # Tabler 1.8.6 expone el bootstrap como `window.tabler.bootstrap`: un
         # acceso a `window.bootstrap.Modal` a secas es `undefined` y tira
         # TypeError, que mata el script ahi (fue el boton Actualizar roto en
         # produccion). El test del archivo del panel cubre solo ese archivo;
