@@ -1,0 +1,20 @@
+{% load my_filters %}
+{% if segment != 'dashboard' %}
+  <nav aria-label="Ruta de navegación" class="mb-2">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item">
+        <a href="{% url 'dashboard:index' %}">Inicio</a>
+      </li>
+      {% if parent %}
+        <li class="breadcrumb-item">
+          {% if parent_url %}
+            <a href="{{ parent_url }}">{{ parent|pretitle }}</a>
+          {% else %}
+            {{ parent|pretitle }}
+          {% endif %}
+        </li>
+      {% endif %}
+      <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+    </ol>
+  </nav>
+{% endif %}

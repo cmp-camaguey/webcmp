@@ -15,350 +15,412 @@
 {% endblock title_actions %}
 {% block form %}
   <div class="col-12">
-    <div class="card">
-      <div class="card-body">
-        <h3 class="subheader text-muted fw-medium mb-3">Colores y tema</h3>
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <label class="form-label required"
-                   for="{{ form.primary_color.id_for_label }}">{{ form.primary_color.label }}</label>
-            {{ form.primary_color|with_invalid }}
-            <small class="text-muted d-block mt-2">Define el color principal de la marca.</small>
-            {% if form.primary_color.errors %}
-              <div class="invalid-feedback d-block">{{ form.primary_color.errors.0 }}</div>
-            {% endif %}
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="form-label">Paleta Tabler</div>
-            <div class="d-flex flex-wrap gap-2"
-                 role="group"
-                 aria-label="Paleta de colores Tabler">
-              {% for name, hex in theme_palette %}
-                <button type="button"
-                        class="theme-swatch"
-                        data-theme-swatch="{{ hex }}"
-                        aria-label="{{ name }} ({{ hex }})"
-                        aria-pressed="{% if object.primary_color|lower == hex %}true{% else %}false{% endif %}"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        data-bs-original-title="{{ name }} · {{ hex }}"
-                        style="--swatch-color: {{ hex }}"></button>
-              {% endfor %}
-            </div>
-            <small class="text-muted d-block mt-2">Selecciona un color de la paleta o escribe un valor hexadecimal.</small>
-          </div>
-          <div class="col-12 mb-3">
-            <div class="form-label required mb-1" id="theme-base-label">{{ form.theme_base.label }}</div>
-            <div class="form-text mb-2">La paleta de grises detrás de fondos y bordes.</div>
-            <div class="row g-2" role="radiogroup" aria-labelledby="theme-base-label">
-              {% for value, label in form.theme_base.field.choices %}
-                <div class="col-6 col-md-4 col-xl-2">
-                  <label class="form-imagecheck">
-                    <input type="radio"
-                           class="form-imagecheck-input"
-                           name="theme_base_tile"
-                           value="{{ value }}"
-                           data-theme-choice-target="id_theme_base"
-                           {% if form.theme_base.value == value %}checked{% endif %}>
-                    <span class="form-imagecheck-figure p-1">
-                      <svg xmlns="http://www.w3.org/2000/svg"
-                           viewBox="0 0 96 64"
-                           class="form-imagecheck-image w-100"
-                           aria-hidden="true"
-                           focusable="false"
-                           data-bs-theme-base="{{ value }}">
-                        <rect x="0.5" y="0.5" width="95" height="63" rx="6" fill="var(--tblr-bg-surface)" stroke="var(--tblr-border-color)" />
-                        <rect x="10" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-100)" />
-                        <rect x="26" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-300)" />
-                        <rect x="42" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-500)" />
-                        <rect x="58" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-700)" />
-                        <rect x="74" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-900)" />
-                      </svg>
-                      <span class="form-imagecheck-caption">{{ label }}</span>
-                    </span>
-                  </label>
-                </div>
-              {% endfor %}
-            </div>
-            {{ form.theme_base.as_hidden }}
-            {% if form.theme_base.errors %}
-              <div class="invalid-feedback d-block">{{ form.theme_base.errors.0 }}</div>
-            {% endif %}
-          </div>
-          <div class="col-12 mb-3">
-            <div class="form-label required mb-1" id="theme-font-label">{{ form.theme_font.label }}</div>
-            <div class="form-text mb-2">La tipografía usada en todo el sitio.</div>
-            <div class="row g-2" role="radiogroup" aria-labelledby="theme-font-label">
-              {% for value, label in form.theme_font.field.choices %}
-                <div class="col-6 col-md-3">
-                  <label class="form-imagecheck d-block">
-                    <input type="radio"
-                           class="form-imagecheck-input"
-                           name="theme_font_tile"
-                           value="{{ value }}"
-                           data-theme-choice-target="id_theme_font"
-                           {% if form.theme_font.value == value %}checked{% endif %}>
-                    <span class="form-imagecheck-figure p-1">
-                      <span class="form-imagecheck-image text-center py-2 display-6 fw-medium lh-1
-                                   {% if value == 'sans-serif' %}font-sans-serif{% elif value == 'serif' %}font-serif{% elif value == 'monospace' %}font-monospace{% else %}font-comic{% endif %}"
-                            aria-hidden="true">Aa</span>
-                      <span class="form-imagecheck-caption">{{ label }}</span>
-                    </span>
-                  </label>
-                </div>
-              {% endfor %}
-            </div>
-            {{ form.theme_font.as_hidden }}
-            {% if form.theme_font.errors %}
-              <div class="invalid-feedback d-block">{{ form.theme_font.errors.0 }}</div>
-            {% endif %}
-          </div>
-          <div class="col-12 mb-3">
-            <div class="form-label required mb-1" id="theme-radius-label">{{ form.theme_radius.label }}</div>
-            <div class="form-text mb-2">Qué tan redondeadas se dibujan las esquinas.</div>
-            <div class="row g-2"
-                 role="radiogroup"
-                 aria-labelledby="theme-radius-label">
-              {% for value, label in form.theme_radius.field.choices %}
-                <div class="col-6 col-md-4 col-xl-2">
-                  <label class="form-imagecheck">
-                    <input type="radio"
-                           class="form-imagecheck-input"
-                           name="theme_radius_tile"
-                           value="{{ value }}"
-                           data-theme-choice-target="id_theme_radius"
-                           {% if form.theme_radius.value == value %}checked{% endif %}>
-                    <span class="form-imagecheck-figure p-1">
-                      <svg xmlns="http://www.w3.org/2000/svg"
-                           viewBox="0 0 96 64"
-                           class="form-imagecheck-image w-100"
-                           aria-hidden="true"
-                           focusable="false">
-                        <rect x="0.5" y="0.5" width="95" height="63" rx="6" fill="var(--tblr-bg-surface-secondary)" stroke="var(--tblr-border-color)" />
-                        <rect x="28" y="12" width="40" height="40" rx="{% if value == '0' %}0{% elif value == '0.5' %}5{% elif value == '1' %}10{% elif value == '1.5' %}15{% else %}20{% endif %}" fill="var(--tblr-primary)" />
-                      </svg>
-                      <span class="form-imagecheck-caption">{{ label }}</span>
-                    </span>
-                  </label>
-                </div>
-              {% endfor %}
-            </div>
-            {{ form.theme_radius.as_hidden }}
-            {% if form.theme_radius.errors %}
-              <div class="invalid-feedback d-block">{{ form.theme_radius.errors.0 }}</div>
-            {% endif %}
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-12">
-    <div class="card">
-      <div class="card-body">
-        <h3 class="subheader text-muted fw-medium mb-3">Identidad</h3>
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <label class="form-label" for="{{ form.brand_logo.id_for_label }}">{{ form.brand_logo.label }}</label>
-            <div class="dropzone{% if form.brand_logo.errors %}
-                          is-invalid{% endif %}"
-                 data-bs-toggle="dropzone"
-                 data-bs-text-remove="Quitar archivo"
-                 data-bs-text-invalid-type="Este tipo de archivo no está permitido">
-              <label class="dropzone-area">
-                <input class="dropzone-input"
-                       type="file"
-                       name="{{ form.brand_logo.name }}"
-                       id="{{ form.brand_logo.id_for_label }}"
-                       accept="image/*">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     width="24"
-                     height="24"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="2"
-                     stroke-linecap="round"
-                     stroke-linejoin="round"
-                     aria-hidden="true"
-                     focusable="false"
-                     class="icon icon-md">
-                  <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
-                  <path d="M9 15l3 -3l3 3" />
-                  <path d="M12 12l0 9" />
-                </svg>
-                <span class="dropzone-title">Arrastra la imagen aquí o haz clic para seleccionar</span>
-                <span class="dropzone-hint">Formatos: JPG, PNG, GIF. No se admiten SVG. Dejar en blanco si no desea cambiar el logo actual.</span>
-              </label>
-            </div>
-            <div class="mt-2 d-flex gap-2{% if not object.brand_logo %}
-                          d-none{% endif %}"
-                 id="brand_logo-actions">
-              <a data-fslightbox="site-brand-logo"
-                 href="{% if object.brand_logo %}{{ object.brand_logo.url }}{% else %}#{% endif %}"
-                 class="btn btn-pill bg-primary-lt btn-sm">
-                <i class="icon ti ti-photo" aria-hidden="true"></i>
-                Ver imagen
-              </a>
-              <button type="button"
-                      name="delete_logo"
-                      class="btn btn-pill btn-outline-danger btn-sm">
-                <i class="icon ti ti-trash" aria-hidden="true"></i>
-                Eliminar
-              </button>
-            </div>
-            {% if form.brand_logo.errors %}
-              <div class="invalid-feedback d-block mt-2">{{ form.brand_logo.errors.0 }}</div>
-            {% endif %}
-          </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label" for="{{ form.favicon.id_for_label }}">{{ form.favicon.label }}</label>
-            <div class="dropzone{% if form.favicon.errors %}
-                          is-invalid{% endif %}"
-                 data-bs-toggle="dropzone"
-                 data-bs-text-remove="Quitar archivo"
-                 data-bs-text-invalid-type="Este tipo de archivo no está permitido">
-              <label class="dropzone-area">
-                <input class="dropzone-input"
-                       type="file"
-                       name="{{ form.favicon.name }}"
-                       id="{{ form.favicon.id_for_label }}"
-                       accept="image/*">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     width="24"
-                     height="24"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="2"
-                     stroke-linecap="round"
-                     stroke-linejoin="round"
-                     aria-hidden="true"
-                     focusable="false"
-                     class="icon icon-md">
-                  <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
-                  <path d="M9 15l3 -3l3 3" />
-                  <path d="M12 12l0 9" />
-                </svg>
-                <span class="dropzone-title">Arrastra la imagen aquí o haz clic para seleccionar</span>
-                <span class="dropzone-hint">Formatos: JPG, PNG, GIF. No se admiten SVG. Dejar en blanco si no desea cambiar el favicon actual.</span>
-              </label>
-            </div>
-            <div class="mt-2 d-flex gap-2{% if not object.favicon %}
-                          d-none{% endif %}"
-                 id="favicon-actions">
-              <a data-fslightbox="site-favicon"
-                 href="{% if object.favicon %}{{ object.favicon.url }}{% else %}#{% endif %}"
-                 class="btn btn-pill bg-primary-lt btn-sm">
-                <i class="icon ti ti-photo" aria-hidden="true"></i>
-                Ver imagen
-              </a>
-              <button type="button"
-                      name="delete_favicon"
-                      class="btn btn-pill btn-outline-danger btn-sm">
-                <i class="icon ti ti-trash" aria-hidden="true"></i>
-                Eliminar
-              </button>
-            </div>
-            {% if form.favicon.errors %}
-              <div class="invalid-feedback d-block mt-2">{{ form.favicon.errors.0 }}</div>
-            {% endif %}
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-12">
-    <div class="card">
-      <div class="card-body">
-        <h3 class="subheader text-muted fw-medium mb-3">Horario y región</h3>
-        <div class="row">
-          <div class="col-md-4 mb-3">
-            <label class="form-label required"
-                   for="{{ form.timezone_mode.id_for_label }}">{{ form.timezone_mode.label }}</label>
-            {{ form.timezone_mode|with_invalid }}
-            <small class="text-muted d-block mt-2">
-              <strong>Automático</strong> usa la zona configurada en el servidor
-              ({{ server_timezone }}), incluido el horario de verano.
-              <strong>Manual</strong> usa una diferencia fija con UTC.
-            </small>
-            {% if form.timezone_mode.errors %}
-              <div class="invalid-feedback d-block">{{ form.timezone_mode.errors.0 }}</div>
-            {% endif %}
-          </div>
-          <div class="col-md-4 mb-3">
-            <label class="form-label"
-                   for="{{ form.utc_offset_hours.id_for_label }}">{{ form.utc_offset_hours.label }}</label>
-            {{ form.utc_offset_hours|with_invalid }}
-            <small class="text-muted d-block mt-2">
-              Horas que se suman o restan al UTC para obtener la hora local. Solo
-              se aplica en modo manual.
-            </small>
-            {% if form.utc_offset_hours.errors %}
-              <div class="invalid-feedback d-block">{{ form.utc_offset_hours.errors.0 }}</div>
-            {% endif %}
-          </div>
-          <div class="col-md-4 mb-3">
-            <label class="form-label required"
-                   for="{{ form.time_format.id_for_label }}">{{ form.time_format.label }}</label>
-            {{ form.time_format|with_invalid }}
-            <small class="text-muted d-block mt-2">
-              Aplica a las horas que muestra el portal y el panel. Los
-              selectores de fecha y hora de los formularios no cambian.
-            </small>
-            {% if form.time_format.errors %}
-              <div class="invalid-feedback d-block">{{ form.time_format.errors.0 }}</div>
-            {% endif %}
-          </div>
-          <div class="col-12 mb-3">
-            <div class="form-label">Vista previa en tiempo real</div>
-            <div class="border rounded p-3 preview-border">
-              <div class="d-flex flex-wrap gap-3">
-                <div>
-                  <div class="text-muted small text-uppercase">UTC</div>
-                  <span class="badge bg-primary-lt fs-4 font-monospace py-2" id="clock-utc">--:--:--</span>
-                </div>
-                <div>
-                  <div class="text-muted small text-uppercase">Hora local</div>
-                  <span class="badge bg-success-lt fs-4 font-monospace py-2" id="clock-local">--:--:--</span>
-                </div>
+    <ul class="nav nav-tabs mb-3"
+        role="tablist"
+        aria-label="Configuración del sitio">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                id="site-tab-theme"
+                data-bs-toggle="tab"
+                data-bs-target="#site-tab-panel-theme"
+                type="button"
+                role="tab"
+                aria-controls="site-tab-panel-theme"
+                aria-selected="true">Tema</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="site-tab-identity"
+                data-bs-toggle="tab"
+                data-bs-target="#site-tab-panel-identity"
+                type="button"
+                role="tab"
+                aria-controls="site-tab-panel-identity"
+                aria-selected="false">Identidad</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                id="site-tab-schedule"
+                data-bs-toggle="tab"
+                data-bs-target="#site-tab-panel-schedule"
+                type="button"
+                role="tab"
+                aria-controls="site-tab-panel-schedule"
+                aria-selected="false">Horario y región</button>
+      </li>
+      {% if request.user.is_superuser %}
+        <li class="nav-item" role="presentation">
+          <button class="nav-link"
+                  id="site-tab-maintenance"
+                  data-bs-toggle="tab"
+                  data-bs-target="#site-tab-panel-maintenance"
+                  type="button"
+                  role="tab"
+                  aria-controls="site-tab-panel-maintenance"
+                  aria-selected="false">Mantenimiento</button>
+        </li>
+      {% endif %}
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane show active"
+           id="site-tab-panel-theme"
+           role="tabpanel"
+           aria-labelledby="site-tab-theme">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="subheader text-muted fw-medium mb-3">Colores y tema</h3>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label required"
+                       for="{{ form.primary_color.id_for_label }}">{{ form.primary_color.label }}</label>
+                {{ form.primary_color|with_invalid }}
+                <small class="text-muted d-block mt-2">Define el color principal de la marca.</small>
+                {% if form.primary_color.errors %}
+                  <div class="invalid-feedback d-block">{{ form.primary_color.errors.0 }}</div>
+                {% endif %}
               </div>
-              <small class="text-muted d-block mt-2">
-                Relojes en vivo, actualizados cada segundo. La hora local sigue el
-                modo de zona horaria y el formato de hora elegidos; la hora UTC se
-                muestra siempre en formato de 24 horas.
-              </small>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  {% if request.user.is_superuser %}
-    <div class="col-12">
-      <div class="card">
-        <div class="card-body">
-          <h3 class="subheader text-muted fw-medium mb-3">Modo de mantenimiento</h3>
-          <div class="row g-3 align-items-center">
-            <div class="col-md-5">
-              <div class="form-check form-switch form-switch-lg mb-0"
-                   id="maintenance-switch">
-                <input class="form-check-input"
-                       type="checkbox"
-                       id="maintenance_mode"
-                       name="maintenance_mode"
-                       {% if object.maintenance_mode %}checked{% endif %} />
-                <label class="form-check-label" for="maintenance_mode">
-                  <span class="{% if object.maintenance_mode %}text-primary fw-medium{% else %}text-muted{% endif %}"
-                        id="maintenance-status">{{ object.maintenance_mode|yesno:"Activado,Desactivado" }}</span>
-                </label>
+              <div class="col-md-6 mb-3">
+                <div class="form-label">Paleta Tabler</div>
+                <div class="d-flex flex-wrap gap-2"
+                     role="group"
+                     aria-label="Paleta de colores Tabler">
+                  {% for name, hex in theme_palette %}
+                    <button type="button"
+                            class="theme-swatch"
+                            data-theme-swatch="{{ hex }}"
+                            aria-label="{{ name }} ({{ hex }})"
+                            aria-pressed="{% if object.primary_color|lower == hex %}true{% else %}false{% endif %}"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            data-bs-original-title="{{ name }} · {{ hex }}"
+                            style="--swatch-color: {{ hex }}"></button>
+                  {% endfor %}
+                </div>
+                <small class="text-muted d-block mt-2">Selecciona un color de la paleta o escribe un valor hexadecimal.</small>
+              </div>
+              <div class="col-12 mb-3">
+                <div class="form-label required mb-1" id="theme-base-label">{{ form.theme_base.label }}</div>
+                <div class="form-text mb-2">La paleta de grises detrás de fondos y bordes.</div>
+                <div class="row g-2" role="radiogroup" aria-labelledby="theme-base-label">
+                  {% for value, label in form.theme_base.field.choices %}
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <label class="form-imagecheck">
+                        <input type="radio"
+                               class="form-imagecheck-input"
+                               name="theme_base_tile"
+                               value="{{ value }}"
+                               data-theme-choice-target="id_theme_base"
+                               {% if form.theme_base.value == value %}checked{% endif %}>
+                        <span class="form-imagecheck-figure p-1">
+                          <svg xmlns="http://www.w3.org/2000/svg"
+                               viewBox="0 0 96 64"
+                               class="form-imagecheck-image w-100"
+                               aria-hidden="true"
+                               focusable="false"
+                               data-bs-theme-base="{{ value }}">
+                            <rect x="0.5" y="0.5" width="95" height="63" rx="6" fill="var(--tblr-bg-surface)" stroke="var(--tblr-border-color)" />
+                            <rect x="10" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-100)" />
+                            <rect x="26" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-300)" />
+                            <rect x="42" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-500)" />
+                            <rect x="58" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-700)" />
+                            <rect x="74" y="24" width="12" height="16" rx="3" fill="var(--tblr-gray-900)" />
+                          </svg>
+                          <span class="form-imagecheck-caption">{{ label }}</span>
+                        </span>
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+                {{ form.theme_base.as_hidden }}
+                {% if form.theme_base.errors %}
+                  <div class="invalid-feedback d-block">{{ form.theme_base.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-12 mb-3">
+                <div class="form-label required mb-1" id="theme-font-label">{{ form.theme_font.label }}</div>
+                <div class="form-text mb-2">La tipografía usada en todo el sitio.</div>
+                <div class="row g-2" role="radiogroup" aria-labelledby="theme-font-label">
+                  {% for value, label in form.theme_font.field.choices %}
+                    <div class="col-6 col-md-3">
+                      <label class="form-imagecheck d-block">
+                        <input type="radio"
+                               class="form-imagecheck-input"
+                               name="theme_font_tile"
+                               value="{{ value }}"
+                               data-theme-choice-target="id_theme_font"
+                               {% if form.theme_font.value == value %}checked{% endif %}>
+                        <span class="form-imagecheck-figure p-1">
+                          <span class="form-imagecheck-image text-center py-2 display-6 fw-medium lh-1
+                                       {% if value == 'sans-serif' %}font-sans-serif{% elif value == 'serif' %}font-serif{% elif value == 'monospace' %}font-monospace{% else %}font-comic{% endif %}"
+                                aria-hidden="true">Aa</span>
+                          <span class="form-imagecheck-caption">{{ label }}</span>
+                        </span>
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+                {{ form.theme_font.as_hidden }}
+                {% if form.theme_font.errors %}
+                  <div class="invalid-feedback d-block">{{ form.theme_font.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-12 mb-3">
+                <div class="form-label required mb-1" id="theme-radius-label">{{ form.theme_radius.label }}</div>
+                <div class="form-text mb-2">Qué tan redondeadas se dibujan las esquinas.</div>
+                <div class="row g-2"
+                     role="radiogroup"
+                     aria-labelledby="theme-radius-label">
+                  {% for value, label in form.theme_radius.field.choices %}
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <label class="form-imagecheck">
+                        <input type="radio"
+                               class="form-imagecheck-input"
+                               name="theme_radius_tile"
+                               value="{{ value }}"
+                               data-theme-choice-target="id_theme_radius"
+                               {% if form.theme_radius.value == value %}checked{% endif %}>
+                        <span class="form-imagecheck-figure p-1">
+                          <svg xmlns="http://www.w3.org/2000/svg"
+                               viewBox="0 0 96 64"
+                               class="form-imagecheck-image w-100"
+                               aria-hidden="true"
+                               focusable="false">
+                            <rect x="0.5" y="0.5" width="95" height="63" rx="6" fill="var(--tblr-bg-surface-secondary)" stroke="var(--tblr-border-color)" />
+                            <rect x="28" y="12" width="40" height="40" rx="{% if value == '0' %}0{% elif value == '0.5' %}5{% elif value == '1' %}10{% elif value == '1.5' %}15{% else %}20{% endif %}" fill="var(--tblr-primary)" />
+                          </svg>
+                          <span class="form-imagecheck-caption">{{ label }}</span>
+                        </span>
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+                {{ form.theme_radius.as_hidden }}
+                {% if form.theme_radius.errors %}
+                  <div class="invalid-feedback d-block">{{ form.theme_radius.errors.0 }}</div>
+                {% endif %}
               </div>
             </div>
           </div>
-          <small class="text-muted d-block mt-2">Mientras el modo de mantenimiento esté activo, el resto de la página se bloquea y se muestra un aviso de mantenimiento; solo los superusuarios y la ruta de inicio de sesión siguen accesibles.</small>
         </div>
       </div>
+      <div class="tab-pane"
+           id="site-tab-panel-identity"
+           role="tabpanel"
+           aria-labelledby="site-tab-identity">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="subheader text-muted fw-medium mb-3">Identidad</h3>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label" for="{{ form.brand_logo.id_for_label }}">{{ form.brand_logo.label }}</label>
+                <div class="dropzone{% if form.brand_logo.errors %}
+                              is-invalid{% endif %}"
+                     data-bs-toggle="dropzone"
+                     data-bs-text-remove="Quitar archivo"
+                     data-bs-text-invalid-type="Este tipo de archivo no está permitido">
+                  <label class="dropzone-area">
+                    <input class="dropzone-input"
+                           type="file"
+                           name="{{ form.brand_logo.name }}"
+                           id="{{ form.brand_logo.id_for_label }}"
+                           accept="image/*">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="24"
+                         height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true"
+                         focusable="false"
+                         class="icon icon-md">
+                      <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+                      <path d="M9 15l3 -3l3 3" />
+                      <path d="M12 12l0 9" />
+                    </svg>
+                    <span class="dropzone-title">Arrastra la imagen aquí o haz clic para seleccionar</span>
+                    <span class="dropzone-hint">Formatos: JPG, PNG, GIF. No se admiten SVG. Dejar en blanco si no desea cambiar el logo actual.</span>
+                  </label>
+                </div>
+                <div class="mt-2 d-flex gap-2{% if not object.brand_logo %}
+                              d-none{% endif %}"
+                     id="brand_logo-actions">
+                  <a data-fslightbox="site-brand-logo"
+                     href="{% if object.brand_logo %}{{ object.brand_logo.url }}{% else %}#{% endif %}"
+                     class="btn btn-pill bg-primary-lt btn-sm">
+                    <i class="icon ti ti-photo" aria-hidden="true"></i>
+                    Ver imagen
+                  </a>
+                  <button type="button"
+                          name="delete_logo"
+                          class="btn btn-pill btn-outline-danger btn-sm">
+                    <i class="icon ti ti-trash" aria-hidden="true"></i>
+                    Eliminar
+                  </button>
+                </div>
+                {% if form.brand_logo.errors %}
+                  <div class="invalid-feedback d-block mt-2">{{ form.brand_logo.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label" for="{{ form.favicon.id_for_label }}">{{ form.favicon.label }}</label>
+                <div class="dropzone{% if form.favicon.errors %}
+                              is-invalid{% endif %}"
+                     data-bs-toggle="dropzone"
+                     data-bs-text-remove="Quitar archivo"
+                     data-bs-text-invalid-type="Este tipo de archivo no está permitido">
+                  <label class="dropzone-area">
+                    <input class="dropzone-input"
+                           type="file"
+                           name="{{ form.favicon.name }}"
+                           id="{{ form.favicon.id_for_label }}"
+                           accept="image/*">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="24"
+                         height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true"
+                         focusable="false"
+                         class="icon icon-md">
+                      <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+                      <path d="M9 15l3 -3l3 3" />
+                      <path d="M12 12l0 9" />
+                    </svg>
+                    <span class="dropzone-title">Arrastra la imagen aquí o haz clic para seleccionar</span>
+                    <span class="dropzone-hint">Formatos: JPG, PNG, GIF. No se admiten SVG. Dejar en blanco si no desea cambiar el favicon actual.</span>
+                  </label>
+                </div>
+                <div class="mt-2 d-flex gap-2{% if not object.favicon %}
+                              d-none{% endif %}"
+                     id="favicon-actions">
+                  <a data-fslightbox="site-favicon"
+                     href="{% if object.favicon %}{{ object.favicon.url }}{% else %}#{% endif %}"
+                     class="btn btn-pill bg-primary-lt btn-sm">
+                    <i class="icon ti ti-photo" aria-hidden="true"></i>
+                    Ver imagen
+                  </a>
+                  <button type="button"
+                          name="delete_favicon"
+                          class="btn btn-pill btn-outline-danger btn-sm">
+                    <i class="icon ti ti-trash" aria-hidden="true"></i>
+                    Eliminar
+                  </button>
+                </div>
+                {% if form.favicon.errors %}
+                  <div class="invalid-feedback d-block mt-2">{{ form.favicon.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-pane"
+           id="site-tab-panel-schedule"
+           role="tabpanel"
+           aria-labelledby="site-tab-schedule">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="subheader text-muted fw-medium mb-3">Horario y región</h3>
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label required"
+                       for="{{ form.timezone_mode.id_for_label }}">{{ form.timezone_mode.label }}</label>
+                {{ form.timezone_mode|with_invalid }}
+                <small class="text-muted d-block mt-2">
+                  <strong>Automático</strong> usa la zona configurada en el servidor
+                  ({{ server_timezone }}), incluido el horario de verano.
+                  <strong>Manual</strong> usa una diferencia fija con UTC.
+                </small>
+                {% if form.timezone_mode.errors %}
+                  <div class="invalid-feedback d-block">{{ form.timezone_mode.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label"
+                       for="{{ form.utc_offset_hours.id_for_label }}">{{ form.utc_offset_hours.label }}</label>
+                {{ form.utc_offset_hours|with_invalid }}
+                <small class="text-muted d-block mt-2">
+                  Horas que se suman o restan al UTC para obtener la hora local. Solo
+                  se aplica en modo manual.
+                </small>
+                {% if form.utc_offset_hours.errors %}
+                  <div class="invalid-feedback d-block">{{ form.utc_offset_hours.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label required"
+                       for="{{ form.time_format.id_for_label }}">{{ form.time_format.label }}</label>
+                {{ form.time_format|with_invalid }}
+                <small class="text-muted d-block mt-2">
+                  Aplica a las horas que muestra el portal y el panel. Los
+                  selectores de fecha y hora de los formularios no cambian.
+                </small>
+                {% if form.time_format.errors %}
+                  <div class="invalid-feedback d-block">{{ form.time_format.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-12 mb-3">
+                <div class="form-label">Vista previa en tiempo real</div>
+                <div class="border rounded p-3 preview-border">
+                  <div class="d-flex flex-wrap gap-3">
+                    <div>
+                      <div class="text-muted small text-uppercase">UTC</div>
+                      <span class="badge bg-primary-lt fs-4 font-monospace py-2" id="clock-utc">--:--:--</span>
+                    </div>
+                    <div>
+                      <div class="text-muted small text-uppercase">Hora local</div>
+                      <span class="badge bg-success-lt fs-4 font-monospace py-2" id="clock-local">--:--:--</span>
+                    </div>
+                  </div>
+                  <small class="text-muted d-block mt-2">
+                    Relojes en vivo, actualizados cada segundo. La hora local sigue el
+                    modo de zona horaria y el formato de hora elegidos; la hora UTC se
+                    muestra siempre en formato de 24 horas.
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% if request.user.is_superuser %}
+        <div class="tab-pane"
+             id="site-tab-panel-maintenance"
+             role="tabpanel"
+             aria-labelledby="site-tab-maintenance">
+          <div class="card">
+            <div class="card-body">
+              <h3 class="subheader text-muted fw-medium mb-3">Modo de mantenimiento</h3>
+              <div class="row g-3 align-items-center">
+                <div class="col-md-5">
+                  <div class="form-check form-switch form-switch-lg mb-0"
+                       id="maintenance-switch">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="maintenance_mode"
+                           name="maintenance_mode"
+                           {% if object.maintenance_mode %}checked{% endif %} />
+                    <label class="form-check-label" for="maintenance_mode">
+                      <span class="{% if object.maintenance_mode %}text-primary fw-medium{% else %}text-muted{% endif %}"
+                            id="maintenance-status">{{ object.maintenance_mode|yesno:"Activado,Desactivado" }}</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <small class="text-muted d-block mt-2">Mientras el modo de mantenimiento esté activo, el resto de la página se bloquea y se muestra un aviso de mantenimiento; solo los superusuarios y la ruta de inicio de sesión siguen accesibles.</small>
+            </div>
+          </div>
+        </div>
+      {% endif %}
     </div>
-  {% endif %}
+  </div>
   <div class="modal modal-blur fade"
        id="reset-theme-modal"
        tabindex="-1"
