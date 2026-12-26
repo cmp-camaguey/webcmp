@@ -157,7 +157,7 @@ class ActivityLogFiltersUrlTests(SimpleTestCase):
         self.assertIn('buildUrl(params)', js)
 
 
-class DashboardBreadcrumbsTests(TestCase):
+class DashboardHeaderTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         _disable_maintenance()
@@ -166,7 +166,7 @@ class DashboardBreadcrumbsTests(TestCase):
     def setUp(self):
         self.client.force_login(self.admin)
 
-    def test_hub_no_muestra_migaja(self):
+    def test_hub_muestra_dashboard_como_titulo_sin_migaja(self):
         staff = User.objects.create_user(
             'hub_staff',
             'hub_staff@example.com',
@@ -180,23 +180,32 @@ class DashboardBreadcrumbsTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'Ruta de navegación')
+        self.assertNotContains(response, 'page-pretitle')
+        self.assertContains(response, '<h2 class="page-title">Dashboard</h2>', html=True)
 
-    def test_pagina_del_panel_muestra_migaja(self):
+    def test_pagina_del_panel_muestra_pretitle_y_titulo_actual(self):
         response = self.client.get(reverse('core:activity_log'))
         html = response.content.decode()
 
-        self.assertIn('aria-label="Ruta de navegación"', html)
-        self.assertIn('<ol class="breadcrumb', html)
-        self.assertIn('breadcrumb-item active', html)
-        self.assertIn('aria-current="page"', html)
-        self.assertIn('>Inicio</a>', html)
-        self.assertIn('Sistema', html)
-        self.assertIn('>Auditoría</li>', html)
+        self.assertNotIn('Ruta de navegación', html)
+        self.assertNotIn('breadcrumb', html)
+        self.assertNotIn('>Inicio</a>', html)
+        self.assertContains(response, '<div class="page-pretitle">Sistema</div>', html=True)
+        self.assertContains(response, '<h2 class="page-title">Auditoría</h2>', html=True)
 
-    def test_layout_y_paginas_del_panel_incluyen_el_parcial(self):
+    def test_dashboard_sistema_muestra_pretitle_y_pagina_actual(self):
+        response = self.client.get(reverse('dashboard:sistema'))
+        html = response.content.decode()
+
+        self.assertNotIn('Ruta de navegación', html)
+        self.assertContains(response, '<div class="page-pretitle">Dashboard</div>', html=True)
+        self.assertContains(response, '<h2 class="page-title">Sistema</h2>', html=True)
+
+    def test_layout_y_paginas_del_panel_ya_no_incluyen_migajas(self):
         base = Path(settings.BASE_DIR)
         layout = (base / 'templates/layouts/dashboard.html').read_text(encoding='utf-8')
-        self.assertIn("include 'includes/dashboard/breadcrumbs.html'", layout)
+        self.assertNotIn('includes/dashboard/breadcrumbs.html', layout)
+        self.assertFalse((base / 'templates/includes/dashboard/breadcrumbs.html').exists())
 
         dashboard_templates = list((base / 'apps/dashboard/templates').rglob('*.html'))
         dashboard_templates.append(
@@ -204,10 +213,8 @@ class DashboardBreadcrumbsTests(TestCase):
         )
         for path in dashboard_templates:
             source = path.read_text(encoding='utf-8')
-            if '{% block page_header %}' not in source:
-                continue
             with self.subTest(template=str(path.relative_to(base))):
-                self.assertIn("include 'includes/dashboard/breadcrumbs.html'", source)
+                self.assertNotIn('includes/dashboard/breadcrumbs.html', source)
 
 
 class SiteConfigurationTabsTests(TestCase):

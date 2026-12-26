@@ -271,13 +271,14 @@ class MonitoringPanelLayoutTests(TestCase):
         panel = self.html.split('id="monitoringRoot"', 1)[1]
         # El título ocupa su propia fila en móvil: los botones no deben
         # comprimir "Monitoreo" hasta partirlo en dos líneas. El encabezado
-        # muestra sólo el `parent` como `page-title` (sin pretitle).
+        # muestra `Sistema` como pretitle y la página actual como título.
         # La cabecera se renderiza fuera de monitoringRoot.
         self.assertRegex(
             self.html,
             r'<div class="row g-2 align-items-center">\s*'
             r'<div class="col">\s*'
-            r'<h2 class="page-title">',
+            r'<div class="page-pretitle">Sistema</div>\s*'
+            r'<h2 class="page-title">Monitoreo</h2>',
         )
         self.assertIn('<div class="col-auto ms-auto d-print-none">', self.html)
 
