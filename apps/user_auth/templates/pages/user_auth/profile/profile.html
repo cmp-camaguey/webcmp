@@ -38,90 +38,86 @@
 {% block content %}
   <div class="row g-3">
     <div class="col-12 col-lg-4 order-1 order-lg-2">
-      <div class="card">
-        <div class="card-body">
-          <h3 class="subheader text-muted fw-medium mb-3">Información básica</h3>
-          <div class="list-group list-group-flush">
-            <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
-              <span class="text-secondary">
-                <i class="icon icon-inline ti ti-mail" aria-hidden="true"></i>
-                Correo
-              </span>
-              <span class="fw-medium text-end text-break">{{ request.user.email|default:'—' }}</span>
-            </div>
-            <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
-              <span class="text-secondary">
-                <i class="icon icon-inline ti ti-calendar-check" aria-hidden="true"></i>
-                Miembro desde
-              </span>
-              <span class="fw-medium text-end">{{ request.user.date_joined|date:'d/m/Y' }}</span>
-            </div>
-            <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
-              <span class="text-secondary">
-                <i class="icon icon-inline ti ti-clock" aria-hidden="true"></i>
-                Último acceso
-              </span>
-              <span class="fw-medium text-end">
-                {% if request.user.last_login %}
-                  {{ request.user.last_login|date:'d/m/Y H:i' }}
-                {% else %}
-                  Nunca
-                {% endif %}
-              </span>
-            </div>
-            <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
-              <span class="text-secondary">
-                <i class="icon icon-inline ti ti-user-check" aria-hidden="true"></i>
-                Estado
-              </span>
-              <span class="text-end">
-                {% if request.user.is_active %}
-                  <span class="badge bg-green-lt">Activa</span>
-                {% else %}
-                  <span class="badge bg-red-lt">Inactiva</span>
-                {% endif %}
-              </span>
-            </div>
-            <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
-              <span class="text-secondary">
-                <i class="icon icon-inline ti ti-users" aria-hidden="true"></i>
-                Grupos
-              </span>
-              <span class="text-end">
-                {% for group in request.user.groups.all %}
-                  <span class="badge bg-blue-lt">{{ group.name }}</span>
-                {% empty %}
-                  <span class="text-secondary">Sin grupos</span>
-                {% endfor %}
-              </span>
-            </div>
-            <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
-              <span class="text-secondary">
-                <i class="icon icon-inline ti ti-shield-lock" aria-hidden="true"></i>
-                Autenticación
-              </span>
-              <span class="fw-medium text-end">
-                {% if is_ldap %}
-                  LDAP
-                {% else %}
-                  Local
-                {% endif %}
-              </span>
-            </div>
-            <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
-              <span class="text-secondary">
-                <i class="icon icon-inline ti ti-mail-forward" aria-hidden="true"></i>
-                Boletín
-              </span>
-              <span class="text-end">
-                {% if request.user.profile.newsletter %}
-                  <span class="badge bg-green-lt">Sí</span>
-                {% else %}
-                  <span class="text-secondary">No</span>
-                {% endif %}
-              </span>
-            </div>
-          </div>
+      <h3 class="subheader text-muted fw-medium mb-3">Información básica</h3>
+      <div class="list-group list-group-flush">
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-mail" aria-hidden="true"></i>
+            Correo
+          </span>
+          <span class="fw-medium text-end text-break">{{ request.user.email|default:'—' }}</span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-calendar-check" aria-hidden="true"></i>
+            Miembro desde
+          </span>
+          <span class="fw-medium text-end">{{ request.user.date_joined|date:'d/m/Y' }}</span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-clock" aria-hidden="true"></i>
+            Último acceso
+          </span>
+          <span class="fw-medium text-end">
+            {% if request.user.last_login %}
+              {{ request.user.last_login|date:'d/m/Y H:i' }}
+            {% else %}
+              Nunca
+            {% endif %}
+          </span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-user-check" aria-hidden="true"></i>
+            Estado
+          </span>
+          <span class="text-end">
+            {% if request.user.is_active %}
+              <span class="badge bg-green-lt">Activa</span>
+            {% else %}
+              <span class="badge bg-red-lt">Inactiva</span>
+            {% endif %}
+          </span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-users" aria-hidden="true"></i>
+            Grupos
+          </span>
+          <span class="text-end">
+            {% for group in request.user.groups.all %}
+              <span class="badge bg-blue-lt">{{ group.name }}</span>
+            {% empty %}
+              <span class="text-secondary">Sin grupos</span>
+            {% endfor %}
+          </span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-shield-lock" aria-hidden="true"></i>
+            Autenticación
+          </span>
+          <span class="fw-medium text-end">
+            {% if is_ldap %}
+              LDAP
+            {% else %}
+              Local
+            {% endif %}
+          </span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-mail-forward" aria-hidden="true"></i>
+            Boletín
+          </span>
+          <span class="text-end">
+            {% if request.user.profile.newsletter %}
+              <span class="badge bg-green-lt">Sí</span>
+            {% else %}
+              <span class="text-secondary">No</span>
+            {% endif %}
+          </span>
         </div>
       </div>
     </div>
