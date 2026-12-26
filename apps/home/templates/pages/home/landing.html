@@ -19,8 +19,12 @@
     /* Textos para que contrasten sobre el azul */
     [data-bs-theme="light"] .section-tarjetas h2,
     [data-bs-theme="light"] .section-boletin h2 { color: #ffffff !important; }
-    [data-bs-theme="light"] .section-tarjetas p,
-    [data-bs-theme="light"] .section-boletin p { color: rgba(255, 255, 255, 0.8) !important; }
+    [data-bs-theme="light"] .section-tarjetas p {
+      color: rgba(255, 255, 255, 0.85) !important;
+    }
+    [data-bs-theme="light"] .section-boletin p {
+      color: rgba(255, 255, 255, 0.8) !important;
+    }
 
     /* ─── OLAS ANIMADAS MODO CLARO ─── */
     [data-bs-theme="light"] .section-tarjetas .wave-1 {
@@ -70,30 +74,95 @@
 
     /* ─── TARJETAS EN SECCIÓN AZUL (igual que institucional) ─── */
     [data-bs-theme="light"] .section-tarjetas .card {
-      background-color: rgba(255, 255, 255, 0.1) !important;
-      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      background-color: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
       color: #ffffff !important;
     }
-    [data-bs-theme="light"] .section-tarjetas .card:hover {
-      background-color: rgba(255, 255, 255, 0.15) !important;
+    .section-tarjetas a.card {
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    [data-bs-theme="light"] .section-tarjetas a.card:hover {
+      background-color: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.32) !important;
+    }
+    [data-bs-theme="dark"] .section-tarjetas a.card:hover {
+      border-color: rgba(127, 159, 224, 0.45) !important;
     }
     [data-bs-theme="light"] .section-tarjetas .card .text-secondary,
     [data-bs-theme="light"] .section-tarjetas .card .text-muted {
-      color: rgba(255, 255, 255, 0.75) !important;
-    }
-    [data-bs-theme="light"] .section-tarjetas .card .subheader {
       color: rgba(255, 255, 255, 0.85) !important;
     }
-    [data-bs-theme="light"] .section-tarjetas .card-stamp-icon {
-      background-color: rgba(255, 255, 255, 0.2) !important;
-      color: #ffffff !important;
+
+    /* ─── ESTAMPA DE FONDO (icono grande tras el contenido) ───
+       Se conserva el icono de fondo de Tabler como marca de cada tarjeta,
+       atenuado con el color del tema para no competir con el texto. El
+       icono decorativo queda fuera del árbol de accesibilidad. */
+    .section-tarjetas .card-stamp {
+      --tblr-stamp-size: 9rem;
+      opacity: 1;
+      color: transparent;
     }
-    [data-bs-theme="light"] .section-tarjetas .card .btn-outline-light {
-      --tblr-btn-color: #ffffff;
-      --tblr-btn-border-color: rgba(255, 255, 255, 0.35);
-      --tblr-btn-hover-color: #2b4b9b;
-      --tblr-btn-hover-bg: #ffffff;
-      --tblr-btn-hover-border-color: #ffffff;
+    @media (min-width: 576px) {
+      .section-tarjetas .card-stamp {
+        --tblr-stamp-size: 12rem;
+      }
+    }
+    .section-tarjetas .card-stamp-icon {
+      background-color: transparent;
+    }
+    [data-bs-theme="light"] .section-tarjetas .card-stamp-icon {
+      color: rgba(16, 32, 78, 0.24);
+    }
+    [data-bs-theme="dark"] .section-tarjetas .card-stamp-icon {
+      color: rgba(127, 159, 224, 0.22);
+    }
+    .section-tarjetas .landing-card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+    }
+    .section-tarjetas .landing-card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.3;
+      text-decoration: none;
+    }
+    [data-bs-theme="light"] .section-tarjetas .landing-card-link {
+      color: #ffffff;
+    }
+    [data-bs-theme="dark"] .section-tarjetas .landing-card-link {
+      color: #7f9fe0;
+    }
+    .section-tarjetas .landing-card-link:hover {
+      text-decoration: underline;
+    }
+    .section-tarjetas .landing-card-link .ti {
+      font-size: 1rem;
+      transition: transform 0.15s ease;
+    }
+    .section-tarjetas a.card:hover .landing-card-link .ti,
+    .section-tarjetas .landing-card-link:hover .ti {
+      transform: translateX(2px);
+    }
+    /* Foco visible con contraste sobre la banda azul del tema claro. */
+    [data-bs-theme="light"] .section-tarjetas a:focus-visible {
+      outline-color: #ffffff;
+    }
+    [data-bs-theme="dark"] .section-tarjetas a:focus-visible {
+      outline-color: #7f9fe0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .section-tarjetas a.card,
+      .section-tarjetas .landing-card-link .ti {
+        transition: none;
+      }
+      .section-tarjetas a.card:hover .landing-card-link .ti,
+      .section-tarjetas .landing-card-link:hover .ti {
+        transform: none;
+      }
     }
 
     /* ─── MODO OSCURO: párrafos e iconos legibles ───
@@ -162,95 +231,123 @@
       <path class="wave-3" d="M-110 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path>
     </svg>
     <div class="container position-relative">
-      <div class="row g-3 g-md-4 justify-content-center">
-        <div class="col-md-6 col-lg-4">
+      <div class="row g-3 g-md-4">
+        <div class="col-12 col-md-6">
           <a class="card card-link card-md h-100" href="{% url 'home:index' %}">
-            <div class="card-stamp card-stamp-lg">
-              <div class="card-stamp-icon bg-primary">
+            <div class="card-stamp card-stamp-lg" aria-hidden="true">
+              <div class="card-stamp-icon">
                 <i class="ti ti-temperature-sun" aria-hidden="true"></i>
               </div>
             </div>
-            <div class="card-body">
-              <h2 class="subheader text-muted fw-medium mb-1">El tiempo en su región</h2>
+            <div class="card-body d-flex flex-column">
+              <h2 class="h3 mb-2">El tiempo en su región</h2>
               <p class="text-secondary mb-0">
                 Pronóstico del tiempo por regiones de la provincia, con la temperatura, el viento y el estado del mar previstos para cada jornada.
               </p>
+              <div class="landing-card-links mt-auto pt-4">
+                <span class="landing-card-link">
+                  Ver pronóstico
+                  <i class="icon ti ti-arrow-right" aria-hidden="true"></i>
+                </span>
+              </div>
             </div>
           </a>
         </div>
-        <div class="col-md-6 col-lg-4">
+        <div class="col-12 col-md-6">
           <div class="card card-md h-100">
-            <div class="card-stamp card-stamp-lg">
-              <div class="card-stamp-icon bg-primary">
+            <div class="card-stamp card-stamp-lg" aria-hidden="true">
+              <div class="card-stamp-icon">
                 <i class="ti ti-alert-triangle" aria-hidden="true"></i>
               </div>
             </div>
-            <div class="card-body">
-              <h2 class="subheader text-muted fw-medium mb-1">Avisos y alertas meteorológicas</h2>
-              <p class="text-secondary mb-3">
+            <div class="card-body d-flex flex-column">
+              <h2 class="h3 mb-2">Avisos y alertas meteorológicas</h2>
+              <p class="text-secondary mb-0">
                 Documentos oficiales de alerta temprana, ciclones tropicales y tormentas.
               </p>
-              <div class="d-flex flex-wrap gap-2 justify-content-center">
-                <a class="btn btn-sm btn-outline-light"
-                   href="{% url 'home:warnings_early' %}">Alertas tempranas</a>
-                <a class="btn btn-sm btn-outline-light"
-                   href="{% url 'home:warnings_tropical' %}">Ciclones tropicales</a>
-                <a class="btn btn-sm btn-outline-light"
-                   href="{% url 'home:warnings_storm' %}">Tormentas</a>
+              <div class="landing-card-links mt-auto pt-4">
+                <a class="landing-card-link" href="{% url 'home:warnings_early' %}">
+                  Alertas tempranas
+                  <i class="icon ti ti-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a class="landing-card-link" href="{% url 'home:warnings_tropical' %}">
+                  Ciclones tropicales
+                  <i class="icon ti ti-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a class="landing-card-link" href="{% url 'home:warnings_storm' %}">
+                  Tormentas
+                  <i class="icon ti ti-arrow-right" aria-hidden="true"></i>
+                </a>
               </div>
             </div>
           </div>
         </div>
-        <div class="col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4">
           <a class="card card-link card-md h-100"
              href="{% url 'home:satellite' %}">
-            <div class="card-stamp card-stamp-lg">
-              <div class="card-stamp-icon bg-primary">
+            <div class="card-stamp card-stamp-lg" aria-hidden="true">
+              <div class="card-stamp-icon">
                 <i class="ti ti-satellite" aria-hidden="true"></i>
               </div>
             </div>
-            <div class="card-body">
-              <h2 class="subheader text-muted fw-medium mb-1">Imágenes satelitales</h2>
+            <div class="card-body d-flex flex-column">
+              <h2 class="h3 mb-2">Imágenes satelitales</h2>
               <p class="text-secondary mb-0">
                 Seguimiento en imagen de la nubosidad sobre la región desde el satélite GOES-16, actualizado durante toda la jornada.
               </p>
+              <div class="landing-card-links mt-auto pt-4">
+                <span class="landing-card-link">
+                  Ver imágenes
+                  <i class="icon ti ti-arrow-right" aria-hidden="true"></i>
+                </span>
+              </div>
             </div>
           </a>
         </div>
-        <div class="col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4">
           <div class="card card-md h-100">
-            <div class="card-stamp card-stamp-lg">
-              <div class="card-stamp-icon bg-primary">
+            <div class="card-stamp card-stamp-lg" aria-hidden="true">
+              <div class="card-stamp-icon">
                 <i class="ti ti-tools" aria-hidden="true"></i>
               </div>
             </div>
-            <div class="card-body">
-              <h2 class="subheader text-muted fw-medium mb-1">Servicios meteorológicos</h2>
-              <p class="text-secondary mb-3">
+            <div class="card-body d-flex flex-column">
+              <h2 class="h3 mb-2">Servicios meteorológicos</h2>
+              <p class="text-secondary mb-0">
                 Atención a la comunidad y al sector empresarial, con solicitud y facturación en línea.
               </p>
-              <div class="d-flex flex-wrap gap-2 justify-content-center">
-                <a class="btn btn-sm btn-outline-light flex-fill text-center"
-                   href="{% url 'home:services_public' %}">Servicios públicos</a>
-                <a class="btn btn-sm btn-outline-light flex-fill text-center"
-                   href="{% url 'home:services_commercial' %}">Servicios comerciales</a>
+              <div class="landing-card-links mt-auto pt-4">
+                <a class="landing-card-link" href="{% url 'home:services_public' %}">
+                  Servicios públicos
+                  <i class="icon ti ti-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a class="landing-card-link" href="{% url 'home:services_commercial' %}">
+                  Servicios comerciales
+                  <i class="icon ti ti-arrow-right" aria-hidden="true"></i>
+                </a>
               </div>
             </div>
           </div>
         </div>
-        <div class="col-md-6 col-lg-4">
+        <div class="col-12 col-lg-4">
           <a class="card card-link card-md h-100"
              href="{% url 'home:publications' %}">
-            <div class="card-stamp card-stamp-lg">
-              <div class="card-stamp-icon bg-primary">
+            <div class="card-stamp card-stamp-lg" aria-hidden="true">
+              <div class="card-stamp-icon">
                 <i class="ti ti-book" aria-hidden="true"></i>
               </div>
             </div>
-            <div class="card-body">
-              <h2 class="subheader text-muted fw-medium mb-1">Publicaciones científicas</h2>
+            <div class="card-body d-flex flex-column">
+              <h2 class="h3 mb-2">Publicaciones científicas</h2>
               <p class="text-secondary mb-0">
                 Artículos y resultados de la investigación meteorológica provincial, con acceso a los documentos completos.
               </p>
+              <div class="landing-card-links mt-auto pt-4">
+                <span class="landing-card-link">
+                  Ver publicaciones
+                  <i class="icon ti ti-arrow-right" aria-hidden="true"></i>
+                </span>
+              </div>
             </div>
           </a>
         </div>
