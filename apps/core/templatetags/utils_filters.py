@@ -93,7 +93,9 @@ def get_icon_for_action(action_flag):
 def time_since(value):
     if not value:
         return ''
-    return _('hace %(timesince)s') % {'timesince': timesince(value)}
+    return _('hace %(timesince)s') % {
+        'timesince': re.sub(r',\s*', ', ', timesince(value)),
+    }
 
 
 _ISO_DATETIME = re.compile(

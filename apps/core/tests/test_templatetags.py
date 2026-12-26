@@ -6,7 +6,11 @@ from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
-from apps.core.templatetags.utils_filters import format_cup, local_datetime_in_text
+from apps.core.templatetags.utils_filters import (
+    format_cup,
+    local_datetime_in_text,
+    time_since,
+)
 
 # Zona fija UTC-5, sin horario de verano. El portal usa America/Havana, pero su
 # regla de verano depende de la versión de tzdata instalada: el runner de CI y
@@ -58,3 +62,13 @@ class LocalDatetimeInTextFilterTest(SimpleTestCase):
 
     def test_vacio_devuelve_texto_vacio(self):
         self.assertEqual(local_datetime_in_text(''), '')
+
+
+class TimeSinceFilterTest(SimpleTestCase):
+    def test_separa_con_espacio_las_unidades_de_tiempo(self):
+        with timezone.override(ZONA_FIJA):
+            rendered = time_since(timezone.now() - timedelta(days=2, hours=21))
+        self.assertRegex(rendered, r'^hace 2\s+días, 21\s+horas$')
+
+    def test_vacio_devuelve_texto_vacio(self):
+        self.assertEqual(time_since(None), '')
