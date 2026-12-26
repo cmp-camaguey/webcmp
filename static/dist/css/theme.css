@@ -350,7 +350,7 @@ body.modal-open {
 }
 
 /*
- * Tom Select (selects con búsqueda). Tabler 1.8.4 no define variables --bs-*,
+ * Tom Select (selects con búsqueda). Tabler 1.8.6 no define variables --bs-*,
  * que el tema bootstrap5 de Tom Select espera; se mapean a las --tblr-* para
  * que claro/oscuro y el color de marca salgan de las variables del sitio.
  */

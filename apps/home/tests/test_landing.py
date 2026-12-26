@@ -85,7 +85,7 @@ class LandingFooterSocialTests(TestCase):
 
     def test_socials_stylesheet_linked_site_wide(self):
         for page in (self.public, self.dashboard):
-            self.assertIn('dist/css/tabler-socials.min.css?v=184', page)
+            self.assertIn('dist/css/tabler-socials.min.css?v=186', page)
 
     def test_socials_stylesheet_not_served_from_cdn(self):
         for page in (self.public, self.dashboard):
@@ -279,7 +279,7 @@ class LandingRenderTests(TestCase):
 
     def test_marketing_stylesheet_linked(self):
         """head.html links the vendored tabler-marketing CSS."""
-        self.assertIn('dist/css/tabler-marketing.min.css?v=184', self.html)
+        self.assertIn('dist/css/tabler-marketing.min.css?v=186', self.html)
 
 
 class LandingSevereWarningStripTests(TestCase):
@@ -353,7 +353,7 @@ class LandingMarketingRedesignEmptyTests(TestCase):
     def test_marketing_stylesheet_linked_off_landing(self):
         response = self.client.get(reverse('home:index'))
         self.assertEqual(200, response.status_code)
-        self.assertIn('dist/css/tabler-marketing.min.css?v=184', response.content.decode())
+        self.assertIn('dist/css/tabler-marketing.min.css?v=186', response.content.decode())
 
 
 class LandingEmptyStateTests(TestCase):
