@@ -9,23 +9,42 @@
 {% block institution_content %}
   <div class="row g-4 align-items-start">
     <div class="col-lg-4">
-      <nav class="institution-toc institution-toc--rail"
-           aria-label="En esta página">
-        <div class="institution-label">En esta página</div>
-        <ol class="institution-toc__list">
-          <li><a href="#responsable">Responsable del tratamiento</a></li>
-          <li><a href="#datos">Datos que tratamos y finalidad</a></li>
-          <li><a href="#destinatarios">Destinatarios</a></li>
-          <li><a href="#transferencias">Transferencias internacionales</a></li>
-          <li><a href="#conservacion">Plazos de conservación</a></li>
-          <li><a href="#derechos">Derechos del titular</a></li>
-          <li><a href="#seguridad">Medidas de seguridad</a></li>
-          <li><a href="#actualizaciones">Actualizaciones</a></li>
-          {% for section in extra_sections %}
-            <li><a href="#extra-{{ section.index }}">{{ section.title|default:"Punto adicional" }}</a></li>
-          {% endfor %}
-        </ol>
-      </nav>
+      <div class="accordion institution-toc-accordion"
+           id="privacy-toc-accordion">
+        <div class="accordion-item">
+          <div class="accordion-header" id="privacy-toc-heading">
+            <button class="accordion-button"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#privacy-toc-collapse"
+                    aria-expanded="true"
+                    aria-controls="privacy-toc-collapse">En esta página</button>
+          </div>
+          <div id="privacy-toc-collapse"
+               class="accordion-collapse collapse show"
+               aria-labelledby="privacy-toc-heading"
+               data-bs-parent="#privacy-toc-accordion">
+            <div class="accordion-body">
+              <nav class="institution-toc institution-toc--rail"
+                   aria-label="En esta página">
+                <ol class="institution-toc__list">
+                  <li><a href="#responsable">Responsable del tratamiento</a></li>
+                  <li><a href="#datos">Datos que tratamos y finalidad</a></li>
+                  <li><a href="#destinatarios">Destinatarios</a></li>
+                  <li><a href="#transferencias">Transferencias internacionales</a></li>
+                  <li><a href="#conservacion">Plazos de conservación</a></li>
+                  <li><a href="#derechos">Derechos del titular</a></li>
+                  <li><a href="#seguridad">Medidas de seguridad</a></li>
+                  <li><a href="#actualizaciones">Actualizaciones</a></li>
+                  {% for section in extra_sections %}
+                    <li><a href="#extra-{{ section.index }}">{{ section.title|default:"Punto adicional" }}</a></li>
+                  {% endfor %}
+                </ol>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="col-lg-8">
       <div class="card">

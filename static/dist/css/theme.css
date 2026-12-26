@@ -173,7 +173,7 @@ body.modal-open {
  * accion se entienda como icono y no como una pastilla deforme.
  */
 @media (max-width: 575.98px) {
-  .page-header .btn:not(.btn-icon) {
+  .page-header .btn:not(.btn-icon):not(.btn-labeled) {
     display: inline-flex;
     align-items: center;
     justify-content: center;

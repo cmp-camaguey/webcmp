@@ -18,33 +18,35 @@
 {% endblock title_actions %}
 {% block content %}
   {% block filters %}{% endblock %}
-  <div class="card">
-    <div class="card-body p-4 table-responsive rounded-3">
-      <table id="{{ list_id|default:'example' }}"
-             class="table"
-             style="width:100%"
-             data-empty-message="{{ empty_table_message|default:'' }}"
-             data-empty-title="{{ empty_table_title|default:'' }}"
-             data-empty-icon="{{ empty_table_icon|default:'' }}">
-        <thead>
-          <tr>
-            {% block columns %}{% endblock %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for object in objects %}
+  {% block list_content %}
+    <div class="card">
+      <div class="card-body p-4 table-responsive rounded-3">
+        <table id="{{ list_id|default:'example' }}"
+               class="table"
+               style="width:100%"
+               data-empty-message="{{ empty_table_message|default:'' }}"
+               data-empty-title="{{ empty_table_title|default:'' }}"
+               data-empty-icon="{{ empty_table_icon|default:'' }}">
+          <thead>
             <tr>
-              {% block row %}{% endblock %}
+              {% block columns %}{% endblock %}
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {% for object in objects %}
+              <tr>
+                {% block row %}{% endblock %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-  <template id="{{ list_id|default:'example' }}-empty">
-    {% include 'includes/empty_state.html' with icon='database-off' title='No hay datos' message='Ningún registro para mostrar.' compact=True %}
-  </template>
-  {% include 'includes/home/document_pdf_modal.html' %}
+    <template id="{{ list_id|default:'example' }}-empty">
+      {% include 'includes/empty_state.html' with icon='database-off' title='No hay datos' message='Ningún registro para mostrar.' compact=True %}
+    </template>
+    {% include 'includes/home/document_pdf_modal.html' %}
+  {% endblock list_content %}
 {% endblock %}
 {% block extrajs %}
   <!-- Libs JS -->

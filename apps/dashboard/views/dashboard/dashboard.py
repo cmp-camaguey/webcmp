@@ -265,6 +265,9 @@ class TaskMonitoringView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
                 # operador no tiene forma de saber qué está viendo después de
                 # filtrar, porque el filtro ya no recarga la página.
                 'current_status': self.request.GET.get('status', ''),
+                'current_view': (
+                    'timeline' if self.request.GET.get('view') == 'timeline' else 'table'
+                ),
                 'stale_threshold_minutes': stale_threshold_minutes,
                 'stale_count': stale_count,
                 'error_count': error_count,
