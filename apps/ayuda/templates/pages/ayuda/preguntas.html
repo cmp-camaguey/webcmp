@@ -1,5 +1,4 @@
 {% extends 'layouts/home.html' %}
-{% load static my_filters %}
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
@@ -23,7 +22,7 @@
 {% block content %}
   <div class="row row-cards">
     <div class="col-12">{% include 'pages/ayuda/_public_nav.html' %}</div>
-    <div class="col-12 col-lg-8">
+    <div class="col-12">
       <div class="card card-sm">
         <div class="card-body">
           <h3 class="card-title mb-2">
@@ -129,7 +128,9 @@
           </div>
         </div>
       </div>
-      <div class="card card-sm mt-3">
+    </div>
+    <div class="col-12">
+      <div class="card card-sm">
         <div class="card-body">
           <h3 class="card-title mb-2">
             <i class="icon ti ti-cloud me-2" aria-hidden="true"></i>
@@ -209,53 +210,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-lg-4">
-      <div class="card card-sm">
-        <div class="card-body">
-          <img src="{% static 'dist/img/webp/computer-fix.webp' %}"
-               class="img-fluid rounded mb-3"
-               alt="Ilustración de soporte y ayuda">
-          <h3 class="card-title mb-2">Guías paso a paso</h3>
-          <div class="list-group list-group-flush">
-            <a href="{% url 'ayuda:comenzando' %}"
-               class="list-group-item list-group-item-action px-0">
-              <i class="icon ti ti-compass me-2" aria-hidden="true"></i>
-              Comenzando
-            </a>
-            <a href="{% url 'ayuda:portal' %}"
-               class="list-group-item list-group-item-action px-0">
-              <i class="icon ti ti-thermometer me-2" aria-hidden="true"></i>
-              Portal público
-            </a>
-            <a href="{% url 'ayuda:servicios' %}"
-               class="list-group-item list-group-item-action px-0">
-              <i class="icon ti ti-credit-card me-2" aria-hidden="true"></i>
-              Servicios comerciales
-            </a>
-            <a href="{% url 'ayuda:cliente' %}"
-               class="list-group-item list-group-item-action px-0">
-              <i class="icon ti ti-user-check me-2" aria-hidden="true"></i>
-              Guía del cliente
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="card card-sm mt-3">
-        <div class="card-body">
-          <h3 class="card-title mb-2">¿No encuentras tu respuesta?</h3>
-          <p class="text-secondary mb-2">
-            Visita la <a href="{% url 'ayuda:index' %}">portada de la ayuda</a> o consulta la guía
-            del área que corresponde a lo que necesitas hacer.
-          </p>
-          <div class="btn-list">
-            <a href="{% url 'home:landing' %}" class="btn btn-outline-secondary">
-              <i class="icon ti ti-home me-1" aria-hidden="true"></i>
-              Ir al portal
-            </a>
           </div>
         </div>
       </div>

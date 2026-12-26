@@ -110,15 +110,17 @@
   }
 
   /* Guía Comenzando: dos columnas con las tarjetas laterales alineadas a los
-     pasos 1 y 3/4; el layout se colapsa a una columna en pantallas menores a lg. */
-  .ayuda-comenzando-grid {
+     pasos 1 y 3; en pantallas menores a lg se apilan en una columna. */
+  .ayuda-split-grid {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .ayuda-comenzando-grid {
     grid-template-areas:
       "cuenta requisitos"
       "sesion datos"
       "perfil datos";
-    gap: 1rem;
   }
   .ayuda-comenzando-cuenta {
     grid-area: cuenta;
@@ -136,8 +138,10 @@
     grid-area: datos;
   }
   @media (max-width: 991.98px) {
-    .ayuda-comenzando-grid {
+    .ayuda-split-grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .ayuda-comenzando-grid {
       grid-template-areas:
         "cuenta"
         "sesion"
@@ -146,3 +150,4 @@
         "datos";
     }
   }
+

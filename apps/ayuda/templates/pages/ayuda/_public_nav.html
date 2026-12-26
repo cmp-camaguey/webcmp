@@ -45,5 +45,14 @@
         Guía del cliente
       </a>
     </li>
+    <li class="nav-item">
+      <a href="{% url 'ayuda:preguntas' %}"
+         class="nav-link text-nowrap{% if segment == 'ayuda_preguntas' %}
+                  active{% endif %}"
+         {% if segment == 'ayuda_preguntas' %}aria-current="page"{% endif %}>
+        <i class="icon ti ti-question-mark me-1" aria-hidden="true"></i>
+        Preguntas frecuentes
+      </a>
+    </li>
   </ul>
 </nav>
