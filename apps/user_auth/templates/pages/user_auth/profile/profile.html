@@ -1,29 +1,26 @@
 {% extends 'layouts/dashboard.html' %}
-{% load static %}
 {% load my_filters %}
 {% block page_header %}
   {% include 'includes/dashboard/breadcrumbs.html' %}
   <div class="row g-2 align-items-center">
     <div class="col-auto d-none d-md-block">
       <span class="avatar avatar-xl rounded-circle"
-            style="background-image: url({{ request.user.profile.get_avatar }})"></span>
+            style="background-image: url({{ request.user.profile.get_avatar }})"
+            aria-hidden="true"></span>
     </div>
     <div class="col">
       <h1 class="fw-bold">{{ request.user.get_full_name }}</h1>
-      <!-- <div class="my-2">Unemployed. Building a $1M solo business while traveling the world. Currently at $400k/yr.</div> -->
-      <div class="list-inline list-inline-dots text-secondary profile-meta">
-        <div class="list-inline-item">
+      <div class="d-flex flex-wrap align-items-center gap-2 text-secondary profile-meta">
+        <span>
           <i class="icon icon-inline ti ti-user" aria-hidden="true"></i>
           {{ request.user.username }}
-        </div>
-        <div class="list-inline-item">
-          <i class="icon icon-inline ti ti-mail" aria-hidden="true"></i>
-          <a href="#" class="text-reset">{{ request.user.email }}</a>
-        </div>
-        <div class="list-inline-item">
-          <i class="icon icon-inline ti ti-calendar-check" aria-hidden="true"></i>
-          {{ request.user.date_joined }}
-        </div>
+        </span>
+        {% if request.user.is_superuser %}
+          <span class="badge bg-blue-lt">Superusuario</span>
+        {% endif %}
+        {% if request.user.is_staff %}
+          <span class="badge bg-azure-lt">Staff</span>
+        {% endif %}
       </div>
     </div>
     <div class="col-auto ms-auto d-print-none">
@@ -40,151 +37,114 @@
 {% endblock %}
 {% block content %}
   <div class="row g-3">
-    <div class="col">
-      <ul class="timeline">
-        {% for entry in log_entries_page %}
-          <li class="timeline-event">
-            <!-- Contenedor del icono con el estilo existente -->
-            <div class="timeline-event-icon bg-primary-lt">{{ entry.action_flag|get_icon_for_action }}</div>
-            <!-- Tarjeta del evento -->
-            <div class="card timeline-event-card">
-              <div class="card-body">
-                <!-- Nueva línea para mostrar el tiempo de manera destacada -->
-                <div class="text-muted float-end">{{ entry.action_time|time_since }}</div>
-                <!-- Nueva estructura para mostrar descripción de la acción -->
-                <h4>{{ entry.action_flag|action_description }}</h4>
-                <p class="text-muted">
-                  {{ entry.object_repr }} <!-- Nombre del objeto afectado -->
-                </p>
-                <!-- Mensaje de cambio (opcional) -->
-                {% if entry.change_message %}
-                  <p>{{ entry.change_message }}</p>
-                {% endif %}
-              </div>
-            </div>
-          </li>
-        {% empty %}
-          <li>
-            {% include 'includes/empty_state.html' with icon='history' title='Sin actividad reciente' message='No hay registros recientes.' compact=True %}
-          </li>
-        {% endfor %}
-      </ul>
-      <!-- Controles de paginación -->
-      <div class="pagination">
-        <ul class="pagination justify-content-center">
-          {% if log_entries_page.has_previous %}
-            <li class="page-item">
-              <a href="?page=1" class="page-link" aria-label="Primera">
-                <span aria-hidden="true">«</span>
-                <span class="sr-only">Primera</span>
-              </a>
-            </li>
-            <li class="page-item">
-              <a href="?page={{ log_entries_page.previous_page_number }}"
-                 class="page-link">Anterior</a>
-            </li>
-          {% endif %}
-          <li class="page-item disabled">
-            <span class="page-link">Página {{ log_entries_page.number }} de {{ log_entries_page.paginator.num_pages }}</span>
-          </li>
-          {% if log_entries_page.has_next %}
-            <li class="page-item">
-              <a href="?page={{ log_entries_page.next_page_number }}"
-                 class="page-link">Siguiente</a>
-            </li>
-            <li class="page-item">
-              <a href="?page={{ log_entries_page.paginator.num_pages }}"
-                 class="page-link"
-                 aria-label="Última">
-                <span aria-hidden="true">»</span>
-                <span class="sr-only">Última</span>
-              </a>
-            </li>
-          {% endif %}
-        </ul>
-      </div>
-    </div>
-    <div class="col-lg-4">
-      <div class="row row-cards">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-body">
-              <div class="card-title">Información Básica</div>
-              <div class="mb-2">
-                <i class="icon icon-inline ti ti-user" aria-hidden="true"></i>
-                Usuario: <strong>{{ request.user.username }}</strong>
-              </div>
-              <div class="mb-2">
-                <i class="icon icon-inline ti ti-user-shield" aria-hidden="true"></i>
-                Superusuario: <strong>
-                {% if request.user.is_superuser %}
-                  Sí
-                {% else %}
-                  No
-                {% endif %}
-                </strong>
-              </div>
-              <div class="mb-2">
-                <i class="icon icon-inline ti ti-user-check" aria-hidden="true"></i>
-                Staff: <strong>
-                {% if request.user.is_staff %}
-                  Sí
-                {% else %}
-                  No
-                {% endif %}
-                </strong>
-              </div>
-              <div class="mb-2">
-                <i class="icon icon-inline ti ti-mail" aria-hidden="true"></i>
-                Correo: <strong>{{ request.user.email }}</strong>
-              </div>
-              <div class="mb-2">
-                <i class="icon icon-inline ti ti-calendar-check" aria-hidden="true"></i>
-                Ingreso: <strong>{{ request.user.date_joined }}</strong>
-              </div>
-              <div class="mb-2">
-                <i class="icon icon-inline ti ti-users" aria-hidden="true"></i>
-                Grupos:
-                <strong>
-                  {% if request.user.groups.exists %}
-                    {% for group in request.user.groups.all %}
-                      {{ group.name }}{% if not forloop.last %}, {% endif %}
-                    {% endfor %}
-                  {% else %}
-                    No pertenece a ningún grupo
-                  {% endif %}
-                </strong>
-              </div>
-              <div class="mb-2">
-                <i class="icon icon-inline ti ti-clock" aria-hidden="true"></i>
-                Autenticación LDAP:
-                <strong>
-                  {% if request.user.profile.is_ldap %}
-                    Sí
-                  {% else %}
-                    No
-                  {% endif %}
-                </strong>
-              </div>
-            </div>
-          </div>
+    <div class="col-12 col-lg-4 order-1 order-lg-2">
+      <h3 class="subheader text-muted fw-medium mb-3">Información básica</h3>
+      <div class="list-group list-group-flush">
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-mail" aria-hidden="true"></i>
+            Correo
+          </span>
+          <span class="fw-medium text-end text-break">{{ request.user.email|default:'—' }}</span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-calendar-check" aria-hidden="true"></i>
+            Miembro desde
+          </span>
+          <span class="fw-medium text-end">{{ request.user.date_joined|date:'d/m/Y' }}</span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-clock" aria-hidden="true"></i>
+            Último acceso
+          </span>
+          <span class="fw-medium text-end">
+            {% if request.user.last_login %}
+              {{ request.user.last_login|date:'d/m/Y H:i' }}
+            {% else %}
+              Nunca
+            {% endif %}
+          </span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-user-check" aria-hidden="true"></i>
+            Estado
+          </span>
+          <span class="text-end">
+            {% if request.user.is_active %}
+              <span class="badge bg-green-lt">Activa</span>
+            {% else %}
+              <span class="badge bg-red-lt">Inactiva</span>
+            {% endif %}
+          </span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-users" aria-hidden="true"></i>
+            Grupos
+          </span>
+          <span class="text-end">
+            {% for group in request.user.groups.all %}
+              <span class="badge bg-blue-lt">{{ group.name }}</span>
+            {% empty %}
+              <span class="text-secondary">Sin grupos</span>
+            {% endfor %}
+          </span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-shield-lock" aria-hidden="true"></i>
+            Autenticación
+          </span>
+          <span class="fw-medium text-end">
+            {% if is_ldap %}
+              LDAP
+            {% else %}
+              Local
+            {% endif %}
+          </span>
+        </div>
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+          <span class="text-secondary">
+            <i class="icon icon-inline ti ti-mail-forward" aria-hidden="true"></i>
+            Boletín
+          </span>
+          <span class="text-end">
+            {% if request.user.profile.newsletter %}
+              <span class="badge bg-green-lt">Sí</span>
+            {% else %}
+              <span class="text-secondary">No</span>
+            {% endif %}
+          </span>
         </div>
       </div>
-      <!--  <div class="col-12">
-              <div class="card">
+    </div>
+    <div class="col-12 col-lg-8 order-2 order-lg-1">
+      <h3 class="subheader text-muted fw-medium mb-3">Actividad reciente</h3>
+      {% if page_obj %}
+        <ul class="timeline mb-0">
+          {% for entry in page_obj %}
+            <li class="timeline-event">
+              <div class="timeline-event-icon bg-primary-lt">{{ entry.action_flag|get_icon_for_action }}</div>
+              <div class="card timeline-event-card">
                 <div class="card-body">
-                  <h2 class="card-title">About Me</h2>
-                  <div>
-                    <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium aliquid beatae eaque eius
-                      esse fugit, hic id illo itaque modi molestias nemo perferendis quae rerum soluta. Blanditiis
-                      laborum minima molestiae molestias nemo nesciunt nisi pariatur quae sapiente ut. Aut consectetur
-                      doloremque, error impedit, ipsum labore laboriosam minima non omnis perspiciatis possimus
-                      praesentium provident quo recusandae suscipit tempore totam.
-                    </p>
-                  </div>
+                  <div class="text-muted small float-end ms-2">{{ entry.action_time|time_since }}</div>
+                  <h4 class="h5 fw-medium mb-1">{{ entry.action_flag|action_description }}</h4>
+                  <p class="text-secondary small mb-0">{{ entry.object_repr }}</p>
+                  {% if entry.change_message %}
+                    <p class="small mb-0 mt-1">{{ entry.change_message }}</p>
+                  {% endif %}
                 </div>
               </div>
-            </div>  -->
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% include 'includes/empty_state.html' with icon='history' title='Sin actividad reciente' message='No hay registros recientes.' compact=True %}
+      {% endif %}
+      {% include 'includes/pagination.html' with page_obj=page_obj param_name='page' %}
     </div>
   </div>
 {% endblock %}

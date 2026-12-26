@@ -1,9 +1,12 @@
+from datetime import UTC, datetime
 from unittest import mock
 
+from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.auth.models import Group, Permission, User
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.commercial.models import Customer
 from apps.core.models import SiteConfiguration
@@ -223,6 +226,21 @@ class ProfileDetailViewTests(TestCase):
         cls.user = _make_user('profilest')
         cls.url = reverse('user_auth:profile_detail')
 
+    def _create_log_entry(
+        self, action_flag=CHANGE, message='El usuario actualizó su perfil.', **kwargs
+    ):
+        content_type = ContentType.objects.get_for_model(User)
+        data = {
+            'user': self.user,
+            'content_type': content_type,
+            'object_id': str(self.user.pk),
+            'object_repr': self.user.username,
+            'action_flag': action_flag,
+            'change_message': message,
+        }
+        data.update(kwargs)
+        return LogEntry.objects.create(**data)
+
     def test_login_required(self):
         self.client.logout()
         response = self.client.get(self.url)
@@ -233,6 +251,94 @@ class ProfileDetailViewTests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Perfil de usuario')
+
+    def test_informacion_basica_muestra_datos_de_cuenta(self):
+        group = Group.objects.create(name='Operadores')
+        self.user.groups.add(group)
+        profile = self.user.profile
+        profile.is_ldap = True
+        profile.newsletter = True
+        profile.save()
+        last_login = datetime(2026, 12, 20, 15, 30, tzinfo=UTC)
+        self.client.force_login(self.user)
+        self.user.last_login = last_login
+        self.user.save(update_fields=['last_login'])
+
+        response = self.client.get(self.url)
+        html = response.content.decode()
+
+        self.assertContains(
+            response, '<h3 class="subheader text-muted fw-medium mb-3">Información básica</h3>'
+        )
+        self.assertContains(
+            response, '<h3 class="subheader text-muted fw-medium mb-3">Actividad reciente</h3>'
+        )
+        self.assertNotContains(response, 'card-header')
+        for label in (
+            'Correo',
+            'Miembro desde',
+            'Último acceso',
+            'Estado',
+            'Grupos',
+            'Autenticación',
+            'Boletín',
+        ):
+            self.assertContains(response, label)
+        self.assertContains(response, self.user.email)
+        self.assertContains(
+            response,
+            timezone.localtime(last_login).strftime('%d/%m/%Y %H:%M'),
+        )
+        self.assertContains(response, '<span class="badge bg-blue-lt">Operadores</span>')
+        self.assertContains(response, '<span class="badge bg-green-lt">Activa</span>')
+        self.assertContains(response, '<span class="badge bg-green-lt">Sí</span>')
+        self.assertContains(response, 'LDAP')
+        self.assertNotContains(
+            response,
+            f'<a href="#" class="text-reset">{self.user.email}</a>',
+        )
+        # DOM: la información va primero para que en móvil no quede debajo del
+        # timeline; en escritorio el orden visual se invierte con order-lg-*.
+        self.assertLess(html.index('Información básica'), html.index('Actividad reciente'))
+        self.assertContains(response, 'col-12 col-lg-4 order-1 order-lg-2')
+        self.assertContains(response, 'col-12 col-lg-8 order-2 order-lg-1')
+
+    def test_encabezado_muestra_badges_de_rol(self):
+        self.user.is_staff = True
+        self.user.is_superuser = True
+        self.user.save(update_fields=['is_staff', 'is_superuser'])
+        self.client.force_login(self.user)
+
+        response = self.client.get(self.url)
+        self.assertContains(response, '<span class="badge bg-blue-lt">Superusuario</span>')
+        self.assertContains(response, '<span class="badge bg-azure-lt">Staff</span>')
+
+    def test_actividad_pagina_de_cinco_en_cinco_con_paginador_compartido(self):
+        for i in range(7):
+            self._create_log_entry(message=f'Cambio {i}', object_repr=f'Perfil {i}')
+        self.client.force_login(self.user)
+
+        response = self.client.get(self.url)
+        page_obj = response.context['page_obj']
+        self.assertEqual(page_obj.paginator.count, 7)
+        self.assertEqual(len(page_obj), 5)
+        self.assertEqual(page_obj.paginator.num_pages, 2)
+        self.assertContains(response, 'Pág. 1 de 2')
+        self.assertContains(response, '?page=2')
+
+        page_two = self.client.get(self.url, {'page': 2})
+        self.assertEqual(len(page_two.context['page_obj']), 2)
+
+    def test_timeline_usa_titulo_h4_y_estado_vacio_fuera_de_la_lista(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Sin actividad reciente')
+        self.assertNotContains(response, '<ul class="timeline')
+
+        self._create_log_entry()
+        response = self.client.get(self.url)
+        self.assertContains(response, '<h4 class="h5 fw-medium mb-1">Cambio</h4>')
+        self.assertNotContains(response, '<h5')
 
 
 class CustomerRegisterViewTests(TestCase):
