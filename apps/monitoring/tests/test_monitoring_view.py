@@ -270,13 +270,15 @@ class MonitoringPanelLayoutTests(TestCase):
     def test_cabecera_hora_leyenda_y_cola_se_ordenen_en_movil(self):
         panel = self.html.split('id="monitoringRoot"', 1)[1]
         # El título ocupa su propia fila en móvil: los botones no deben
-        # comprimir "Monitoreo" hasta partirlo en dos líneas.
+        # comprimir "Monitoreo" hasta partirlo en dos líneas. El encabezado
+        # muestra `Sistema` como pretitle y la página actual como título.
         # La cabecera se renderiza fuera de monitoringRoot.
         self.assertRegex(
             self.html,
             r'<div class="row g-2 align-items-center">\s*'
             r'<div class="col">\s*'
-            r'<div class="page-pretitle">',
+            r'<div class="page-pretitle">Sistema</div>\s*'
+            r'<h2 class="page-title">Monitoreo</h2>',
         )
         self.assertIn('<div class="col-auto ms-auto d-print-none">', self.html)
 
@@ -378,8 +380,8 @@ class MonitoringPanelLayoutTests(TestCase):
         # nuevas, y el refresco debe reconstruirla con su propio renderer.
         for name in ('devices', 'browsers'):
             with self.subTest(tabla=name):
-                bloque = self.template.split(f'<tbody data-table="{name}">', 1)[1]
-                bloque = bloque.split('</tbody>', 1)[0]
+                bloque = self.template.split(f'data-table="{name}"', 1)[1]
+                bloque = bloque.split('>', 1)[1].split('</tbody>', 1)[0]
                 self.assertIn('monitoring-share-bar', bloque)
                 self.assertIn('percent_of:snapshot.traffic.pageviews_30m', bloque)
 

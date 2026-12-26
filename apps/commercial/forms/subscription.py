@@ -79,8 +79,8 @@ class SubscriptionForm(forms.ModelForm):
         model = ServiceSubscription
         fields = ['customer', 'service', 'start_date', 'quantity', 'payment_method']
         widgets = {
-            'customer': forms.Select(attrs={'class': 'form-control'}),
-            'service': ServicePeriodUnitSelect(attrs={'class': 'form-control'}),
+            'customer': forms.Select(attrs={'class': 'form-select'}),
+            'service': ServicePeriodUnitSelect(attrs={'class': 'form-select'}),
         }
 
     def __init__(self, *args, **kwargs):

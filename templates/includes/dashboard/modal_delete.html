@@ -4,17 +4,18 @@
      role="dialog"
      aria-hidden="true"
      data-bs-backdrop="static"
-     data-bs-keyboard="false">
+     data-bs-keyboard="false"
+     aria-labelledby="modalTitle">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
       <div class="modal-header bg-danger text-white">
-        <h5 class="modal-title">Confirmar eliminación</h5>
+        <h5 class="modal-title" id="modalTitle">Confirmar eliminación</h5>
         <button type="button"
                 class="btn-close btn-close-white"
                 data-bs-dismiss="modal"
                 aria-label="Cerrar"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" id="modalBody">
         <p class="mb-0">¿Estás seguro de que deseas eliminar este elemento?</p>
         <p class="text-danger mb-0"><strong>Esta acción no tiene vuelta atrás.</strong></p>
       </div>
@@ -25,7 +26,7 @@
         <form id="deleteForm" method="post" style="display: none;">
           {% csrf_token %}
         </form>
-        <button type="button" class="btn bg-red-lt" id="confirmDeleteBtn">Eliminar</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Confirmar</button>
       </div>
     </div>
   </div>

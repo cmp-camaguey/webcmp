@@ -82,14 +82,14 @@ detect-secrets scan --exclude-files "static/|staticfiles/|.*\.min\.js$|.*\.map$|
 4. Promoción por lote: PR `dev` → `main` con **merge commit**, nunca squash.
 5. La promoción necesita una aprobación de `@orl92` o `@yoelvismr` (`CODEOWNERS` + `require_code_owner_review`). Es una por promoción a `main`.
 6. **Etiquetar siempre, en orden.** Cada merge a `main` genera un tag anotado y se pushea: `git tag -a vX.Y.Z -m "..." && git push origin vX.Y.Z`. El patch sube de uno en uno desde el primero (`v0.0.1`, `v0.0.2`, …): no se saltan ni se reutilizan tags.
-7. **Release de GitHub sólo en versiones cerradas.** Se publica cuando cambia el minor o el major y el patch vuelve a `0`: `v0.1.0` cierra la serie `v0.0.1`…`v0.0.9`, y `v1.0.0` cierra una serie `v0.x.y`. Los tags con patch > `0` no llevan release: marcan el commit exacto de producción y permiten que el panel muestre la versión desplegada.
-8. El cuerpo del release cubre **todo el rango desde el release anterior**, no sólo el último tag: `vAnterior...vX.Y.0`, con una viñeta por PR incluidos los patches intermedios.
+7. **Release de GitHub según contenido, no por forma de versión.** Cualquier tag (`vX.Y.Z`: patch, minor o major) puede llevar release. Se publica cuando la promoción trae cambios visibles o accionables: funcionalidad nueva o corregida, cambios de UI o API, migraciones, seguridad o pasos de operación. Las promociones sin impacto visible (refactor interno, tests, dependencias sin efecto) llevan sólo tag; sus PRs entran en el próximo release. Si hay varios tags pendientes, se documentan juntos en el release del último.
+8. El cuerpo del release cubre **todo el rango desde el release anterior**, no sólo el último tag: `vAnterior...vX.Y.Z`, con una viñeta por PR incluidos los tags intermedios sin release.
 9. **Después de cada tag** (con o sin release), PR `main` → `dev`. Sin ese paso la siguiente promoción sale `BEHIND` aunque el contenido sea idéntico.
 10. **Desplegar.** Pulsar «Actualizar» en el panel y confirmar que muestra el commit del tag. Hasta ese momento producción sigue con la versión anterior, aunque el tag y el CI estén en verde.
 
-Los ejemplos `v0.0.1`…`v0.1.0` son ilustrativos: la numeración real continúa desde el último tag publicado, sin reiniciarse.
+Los ejemplos `v0.0.1`…`v0.1.0` son ilustrativos: la numeración real continúa desde el último tag existente, sin reiniciarse.
 
-Un hotfix sale de `main` y vuelve a `dev` igual que un release: genera un tag de patch, no una release, y se documenta en el próximo release cerrado.
+Un hotfix sale de `main` y vuelve a `dev` igual que un release: genera un tag de patch y, si corrige algo visible o accionable, su release; si es sólo interno, entra en el próximo release.
 
 ### Cuerpo del release
 
@@ -97,7 +97,7 @@ Un hotfix sale de `main` y vuelve a `dev` igual que un release: genera un tag de
 gh release create vX.Y.Z --title vX.Y.Z --notes-file <archivo>
 ```
 
-`vAnterior` es el último **release publicado**, no el último tag: si entre ambos hubo tags de patch, sus PRs también entran en este cuerpo.
+`vAnterior` es el último **release publicado**, no el último tag: si entre ambos hubo tags sin release, sus PRs también entran en este cuerpo.
 
 Las secciones van en este orden: `## Features`, `## Fix`, `## Docs`, y el pie de comparación. Una viñeta por PR, con su número y el efecto para quien usa el panel o el portal:
 
@@ -164,6 +164,7 @@ Dependabot apunta a `dev` en los tres ecosistemas (`target-branch: dev`).
 ## Convenciones
 
 - **UI**: exclusivamente Tabler.io (Bootstrap 5).
+- **Botones**: clasificar por lo que hacen. Principal (sin icono): `btn-primary` en público/CTAs y `btn bg-primary-lt` en el panel y encabezados (sigue el color primario). Cancelar comparte ese estilo suave con tono neutro: `btn bg-secondary-lt` en páginas/formularios y `btn-link link-secondary me-auto` en pies de modal. Volver, Cerrar y Limpiar: `btn-outline-secondary` en páginas/formularios y `btn-link link-secondary me-auto` en pies de modal. Iconos de acción en filas y tarjetas (`btn-icon`): conservan su color semántico suave `bg-*-lt` (`bg-orange-lt` editar, `bg-red-lt` eliminar/anular, `bg-blue-lt` ver/descargar, `bg-azure-lt` reintentar, `bg-green-lt` aprobar/marcar). Destructivos con texto (Eliminar, Anular): `btn-danger` en confirmación, `btn-outline-danger` con icono en página; desactivación (soft delete): `btn-warning`. Las acciones secundarias no usan `bg-primary-lt`.
 - **Badges**: siempre el light variant `bg-*-lt` de Tabler, sin `text-*-fg`. El color se elige según la necesidad de cada badge (`bg-blue-lt`, `bg-green-lt` para estados positivos, `bg-red-lt` para negativos, etc.); no hay color fijo. Nunca `bg-secondary-lt` para badges de estado: en modo claro no se distingue.
 - **Permisos**: `default_permissions = ()` + 4 personalizados: `view_*`, `add_*`, `change_*`, `delete_*` (en español). No existen por defecto.
 - **Middleware**: `CheckUserProfileMiddleware` → `MaintenanceModeMiddleware`. El segundo deja pasar `/login/` y `/logout/` para que un usuario con sesión abierta pueda cerrarla durante el mantenimiento.

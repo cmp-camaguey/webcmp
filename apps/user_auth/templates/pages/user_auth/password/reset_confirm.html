@@ -1,12 +1,9 @@
 {% extends 'layouts/base-auth.html' %}
-{% load static %}
+{% load static illustrations %}
 {% block content %}
-  <div class="page page-center">
+  <div class="page page-center" id="main-content" tabindex="-1">
     <div class="container container-tight py-4">
-      <div class="text-center mb-4">
-        <img src="{% static 'dist/img/webp/boy-with-key.webp' %}"
-             alt="boy-with-key" />
-      </div>
+      <div class="text-center mb-4">{% illustration "boy-with-key" %}</div>
       <div class="card card-md">
         <div class="card-body">
           <h2 class="card-title text-center mb-4">Establecer Nueva Contraseña</h2>
@@ -18,7 +15,8 @@
               {% endfor %}
             {% endif %}
             <div class="mb-3">
-              <label class="form-label">{{ form.new_password1.label }}</label>
+              <label class="form-label"
+                     for="{{ form.new_password1.id_for_label }}">{{ form.new_password1.label }}</label>
               <input type="password"
                      class="form-control"
                      id="{{ form.new_password1.id_for_label }}"
@@ -30,7 +28,8 @@
               {% endif %}
             </div>
             <div class="mb-3">
-              <label class="form-label">{{ form.new_password2.label }}</label>
+              <label class="form-label"
+                     for="{{ form.new_password2.id_for_label }}">{{ form.new_password2.label }}</label>
               <input type="password"
                      class="form-control"
                      id="{{ form.new_password2.id_for_label }}"

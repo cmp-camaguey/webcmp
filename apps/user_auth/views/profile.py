@@ -25,12 +25,11 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
         context['parent'] = 'user_auth'
         context['segment'] = 'profile'
         context['btn'] = 'Editar perfil'
-        context['objects'] = User.objects.all()
 
         log_entries = LogEntry.objects.filter(user=self.request.user).order_by('-action_time')
-        paginator = Paginator(log_entries, 4)
+        paginator = Paginator(log_entries, 5)
         page_number = self.request.GET.get('page')
-        context['log_entries_page'] = paginator.get_page(page_number)
+        context['page_obj'] = paginator.get_page(page_number)
         context['is_ldap'] = getattr(self.request.user.profile, 'is_ldap', False)
 
         return context

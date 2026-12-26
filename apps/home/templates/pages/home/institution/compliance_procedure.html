@@ -4,29 +4,60 @@
   <p class="hero-description mt-4">{{ hero_description|default:title }}</p>
 {% endblock %}
 {% block institution_content %}
-  <div class="card mb-4">
-    <div class="card-body">
-      {% if procedure %}
-        <h3 class="subheader text-muted fw-medium mb-3">{{ procedure.title }}</h3>
-        {% if procedure.body %}
-          <div class="richtext-content mb-0">{{ procedure.body|richtext }}</div>
-        {% else %}
-          <p class="text-secondary mb-0">Este procedimiento aún no tiene contenido publicado.</p>
-        {% endif %}
-      {% else %}
-        <h3 class="subheader text-muted fw-medium mb-3">{{ title }}</h3>
-        <p class="text-secondary mb-0">La información de este procedimiento se publicará cuando esté disponible.</p>
-      {% endif %}
+  <div class="accordion" id="compliance-procedure-accordion">
+    <div class="accordion-item">
+      <div class="accordion-header" id="compliance-procedure-heading">
+        <button class="accordion-button"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#compliance-procedure-collapse"
+                aria-expanded="true"
+                aria-controls="compliance-procedure-collapse">
+          {% if procedure %}
+            {{ procedure.title }}
+          {% else %}
+            {{ title }}
+          {% endif %}
+        </button>
+      </div>
+      <div id="compliance-procedure-collapse"
+           class="accordion-collapse collapse show"
+           aria-labelledby="compliance-procedure-heading"
+           data-bs-parent="#compliance-procedure-accordion">
+        <div class="accordion-body">
+          {% if procedure %}
+            {% if procedure.body %}
+              <div class="richtext-content mb-0">{{ procedure.body|richtext }}</div>
+            {% else %}
+              <p class="text-secondary mb-0">Este procedimiento aún no tiene contenido publicado.</p>
+            {% endif %}
+          {% else %}
+            <p class="text-secondary mb-0">La información de este procedimiento se publicará cuando esté disponible.</p>
+          {% endif %}
+        </div>
+      </div>
     </div>
-  </div>
-  <div class="card">
-    <div class="card-body">
-      <h3 class="subheader text-muted fw-medium mb-3">Solicitar información adicional</h3>
-      <p class="mb-0">
-        Si necesita información adicional, puede solicitarla a través del procedimiento de
-        <a href="{% url 'home:institution_public_information' %}"
-           class="link-primary">solicitud de información pública</a>.
-      </p>
+    <div class="accordion-item">
+      <div class="accordion-header" id="compliance-procedure-info-heading">
+        <button class="accordion-button collapsed"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#compliance-procedure-info-collapse"
+                aria-expanded="false"
+                aria-controls="compliance-procedure-info-collapse">Solicitar información adicional</button>
+      </div>
+      <div id="compliance-procedure-info-collapse"
+           class="accordion-collapse collapse"
+           aria-labelledby="compliance-procedure-info-heading"
+           data-bs-parent="#compliance-procedure-accordion">
+        <div class="accordion-body">
+          <p class="mb-0">
+            Si necesita información adicional, puede solicitarla a través del procedimiento de
+            <a href="{% url 'home:institution_public_information' %}"
+               class="link-primary">solicitud de información pública</a>.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 {% endblock %}

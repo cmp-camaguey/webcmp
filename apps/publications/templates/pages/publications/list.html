@@ -1,11 +1,11 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Título</th>
-  <th>Fecha de Publicación</th>
-  <th>Autor</th>
-  <th>Coautores</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Título</th>
+  <th scope="col">Fecha de Publicación</th>
+  <th scope="col">Autor</th>
+  <th scope="col">Coautores</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>
@@ -14,7 +14,7 @@
       <div class="text-secondary small"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="{{ object.summary }}">{{ object.summary|truncatechars:80 }}</div>
+           data-bs-original-title="{{ object.summary }}">{{ object.summary|truncatechars:80 }}</div>
     {% endif %}
   </td>
   <td>{{ object.publication_date|date:"d/m/Y" }}</td>
@@ -24,7 +24,7 @@
       <div class="text-secondary small"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="{{ object.author.institution }}">{{ object.author.institution|truncatechars:30 }}</div>
+           data-bs-original-title="{{ object.author.institution }}">{{ object.author.institution|truncatechars:30 }}</div>
     {% endif %}
   </td>
   <td>
@@ -37,7 +37,7 @@
           <span class="badge bg-blue-lt"
                 data-bs-toggle="tooltip"
                 data-bs-placement="bottom"
-                title="{% for co in coauthors %}{{ co.first_name }} {{ co.last_name }}{% if not forloop.last %}, {% endif %}{% endfor %}">+{{ coauthors|length|add:'-3' }}</span>
+                data-bs-original-title="{% for co in coauthors %}{{ co.first_name }} {{ co.last_name }}{% if not forloop.last %}, {% endif %}{% endfor %}">+{{ coauthors|length|add:'-3' }}</span>
         {% endif %}
       {% else %}
         <span class="text-secondary">Sin coautores</span>
@@ -52,7 +52,7 @@
        data-bs-placement="bottom"
        aria-label="Descargar Publicación"
        data-bs-original-title="Descargar Publicación">
-      <i class="icon ti ti-download"></i>
+      <i class="icon ti ti-download" aria-hidden="true"></i>
     </a>
     <button type="button"
             class="btn btn-icon bg-blue-lt btn-sm"
@@ -64,7 +64,7 @@
             data-bs-placement="bottom"
             aria-label="Ver PDF"
             data-bs-original-title="Ver PDF">
-      <i class="icon ti ti-file-type-pdf"></i>
+      <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
     </button>
     {% if request.user.is_staff %}
       <a href="{% url 'publications:update' object.uuid %}"
@@ -74,7 +74,7 @@
          data-bs-placement="bottom"
          aria-label="Editar"
          data-bs-original-title="Editar">
-        <i class="icon ti ti-edit"></i>
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
     {% endif %}
     {% if is_superuser %}
@@ -85,7 +85,7 @@
               data-bs-placement="bottom"
               aria-label="Eliminar"
               data-bs-original-title="Eliminar">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>

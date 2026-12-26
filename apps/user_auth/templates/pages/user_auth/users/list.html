@@ -2,13 +2,13 @@
 {% load static %}
 {% load my_filters %}
 {% block columns %}
-  <th>Avatar</th>
-  <th>Nombre de usuario</th>
-  <th>Correo</th>
-  <th>Rol</th>
-  <th>Estado</th>
-  <th>Último acceso</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Avatar</th>
+  <th scope="col">Nombre de usuario</th>
+  <th scope="col">Correo</th>
+  <th scope="col">Rol</th>
+  <th scope="col">Estado</th>
+  <th scope="col">Último acceso</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>
@@ -25,7 +25,7 @@
         <span class="badge bg-purple-lt"
               data-bs-toggle="tooltip"
               data-bs-placement="bottom"
-              title="Usuario LDAP">LDAP</span>
+              data-bs-original-title="Usuario LDAP">LDAP</span>
       {% endif %}
     </div>
     <div class="text-secondary small">Registro: {{ object.date_joined|date:"d/m/Y" }}</div>
@@ -66,7 +66,7 @@
          data-bs-placement="bottom"
          aria-label="Editar"
          data-bs-original-title="Editar">
-        <i class="icon ti ti-edit"></i>
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
     {% endif %}
     {% if object.can_delete %}
@@ -77,7 +77,7 @@
               data-bs-placement="bottom"
               aria-label="Eliminar"
               data-bs-original-title="Eliminar">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>

@@ -18,7 +18,9 @@
                        value="{{ initial_date|default:'' }}"
                        data-tempus="date"
                        autocomplete="off">
-                <span class="input-group-text" data-tempus-trigger><i class="icon ti ti-calendar"></i></span>
+                <span class="input-group-text"
+                      data-tempus-trigger><i class="icon ti ti-calendar"
+                                             aria-hidden="true"></i></span>
               </div>
             </div>
           </div>
@@ -57,12 +59,12 @@
         <!-- Botones -->
         <div class="col-md-2">
           <div class="d-grid gap-2">
-            <button type="submit" class="btn bg-blue-lt">Cargar Imágenes</button>
+            <button type="submit" class="btn bg-primary-lt">Cargar Imágenes</button>
             <button type="button"
-                    class="btn bg-green-lt"
+                    class="btn bg-primary-lt"
                     data-bs-toggle="modal"
                     data-bs-target="#gifModal">
-              <i class="icon me-1 ti ti-download"></i>
+              <i class="icon me-1 ti ti-download" aria-hidden="true"></i>
               Descargar GIF
             </button>
           </div>
@@ -127,7 +129,7 @@
             </div>
             <div class="alert alert-info">
               <small>
-                <i class="icon me-1 ti ti-info-circle"></i>
+                <i class="icon me-1 ti ti-info-circle" aria-hidden="true"></i>
                 Las imágenes están espaciadas cada 3 horas. Seleccione el rango deseado para el GIF.
                 <br>
                 <strong>Rango máximo: 3 días (72 horas)</strong>
@@ -136,13 +138,15 @@
           </form>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn bg-azure-lt" data-bs-dismiss="modal">Cerrar</button>
-          <button type="button" class="btn bg-azure-lt me-2" id="clearGifForm">
-            <i class="icon me-1 ti ti-refresh"></i>
+          <button type="button"
+                  class="btn btn-link link-secondary me-auto"
+                  data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-outline-secondary" id="clearGifForm">
+            <i class="icon me-1 ti ti-refresh" aria-hidden="true"></i>
             Limpiar
           </button>
-          <button type="button" class="btn bg-blue-lt" id="confirmDownloadGif">
-            <i class="icon me-1 ti ti-download"></i>
+          <button type="button" class="btn bg-primary-lt" id="confirmDownloadGif">
+            <i class="icon me-1 ti ti-download" aria-hidden="true"></i>
             Descargar GIF
           </button>
         </div>
@@ -162,7 +166,7 @@
               display: none">
     <div class="d-flex">
       <div class="toast-body">
-        <i class="icon me-2 ti ti-circle-check"></i>
+        <i class="icon me-2 ti ti-circle-check" aria-hidden="true"></i>
         <span id="toast-message">GIF descargado exitosamente</span>
       </div>
       <button type="button"
@@ -192,10 +196,8 @@
           <!-- Aquí se cargarán las imágenes en forma de galería -->
         </div>
         <!-- Estado vacío -->
-        <div id="empty-state" class="text-center py-5 d-none">
-          <i class="icon ti ti-cloud text-muted" style="--tblr-icon-size:48px"></i>
-          <h4 class="text-muted">No hay datos disponibles</h4>
-          <p class="text-muted">No se encontraron imágenes para los parámetros seleccionados.</p>
+        <div id="empty-state" class="d-none">
+          {% include 'includes/empty_state.html' with icon='photo-off' title='No hay datos disponibles' message='No se encontraron imágenes para los parámetros seleccionados.' %}
         </div>
       </div>
     </div>

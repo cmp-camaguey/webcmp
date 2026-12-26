@@ -10,7 +10,7 @@ class ContractForm(forms.ModelForm):
         model = Contract
         fields = ['customer', 'number', 'start_date', 'validity_years']
         widgets = {
-            'customer': forms.Select(attrs={'class': 'form-control'}),
+            'customer': forms.Select(attrs={'class': 'form-select'}),
             'number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '2025-0001'}),
             'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'validity_years': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),

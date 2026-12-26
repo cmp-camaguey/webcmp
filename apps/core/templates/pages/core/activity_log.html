@@ -1,91 +1,44 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
-{% block filters %}
-  <div class="card mb-3">
-    <div class="card-body">
-      <h3 class="subheader text-muted fw-medium mb-3">Filtros</h3>
-      <form method="get"
-            id="activity-log-filters"
-            action="{% url 'core:activity_log' %}"
-            data-table-target="{{ list_id|default:'example' }}"
-            class="row g-3 align-items-end">
-        <div class="col-md-3">
-          <label class="form-label" for="filter-user">Usuario</label>
-          <select name="user" id="filter-user" class="form-select">
-            <option value="">Todas</option>
-            {% for u in users %}
-              <option value="{{ u.pk }}"
-                      {% if current_filters.user == u.pk|stringformat:'s' %}selected{% endif %}>{{ u.username }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label" for="filter-action">Tipo de acción</label>
-          <select name="action_flag" id="filter-action" class="form-select">
-            <option value="">Todas</option>
-            {% for value, label in action_flags %}
-              <option value="{{ value }}"
-                      {% if current_filters.action_flag == value|stringformat:'s' %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label" for="filter-date-from">Desde</label>
-          <div class="input-group" data-tempus-container>
-            <input type="text"
-                   name="date_from"
-                   id="filter-date-from"
-                   class="form-control"
-                   placeholder="Seleccione una fecha"
-                   autocomplete="off"
-                   data-tempus="date"
-                   value="{{ current_filters.date_from }}">
-            <span class="input-group-text" data-tempus-trigger>
-              <i class="icon ti ti-calendar"></i>
-            </span>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label" for="filter-date-to">Hasta</label>
-          <div class="input-group" data-tempus-container>
-            <input type="text"
-                   name="date_to"
-                   id="filter-date-to"
-                   class="form-control"
-                   placeholder="Seleccione una fecha"
-                   autocomplete="off"
-                   data-tempus="date"
-                   value="{{ current_filters.date_to }}">
-            <span class="input-group-text" data-tempus-trigger>
-              <i class="icon ti ti-calendar"></i>
-            </span>
-          </div>
-        </div>
-        <div class="col-12 d-flex justify-content-end gap-2">
-          <button type="submit" class="btn bg-blue-lt">
-            <i class="icon ti ti-filter"></i> Filtrar
-          </button>
-          <a href="{% url 'core:activity_log' %}"
-             id="activity-log-clear"
-             class="btn bg-azure-lt">
-            <i class="icon ti ti-x"></i> Limpiar
-          </a>
-        </div>
-      </form>
+{% block title_actions %}
+  <div class="col-12 col-sm-auto ms-sm-auto d-print-none">
+    <div class="btn-group" role="group" aria-label="Vista de los registros">
+      <a href="{% querystring view=None %}"
+         class="btn btn-labeled
+                {% if current_view == 'table' %}bg-primary-lt active{% else %}btn-outline-secondary{% endif %}"
+         {% if current_view == 'table' %}aria-current="true"{% endif %}>
+        <i class="icon ti ti-table" aria-hidden="true"></i> Tabla
+      </a>
+      <a href="{% querystring view='timeline' %}"
+         class="btn btn-labeled
+                {% if current_view == 'timeline' %}bg-primary-lt active{% else %}btn-outline-secondary{% endif %}"
+         {% if current_view == 'timeline' %}aria-current="true"{% endif %}>
+        <i class="icon ti ti-timeline" aria-hidden="true"></i> Línea de tiempo
+      </a>
     </div>
   </div>
+{% endblock title_actions %}
+{% block filters %}
+  {% include 'pages/core/activity_log_filters.html' %}
 {% endblock %}
 {% block columns %}
-  <th>Fecha y hora</th>
-  <th>Usuario</th>
-  <th>Acción</th>
-  <th>Objeto</th>
-  <th>Mensaje</th>
-  <th>IP</th>
+  <th scope="col">Fecha y hora</th>
+  <th scope="col">Usuario</th>
+  <th scope="col">Acción</th>
+  <th scope="col">Objeto</th>
+  <th scope="col">Mensaje</th>
+  <th scope="col">IP</th>
 {% endblock %}
 {% block row %}
   {% include 'pages/core/activity_log_rows.html' %}
 {% endblock %}
+{% block list_content %}
+  {% if current_view == 'timeline' %}
+    {% include 'pages/core/activity_log_timeline.html' %}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock list_content %}
 {% block extrajs %}
   {{ block.super }}
   <script src="{% static 'dist/js/activity-log-filters.js' %}"></script>

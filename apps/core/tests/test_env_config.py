@@ -1390,7 +1390,7 @@ class EnvironmentApplyViewTests(EnvironmentViewTestBase):
         self.assertIn('class="btn btn-link link-secondary me-auto"', modal)
         self.assertIn('data-bs-dismiss="modal">Cancelar', modal)
         self.assertIn('formaction="' + self.apply_url + '"', modal)
-        self.assertIn('class="btn bg-blue-lt"', modal)
+        self.assertIn('class="btn bg-primary-lt"', modal)
         self.assertIn('ti ti-check', modal)
         self.assertIn('</i> Aceptar', modal)
         self.assertNotIn('</i> Aplicar', modal)
@@ -1492,7 +1492,7 @@ class EnvironmentApplyViewTests(EnvironmentViewTestBase):
 
         self.assertIn('</i> Aceptar', html)
         self.assertIn('</i> Aplicar', html)
-        self.assertRegex(html, r'class="btn bg-orange-lt"\s+data-bs-toggle="modal"')
+        self.assertRegex(html, r'class="btn bg-primary-lt"\s+data-bs-toggle="modal"')
         # El modal del navbar compartido tiene su propio "Cancelar"; lo que no
         # debe quedar es el botón de acción de esta página.
         self.assertNotIn(f'href="{self.url}" class="btn bg-azure-lt"', html)

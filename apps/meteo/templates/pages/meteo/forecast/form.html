@@ -5,8 +5,8 @@
     <div class="d-flex justify-content-center justify-content-md-end flex-wrap gap-2">
       <a data-bs-toggle="tooltip"
          href="{% url 'meteo:excel_template' %}"
-         class="btn bg-azure-lt"
-         title="Descargar plantilla para llenar"
+         class="btn bg-primary-lt"
+         data-bs-original-title="Descargar plantilla para llenar"
          aria-label="Descargar plantilla">
         <i class="icon ti ti-download" aria-hidden="true"></i>
         <span class="d-none d-sm-inline">Plantilla</span>
@@ -19,7 +19,8 @@
                id="excelFile"
                name="excelFile"
                accept=".xlsx, .xls"
-               data-upload-url="{% url 'meteo:excel_json' %}">
+               data-upload-url="{% url 'meteo:excel_json' %}"
+               data-file-native>
         <div id="excelError" class="d-none text-danger small mt-1"></div>
       </form>
     </div>

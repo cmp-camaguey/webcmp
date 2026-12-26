@@ -24,6 +24,43 @@
   var refreshButton = document.getElementById('monitoringRefresh')
 
   var EMPTY = '\u2014'
+
+  // Fila de estado vacío consistente con el componente `.empty` de las
+  // plantillas. El copy y el icono salen de `data-empty-*` del tbody, que la
+  // plantilla declara junto a la tabla; `columns` es el colspan de la fila.
+  function buildEmptyRow(columns, source) {
+    var row = document.createElement('tr')
+    var cell = document.createElement('td')
+    cell.colSpan = columns || 1
+    cell.className = 'p-0'
+
+    var wrap = document.createElement('div')
+    wrap.className = 'empty empty-compact'
+
+    var iconWrap = document.createElement('div')
+    iconWrap.className = 'empty-icon'
+    var icon = document.createElement('i')
+    icon.className = 'icon ti ti-' + (source.getAttribute('data-empty-icon') || 'database-off')
+    icon.setAttribute('aria-hidden', 'true')
+    iconWrap.appendChild(icon)
+
+    var title = document.createElement('p')
+    title.className = 'empty-title'
+    title.textContent = source.getAttribute('data-empty-title') || 'Sin datos'
+
+    var message = document.createElement('p')
+    message.className = 'empty-subtitle text-secondary'
+    message.textContent = source.getAttribute('data-empty-message') || 'Sin datos todavía.'
+
+    wrap.appendChild(iconWrap)
+    wrap.appendChild(title)
+    wrap.appendChild(message)
+    cell.appendChild(wrap)
+
+    row.setAttribute('data-empty-row', '')
+    row.appendChild(cell)
+    return row
+  }
   var COLORS = ['success', 'warning', 'danger', 'primary', 'info', 'secondary']
   var STATE_COLORS = {
     ok: 'success',
@@ -554,14 +591,7 @@
     var columns = table ? table.querySelectorAll('thead th').length : rows[0].length
     tbody.innerHTML = ''
     if (rows.length === 0) {
-      var emptyRow = document.createElement('tr')
-      var emptyCell = document.createElement('td')
-      emptyCell.colSpan = columns || 1
-      emptyCell.className = 'text-secondary'
-      emptyCell.textContent = 'Sin datos todav\u00eda.'
-      emptyRow.setAttribute('data-empty-row', '')
-      emptyRow.appendChild(emptyCell)
-      tbody.appendChild(emptyRow)
+      tbody.appendChild(buildEmptyRow(columns, tbody))
       return
     }
     rows.forEach(function (cells) {
@@ -583,14 +613,7 @@
     if (!tbody) return
     tbody.innerHTML = ''
     if (rows.length === 0) {
-      var emptyRow = document.createElement('tr')
-      var emptyCell = document.createElement('td')
-      emptyCell.colSpan = 2
-      emptyCell.className = 'text-secondary'
-      emptyCell.textContent = 'Sin datos todav\u00eda.'
-      emptyRow.setAttribute('data-empty-row', '')
-      emptyRow.appendChild(emptyCell)
-      tbody.appendChild(emptyRow)
+      tbody.appendChild(buildEmptyRow(2, tbody))
       return
     }
     rows.forEach(function (row) {
@@ -841,7 +864,6 @@
     if (label) label.textContent = paused ? 'Reanudar' : 'Pausar'
     var toggleLabel = paused ? 'Reanudar' : 'Pausar'
     toggleButton.setAttribute('aria-label', toggleLabel)
-    toggleButton.setAttribute('title', toggleLabel)
     if (paused) {
       stop()
     } else {

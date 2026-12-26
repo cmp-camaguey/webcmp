@@ -19,14 +19,14 @@
        data-language-url="{% static 'dist/libs/datatables/Spanish.json' %}">
   <thead>
     <tr>
-      <th>Tarea</th>
-      <th>De quién es</th>
-      <th>Estado</th>
-      <th class="text-center">Intentos</th>
-      <th>En cola</th>
-      <th>Inicio</th>
-      <th>Fin</th>
-      <th>Acciones</th>
+      <th scope="col">Tarea</th>
+      <th scope="col">De quién es</th>
+      <th scope="col">Estado</th>
+      <th scope="col" class="text-center">Intentos</th>
+      <th scope="col">En cola</th>
+      <th scope="col">Inicio</th>
+      <th scope="col">Fin</th>
+      <th scope="col">Acciones</th>
     </tr>
   </thead>
   <tbody>
@@ -74,7 +74,7 @@
                       data-bs-target="#tb-{{ execution.uuid }}"
                       aria-label="Ver traceback"
                       data-bs-original-title="Ver traceback">
-                <i class="icon ti ti-code"></i>
+                <i class="icon ti ti-code" aria-hidden="true"></i>
               </button>
               {% if execution.func_name and execution.func_args %}
                 <button type="submit"
@@ -84,7 +84,7 @@
                         data-bs-placement="bottom"
                         aria-label="Reintentar"
                         data-bs-original-title="Reintentar">
-                  <i class="icon ti ti-refresh"></i>
+                  <i class="icon ti ti-refresh" aria-hidden="true"></i>
                 </button>
               {% endif %}
             {% endif %}
@@ -97,7 +97,7 @@
                     data-bs-placement="bottom"
                     aria-label="Eliminar"
                     data-bs-original-title="Eliminar">
-              <i class="icon ti ti-trash"></i>
+              <i class="icon ti ti-trash" aria-hidden="true"></i>
             </button>
           </div>
           {% if execution.status == 'ERROR' and execution.func_name and execution.func_args %}
@@ -114,46 +114,4 @@
     {% endfor %}
   </tbody>
 </table>
-<div data-tasks-modals>
-  {% for execution in executions %}
-    {% if execution.status == 'ERROR' %}
-      <div class="modal modal-blur fade"
-           id="tb-{{ execution.uuid }}"
-           tabindex="-1"
-           data-bs-backdrop="static"
-           data-bs-keyboard="false"
-           role="dialog">
-        <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-          <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-              <h5 class="modal-title">Traceback · {{ execution.task_name }}</h5>
-              <button type="button"
-                      class="btn-close btn-close-white"
-                      data-bs-dismiss="modal"
-                      aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">
-              <dl class="row mb-3">
-                <dt class="col-sm-3">De quién es</dt>
-                <dd class="col-sm-9">
-                  {{ execution.summary|default:"Sistema" }}
-                </dd>
-                <dt class="col-sm-3">Tarea</dt>
-                <dd class="col-sm-9">
-                  <code>{{ execution.func_name|default:"No registrada" }}</code>
-                </dd>
-                <dt class="col-sm-3">Argumentos</dt>
-                <dd class="col-sm-9">
-                  <code>{{ execution.args_repr|default:"No disponible" }}</code>
-                </dd>
-              </dl>
-              <pre class="bg-dark text-light p-3 mb-0 rounded-2"
-                   style="max-height:50vh;
-                          overflow:auto">{{ execution.traceback }}</pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    {% endif %}
-  {% endfor %}
-</div>
+{% include 'pages/dashboard/tasks_modals.html' %}

@@ -7,23 +7,21 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
       <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user.is_superuser %}
           <a href="{% url 'dashboard:monitoring' %}"
-             class="btn bg-blue-lt"
-             aria-label="Monitoreo"
-             title="Monitoreo">
+             class="btn bg-primary-lt"
+             aria-label="Monitoreo">
             <i class="icon ti ti-activity me-1" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Monitoreo</span>
           </a>
           <a href="{% url 'dashboard:tasks' %}"
-             class="btn bg-azure-lt"
-             aria-label="Tareas"
-             title="Tareas">
+             class="btn bg-primary-lt"
+             aria-label="Tareas">
             <i class="icon ti ti-list-check me-1" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Tareas</span>
           </a>
@@ -84,7 +82,8 @@
           <div class="card-status-top bg-warning"></div>
           <div class="card-body py-3">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"></i></span>
+              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"
+                                                             aria-hidden="true"></i></span>
               <div class="dashboard-eyebrow mb-0">Requiere atención</div>
             </div>
             <div class="row g-2">
@@ -107,7 +106,7 @@
               <h3 class="card-title mb-0">Ejecuciones recientes</h3>
             </div>
             {% if request.user.is_superuser %}
-              <a href="{% url 'dashboard:tasks' %}" class="btn btn-sm bg-azure-lt">Ver tareas</a>
+              <a href="{% url 'dashboard:tasks' %}" class="btn btn-sm bg-primary-lt">Ver tareas</a>
             {% endif %}
           </div>
           <div class="row g-3 align-items-stretch">
@@ -168,7 +167,7 @@
                   {% endfor %}
                 </div>
               {% else %}
-                <div class="text-secondary small">No hay ejecuciones registradas.</div>
+                {% include 'includes/empty_state.html' with icon='activity' title='Sin ejecuciones' message='No hay ejecuciones registradas.' compact=True %}
               {% endif %}
             </div>
           </div>
@@ -189,7 +188,7 @@
           <div class="row g-2 mt-auto pt-2">
             <div class="col-6 col-sm-3 col-xl-6">
               <div class="d-flex align-items-center gap-2 p-2 border rounded">
-                <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users"></i></span>
+                <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users" aria-hidden="true"></i></span>
                 <div>
                   <div class="dashboard-eyebrow mb-0">Usuarios</div>
                   <div class="h3 mb-0 dashboard-figure">{{ user_stats.total_users }}</div>
@@ -198,7 +197,8 @@
             </div>
             <div class="col-6 col-sm-3 col-xl-6">
               <div class="d-flex align-items-center gap-2 p-2 border rounded">
-                <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-shield-lock"></i></span>
+                <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-shield-lock"
+                                                               aria-hidden="true"></i></span>
                 <div>
                   <div class="dashboard-eyebrow mb-0">Grupos</div>
                   <div class="h3 mb-0 dashboard-figure">{{ user_stats.groups }}</div>
@@ -207,7 +207,8 @@
             </div>
             <div class="col-6 col-sm-3 col-xl-6">
               <div class="d-flex align-items-center gap-2 p-2 border rounded">
-                <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-user-check"></i></span>
+                <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-user-check"
+                                                              aria-hidden="true"></i></span>
                 <div>
                   <div class="dashboard-eyebrow mb-0">Activos hoy</div>
                   <div class="h3 mb-0 dashboard-figure">{{ user_stats.active_today }}</div>
@@ -216,7 +217,8 @@
             </div>
             <div class="col-6 col-sm-3 col-xl-6">
               <div class="d-flex align-items-center gap-2 p-2 border rounded">
-                <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-device-desktop"></i></span>
+                <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-device-desktop"
+                                                              aria-hidden="true"></i></span>
                 <div>
                   <div class="dashboard-eyebrow mb-0">Sesiones</div>
                   <div class="h3 mb-0 dashboard-figure">{{ user_stats.active_sessions }}</div>
@@ -236,7 +238,8 @@
               <h3 class="card-title mb-0">Base de datos</h3>
             </div>
             {% if request.user.is_superuser %}
-              <a href="{% url 'dashboard:database' %}" class="btn btn-sm bg-green-lt">Gestionar</a>
+              <a href="{% url 'dashboard:database' %}"
+                 class="btn btn-sm bg-primary-lt">Gestionar</a>
             {% endif %}
           </div>
           <div class="d-flex align-items-center justify-content-between mb-3">
@@ -266,7 +269,7 @@
               <span class="text-secondary small">Archivo</span>
               <span class="small fw-medium text-truncate ms-2"
                     style="max-width:160px"
-                    {% if backup_info.last_backup.name %}data-bs-toggle="tooltip" data-bs-placement="top" title="{{ backup_info.last_backup.name }}"{% endif %}>{% if backup_info.last_backup.name %}{{ backup_info.last_backup.name }}{% else %}-{% endif %}</span>
+                    {% if backup_info.last_backup.name %}data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="{{ backup_info.last_backup.name }}"{% endif %}>{% if backup_info.last_backup.name %}{{ backup_info.last_backup.name }}{% else %}-{% endif %}</span>
             </div>
           </div>
         </div>
@@ -286,7 +289,8 @@
                    class="card card-sm h-100 text-decoration-none">
                   <div class="card-body">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                      <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-activity"></i></span>
+                      <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-activity"
+                                                                   aria-hidden="true"></i></span>
                       <div class="fw-medium">Monitoreo</div>
                     </div>
                     <div class="text-secondary small">Rendimiento, errores y recursos.</div>
@@ -298,7 +302,8 @@
                    class="card card-sm h-100 text-decoration-none">
                   <div class="card-body">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                      <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-list-check"></i></span>
+                      <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-list-check"
+                                                                    aria-hidden="true"></i></span>
                       <div class="fw-medium">Tareas</div>
                     </div>
                     <div class="text-secondary small">Ejecuciones, errores y reintentos.</div>
@@ -310,7 +315,8 @@
                    class="card card-sm h-100 text-decoration-none">
                   <div class="card-body">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                      <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-database"></i></span>
+                      <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-database"
+                                                                    aria-hidden="true"></i></span>
                       <div class="fw-medium">Respaldos</div>
                     </div>
                     <div class="text-secondary small">Restauración y descargas.</div>
@@ -322,7 +328,8 @@
                    class="card card-sm h-100 text-decoration-none">
                   <div class="card-body">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                      <span class="avatar avatar-sm bg-orange-lt"><i class="icon ti ti-server-cog"></i></span>
+                      <span class="avatar avatar-sm bg-orange-lt"><i class="icon ti ti-server-cog"
+                                                                     aria-hidden="true"></i></span>
                       <div class="fw-medium">Entorno</div>
                     </div>
                     <div class="text-secondary small">Configuración del servidor.</div>
@@ -336,7 +343,8 @@
                    class="card card-sm h-100 text-decoration-none">
                   <div class="card-body">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                      <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-history"></i></span>
+                      <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-history"
+                                                                     aria-hidden="true"></i></span>
                       <div class="fw-medium">Auditoría</div>
                     </div>
                     <div class="text-secondary small">Registro de actividad.</div>
@@ -371,7 +379,7 @@
         var deltaIcon = trendDelta > 0 ? 'ti-trending-up' : trendDelta < 0 ? 'ti-trending-down' : 'ti-minus';
         var deltaText = (trendDelta > 0 ? '+' : '') + trendDelta + '%';
         el.innerHTML = '<div class="text-center mb-2"><img src="' + goodNewsImg + '" alt="Todo en orden" style="max-height:150px" class="mb-2"><div class="fw-medium">Todo en orden</div><div class="small text-secondary mb-1">Sin tareas pendientes o con error</div>'
-          + '<div class="small text-secondary mt-2">Ejecuciones 7 días: <strong class="text-body">' + trendTotal + '</strong> <span class="' + deltaClass + '"><i class="icon ti ' + deltaIcon + '"></i> ' + deltaText + '</span></div></div>'
+          + '<div class="small text-secondary mt-2">Ejecuciones 7 días: <strong class="text-body">' + trendTotal + '</strong> <span class="' + deltaClass + '"><i class="icon ti ' + deltaIcon + '" aria-hidden="true"></i> ' + deltaText + '</span></div></div>'
           + '<div id="taskTrendChart" style="min-height:170px"></div>';
         var trendEl = document.getElementById('taskTrendChart');
         if (trendEl && typeof ApexCharts !== 'undefined' && trendValues.length) {

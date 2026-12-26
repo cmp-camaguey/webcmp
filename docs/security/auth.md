@@ -2,11 +2,11 @@
 title: Authentication
 owner: TBD
 sources:
-  - apps/user_auth/
+  - apps/user_auth/**
   - apps/core/middleware.py
   - config/settings/base.py
   - apps/user_auth/views/users.py
-verified: 1fe89846
+verified: 06153b6e
 status: current
 ---
 

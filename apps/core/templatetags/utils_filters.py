@@ -37,6 +37,7 @@ _PRETITLE_LABELS = {
     'Panel': 'Dashboard',
     'Sistema': 'Sistema',
     'Inicio': 'Inicio',
+    'ayuda': 'Ayuda',
 }
 
 
@@ -85,14 +86,16 @@ def get_icon_for_action(action_flag):
         6: 'ti-settings',
     }
     classes = icons.get(action_flag, 'ti-info-circle text-secondary')
-    return mark_safe(f'<i class="icon ti {classes}"></i>')  # nosec B703
+    return mark_safe(f'<i class="icon ti {classes}" aria-hidden="true"></i>')  # nosec B703
 
 
 @register.filter
 def time_since(value):
     if not value:
         return ''
-    return _('hace %(timesince)s') % {'timesince': timesince(value)}
+    return _('hace %(timesince)s') % {
+        'timesince': re.sub(r',\s*', ', ', timesince(value)),
+    }
 
 
 _ISO_DATETIME = re.compile(

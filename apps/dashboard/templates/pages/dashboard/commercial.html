@@ -7,25 +7,23 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
       <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user|has_permission:'commercial.view_invoice' %}
           <a href="{% url 'commercial:factura_list' %}"
-             class="btn bg-blue-lt"
-             aria-label="Facturas"
-             title="Facturas">
+             class="btn bg-primary-lt"
+             aria-label="Facturas">
             <i class="icon ti ti-file-invoice me-1" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Facturas</span>
           </a>
         {% endif %}
         {% if request.user|has_permission:'commercial.view_subscription' %}
           <a href="{% url 'commercial:suscripcion_list' %}"
-             class="btn bg-green-lt"
-             aria-label="Suscripciones"
-             title="Suscripciones">
+             class="btn bg-primary-lt"
+             aria-label="Suscripciones">
             <i class="icon ti ti-repeat me-1" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Suscripciones</span>
           </a>
@@ -73,7 +71,7 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-blue-lt avatar"><i class="icon ti ti-users"></i></span>
+                      <span class="bg-blue-lt avatar"><i class="icon ti ti-users" aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">{{ active_customers }} cliente{{ active_customers|pluralize }}</div>
@@ -90,7 +88,7 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-green-lt avatar"><i class="icon ti ti-package"></i></span>
+                      <span class="bg-green-lt avatar"><i class="icon ti ti-package" aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">{{ active_services }} servicio{{ active_services|pluralize }}</div>
@@ -107,7 +105,7 @@
                 <div class="card-body">
                   <div class="row align-items-center">
                     <div class="col-auto">
-                      <span class="bg-{% if expiring_contracts %}yellow{% else %}azure{% endif %}-lt avatar"><i class="icon ti ti-file-text"></i></span>
+                      <span class="bg-{% if expiring_contracts %}yellow{% else %}azure{% endif %}-lt avatar"><i class="icon ti ti-file-text" aria-hidden="true"></i></span>
                     </div>
                     <div class="col">
                       <div class="font-weight-medium">{{ active_contracts }} contrato{{ active_contracts|pluralize }} vigente{{ active_contracts|pluralize }}</div>
@@ -227,7 +225,7 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users"></i></span>
+                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-users" aria-hidden="true"></i></span>
                     <div class="fw-medium">Clientes</div>
                   </div>
                 </div>
@@ -240,7 +238,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-package"></i></span>
+                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-package"
+                                                                  aria-hidden="true"></i></span>
                     <div class="fw-medium">Servicios</div>
                   </div>
                 </div>
@@ -253,7 +252,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-repeat"></i></span>
+                    <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-repeat"
+                                                                   aria-hidden="true"></i></span>
                     <div class="fw-medium">Suscripciones</div>
                   </div>
                 </div>
@@ -266,7 +266,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-file-invoice"></i></span>
+                    <span class="avatar avatar-sm bg-azure-lt"><i class="icon ti ti-file-invoice"
+                                                                  aria-hidden="true"></i></span>
                     <div class="fw-medium">Facturación</div>
                   </div>
                 </div>
@@ -279,7 +280,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-file-text"></i></span>
+                    <span class="avatar avatar-sm bg-purple-lt"><i class="icon ti ti-file-text"
+                                                                   aria-hidden="true"></i></span>
                     <div class="fw-medium">Contratos</div>
                   </div>
                 </div>
@@ -292,7 +294,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body py-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm bg-teal-lt"><i class="icon ti ti-certificate"></i></span>
+                    <span class="avatar avatar-sm bg-teal-lt"><i class="icon ti ti-certificate"
+                                                                 aria-hidden="true"></i></span>
                     <div class="fw-medium">Certificados</div>
                   </div>
                 </div>
@@ -310,7 +313,8 @@
        role="dialog"
        aria-hidden="true"
        data-bs-backdrop="static"
-       data-bs-keyboard="false">
+       data-bs-keyboard="false"
+       aria-labelledby="subscriptionsModalLabel">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white">
@@ -338,7 +342,21 @@
       try { return JSON.parse(el.dataset[attr] || '[]'); } catch (e) { return []; }
     }
     function empty(el, msg) {
-      el.innerHTML = '<div class="text-secondary text-center py-5">' + msg + '</div>';
+      el.innerHTML = '';
+      var wrap = document.createElement('div');
+      wrap.className = 'empty';
+      var iconWrap = document.createElement('div');
+      iconWrap.className = 'empty-icon';
+      var icon = document.createElement('i');
+      icon.className = 'icon ti ti-chart-bar-off';
+      icon.setAttribute('aria-hidden', 'true');
+      iconWrap.appendChild(icon);
+      var title = document.createElement('p');
+      title.className = 'empty-title';
+      title.textContent = msg;
+      wrap.appendChild(iconWrap);
+      wrap.appendChild(title);
+      el.appendChild(wrap);
     }
 
     var incomeEl = document.getElementById('incomeChart');
@@ -382,9 +400,9 @@
             type: 'radialBar', height: 280, fontFamily: 'inherit', animations: { enabled: false },
             events: { dataPointSelection: function (_e, _c, cfg) {
               var list = subsLists[cfg.dataPointIndex] || [];
-              var html = '<div class="text-center text-muted py-4">No hay suscripciones en esta categoría</div>';
+              var html = '<div class="empty empty-compact"><div class="empty-icon"><i class="icon ti ti-chart-donut" aria-hidden="true"></i></div><p class="empty-title">Sin suscripciones</p><p class="empty-subtitle text-secondary">No hay suscripciones en esta categoría.</p></div>';
               if (list.length) {
-                html = '<div class="table-responsive"><table class="table table-sm table-vcenter mb-0"><thead><tr><th>Cliente</th><th>Servicio</th><th>Período</th><th>Inicio</th><th>Pago</th></tr></thead><tbody>';
+                html = '<div class="table-responsive"><table class="table table-sm table-vcenter mb-0"><thead><tr><th scope="col">Cliente</th><th scope="col">Servicio</th><th scope="col">Período</th><th scope="col">Inicio</th><th scope="col">Pago</th></tr></thead><tbody>';
                 for (var i = 0; i < list.length; i++) {
                   var s = list[i];
                   html += '<tr><td>' + esc(s.customer) + '</td><td>' + esc(s.service) + '</td><td>' + esc(s.period || 'Sin definir') + '</td><td>' + s.start_date + '</td><td>' + esc(s.payment_method || 'Sin definir') + '</td></tr>';

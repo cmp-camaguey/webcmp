@@ -85,7 +85,7 @@ class LandingFooterSocialTests(TestCase):
 
     def test_socials_stylesheet_linked_site_wide(self):
         for page in (self.public, self.dashboard):
-            self.assertIn('dist/css/tabler-socials.min.css?v=151', page)
+            self.assertIn('dist/css/tabler-socials.min.css?v=186', page)
 
     def test_socials_stylesheet_not_served_from_cdn(self):
         for page in (self.public, self.dashboard):
@@ -100,7 +100,9 @@ class LandingFooterSocialTests(TestCase):
 
     def test_html_lang_and_theme_attrs(self):
         for page in (self.public, self.dashboard):
-            self.assertIn('<html lang="es" data-bs-theme="light"', page)
+            html_tag = '<html' + page.split('<html', 1)[1].split('>', 1)[0] + '>'
+            self.assertIn('<html lang="es"', html_tag)
+            self.assertNotIn('data-bs-theme', html_tag)
 
 
 class LandingRoutingTests(TestCase):
@@ -270,12 +272,14 @@ class LandingRenderTests(TestCase):
         for brand, classes in anchors.items():
             self.assertNotIn('social-sm', classes, msg=brand)
 
-    def test_landing_keeps_light_theme_default(self):
-        self.assertIn('<html lang="es" data-bs-theme="light"', self.html)
+    def test_landing_uses_tabler_auto_theme_default(self):
+        html_tag = '<html' + self.html.split('<html', 1)[1].split('>', 1)[0] + '>'
+        self.assertIn('<html lang="es"', html_tag)
+        self.assertNotIn('data-bs-theme', html_tag)
 
     def test_marketing_stylesheet_linked(self):
         """head.html links the vendored tabler-marketing CSS."""
-        self.assertIn('dist/css/tabler-marketing.min.css?v=151', self.html)
+        self.assertIn('dist/css/tabler-marketing.min.css?v=186', self.html)
 
 
 class LandingSevereWarningStripTests(TestCase):
@@ -349,7 +353,7 @@ class LandingMarketingRedesignEmptyTests(TestCase):
     def test_marketing_stylesheet_linked_off_landing(self):
         response = self.client.get(reverse('home:index'))
         self.assertEqual(200, response.status_code)
-        self.assertIn('dist/css/tabler-marketing.min.css?v=151', response.content.decode())
+        self.assertIn('dist/css/tabler-marketing.min.css?v=186', response.content.decode())
 
 
 class LandingEmptyStateTests(TestCase):
@@ -464,8 +468,10 @@ class LandingNavbarTests(TestCase):
 
     def test_landing_navbar_has_theme_toggles(self):
         landing = self.client.get('/').content.decode()
-        self.assertIn('?theme=dark', landing, msg='toggle de modo oscuro presente')
-        self.assertIn('?theme=light', landing, msg='toggle de modo claro presente')
+        self.assertIn('data-theme-toggle', landing, msg='toggle de tema presente')
+        self.assertIn('ti ti-sun ', landing, msg='icono del modo claro')
+        self.assertIn('ti ti-moon ', landing, msg='icono del modo oscuro')
+        self.assertIn('ti ti-sun-moon ', landing, msg='icono del modo automático')
         self.assertNotIn('id="navbar-menu"', landing, msg='collapse del navbar de home ausente')
 
     def test_landing_navbar_centra_el_logo_en_movil(self):
@@ -500,12 +506,12 @@ class LandingNavbarTests(TestCase):
         # quedaban pegados a la izquierda del boton de 40px.
         index = self.client.get('/home/').content.decode()
         navbar = self._navbar_html(index)
-        temas = re.findall(
-            r'class="([^"]*nav-link[^"]*)"[^>]*title="Habilitar el modo (?:oscuro|claro)"',
+        themes = re.findall(
+            r'class="([^"]*nav-link[^"]*)"[^>]*data-theme-toggle',
             navbar,
         )
-        self.assertEqual(len(temas), 2)
-        for clases in temas:
+        self.assertEqual(len(themes), 1)
+        for clases in themes:
             self.assertIn('justify-content-center', clases.split())
 
         staff = User.objects.create_user(
@@ -530,8 +536,9 @@ class LandingNavbarTests(TestCase):
         index = self.client.get('/home/').content.decode()
         navbar = self._navbar_html(index)
         bloque = re.search(
-            r'<div class="([^"]*)"\s*>\s*<a href="\?theme=dark"',
+            r'<div class="([^"]*theme-switcher[^"]*)"[^>]*>.*?<a href="\?theme=light"',
             navbar,
+            re.DOTALL,
         )
         self.assertIsNotNone(bloque)
         clases = bloque.group(1).split()

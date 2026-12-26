@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Función para mostrar notificaciones toast (opcional)
 function showToast(message, type = 'info') {
-    // Tabler 1.5.1 expone Bootstrap bajo window.tabler (UMD); el fallback
+    // Tabler 1.8.6 expone Bootstrap bajo window.tabler (UMD); el fallback
     // mantiene compatibilidad con exposiciones globales previas.
     const Bootstrap = (window.tabler && window.tabler.bootstrap) || window.bootstrap;
     if (!Bootstrap || !Bootstrap.Toast) {

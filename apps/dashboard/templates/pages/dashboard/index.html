@@ -7,8 +7,7 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
-      <h2 class="page-title">{{ title }}</h2>
+      <h2 class="page-title">{{ parent|pretitle|default:title }}</h2>
     </div>
   </div>
 {% endblock %}
@@ -29,7 +28,7 @@
            class="card dashboard-card h-100 text-decoration-none">
           <div class="card-body">
             <div class="d-flex align-items-center mb-3">
-              <span class="avatar bg-blue-lt me-3"><i class="icon ti {{ d.icon }}"></i></span>
+              <span class="avatar bg-blue-lt me-3"><i class="icon ti {{ d.icon }}" aria-hidden="true"></i></span>
               <div>
                 <div class="fw-medium">{{ d.name }}</div>
                 <div class="text-secondary small">Ver dashboard</div>
@@ -42,7 +41,9 @@
     {% empty %}
       <div class="col-12">
         <div class="card">
-          <div class="card-body text-secondary">No hay dashboards disponibles para tu perfil.</div>
+          <div class="card-body">
+            {% include 'includes/empty_state.html' with icon='layout-dashboard' title='Sin dashboards' message='No hay dashboards disponibles para tu perfil.' compact=True %}
+          </div>
         </div>
       </div>
     {% endfor %}

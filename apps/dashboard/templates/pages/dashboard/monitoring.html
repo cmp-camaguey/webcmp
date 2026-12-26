@@ -236,18 +236,16 @@
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         <button type="button"
-                class="btn bg-azure-lt"
+                class="btn bg-primary-lt"
                 id="monitoringToggle"
-                aria-label="Pausar"
-                title="Pausar">
+                aria-label="Pausar">
           <i class="icon ti ti-player-pause me-1" aria-hidden="true"></i>
           <span class="d-none d-sm-inline" data-toggle-label>Pausar</span>
         </button>
         <button type="button"
-                class="btn bg-blue-lt"
+                class="btn bg-primary-lt"
                 id="monitoringRefresh"
-                aria-label="Refrescar"
-                title="Refrescar">
+                aria-label="Refrescar">
           <i class="icon ti ti-refresh me-1" aria-hidden="true"></i>
           <span class="d-none d-sm-inline">Refrescar</span>
         </button>
@@ -701,7 +699,7 @@
                       aria-hidden="true"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title="2xx: {{ snapshot.http.status.2xx|num }} peticiones exitosas"><i class="icon ti ti-check me-1" aria-hidden="true"></i><strong data-live="http.status.2xx" data-fmt="int">{{ snapshot.http.status.2xx|num }}</strong></span>
+                      data-bs-original-title="2xx: {{ snapshot.http.status.2xx|num }} peticiones exitosas"><i class="icon ti ti-check me-1" aria-hidden="true"></i><strong data-live="http.status.2xx" data-fmt="int">{{ snapshot.http.status.2xx|num }}</strong></span>
               </span>
               <span class="d-flex align-items-center">
                 <span class="status status-info me-1"
@@ -709,7 +707,7 @@
                       aria-hidden="true"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title="3xx: {{ snapshot.http.status.3xx|num }} redirecciones"><i class="icon ti ti-arrow-up-right me-1" aria-hidden="true"></i><strong data-live="http.status.3xx" data-fmt="int">{{ snapshot.http.status.3xx|num }}</strong></span>
+                      data-bs-original-title="3xx: {{ snapshot.http.status.3xx|num }} redirecciones"><i class="icon ti ti-arrow-up-right me-1" aria-hidden="true"></i><strong data-live="http.status.3xx" data-fmt="int">{{ snapshot.http.status.3xx|num }}</strong></span>
               </span>
               <span class="d-flex align-items-center">
                 <span class="status status-warning me-1"
@@ -717,7 +715,7 @@
                       aria-hidden="true"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title="4xx: {{ snapshot.http.status.4xx|num }} errores del cliente"><i class="icon ti ti-alert-triangle me-1" aria-hidden="true"></i><strong data-live="http.status.4xx" data-fmt="int">{{ snapshot.http.status.4xx|num }}</strong></span>
+                      data-bs-original-title="4xx: {{ snapshot.http.status.4xx|num }} errores del cliente"><i class="icon ti ti-alert-triangle me-1" aria-hidden="true"></i><strong data-live="http.status.4xx" data-fmt="int">{{ snapshot.http.status.4xx|num }}</strong></span>
               </span>
               <span class="d-flex align-items-center">
                 <span class="status status-danger me-1"
@@ -725,7 +723,7 @@
                       aria-hidden="true"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title="5xx: {{ snapshot.http.status.5xx|num }} errores del servidor"><i class="icon ti ti-x me-1" aria-hidden="true"></i><strong data-live="http.status.5xx" data-fmt="int">{{ snapshot.http.status.5xx|num }}</strong></span>
+                      data-bs-original-title="5xx: {{ snapshot.http.status.5xx|num }} errores del servidor"><i class="icon ti ti-x me-1" aria-hidden="true"></i><strong data-live="http.status.5xx" data-fmt="int">{{ snapshot.http.status.5xx|num }}</strong></span>
               </span>
             </div>
             <div class="datagrid monitoring-pairs mt-3">
@@ -820,12 +818,8 @@
               <div class="ms-auto text-secondary small">últimos 30 min</div>
             </div>
             {% if not snapshot.traffic.has_data %}
-              <div class="empty" data-traffic-empty>
-                <p class="empty-title">Todavía no hay datos del beacon</p>
-                <p class="empty-subtitle text-secondary">
-                  Las visitas se registran desde el navegador. Si este es un entorno
-                  recién instalado, hace falta que alguien abra una página pública.
-                </p>
+              <div data-traffic-empty>
+                {% include 'includes/empty_state.html' with icon='broadcast-off' title='Todavía no hay datos del beacon' message='Las visitas se registran desde el navegador. Si este es un entorno recién instalado, hace falta que alguien abra una página pública.' %}
               </div>
             {% endif %}
             <div class="row g-3 mb-3 monitoring-traffic-kpis">
@@ -863,7 +857,11 @@
                     <th scope="col" class="text-end">Vistas</th>
                   </tr>
                 </thead>
-                <tbody data-table="top_pages" data-paginate="3">
+                <tbody data-table="top_pages"
+                       data-paginate="3"
+                       data-empty-icon="eye-off"
+                       data-empty-title="Sin visitas"
+                       data-empty-message="Sin visitas en la ventana.">
                   {% for page in snapshot.traffic.top_pages %}
                     <tr{% if forloop.counter > 3 %} class="d-none"{% endif %}>
                       <td class="text-truncate" style="max-width: 20rem;">{{ page.path }}</td>
@@ -871,7 +869,9 @@
                     </tr>
                   {% empty %}
                     <tr data-empty-row>
-                      <td colspan="2" class="text-secondary">Sin visitas en la ventana.</td>
+                      <td colspan="2" class="p-0">
+                        {% include 'includes/empty_state.html' with icon='eye-off' title='Sin visitas' message='Sin visitas en la ventana.' compact=True %}
+                      </td>
                     </tr>
                   {% endfor %}
                 </tbody>
@@ -880,14 +880,14 @@
             <div class="d-flex align-items-center justify-content-end gap-2 mt-2 invisible"
                  data-paginator-for="top_pages">
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-prev
                       aria-label="Página anterior">
                 <i class="icon ti ti-chevron-left" aria-hidden="true"></i>
               </button>
               <span class="text-secondary small" data-page-label>1 / 1</span>
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-next
                       aria-label="Página siguiente">
                 <i class="icon ti ti-chevron-right" aria-hidden="true"></i>
@@ -916,7 +916,11 @@
                     <th scope="col" class="text-end">Visitas</th>
                   </tr>
                 </thead>
-                <tbody data-table="referrers" data-paginate="3">
+                <tbody data-table="referrers"
+                       data-paginate="3"
+                       data-empty-icon="world"
+                       data-empty-title="Sin datos"
+                       data-empty-message="Sin datos todavía.">
                   {% for row in snapshot.traffic.referrers.hosts %}
                     <tr{% if forloop.counter > 3 %} class="d-none"{% endif %}>
                       <td class="text-truncate" style="max-width: 18rem;">{{ row.label }}</td>
@@ -924,7 +928,9 @@
                     </tr>
                   {% empty %}
                     <tr data-empty-row>
-                      <td colspan="2" class="text-secondary">Sin datos todavía.</td>
+                      <td colspan="2" class="p-0">
+                        {% include 'includes/empty_state.html' with icon='world' title='Sin datos' message='Sin datos todavía.' compact=True %}
+                      </td>
                     </tr>
                   {% endfor %}
                 </tbody>
@@ -933,14 +939,14 @@
             <div class="d-flex align-items-center justify-content-end gap-2 mt-2 invisible"
                  data-paginator-for="referrers">
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-prev
                       aria-label="Página anterior">
                 <i class="icon ti ti-chevron-left" aria-hidden="true"></i>
               </button>
               <span class="text-secondary small" data-page-label>1 / 1</span>
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-next
                       aria-label="Página siguiente">
                 <i class="icon ti ti-chevron-right" aria-hidden="true"></i>
@@ -956,7 +962,10 @@
                 <div class="monitoring-eyebrow">Dispositivo</div>
                 <div class="table-responsive">
                   <table class="table table-sm card-table">
-                    <tbody data-table="devices">
+                    <tbody data-table="devices"
+                           data-empty-icon="devices"
+                           data-empty-title="Sin datos"
+                           data-empty-message="Sin datos todavía.">
                       {% for row in snapshot.traffic.devices %}
                         <tr>
                           <td>
@@ -970,8 +979,10 @@
                           <td class="text-end align-top">{{ row.count }}</td>
                         </tr>
                       {% empty %}
-                        <tr>
-                          <td colspan="2" class="text-secondary">Sin datos todavía.</td>
+                        <tr data-empty-row>
+                          <td colspan="2" class="p-0">
+                            {% include 'includes/empty_state.html' with icon='devices' title='Sin datos' message='Sin datos todavía.' compact=True %}
+                          </td>
                         </tr>
                       {% endfor %}
                     </tbody>
@@ -982,7 +993,10 @@
                 <div class="monitoring-eyebrow">Navegador</div>
                 <div class="table-responsive">
                   <table class="table table-sm card-table">
-                    <tbody data-table="browsers">
+                    <tbody data-table="browsers"
+                           data-empty-icon="browser"
+                           data-empty-title="Sin datos"
+                           data-empty-message="Sin datos todavía.">
                       {% for row in snapshot.traffic.browsers %}
                         <tr>
                           <td>
@@ -996,8 +1010,10 @@
                           <td class="text-end align-top">{{ row.count }}</td>
                         </tr>
                       {% empty %}
-                        <tr>
-                          <td colspan="2" class="text-secondary">Sin datos todavía.</td>
+                        <tr data-empty-row>
+                          <td colspan="2" class="p-0">
+                            {% include 'includes/empty_state.html' with icon='browser' title='Sin datos' message='Sin datos todavía.' compact=True %}
+                          </td>
                         </tr>
                       {% endfor %}
                     </tbody>
@@ -1033,7 +1049,11 @@
                     <th scope="col">Ruta</th>
                   </tr>
                 </thead>
-                <tbody data-table="errors" data-paginate="3">
+                <tbody data-table="errors"
+                       data-paginate="3"
+                       data-empty-icon="alert-triangle"
+                       data-empty-title="Sin errores"
+                       data-empty-message="Sin errores reportados.">
                   {% for error in snapshot.errors.items %}
                     <tr{% if forloop.counter > 5 %} class="d-none"{% endif %}>
                       <td class="text-nowrap">{{ error.at }}</td>
@@ -1042,7 +1062,9 @@
                     </tr>
                   {% empty %}
                     <tr data-empty-row>
-                      <td colspan="3" class="text-secondary">Sin errores reportados.</td>
+                      <td colspan="3" class="p-0">
+                        {% include 'includes/empty_state.html' with icon='alert-triangle' title='Sin errores' message='Sin errores reportados.' compact=True %}
+                      </td>
                     </tr>
                   {% endfor %}
                 </tbody>
@@ -1051,14 +1073,14 @@
             <div class="d-flex align-items-center justify-content-end gap-2 mt-2 invisible"
                  data-paginator-for="errors">
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-prev
                       aria-label="Página anterior">
                 <i class="icon ti ti-chevron-left" aria-hidden="true"></i>
               </button>
               <span class="text-secondary small" data-page-label>1 / 1</span>
               <button type="button"
-                      class="btn btn-sm bg-azure-lt px-2"
+                      class="btn btn-sm bg-primary-lt px-2"
                       data-page-next
                       aria-label="Página siguiente">
                 <i class="icon ti ti-chevron-right" aria-hidden="true"></i>

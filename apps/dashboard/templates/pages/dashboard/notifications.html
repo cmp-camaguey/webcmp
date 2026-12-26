@@ -26,7 +26,7 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
       <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
@@ -36,9 +36,8 @@
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <button type="submit"
-                    class="btn bg-blue-lt"
-                    aria-label="Marcar todas como leídas"
-                    title="Marcar todas como leídas">
+                    class="btn bg-primary-lt"
+                    aria-label="Marcar todas como leídas">
               <i class="icon ti ti-checks" aria-hidden="true"></i>
               <span class="d-none d-sm-inline">Marcar todas como leídas</span>
             </button>
@@ -46,9 +45,8 @@
         {% endif %}
         {% if page_obj.paginator.count %}
           <button type="button"
-                  class="btn bg-red-lt"
+                  class="btn btn-outline-danger"
                   aria-label="Eliminar todas las notificaciones"
-                  title="Eliminar todas las notificaciones"
                   data-bs-toggle="modal"
                   data-bs-target="#notification-delete-modal"
                   data-delete-url="{% url 'dashboard:notifications_delete_all' %}"
@@ -67,11 +65,14 @@
       {% for notification in notifications %}
         <div class="list-group-item d-flex flex-wrap align-items-start gap-2 gap-sm-3">
           {% if notification.severity == 'error' %}
-            <i class="icon notification-icon flex-shrink-0 ti ti-alert-circle text-danger"></i>
+            <i class="icon notification-icon flex-shrink-0 ti ti-alert-circle text-danger"
+               aria-hidden="true"></i>
           {% elif notification.severity == 'warning' %}
-            <i class="icon notification-icon flex-shrink-0 ti ti-alert-triangle text-warning"></i>
+            <i class="icon notification-icon flex-shrink-0 ti ti-alert-triangle text-warning"
+               aria-hidden="true"></i>
           {% else %}
-            <i class="icon notification-icon flex-shrink-0 ti ti-info-circle text-info"></i>
+            <i class="icon notification-icon flex-shrink-0 ti ti-info-circle text-info"
+               aria-hidden="true"></i>
           {% endif %}
           <div class="notification-body text-break">
             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -100,7 +101,8 @@
                   <i class="icon ti ti-check"
                      data-bs-toggle="tooltip"
                      data-bs-placement="bottom"
-                     title="Marcar como leída"></i>
+                     data-bs-original-title="Marcar como leída"
+                     aria-hidden="true"></i>
                 </button>
               </form>
             {% endif %}
@@ -114,12 +116,15 @@
               <i class="icon ti ti-trash"
                  data-bs-toggle="tooltip"
                  data-bs-placement="bottom"
-                 title="Eliminar"></i>
+                 data-bs-original-title="Eliminar"
+                 aria-hidden="true"></i>
             </button>
           </div>
         </div>
       {% empty %}
-        <div class="card-body py-5 text-center text-secondary">No hay notificaciones.</div>
+        <div class="card-body">
+          {% include 'includes/empty_state.html' with image='dist/img/webp/notifications.webp' title='Sin notificaciones' message='No hay notificaciones por el momento.' compact=True %}
+        </div>
       {% endfor %}
     </div>
     {% include 'includes/pagination.html' with page_obj=page_obj param_name='page' %}
@@ -143,7 +148,7 @@
       <div class="modal-content">
         <div class="modal-header bg-danger text-white">
           <h5 class="modal-title" id="notification-delete-title">
-            <i class="icon me-2 ti ti-alert-triangle"></i>
+            <i class="icon me-2 ti ti-alert-triangle" aria-hidden="true"></i>
             Eliminar notificación
           </h5>
           <button type="button"
@@ -169,7 +174,7 @@
           {% endcomment %}
           <form method="post" id="notification-delete-form" action="">
             {% csrf_token %}
-            <button type="submit" class="btn bg-red-lt" disabled>Eliminar</button>
+            <button type="submit" class="btn btn-danger" disabled>Eliminar</button>
           </form>
         </div>
       </div>

@@ -4,7 +4,7 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Credenciales de Acceso' %}
   <div class="row">
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.username.label }}</label>
+      <label class="form-label required" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
       <input type="text"
              class="form-control
                     {% if form.username.errors %}is-invalid{% endif %}"
@@ -19,7 +19,7 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.password1.label }}</label>
+      <label class="form-label required" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
       <input type="password"
              class="form-control
                     {% if form.password1.errors %}is-invalid{% endif %}"
@@ -32,7 +32,7 @@
       {% endif %}
     </div>
     <div class="col-md-4 mb-3">
-      <label class="form-label required">{{ form.password2.label }}</label>
+      <label class="form-label required" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
       <input type="password"
              class="form-control
                     {% if form.password2.errors %}is-invalid{% endif %}"

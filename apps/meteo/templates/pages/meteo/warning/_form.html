@@ -2,7 +2,7 @@
 {% include 'includes/dashboard/form_card.html' with card_title='Información General' %}
 <div class="row">
   <div class="col-md-8 mb-3">
-    <label class="form-label required">{{ form.summary.label }}</label>
+    <label class="form-label required" for="{{ form.summary.id_for_label }}">{{ form.summary.label }}</label>
     <input type="text"
            class="form-control
                   {% if form.summary.errors %}is-invalid{% endif %}"
@@ -23,37 +23,56 @@
 </div>
 </div>
 {% include 'includes/dashboard/form_card.html' with card_title='Adjuntar PDF' %}
-<div class="d-flex align-items-center">
-  <div class="me-3">{% include 'includes/partials/pdf_avatar.html' %}</div>
-  <div class="flex-grow-1">
-    <input type="file"
-           class="form-control
-                  {% if form.file.errors %}is-invalid{% endif %}"
+<div class="dropzone{% if form.file.errors %}
+              is-invalid{% endif %}"
+     data-bs-toggle="dropzone"
+     data-bs-text-remove="Quitar archivo"
+     data-bs-text-invalid-type="Este tipo de archivo no está permitido">
+  <label class="dropzone-area">
+    <input class="dropzone-input"
+           type="file"
            id="{{ form.file.id_for_label }}"
            name="{{ form.file.name }}"
            accept=".pdf"
            {% if not object %}
              required{% endif %}>
-    <small class="text-muted">Solo archivos PDF. Máximo 10MB.</small>
-    {% if form.file.errors %}
-      <div class="invalid-feedback d-block mt-2">{{ form.file.errors.0 }}</div>
-    {% endif %}
-    {% if object and object.file %}
-      <div class="mt-2">
-        {% url 'meteo:alerta_download' object.uuid as warning_pdf_url %}
-        <button type="button"
-                class="btn btn-pill bg-blue-lt btn-sm"
-                data-bs-toggle="modal"
-                data-bs-target="#documentPdfModal"
-                data-pdf-url="{{ warning_pdf_url }}?inline=1"
-                data-pdf-title="{{ object.summary|default:'Aviso' }}">
-          <i class="icon ti ti-file-type-pdf"></i>
-          Ver PDF
-        </button>
-      </div>
-    {% endif %}
-  </div>
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="24"
+         height="24"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true"
+         focusable="false"
+         class="icon icon-md">
+      <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+      <path d="M9 15l3 -3l3 3" />
+      <path d="M12 12l0 9" />
+    </svg>
+    <span class="dropzone-title">Arrastra el PDF aquí o haz clic para seleccionar</span>
+    <span class="dropzone-hint">Solo archivos PDF. Máximo 10MB.</span>
+  </label>
 </div>
+{% if form.file.errors %}
+  <div class="invalid-feedback d-block mt-2">{{ form.file.errors.0 }}</div>
+{% endif %}
+{% if object and object.file %}
+  <div class="mt-2">
+    {% url 'meteo:alerta_download' object.uuid as warning_pdf_url %}
+    <button type="button"
+            class="btn btn-pill bg-primary-lt btn-sm"
+            data-bs-toggle="modal"
+            data-bs-target="#documentPdfModal"
+            data-pdf-url="{{ warning_pdf_url }}?inline=1"
+            data-pdf-title="{{ object.summary|default:'Aviso' }}">
+      <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
+      Ver PDF
+    </button>
+  </div>
+{% endif %}
 </div>
 </div>
 </div>

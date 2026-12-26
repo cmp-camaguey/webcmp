@@ -86,6 +86,31 @@ class CompanySettingsAjaxViewTests(TestCase):
         return [perm]
 
 
+class CompanySettingsPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        disable_maintenance_mode()
+        cls.url = reverse('core:company_settings')
+
+    def test_title_is_empresa_and_cancel_button_is_gone(self):
+        user = User.objects.create_superuser(
+            'company_page_admin',
+            'company_page_admin@example.com',
+            'password',
+            first_name='Admin',
+            last_name='Company',
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['title'], 'Empresa')
+        self.assertContains(response, '<h2 class="page-title">Empresa</h2>', html=True)
+        self.assertContains(response, 'Aceptar')
+        self.assertNotContains(response, 'ti-x"></i> Cancelar')
+
+
 class ValidatePhonesSeparatorTests(TestCase):
     def setUp(self):
         self.instance = CompanySettings.get_instance()

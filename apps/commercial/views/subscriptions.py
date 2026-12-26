@@ -17,6 +17,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, ListView, UpdateView, View
 
+from apps.commercial.activity import subscription_activity_log
 from apps.commercial.emails import enviar_correo_anulacion
 from apps.commercial.forms.subscription import CertificateUploadForm, SubscriptionForm
 from apps.commercial.models import (
@@ -172,6 +173,7 @@ class SubscriptionUpdateView(LoginRequiredMixin, PermissionRequiredMixin, Update
         context['parent'] = 'comercial'
         context['segment'] = 'suscripciones'
         context['url_list'] = reverse_lazy('commercial:suscripcion_list')
+        context['activity_entries'] = subscription_activity_log(self.object)
         return context
 
     def form_valid(self, form):

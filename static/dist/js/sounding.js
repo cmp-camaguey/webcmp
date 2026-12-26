@@ -36,6 +36,14 @@ class SoundingFormHandler {
         this.townSelect = document.getElementById('id_town');
     }
 
+    setSelectValue(select, value) {
+        if (window.SelectUI) {
+            window.SelectUI.setValue(select, value);
+        } else if (select) {
+            select.value = value;
+        }
+    }
+
     setCurrentDateAndTime() {
         const now = new Date();
         const year = now.getUTCFullYear();
@@ -51,7 +59,7 @@ class SoundingFormHandler {
         }
 
         if (this.hourSelect && !this.hourSelect.value) {
-            this.hourSelect.value = '00';
+            this.setSelectValue(this.hourSelect, '00');
         }
 
         this.updateDatetimeInit();
@@ -158,6 +166,10 @@ class SoundingFormHandler {
 
             this.forecastSelect.appendChild(option);
         }
+
+        if (window.SelectUI) {
+            window.SelectUI.refreshOptions(this.forecastSelect);
+        }
     }
 
     checkUrlParams() {
@@ -180,12 +192,12 @@ class SoundingFormHandler {
                     : `${datePart.substring(0, 4)}-${datePart.substring(4, 6)}-${datePart.substring(6, 8)}`;
 
                 if (this.datePicker) this.datePicker.value = formattedDate;
-                if (this.hourSelect) this.hourSelect.value = datetimeInit.substring(8, 10);
+                if (this.hourSelect) this.setSelectValue(this.hourSelect, datetimeInit.substring(8, 10));
             }
 
             const tIndex = params.get('t_index');
             if (tIndex && this.forecastSelect) {
-                this.forecastSelect.value = tIndex;
+                this.setSelectValue(this.forecastSelect, tIndex);
             }
         }
 

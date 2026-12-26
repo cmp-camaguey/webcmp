@@ -1,30 +1,11 @@
+{% comment %}
+Acciones de fila del listado de facturas en un dropdown Tabler. El aviso de
+estado del PDF (Pagada sin PDF / PDF falló) queda visible fuera del menú porque
+es una alerta para el operador, no una acción. `data-bs-popper-config` fija el
+posicionamiento para que el menú no se recorte dentro del `.table-responsive`.
+{% endcomment %}
 <div class="d-flex flex-wrap justify-content-end gap-2 align-items-center">
-  {% if invoice.pdf_ready %}
-    <a href="{% url 'commercial:factura_download' invoice.uuid %}"
-       class="btn btn-icon bg-green-lt btn-sm"
-       data-bs-toggle="tooltip"
-       data-bs-placement="bottom"
-       aria-label="Descargar Factura"
-       data-bs-original-title="Descargar Factura">
-      <i class="icon ti ti-download"></i>
-    </a>
-    {% comment %}
-      Sin `data-bs-toggle="tooltip"`: el botón ya usa `data-bs-toggle="modal"` y
-      un segundo atributo con el mismo nombre se descarta en el navegador, así
-      que el tooltip nunca se inicializaba. `document-modal.js` lo crea a mano
-      para estos disparadores, leyendo `aria-label`.
-    {% endcomment %}
-    <button type="button"
-            class="btn btn-icon bg-blue-lt btn-sm"
-            data-bs-toggle="modal"
-            data-bs-target="#documentPdfModal"
-            data-pdf-url="{% url 'commercial:factura_download' invoice.uuid %}?inline=1"
-            data-pdf-title="Factura {{ invoice.number }}"
-            aria-label="Ver Factura"
-            data-bs-original-title="Ver Factura">
-      <i class="icon ti ti-file-type-pdf"></i>
-    </button>
-  {% elif invoice.status_display == 'pagada' %}
+  {% if not invoice.pdf_ready and invoice.status_display == 'pagada' %}
     {% comment %}
       El PDF es asíncrono: la factura puede quedar pagada sin él, y eso es
       más grave que un render fallido en una factura pendiente (dinero
@@ -33,76 +14,88 @@
     {% endcomment %}
     <span class="badge bg-orange-lt"
           data-bs-toggle="tooltip"
-          data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}"
-          title="La factura está pagada pero su PDF no está generado. Reintentá la generación.">
-      <i class="icon ti ti-file-type-pdf me-1"></i>Pagada sin PDF
+          data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}">
+      <i class="icon ti ti-file-type-pdf me-1" aria-hidden="true"></i>Pagada sin PDF
     </span>
-  {% elif invoice.pdf_status == 'failed' %}
+  {% elif not invoice.pdf_ready and invoice.pdf_status == 'failed' %}
     <span class="badge bg-red-lt"
           data-bs-toggle="tooltip"
-          data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}"
-          title="No se pudo generar el PDF. Reintentá desde el monitoreo de tareas.">
-      <i class="icon ti ti-file-type-pdf me-1"></i>PDF falló
+          data-bs-original-title="{{ invoice.pdf_error|truncatechars:160 }}">
+      <i class="icon ti ti-file-type-pdf me-1" aria-hidden="true"></i>PDF falló
     </span>
   {% endif %}
-  {% if not invoice.pdf_ready and not invoice.is_cancelled and perms.commercial.change_invoice %}
-    <form method="post"
-          action="{% url 'commercial:factura_retry_pdf' invoice.uuid %}"
-          style="display:inline">
-      {% csrf_token %}
-      <button type="submit"
-              class="btn btn-icon bg-blue-lt btn-sm"
-              data-bs-toggle="tooltip"
-              data-bs-placement="bottom"
-              aria-label="Generar PDF"
-              data-bs-original-title="Generar PDF">
-        <i class="icon ti ti-refresh"></i>
-      </button>
-    </form>
-  {% endif %}
-  {% with linea=invoice.linea_aprobable %}
-    {% if linea and perms.commercial.change_subscription and not invoice.is_cancelled and invoice.pdf_ready %}
-      <a href="{% url 'commercial:suscripcion_approve' linea.uuid %}"
-         class="btn btn-icon bg-green-lt btn-sm"
-         data-bs-toggle="tooltip"
-         data-bs-placement="bottom"
-         title="Aprobar Pago"
-         aria-label="Aprobar el pago de {{ linea.servicio }}">
-        <i class="icon ti ti-circle-check"></i>
-      </a>
-    {% endif %}
-  {% endwith %}
-  {% if invoice.email_status != 'sent' and not invoice.is_cancelled %}
-    <a href="{% url 'commercial:factura_resend_email' invoice.uuid %}"
-       class="btn btn-icon bg-orange-lt btn-sm"
-       data-bs-toggle="tooltip"
-       data-bs-placement="bottom"
-       title="{% if invoice.email_status == 'failed' %}Reenviar correo (el anterior falló){% else %}Reenviar correo{% endif %}">
-      <i class="icon ti ti-mail-forward"></i>
-    </a>
-  {% endif %}
-  {% if not invoice.is_cancelled and perms.commercial.delete_invoice %}
+  <div class="dropdown">
     <button type="button"
-            class="btn btn-icon bg-red-lt btn-sm action-btn"
-            data-bs-toggle="tooltip"
-            data-bs-placement="bottom"
-            title="Anular factura"
-            data-action="anular"
-            data-uuid="{{ invoice.uuid }}"
-            data-number="{{ invoice.number }}">
-      <i class="icon ti ti-trash"></i>
+            class="btn btn-icon bg-primary-lt btn-sm"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="Acciones">
+      <i class="icon ti ti-dots-vertical" aria-hidden="true"></i>
     </button>
-  {% endif %}
-  {% if is_superuser and invoice.is_cancelled %}
-    <button type="button"
-            class="btn btn-icon bg-red-lt btn-sm action-btn"
-            data-bs-toggle="tooltip"
-            data-bs-placement="bottom"
-            title="Eliminar permanentemente"
-            data-action="eliminar"
-            data-uuid="{{ invoice.uuid }}"
-            data-number="{{ invoice.number }}">
-      <i class="icon ti ti-trash"></i>
-    </button>
-  {% endif %}
+    <div class="dropdown-menu dropdown-menu-end"
+         data-bs-popper-config='{"strategy":"fixed"}'>
+      {% if invoice.pdf_ready %}
+        <a href="{% url 'commercial:factura_download' invoice.uuid %}"
+           class="dropdown-item"
+           aria-label="Descargar Factura">
+          <i class="icon ti ti-download me-2 text-green" aria-hidden="true"></i>Descargar Factura
+        </a>
+        <button type="button"
+                class="dropdown-item"
+                data-bs-toggle="modal"
+                data-bs-target="#documentPdfModal"
+                data-pdf-url="{% url 'commercial:factura_download' invoice.uuid %}?inline=1"
+                data-pdf-title="Factura {{ invoice.number }}"
+                aria-label="Ver Factura">
+          <i class="icon ti ti-file-type-pdf me-2 text-blue" aria-hidden="true"></i>Ver Factura
+        </button>
+      {% endif %}
+      {% if not invoice.pdf_ready and not invoice.is_cancelled and perms.commercial.change_invoice %}
+        <form method="post"
+              action="{% url 'commercial:factura_retry_pdf' invoice.uuid %}"
+              class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="dropdown-item" aria-label="Generar PDF">
+            <i class="icon ti ti-refresh me-2 text-blue" aria-hidden="true"></i>Generar PDF
+          </button>
+        </form>
+      {% endif %}
+      {% with linea=invoice.linea_aprobable %}
+        {% if linea and perms.commercial.change_subscription and not invoice.is_cancelled and invoice.pdf_ready %}
+          <a href="{% url 'commercial:suscripcion_approve' linea.uuid %}"
+             class="dropdown-item"
+             aria-label="Aprobar el pago de {{ linea.servicio }}">
+            <i class="icon ti ti-circle-check me-2 text-green" aria-hidden="true"></i>Aprobar Pago
+          </a>
+        {% endif %}
+      {% endwith %}
+      {% if invoice.email_status != 'sent' and not invoice.is_cancelled %}
+        <a href="{% url 'commercial:factura_resend_email' invoice.uuid %}"
+           class="dropdown-item"
+           aria-label="{% if invoice.email_status == 'failed' %}Reenviar correo (el anterior falló){% else %}Reenviar correo{% endif %}">
+          <i class="icon ti ti-mail-forward me-2 text-orange" aria-hidden="true"></i>{% if invoice.email_status == 'failed' %}Reenviar correo (el anterior falló){% else %}Reenviar correo{% endif %}
+        </a>
+      {% endif %}
+      {% if not invoice.is_cancelled and perms.commercial.delete_invoice %}
+        <button type="button"
+                class="dropdown-item action-btn"
+                data-action="anular"
+                data-uuid="{{ invoice.uuid }}"
+                data-number="{{ invoice.number }}"
+                aria-label="Anular factura">
+          <i class="icon ti ti-trash me-2 text-danger" aria-hidden="true"></i>Anular factura
+        </button>
+      {% endif %}
+      {% if is_superuser and invoice.is_cancelled %}
+        <button type="button"
+                class="dropdown-item action-btn"
+                data-action="eliminar"
+                data-uuid="{{ invoice.uuid }}"
+                data-number="{{ invoice.number }}"
+                aria-label="Eliminar permanentemente">
+          <i class="icon ti ti-trash me-2 text-danger" aria-hidden="true"></i>Eliminar permanentemente
+        </button>
+      {% endif %}
+    </div>
+  </div>
 </div>

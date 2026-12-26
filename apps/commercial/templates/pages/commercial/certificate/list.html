@@ -2,11 +2,11 @@
 {% load my_filters %}
 {% load static %}
 {% block columns %}
-  <th>Cliente</th>
-  <th>Servicio</th>
-  <th>Fecha de Emisión</th>
-  <th>Estado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Cliente</th>
+  <th scope="col">Servicio</th>
+  <th scope="col">Fecha de Emisión</th>
+  <th scope="col">Estado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.subscription.customer.display_name }}</td>
@@ -27,7 +27,7 @@
        data-bs-placement="bottom"
        aria-label="Descargar Certificado"
        data-bs-original-title="Descargar Certificado">
-      <i class="icon ti ti-download"></i>
+      <i class="icon ti ti-download" aria-hidden="true"></i>
     </a>
     <button type="button"
             class="btn btn-icon bg-blue-lt btn-sm"
@@ -35,9 +35,8 @@
             data-bs-target="#documentPdfModal"
             data-pdf-url="{% url 'commercial:certificado_pdf' object.uuid %}?inline=1"
             data-pdf-title="Certificado #{{ object.pk }}"
-            aria-label="Ver PDF"
-            title="Ver PDF">
-      <i class="icon ti ti-file-type-pdf"></i>
+            aria-label="Ver PDF">
+      <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
     </button>
     {% if object.record_active and perms.commercial.delete_certificate %}
       <button type="button"
@@ -49,7 +48,7 @@
               data-bs-placement="bottom"
               aria-label="Desactivar"
               data-bs-original-title="Desactivar certificado">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if is_superuser and not object.record_active %}
@@ -62,41 +61,13 @@
               data-bs-placement="bottom"
               aria-label="Eliminar permanentemente"
               data-bs-original-title="Eliminar permanentemente">
-        <i class="icon ti ti-trash-x"></i>
+        <i class="icon ti ti-trash-x" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>
 {% endblock %}
 {% block modal %}
-  <div class="modal modal-blur fade"
-       id="confirmDeleteModal"
-       tabindex="-1"
-       role="dialog"
-       aria-hidden="true"
-       data-bs-backdrop="static"
-       data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title" id="modalTitle"></h5>
-          <button type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-link link-secondary me-auto"
-                  data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn bg-red-lt" id="confirmDeleteBtn">Confirmar</button>
-        </div>
-        <form id="deleteForm" method="post" style="display: none;">
-          {% csrf_token %}
-        </form>
-      </div>
-    </div>
-  </div>
+  {% include 'includes/dashboard/modal_delete.html' %}
 {% endblock %}
 {% block extrajs %}
   {{ block.super }}
@@ -107,10 +78,22 @@
       if (confirmModal) {
         var modalTitle = document.getElementById('modalTitle');
         var modalBody = document.getElementById('modalBody');
+        var modalHeader = confirmModal.querySelector('.modal-header');
+        var closeBtn = confirmModal.querySelector('.btn-close');
         var confirmBtn = document.getElementById('confirmDeleteBtn');
         var form = document.getElementById('deleteForm');
         var Bootstrap = (window.tabler && window.tabler.bootstrap) || window.bootstrap;
         var modalInstance = (Bootstrap && Bootstrap.Modal) ? Bootstrap.Modal.getOrCreateInstance(confirmModal) : null;
+        var setConfirmTone = function (kind) {
+          var isWarning = kind === 'warning';
+          modalHeader.classList.toggle('bg-warning', isWarning);
+          modalHeader.classList.toggle('text-dark', isWarning);
+          modalHeader.classList.toggle('bg-danger', !isWarning);
+          modalHeader.classList.toggle('text-white', !isWarning);
+          if (closeBtn) closeBtn.classList.toggle('btn-close-white', !isWarning);
+          confirmBtn.classList.toggle('btn-warning', isWarning);
+          confirmBtn.classList.toggle('btn-danger', !isWarning);
+        };
         document.addEventListener('click', function (e) {
           var btn = e.target.closest('.action-btn');
           if (!btn) return;
@@ -121,10 +104,12 @@
             modalTitle.textContent = 'Desactivar certificado';
             modalBody.innerHTML = '<p>\u00BFEst\u00e1 seguro de desactivar el certificado <strong>' + name + '</strong>?</p><p class="text-muted">El registro se desactivar\u00e1 pero se conservar\u00e1 en la base de datos.</p>';
             form.action = '{% url "commercial:certificado_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+            setConfirmTone('warning');
           } else if (action === 'eliminar') {
             modalTitle.textContent = 'Eliminar permanentemente';
             modalBody.innerHTML = '<p>\u00BFEst\u00e1 seguro de <strong class="text-danger">eliminar permanentemente</strong> el certificado <strong>' + name + '</strong>?</p><p class="text-danger">Esta acci\u00f3n no se puede deshacer.</p>';
             form.action = '{% url "commercial:certificado_hard_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+            setConfirmTone('danger');
           }
           if (modalInstance) modalInstance.show();
         });

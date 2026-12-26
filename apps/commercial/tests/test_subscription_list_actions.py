@@ -97,8 +97,8 @@ class SubscriptionListActionsTests(TestCase):
 
         _, html = self._render(subscription)
 
-        self.assertNotIn('title="Facturar"', html)
-        self.assertNotIn('title="Editar"', html)
+        self.assertNotIn('aria-label="Facturar"', html)
+        self.assertNotIn('aria-label="Editar"', html)
         # Y tampoco la URL de facturación, que es la otra mitad del mismo botón.
         self.assertNotIn(reverse('commercial:factura_create'), html)
 
@@ -108,7 +108,7 @@ class SubscriptionListActionsTests(TestCase):
 
         _, html = self._render(subscription)
 
-        self.assertNotIn('title="Aprobar Pago"', html)
+        self.assertNotIn('aria-label="Aprobar Pago"', html)
         self.assertNotIn(reverse('commercial:suscripcion_approve', args=[subscription.uuid]), html)
 
     def test_subscription_anulada_no_ofrece_regenerar_factura(self):
@@ -126,7 +126,7 @@ class SubscriptionListActionsTests(TestCase):
 
         _, html = self._render(subscription)
 
-        self.assertNotIn('title="Anular suscripción"', html)
+        self.assertNotIn('aria-label="Anular suscripción"', html)
 
     def test_solicitada_activa_sigue_ofreciendo_facturar_y_editar(self):
         """El caso válido no se rompe: sigue habiendo botón de facturar."""
@@ -134,8 +134,8 @@ class SubscriptionListActionsTests(TestCase):
 
         _, html = self._render(subscription)
 
-        self.assertIn('title="Facturar"', html)
-        self.assertIn('title="Editar"', html)
+        self.assertIn('aria-label="Facturar"', html)
+        self.assertIn('aria-label="Editar"', html)
 
     # ---------------------------------------------------------------- T5
 
@@ -157,7 +157,7 @@ class SubscriptionListActionsTests(TestCase):
 
         _, html = self._render(subscription)
 
-        self.assertNotIn('title="Descargar Factura"', html)
+        self.assertNotIn('aria-label="Descargar Factura"', html)
 
     def test_si_ofrece_descargar_cuando_el_pdf_esta_listo(self):
         subscription = self._subscription('pending')
@@ -165,8 +165,8 @@ class SubscriptionListActionsTests(TestCase):
 
         _, html = self._render(subscription)
 
-        self.assertIn('title="Descargar Factura"', html)
-        self.assertIn('title="Ver Factura"', html)
+        self.assertIn('aria-label="Descargar Factura"', html)
+        self.assertIn('aria-label="Ver Factura"', html)
 
     # ---------------------------------------------------------------- T6
 
@@ -296,4 +296,4 @@ class LatestInvoicePdfReadyAnnotationTests(TestCase):
         fila = next(r for r in response.context['objects'] if r.pk == subscription.pk)
 
         self.assertFalse(fila.latest_invoice_pdf_ready)
-        self.assertNotIn('title="Descargar Factura"', response.content.decode())
+        self.assertNotIn('aria-label="Descargar Factura"', response.content.decode())

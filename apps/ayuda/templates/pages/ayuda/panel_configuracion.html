@@ -1,0 +1,293 @@
+{% extends 'layouts/dashboard.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
+      <h2 class="page-title">{{ role.title }}</h2>
+      <div class="text-secondary mt-1">
+        {{ role.summary }} Guía para el rol <strong>{{ role.role_label }}</strong>.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <div class="btn-list">
+        <a href="{% url 'ayuda:panel' %}"
+           class="btn btn-outline-secondary"
+           aria-label="Todas las guías">
+          <i class="icon ti ti-arrow-left me-1" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">Todas las guías</span>
+        </a>
+        {% if request.user.is_superuser or request.user|has_permission:'core.change_siteconfiguration' %}
+          <a href="{% url 'core:site_configuration' %}"
+             class="btn bg-primary-lt"
+             aria-label="Configuración del sitio">
+            <i class="icon ti ti-settings me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Configuración del sitio</span>
+          </a>
+        {% else %}
+          <a href="{% url 'core:email_recipient_list' %}"
+             class="btn bg-primary-lt"
+             aria-label="Listados de correo">
+            <i class="icon ti ti-mail me-1" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Listados de correo</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_panel_nav.html' %}</div>
+    <div class="col-12">
+      <div class="alert alert-blue" role="status">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <i class="icon ti ti-user-check" aria-hidden="true"></i>
+          <div>
+            Tu nivel en esta área es <span class="badge bg-green-lt">{{ role_level }}</span>.
+            Esta área reúne los datos institucionales, la apariencia y el horario del sitio, y los
+            listados de correo que usan los envíos automáticos.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-palette me-2" aria-hidden="true"></i>
+              Configuración del sitio
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              {% if request.user.is_superuser or request.user|has_permission:'core.change_siteconfiguration' %}
+                <a href="{% url 'core:site_configuration' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-settings me-1" aria-hidden="true"></i>
+                  Abrir configuración
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            La configuración del sitio es un registro único que controla la identidad visual, el
+            horario y el modo de mantenimiento del portal y del panel.
+          </p>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-color-swatch me-1" aria-hidden="true"></i>
+                    Colores y tema
+                  </h4>
+                  <p class="text-secondary small mb-0">
+                    Color primario de la paleta Tabler, base del tema, familia tipográfica y radio
+                    de esquina de las tarjetas. Los cambios se ven en una vista previa antes de
+                    guardar y se aplican a todo el sitio.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-photo me-1" aria-hidden="true"></i>
+                    Identidad
+                  </h4>
+                  <p class="text-secondary small mb-0">
+                    Logo de marca y favicon. Acepta JPG, PNG y GIF; no se admite SVG. Dejar el
+                    archivo en blanco conserva la imagen actual.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-clock me-1" aria-hidden="true"></i>
+                    Horario y región
+                  </h4>
+                  <p class="text-secondary small mb-0">
+                    Modo de zona horaria (automático con la zona del servidor o manual con
+                    diferencia fija respecto a UTC), formato de hora de 24 o 12 horas y vista
+                    previa en tiempo real de una fecha con la configuración elegida.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">
+                    <i class="icon ti ti-tool me-1" aria-hidden="true"></i>
+                    Modo de mantenimiento
+                  </h4>
+                  <p class="text-secondary small mb-0">
+                    Solo el superusuario puede activarlo desde esta pantalla. Mientras está activo,
+                    el portal público muestra la página de mantenimiento; los trabajadores pueden
+                    seguir entrando con su sesión y cerrarla desde <code>/login/</code> o
+                    <code>/logout/</code>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-azure mb-0" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-info-circle mt-1" aria-hidden="true"></i>
+              <div>
+                El permiso <code>core.change_siteconfiguration</code> permite editar tema, identidad
+                y horario. El interruptor de mantenimiento se valida aparte y queda reservado al
+                superusuario aunque tu cuenta pueda entrar al formulario.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4 d-flex flex-column">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Checklist de configuración</h3>
+          <ul class="list-unstyled text-secondary mb-0">
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Los datos fiscales de la empresa coinciden con los documentos oficiales?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿Hay una sola lista principal y recibió los envíos recientes?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El logo y el favicon se ven correctamente en el portal?
+            </li>
+            <li class="mb-2">
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿La zona horaria y el formato de hora coinciden con la hora local?
+            </li>
+            <li>
+              <i class="icon ti ti-check me-2" aria-hidden="true"></i>
+              ¿El modo de mantenimiento está desactivado fuera de una ventana de trabajo?
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-sm mt-3 flex-grow-1">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Permisos de esta área</h3>
+          <ul class="text-secondary small mb-0">
+            <li class="mb-2">
+              <strong>Ver</strong>: tu módulo se activa con permisos de edición de empresa o sitio,
+              o de consulta de listados de correo.
+            </li>
+            <li class="mb-2">
+              <strong>Editar</strong>: modificar datos de empresa, tema, identidad, horario y
+              listados.
+            </li>
+            <li>
+              <strong>Mantenimiento</strong>: solo superusuario, aunque tengas el permiso de la
+              pantalla.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-mail me-2" aria-hidden="true"></i>
+              Listados de correo
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'core:email_recipient_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Listado</a>
+              {% if request.user.is_superuser or request.user|has_permission:'core.add_emailrecipientlist' %}
+                <a href="{% url 'core:email_recipient_create' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-plus me-1" aria-hidden="true"></i>
+                  Nuevo listado
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            Un listado agrupa correos que reciben los envíos del portal (avisos, pronósticos y
+            novedades). Tiene nombre, descripción y la marca de <strong>Principal</strong>: la
+            lista principal recibe todos los envíos automáticos y solo puede haber una.
+          </p>
+          <ol class="text-secondary mb-3">
+            <li class="mb-2">
+              Desde <strong>Nuevo listado</strong> escribe el nombre y la descripción.
+            </li>
+            <li class="mb-2">
+              En la tabla de destinatarios añade correos uno a uno con <strong>Añadir
+              destinatario</strong>. El mismo correo no puede repetirse en una lista y un correo
+              que ya estaba en otra lista se reutiliza sin duplicar a la persona.
+            </li>
+            <li class="mb-2">
+              Marca <strong>Principal</strong> solo en la lista que debe recibir los envíos
+              automáticos.
+            </li>
+            <li>
+              En el listado ves cuántos correos de cada lista son alcanzables. Si la lista tiene
+              miembros sin confirmar o dados de baja, el contador lo aclara y esos correos no
+              reciben envíos.
+            </li>
+          </ol>
+          <div class="alert alert-warning mb-0" role="note">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon ti ti-alert-triangle mt-1" aria-hidden="true"></i>
+              <div>
+                Quitar un destinatario de un listado no lo borra del sistema: la persona conserva
+                su historia de consentimiento. Para darla de baja de todos los envíos debe usar el
+                enlace de baja de un correo o desmarcar la novedad en su perfil.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card card-sm h-100">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="card-title mb-0">
+              <i class="icon ti ti-building me-2" aria-hidden="true"></i>
+              Datos de la empresa
+            </h3>
+            <div class="d-flex flex-wrap gap-2">
+              {% if request.user.is_superuser or request.user|has_permission:'core.change_companysettings' %}
+                <a href="{% url 'core:company_settings' %}"
+                   class="btn btn-sm bg-primary-lt">
+                  <i class="icon ti ti-edit me-1" aria-hidden="true"></i>
+                  Editar datos de la empresa
+                </a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-secondary">
+            Datos fiscales del Centro que salen en facturas y documentos oficiales: nombre,
+            dirección, REEUP, NIT, cuenta y agencia bancaria, teléfonos y registro comercial.
+            Registro único: se actualiza, no se crea.
+          </p>
+          <ul class="text-secondary mb-0">
+            <li class="mb-2">
+              Revisa REEUP, NIT y cuenta bancaria antes de guardar: una factura emitida con esos
+              datos no se corrige sola.
+            </li>
+            <li>
+              Cada cambio queda en el registro de actividad con su usuario. Requiere el permiso
+              <code>core.change_companysettings</code>.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

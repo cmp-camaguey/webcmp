@@ -7,16 +7,15 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
       <h2 class="page-title">{{ title }}</h2>
     </div>
     <div class="col-auto ms-auto d-print-none">
       <div class="btn-list">
         {% if request.user|has_permission:'legal.view_contract' %}
           <a href="{% url 'legal:contrato_list' %}"
-             class="btn bg-blue-lt"
-             aria-label="Contratos"
-             title="Contratos">
+             class="btn bg-primary-lt"
+             aria-label="Contratos">
             <i class="icon ti ti-file-text me-1" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">Contratos</span>
           </a>
@@ -40,7 +39,7 @@
       <div class="card dashboard-card h-100">
         <div class="card-body">
           <div class="d-flex align-items-center">
-            <span class="avatar bg-green-lt me-3"><i class="icon ti ti-file-check"></i></span>
+            <span class="avatar bg-green-lt me-3"><i class="icon ti ti-file-check" aria-hidden="true"></i></span>
             <div>
               <div class="text-secondary small">Contratos vigentes</div>
               <div class="h2 mb-0 dashboard-figure">{{ active_contracts }}</div>
@@ -53,7 +52,8 @@
       <div class="card dashboard-card h-100">
         <div class="card-body">
           <div class="d-flex align-items-center">
-            <span class="avatar bg-yellow-lt me-3"><i class="icon ti ti-clock-exclamation"></i></span>
+            <span class="avatar bg-yellow-lt me-3"><i class="icon ti ti-clock-exclamation"
+                                                      aria-hidden="true"></i></span>
             <div>
               <div class="text-secondary small">Por vencer (30 días)</div>
               <div class="h2 mb-0 dashboard-figure">{{ expiring_contracts }}</div>
@@ -66,7 +66,7 @@
       <div class="card dashboard-card h-100">
         <div class="card-body">
           <div class="d-flex align-items-center">
-            <span class="avatar bg-red-lt me-3"><i class="icon ti ti-file-x"></i></span>
+            <span class="avatar bg-red-lt me-3"><i class="icon ti ti-file-x" aria-hidden="true"></i></span>
             <div>
               <div class="text-secondary small">Contratos vencidos</div>
               <div class="h2 mb-0 dashboard-figure">{{ expired_contracts }}</div>
@@ -79,7 +79,7 @@
       <div class="card dashboard-card h-100">
         <div class="card-body">
           <div class="d-flex align-items-center">
-            <span class="avatar bg-azure-lt me-3"><i class="icon ti ti-inbox"></i></span>
+            <span class="avatar bg-azure-lt me-3"><i class="icon ti ti-inbox" aria-hidden="true"></i></span>
             <div>
               <div class="text-secondary small">Solicitudes pendientes</div>
               <div class="h2 mb-0 dashboard-figure">{{ pending_dsar|add:pending_pir }}</div>
@@ -101,10 +101,10 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Contrato</th>
-                  <th>Cliente</th>
-                  <th>Vence</th>
-                  <th class="text-end">Restante</th>
+                  <th scope="col">Contrato</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Vence</th>
+                  <th scope="col" class="text-end">Restante</th>
                 </tr>
               </thead>
               <tbody>
@@ -134,7 +134,9 @@
             </table>
           </div>
         {% else %}
-          <div class="card-body pt-0 text-secondary">No hay contratos vigentes registrados.</div>
+          <div class="card-body pt-0">
+            {% include 'includes/empty_state.html' with icon='file-certificate' title='Sin contratos vigentes' message='No hay contratos vigentes registrados.' compact=True %}
+          </div>
         {% endif %}
       </div>
     </div>
@@ -148,7 +150,7 @@
             </div>
             {% if request.user|has_permission:'core.view_datasubjectrequest' %}
               <a href="{% url 'core:data_subject_request_list' %}"
-                 class="btn btn-sm bg-azure-lt">Ver todas ({{ pending_dsar }})</a>
+                 class="btn btn-sm bg-primary-lt">Ver todas ({{ pending_dsar }})</a>
             {% endif %}
           </div>
         </div>
@@ -157,9 +159,9 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Titular</th>
-                  <th>Tipo</th>
-                  <th>Estado</th>
+                  <th scope="col">Titular</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
@@ -180,7 +182,9 @@
             </table>
           </div>
         {% else %}
-          <div class="card-body pt-0 text-secondary">No hay solicitudes ARCO/ARCOP pendientes.</div>
+          <div class="card-body pt-0">
+            {% include 'includes/empty_state.html' with icon='file-search' title='Sin solicitudes ARCO/ARCOP' message='No hay solicitudes ARCO/ARCOP pendientes.' compact=True %}
+          </div>
         {% endif %}
       </div>
     </div>
@@ -194,7 +198,7 @@
             </div>
             {% if request.user|has_permission:'core.view_publicinformationrequest' %}
               <a href="{% url 'core:public_information_request_list' %}"
-                 class="btn btn-sm bg-azure-lt">Ver todas ({{ pending_pir }})</a>
+                 class="btn btn-sm bg-primary-lt">Ver todas ({{ pending_pir }})</a>
             {% endif %}
           </div>
         </div>
@@ -203,9 +207,9 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Solicitante</th>
-                  <th>Recibida</th>
-                  <th>Estado</th>
+                  <th scope="col">Solicitante</th>
+                  <th scope="col">Recibida</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
@@ -226,7 +230,9 @@
             </table>
           </div>
         {% else %}
-          <div class="card-body pt-0 text-secondary">No hay solicitudes de información pública pendientes.</div>
+          <div class="card-body pt-0">
+            {% include 'includes/empty_state.html' with icon='file-search' title='Sin solicitudes de información pública' message='No hay solicitudes de información pública pendientes.' compact=True %}
+          </div>
         {% endif %}
       </div>
     </div>

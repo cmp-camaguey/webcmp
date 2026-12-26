@@ -2,14 +2,14 @@
 {% load static %}
 {% load my_filters %}
 {% block columns %}
-  <th>Título</th>
-  <th>Precio</th>
-  <th>Fecha</th>
-  <th>Usuario</th>
-  <th>Tipo</th>
-  <th>Suscripciones</th>
-  <th>Registro</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Título</th>
+  <th scope="col">Precio</th>
+  <th scope="col">Fecha</th>
+  <th scope="col">Usuario</th>
+  <th scope="col">Tipo</th>
+  <th scope="col">Suscripciones</th>
+  <th scope="col">Registro</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.title }}</td>
@@ -50,7 +50,7 @@
        data-bs-placement="bottom"
        aria-label="Editar"
        data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
+      <i class="icon ti ti-edit" aria-hidden="true"></i>
     </a>
     {% if object.record_active and perms.commercial.delete_service %}
       <button type="button"
@@ -62,7 +62,7 @@
               data-bs-placement="bottom"
               aria-label="Desactivar"
               data-bs-original-title="Desactivar servicio">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if not object.record_active and perms.commercial.change_service %}
@@ -75,7 +75,7 @@
               data-bs-placement="bottom"
               aria-label="Reactivar"
               data-bs-original-title="Reactivar servicio">
-        <i class="icon ti ti-arrow-up"></i>
+        <i class="icon ti ti-arrow-up" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if is_superuser and not object.record_active %}
@@ -88,41 +88,13 @@
               data-bs-placement="bottom"
               aria-label="Eliminar permanentemente"
               data-bs-original-title="Eliminar permanentemente">
-        <i class="icon ti ti-trash-x"></i>
+        <i class="icon ti ti-trash-x" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>
 {% endblock %}
 {% block modal %}
-  <div class="modal modal-blur fade"
-       id="confirmDeleteModal"
-       tabindex="-1"
-       role="dialog"
-       aria-hidden="true"
-       data-bs-backdrop="static"
-       data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title" id="modalTitle"></h5>
-          <button type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-link link-secondary me-auto"
-                  data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn bg-red-lt" id="confirmDeleteBtn">Confirmar</button>
-        </div>
-        <form id="deleteForm" method="post" style="display: none;">
-          {% csrf_token %}
-        </form>
-      </div>
-    </div>
-  </div>
+  {% include 'includes/dashboard/modal_delete.html' %}
 {% endblock %}
 {% block extrajs %}
   {{ block.super }}
@@ -141,17 +113,20 @@
       const modalInstance = (Bootstrap && Bootstrap.Modal) ? Bootstrap.Modal.getOrCreateInstance(confirmModal) : null;
 
       function setupModalStyles(kind) {
-        if (kind === 'success') {
-          modalHeader.classList.remove('bg-danger', 'text-white');
-          modalHeader.classList.add('bg-success');
-          confirmBtn.classList.remove('btn-danger');
-          confirmBtn.classList.add('btn-success');
-        } else {
-          modalHeader.classList.remove('bg-success');
+        var closeBtn = confirmModal.querySelector('.btn-close');
+        modalHeader.classList.remove('bg-danger', 'bg-success', 'bg-warning', 'text-white', 'text-dark');
+        confirmBtn.classList.remove('btn-danger', 'btn-warning', 'bg-primary-lt');
+        if (kind === 'warning') {
+          modalHeader.classList.add('bg-warning', 'text-dark');
+          confirmBtn.classList.add('btn-warning');
+        } else if (kind === 'danger') {
           modalHeader.classList.add('bg-danger', 'text-white');
-          confirmBtn.classList.remove('btn-success');
           confirmBtn.classList.add('btn-danger');
+        } else {
+          modalHeader.classList.add('bg-success', 'text-white');
+          confirmBtn.classList.add('bg-primary-lt');
         }
+        if (closeBtn) closeBtn.classList.toggle('btn-close-white', kind !== 'warning');
       }
 
       document.addEventListener('click', function (e) {
@@ -166,12 +141,12 @@
           modalTitle.textContent = 'Desactivar servicio';
           modalBody.innerHTML = `<p>¿Está seguro de desactivar el servicio <strong>${name}</strong>?</p><p class="text-muted">El registro se desactivará pero se conservará en la base de datos.</p>`;
           form.action = '{% url "commercial:servicio_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
-          setupModalStyles('danger');
+          setupModalStyles('warning');
         } else if (action === 'reactivar') {
           modalTitle.textContent = 'Reactivar servicio';
           modalBody.innerHTML = `<p>¿Está seguro de reactivar el servicio <strong>${name}</strong>?</p><p class="text-muted">El servicio volverá a estar visible en el portal público.</p>`;
           form.action = '{% url "commercial:servicio_reactivate" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
-          setupModalStyles('success');
+          setupModalStyles('primary');
         } else if (action === 'eliminar') {
           modalTitle.textContent = 'Eliminar permanentemente';
           modalBody.innerHTML = `<p>¿Está seguro de <strong class="text-danger">eliminar permanentemente</strong> el servicio <strong>${name}</strong>?</p><p class="text-danger">Esta acción no se puede deshacer.</p>`;

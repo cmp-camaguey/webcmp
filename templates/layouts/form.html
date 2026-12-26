@@ -27,12 +27,12 @@
           {% block form_actions %}
             <div class="col-12">
               <div class="d-flex justify-content-end gap-2 pt-3 mt-3 border-top">
-                <button type="submit" class="btn bg-blue-lt">
-                  <i class="icon ti ti-check"></i> Aceptar
-                </button>
-                <a href="{{ url_list }}" class="btn bg-azure-lt">
-                  <i class="icon ti ti-x"></i> Cancelar
+                <a href="{{ url_list }}" class="btn bg-secondary-lt">
+                  <i class="icon ti ti-x" aria-hidden="true"></i> Cancelar
                 </a>
+                <button type="submit" class="btn bg-primary-lt">
+                  <i class="icon ti ti-check" aria-hidden="true"></i> Aceptar
+                </button>
               </div>
             </div>
           {% endblock form_actions %}
@@ -43,6 +43,5 @@
   {% include 'includes/home/document_pdf_modal.html' %}
   <script src="{% static 'dist/js/document-modal.js' %}"></script>
   <script src="{% static 'dist/libs/fslightbox/index.js' %}" defer></script>
-  {% block modal %}{% endblock %}
 {% endblock %}
 {% block extrajs %}{% endblock %}

@@ -1,13 +1,13 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Cliente</th>
-  <th>Tipo de Cliente</th>
-  <th>Identificación</th>
-  <th>Correo Electrónico</th>
-  <th>Número de Teléfono</th>
-  <th>Registro</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Cliente</th>
+  <th scope="col">Tipo de Cliente</th>
+  <th scope="col">Identificación</th>
+  <th scope="col">Correo Electrónico</th>
+  <th scope="col">Número de Teléfono</th>
+  <th scope="col">Registro</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>
@@ -45,73 +45,49 @@
     {% endif %}
   </td>
   <td class="text-end">
-    <a href="{% url 'commercial:cliente_update' object.uuid %}"
-       type="button"
-       class="btn btn-icon bg-orange-lt btn-sm"
-       data-bs-toggle="tooltip"
-       data-bs-placement="bottom"
-       aria-label="Editar"
-       data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
-    </a>
-    {% if object.record_active and perms.commercial.delete_customer %}
-      <button type="button"
-              class="btn btn-icon bg-red-lt btn-sm action-btn"
-              data-action="desactivar"
-              data-uuid="{{ object.uuid }}"
-              data-name="{{ object }}"
-              data-bs-toggle="tooltip"
-              data-bs-placement="bottom"
-              aria-label="Desactivar"
-              data-bs-original-title="Desactivar cliente">
-        <i class="icon ti ti-trash"></i>
-      </button>
-    {% endif %}
-    {% if is_superuser and not object.record_active %}
-      <button type="button"
-              class="btn btn-icon bg-red-lt btn-sm action-btn"
-              data-action="eliminar"
-              data-uuid="{{ object.uuid }}"
-              data-name="{{ object }}"
-              data-bs-toggle="tooltip"
-              data-bs-placement="bottom"
-              aria-label="Eliminar permanentemente"
-              data-bs-original-title="Eliminar permanentemente">
-        <i class="icon ti ti-trash-x"></i>
-      </button>
-    {% endif %}
+    <div class="d-flex flex-wrap justify-content-end gap-2">
+      <div class="dropdown">
+        <button type="button"
+                class="btn btn-icon bg-primary-lt btn-sm"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="Acciones">
+          <i class="icon ti ti-dots-vertical" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end"
+             data-bs-popper-config='{"strategy":"fixed"}'>
+          <a href="{% url 'commercial:cliente_update' object.uuid %}"
+             class="dropdown-item"
+             aria-label="Editar">
+            <i class="icon ti ti-edit me-2 text-orange" aria-hidden="true"></i>Editar
+          </a>
+          {% if object.record_active and perms.commercial.delete_customer %}
+            <button type="button"
+                    class="dropdown-item action-btn"
+                    data-action="desactivar"
+                    data-uuid="{{ object.uuid }}"
+                    data-name="{{ object }}"
+                    aria-label="Desactivar">
+              <i class="icon ti ti-trash me-2 text-danger" aria-hidden="true"></i>Desactivar cliente
+            </button>
+          {% endif %}
+          {% if is_superuser and not object.record_active %}
+            <button type="button"
+                    class="dropdown-item action-btn"
+                    data-action="eliminar"
+                    data-uuid="{{ object.uuid }}"
+                    data-name="{{ object }}"
+                    aria-label="Eliminar permanentemente">
+              <i class="icon ti ti-trash-x me-2 text-danger" aria-hidden="true"></i>Eliminar permanentemente
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </td>
 {% endblock %}
 {% block modal %}
-  <div class="modal modal-blur fade"
-       id="confirmDeleteModal"
-       tabindex="-1"
-       role="dialog"
-       aria-hidden="true"
-       data-bs-backdrop="static"
-       data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title" id="modalTitle"></h5>
-          <button type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-link link-secondary me-auto"
-                  data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn bg-red-lt" id="confirmDeleteBtn">Confirmar</button>
-        </div>
-        <form id="deleteForm" method="post" style="display: none;">
-          {% csrf_token %}
-        </form>
-      </div>
-    </div>
-  </div>
+  {% include 'includes/dashboard/modal_delete.html' %}
 {% endblock %}
 {% block extrajs %}
   {{ block.super }}
@@ -122,10 +98,22 @@
       if (confirmModal) {
         var modalTitle = document.getElementById('modalTitle');
         var modalBody = document.getElementById('modalBody');
+        var modalHeader = confirmModal.querySelector('.modal-header');
+        var closeBtn = confirmModal.querySelector('.btn-close');
         var confirmBtn = document.getElementById('confirmDeleteBtn');
         var form = document.getElementById('deleteForm');
         var Bootstrap = (window.tabler && window.tabler.bootstrap) || window.bootstrap;
         var modalInstance = (Bootstrap && Bootstrap.Modal) ? Bootstrap.Modal.getOrCreateInstance(confirmModal) : null;
+        var setConfirmTone = function (kind) {
+          var isWarning = kind === 'warning';
+          modalHeader.classList.toggle('bg-warning', isWarning);
+          modalHeader.classList.toggle('text-dark', isWarning);
+          modalHeader.classList.toggle('bg-danger', !isWarning);
+          modalHeader.classList.toggle('text-white', !isWarning);
+          if (closeBtn) closeBtn.classList.toggle('btn-close-white', !isWarning);
+          confirmBtn.classList.toggle('btn-warning', isWarning);
+          confirmBtn.classList.toggle('btn-danger', !isWarning);
+        };
         document.addEventListener('click', function (e) {
           var btn = e.target.closest('.action-btn');
           if (!btn) return;
@@ -136,10 +124,12 @@
             modalTitle.textContent = 'Desactivar cliente';
             modalBody.innerHTML = '<p>\u00BFEst\u00e1 seguro de desactivar el cliente <strong>' + name + '</strong>?</p><p class="text-muted">El registro se desactivar\u00e1 pero se conservar\u00e1 en la base de datos.</p>';
             form.action = '{% url "commercial:cliente_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+            setConfirmTone('warning');
           } else if (action === 'eliminar') {
             modalTitle.textContent = 'Eliminar permanentemente';
             modalBody.innerHTML = '<p>\u00BFEst\u00e1 seguro de <strong class="text-danger">eliminar permanentemente</strong> el cliente <strong>' + name + '</strong>?</p><p class="text-danger">Esta acci\u00f3n no se puede deshacer.</p>';
             form.action = '{% url "commercial:cliente_hard_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+            setConfirmTone('danger');
           }
           if (modalInstance) modalInstance.show();
         });
@@ -179,7 +169,7 @@
         var btn = e.target.closest('.bulk-action-btn');
         if (!btn) return;
         var uuids = Array.from(document.querySelectorAll('.bulk-row-checkbox:checked')).map(function (cb) { return cb.dataset.uuid; });
-        if (uuids.length === 0) { alert('Seleccione al menos un registro.'); return; }
+        if (uuids.length === 0) { showToast('Seleccione al menos un registro.', 'warning'); return; }
         var action = btn.dataset.action;
         var bulkUrl = btn.dataset.bulkUrl;
         if (action === 'export') {
@@ -197,7 +187,7 @@
             a.href = url; a.download = 'export.csv';
             document.body.appendChild(a); a.click();
             document.body.removeChild(a); URL.revokeObjectURL(url);
-          }).catch(function (err) { alert('Error al exportar: ' + err.message); });
+          }).catch(function (err) { showToast('Error al exportar: ' + err.message, 'danger'); });
         } else if (action === 'delete' || action === 'update') {
           window.__bulkActionConfirm = function () {
             var csrfToken = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
@@ -209,10 +199,10 @@
               headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
               body: body
             }).then(function (r) { return r.json(); }).then(function (data) {
-              if (data.error) { alert(data.error); return; }
-              alert('Procesados: ' + data.processed + ', omitidos: ' + data.skipped);
+              if (data.error) { showToast(data.error, 'danger'); return; }
+              showToast('Procesados: ' + data.processed + ', omitidos: ' + data.skipped, 'success');
               window.location.reload();
-            }).catch(function (err) { alert('Error: ' + err.message); });
+            }).catch(function (err) { showToast('Error: ' + err.message, 'danger'); });
           };
           window.__bulkConfirmTitle = btn.dataset.confirmTitle || 'Confirmar acción';
           window.__bulkConfirmMsg = btn.dataset.confirmMessage || '¿Está seguro de realizar esta acción?';

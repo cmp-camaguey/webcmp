@@ -714,7 +714,10 @@ class MeteogramFormHandler {
                 ? window.formatPickerDate(today)
                 : today.toISOString().split('T')[0];
         }
-        if (this.hourSelect) this.hourSelect.value = '00';
+        if (this.hourSelect) {
+            if (window.SelectUI) window.SelectUI.setValue(this.hourSelect, '00');
+            else this.hourSelect.value = '00';
+        }
 
         setTimeout(() => {
             this.updateDatetimeInit();

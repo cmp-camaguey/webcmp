@@ -2,7 +2,7 @@
 {% load static %}
 {% block body %}d-flex flex-column{% endblock %}
 {% block content %}
-  <div class="page page-center">
+  <div class="page page-center" id="main-content" tabindex="-1">
     <div class="container container-normal py-4">
       <div class="row align-items-center g-4">
         <div class="col-lg">
@@ -23,11 +23,12 @@
                     <h3 class="mb-4">Información Personal</h3>
                     <div class="row">
                       <div class="col-md-6 mb-3">
-                        <label class="form-label required">Nombre</label>
+                        <label class="form-label required" for="id_first_name">Nombre</label>
                         <input type="text"
                                class="form-control
                                       {% if form.first_name.errors %}is-invalid{% endif %}"
                                name="first_name"
+                               id="id_first_name"
                                placeholder="Juan"
                                value="{{ form.first_name.value|default:'' }}"
                                required
@@ -37,11 +38,12 @@
                         {% endif %}
                       </div>
                       <div class="col-md-6 mb-3">
-                        <label class="form-label required">Apellido</label>
+                        <label class="form-label required" for="id_last_name">Apellido</label>
                         <input type="text"
                                class="form-control
                                       {% if form.last_name.errors %}is-invalid{% endif %}"
                                name="last_name"
+                               id="id_last_name"
                                placeholder="Pérez"
                                value="{{ form.last_name.value|default:'' }}"
                                required
@@ -52,11 +54,12 @@
                       </div>
                     </div>
                     <div class="mb-3">
-                      <label class="form-label required">Teléfono</label>
+                      <label class="form-label required" for="id_phone">Teléfono</label>
                       <input type="text"
                              class="form-control
                                     {% if form.phone.errors %}is-invalid{% endif %}"
                              name="phone"
+                             id="id_phone"
                              placeholder="51234567, 32270000"
                              value="{{ form.phone.value|default:'' }}"
                              required
@@ -78,11 +81,12 @@
                        style="display: none">
                     <h3 class="mb-4">Credenciales de Acceso</h3>
                     <div class="mb-3">
-                      <label class="form-label required">Usuario</label>
+                      <label class="form-label required" for="id_username">Usuario</label>
                       <input type="text"
                              class="form-control
                                     {% if form.username.errors %}is-invalid{% endif %}"
                              name="username"
+                             id="id_username"
                              placeholder="usuario_cliente"
                              value="{{ form.username.value|default:'' }}"
                              required
@@ -92,11 +96,12 @@
                       {% endif %}
                     </div>
                     <div class="mb-3">
-                      <label class="form-label required">Correo Electrónico</label>
+                      <label class="form-label required" for="id_email">Correo Electrónico</label>
                       <input type="email"
                              class="form-control
                                     {% if form.email.errors %}is-invalid{% endif %}"
                              name="email"
+                             id="id_email"
                              placeholder="ejemplo@empresa.com"
                              value="{{ form.email.value|default:'' }}"
                              required>
@@ -108,11 +113,12 @@
                     </div>
                     <div class="row">
                       <div class="col-md-6 mb-3">
-                        <label class="form-label required">Contraseña</label>
+                        <label class="form-label required" for="id_password1">Contraseña</label>
                         <input type="password"
                                class="form-control
                                       {% if form.password1.errors %}is-invalid{% endif %}"
                                name="password1"
+                               id="id_password1"
                                placeholder="********"
                                required
                                minlength="8">
@@ -123,11 +129,12 @@
                         {% endif %}
                       </div>
                       <div class="col-md-6 mb-3">
-                        <label class="form-label required">Confirmar Contraseña</label>
+                        <label class="form-label required" for="id_password2">Confirmar Contraseña</label>
                         <input type="password"
                                class="form-control
                                       {% if form.password2.errors %}is-invalid{% endif %}"
                                name="password2"
+                               id="id_password2"
                                placeholder="********"
                                required>
                         {% if form.password2.errors %}
@@ -146,7 +153,7 @@
                     <h3 class="mb-4">Información del Cliente</h3>
                     <!-- Tipo de Cliente -->
                     <div class="mb-4">
-                      <label class="form-label required">Tipo de Cliente</label>
+                      <div class="form-label required">Tipo de Cliente</div>
                       <div class="d-flex gap-4">
                         {% for value, label in form.client_type.field.choices %}
                           <div class="form-check form-check-inline">
@@ -167,11 +174,12 @@
                     </div>
                     <div id="juridica-fields">
                       <div class="mb-3">
-                        <label class="form-label required">Nombre o Razón Social</label>
+                        <label class="form-label required" for="id_company_name">Nombre o Razón Social</label>
                         <input type="text"
                                class="form-control
                                       {% if form.company_name.errors %}is-invalid{% endif %}"
                                name="company_name"
+                               id="id_company_name"
                                placeholder="Mi Empresa S.A."
                                value="{{ form.company_name.value|default:'' }}"
                                maxlength="100"
@@ -182,19 +190,20 @@
                       </div>
                       <div class="row">
                         <div class="col-md-6 mb-3">
-                          <label class="form-label required">REEUP</label>
+                          <label class="form-label required" for="id_reeup">REEUP</label>
                           <input data-bs-toggle="tooltip"
                                  type="text"
                                  class="form-control
                                         {% if form.reeup.errors %}is-invalid{% endif %}"
                                  name="reeup"
+                                 id="id_reeup"
                                  placeholder="211.0.6749"
                                  value="{{ form.reeup.value|default:'' }}"
                                  maxlength="12"
                                  inputmode="numeric"
                                  autocomplete="off"
                                  pattern="\d{3}\.\d{1,2}\.\d{4,5}"
-                                 title="Formato: 3 dígitos, punto, 1 ó 2 dígitos, punto, 4 ó 5 dígitos"
+                                 data-bs-original-title="Formato: 3 dígitos, punto, 1 ó 2 dígitos, punto, 4 ó 5 dígitos"
                                  {% if form.client_type.value|default:form.client_type.field.initial == 'juridica' %}required{% endif %}>
                           {% if form.reeup.errors %}
                             <div class="invalid-feedback d-block">{{ form.reeup.errors.0 }}</div>
@@ -203,11 +212,12 @@
                           {% endif %}
                         </div>
                         <div class="col-md-6 mb-3">
-                          <label class="form-label required">NIT</label>
+                          <label class="form-label required" for="id_nit">NIT</label>
                           <input type="text"
                                  class="form-control
                                         {% if form.nit.errors %}is-invalid{% endif %}"
                                  name="nit"
+                                 id="id_nit"
                                  placeholder="12345678901"
                                  value="{{ form.nit.value|default:'' }}"
                                  maxlength="11"
@@ -225,11 +235,12 @@
                     </div>
                     <div id="natural-fields">
                       <div class="mb-3">
-                        <label class="form-label required">Documento de identidad</label>
+                        <label class="form-label required" for="id_identity_document">Documento de identidad</label>
                         <input type="text"
                                class="form-control
                                       {% if form.identity_document.errors %}is-invalid{% endif %}"
                                name="identity_document"
+                               id="id_identity_document"
                                placeholder="80010112345"
                                value="{{ form.identity_document.value|default:'' }}"
                                maxlength="20"
@@ -242,11 +253,12 @@
                     </div>
                     <div class="row">
                       <div class="col-md-6 mb-3">
-                        <label class="form-label required">Cuenta Bancaria</label>
+                        <label class="form-label required" for="id_account">Cuenta Bancaria</label>
                         <input type="text"
                                class="form-control
                                       {% if form.account.errors %}is-invalid{% endif %}"
                                name="account"
+                               id="id_account"
                                placeholder="1234567890123456"
                                value="{{ form.account.value|default:'' }}"
                                required
@@ -261,11 +273,12 @@
                         {% endif %}
                       </div>
                       <div class="col-md-6 mb-3">
-                        <label class="form-label required">Agencia Bancaria</label>
+                        <label class="form-label required" for="id_agency_bank">Agencia Bancaria</label>
                         <input type="text"
                                class="form-control
                                       {% if form.agency_bank.errors %}is-invalid{% endif %}"
                                name="agency_bank"
+                               id="id_agency_bank"
                                placeholder="BPA, BFI, etc."
                                value="{{ form.agency_bank.value|default:'' }}"
                                maxlength="100"
@@ -276,10 +289,11 @@
                       </div>
                     </div>
                     <div class="mb-3">
-                      <label class="form-label required">Dirección</label>
+                      <label class="form-label required" for="id_address">Dirección</label>
                       <textarea class="form-control
                                        {% if form.address.errors %}is-invalid{% endif %}"
                                 name="address"
+                                id="id_address"
                                 rows="2"
                                 placeholder="Av. Principal 123"
                                 required>{{ form.address.value|default:'' }}</textarea>
@@ -387,7 +401,7 @@
                     <button type="button" class="btn btn-primary" id="next-btn">Siguiente →</button>
                     <button type="submit"
                             form="registration-form"
-                            class="btn btn-success"
+                            class="btn btn-primary"
                             id="submit-btn"
                             style="display: none"
                             disabled>Completar Registro</button>

@@ -2,7 +2,9 @@
 <div class="row">
   <div class="col-lg-4">
     <div class="mb-3">
-      <label class="form-label{% if form.lp.field.required %} required{% endif %}">{{ form.lp.label }}</label>
+      <label class="form-label{% if form.lp.field.required %}
+                      required{% endif %}"
+             for="{{ form.lp.id_for_label }}">{{ form.lp.label }}</label>
       {{ form.lp|with_invalid }}
       {% if form.lp.errors %}<div class="invalid-feedback d-block">{{ form.lp.errors.0 }}</div>{% endif %}
     </div>
@@ -10,7 +12,8 @@
   <div class="col-lg-4">
     <div class="mb-3">
       <label class="form-label{% if form.nlp.field.required %}
-                      required{% endif %}">{{ form.nlp.label }}</label>
+                      required{% endif %}"
+             for="{{ form.nlp.id_for_label }}">{{ form.nlp.label }}</label>
       {{ form.nlp|with_invalid }}
       {% if form.nlp.errors %}<div class="invalid-feedback d-block">{{ form.nlp.errors.0 }}</div>{% endif %}
     </div>
@@ -27,7 +30,8 @@
   <div class="col-lg-4">
     <div class="mb-3">
       <label class="form-label{% if form.uv_index.field.required %}
-                      required{% endif %}">{{ form.uv_index.label }}</label>
+                      required{% endif %}"
+             for="{{ form.uv_index.id_for_label }}">{{ form.uv_index.label }}</label>
       {{ form.uv_index|with_invalid }}
       {% if form.uv_index.errors %}<div class="invalid-feedback d-block">{{ form.uv_index.errors.0 }}</div>{% endif %}
     </div>

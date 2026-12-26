@@ -3,7 +3,7 @@
 {% block form %}
   {% include 'includes/dashboard/form_card.html' with card_title='Información del Grupo' %}
   <div class="mb-3">
-    <label class="form-label required">Nombre del Grupo</label>
+    <label class="form-label required" for="{{ form.name.id_for_label }}">Nombre del Grupo</label>
     <input type="text"
            class="form-control
                   {% if form.name.errors %}is-invalid{% endif %}"
@@ -27,7 +27,7 @@
         <tr>
           <td class="text-nowrap fw-medium">
             Acceso de Administrador
-            <i class="icon ti ti-info-circle"></i>
+            <i class="icon ti ti-info-circle" aria-hidden="true"></i>
           </td>
           <td>
             <div class="d-flex justify-content-end">
@@ -113,7 +113,9 @@
           {% endfor %}
         {% empty %}
           <tr>
-            <td colspan="2" class="text-center text-muted">No se encontraron modelos con permisos definidos</td>
+            <td colspan="2" class="p-0">
+              {% include 'includes/empty_state.html' with icon='shield-off' title='Sin modelos con permisos' message='No se encontraron modelos con permisos definidos' compact=True %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>
@@ -179,7 +181,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!profileSelect || !profileDescription) return;
         var opt = profileSelect.selectedOptions[0];
         profileDescription.textContent = (opt && opt.value) ? (opt.dataset.description || '') : '';
-        profileDescription.title = profileDescription.textContent;
     }
 
     if (profileSelect) {
@@ -207,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var nameField = document.getElementById('{{ form.name.id_for_label }}');
             if (!nameField.value.trim()) {
                 e.preventDefault();
-                alert('Por favor, ingresa un nombre para el grupo.');
+                showToast('Por favor, ingresa un nombre para el grupo.', 'warning');
                 nameField.focus();
                 return false;
             }

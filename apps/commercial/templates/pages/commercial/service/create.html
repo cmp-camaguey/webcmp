@@ -18,7 +18,7 @@
     </div>
     <div class="col-md-6 mb-3">
       <label class="form-label required" for="id_service_type">{{ form.service_type.label }}</label>
-      <select class="form-control
+      <select class="form-select
                      {% if form.service_type.errors %}is-invalid{% endif %}"
               name="service_type"
               id="id_service_type"
@@ -53,7 +53,7 @@
   <div class="row">
     <div class="col-md-4 mb-3" id="field_category" style="display: none;">
       <label class="form-label" for="id_service_category">{{ form.service_category.label }}</label>
-      <select class="form-control
+      <select class="form-select
                      {% if form.service_category.errors %}is-invalid{% endif %}"
               name="service_category"
               id="id_service_category">
@@ -104,60 +104,79 @@
   <div class="row" id="row_files">
     <div class="col-md-6 mb-3" id="field_pdf" style="display: none;">
       <label class="form-label required" for="{{ form.pdf.id_for_label }}">{{ form.pdf.label }}</label>
-      <div class="card">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="me-3">{% include 'includes/partials/pdf_avatar.html' %}</div>
-            <div class="flex-grow-1">
-              <input type="file"
-                     class="form-control
-                            {% if form.pdf.errors %}is-invalid{% endif %}"
-                     id="{{ form.pdf.id_for_label }}"
-                     name="{{ form.pdf.name }}"
-                     accept=".pdf"
-                     required>
-              <small class="text-muted">Solo archivos PDF. Máximo 10MB.</small>
-              {% if form.pdf.errors %}
-                <div class="invalid-feedback d-block mt-2">{{ form.pdf.errors.0 }}</div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
+      <div class="dropzone{% if form.pdf.errors %}
+                    is-invalid{% endif %}"
+           data-bs-toggle="dropzone"
+           data-bs-text-remove="Quitar archivo"
+           data-bs-text-invalid-type="Este tipo de archivo no está permitido">
+        <label class="dropzone-area">
+          <input class="dropzone-input"
+                 type="file"
+                 id="{{ form.pdf.id_for_label }}"
+                 name="{{ form.pdf.name }}"
+                 accept=".pdf"
+                 required>
+          <svg xmlns="http://www.w3.org/2000/svg"
+               width="24"
+               height="24"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true"
+               focusable="false"
+               class="icon icon-md">
+            <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+            <path d="M9 15l3 -3l3 3" />
+            <path d="M12 12l0 9" />
+          </svg>
+          <span class="dropzone-title">Arrastra el PDF aquí o haz clic para seleccionar</span>
+          <span class="dropzone-hint">Solo archivos PDF. Máximo 10MB.</span>
+        </label>
       </div>
+      {% if form.pdf.errors %}
+        <div class="invalid-feedback d-block mt-2">{{ form.pdf.errors.0 }}</div>
+      {% endif %}
     </div>
     <div class="col-md-6 mb-3" id="field_image" style="display: none;">
       <label class="form-label required" for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
-      <div class="card">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="me-3">
-              <div class="avatar rounded-circle"
-                   style="width: 64px;
-                          height: 64px;
-                          overflow: hidden">
-                <img src="{{ form.instance.get_image_url }}"
-                     alt="Imagen"
-                     style="width: 100%;
-                            height: 100%;
-                            object-fit: cover">
-              </div>
-            </div>
-            <div class="flex-grow-1">
-              <input type="file"
-                     class="form-control
-                            {% if form.image.errors %}is-invalid{% endif %}"
-                     id="{{ form.image.id_for_label }}"
-                     name="{{ form.image.name }}"
-                     accept="image/*"
-                     required>
-              <small class="text-muted">Formatos: JPG, PNG, GIF. Máximo 2MB.</small>
-              {% if form.image.errors %}
-                <div class="invalid-feedback d-block mt-2">{{ form.image.errors.0 }}</div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
+      <div class="dropzone{% if form.image.errors %}
+                    is-invalid{% endif %}"
+           data-bs-toggle="dropzone"
+           data-bs-text-remove="Quitar archivo"
+           data-bs-text-invalid-type="Este tipo de archivo no está permitido">
+        <label class="dropzone-area">
+          <input class="dropzone-input"
+                 type="file"
+                 id="{{ form.image.id_for_label }}"
+                 name="{{ form.image.name }}"
+                 accept="image/*"
+                 required>
+          <svg xmlns="http://www.w3.org/2000/svg"
+               width="24"
+               height="24"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true"
+               focusable="false"
+               class="icon icon-md">
+            <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+            <path d="M9 15l3 -3l3 3" />
+            <path d="M12 12l0 9" />
+          </svg>
+          <span class="dropzone-title">Arrastra la imagen aquí o haz clic para seleccionar</span>
+          <span class="dropzone-hint">Formatos: JPG, PNG, GIF. Máximo 2MB.</span>
+        </label>
       </div>
+      {% if form.image.errors %}
+        <div class="invalid-feedback d-block mt-2">{{ form.image.errors.0 }}</div>
+      {% endif %}
     </div>
   </div>
   </div>
@@ -233,7 +252,8 @@
         imageInput.disabled = false;
         codeInput.disabled = true;
         priceInput.disabled = true;
-        categoryInput.disabled = true;
+        if (window.SelectUI) window.SelectUI.setDisabled(categoryInput, true);
+        else categoryInput.disabled = true;
         pdfInput.required = true;
         imageInput.required = true;
         codeInput.required = false;
@@ -251,7 +271,8 @@
         imageInput.disabled = false;
         codeInput.disabled = false;
         priceInput.disabled = false;
-        categoryInput.disabled = false;
+        if (window.SelectUI) window.SelectUI.setDisabled(categoryInput, false);
+        else categoryInput.disabled = false;
         pdfInput.required = false;
         imageInput.required = true;
         codeInput.required = true;
@@ -266,7 +287,8 @@
         imageInput.disabled = true;
         codeInput.disabled = true;
         priceInput.disabled = true;
-        categoryInput.disabled = true;
+        if (window.SelectUI) window.SelectUI.setDisabled(categoryInput, true);
+        else categoryInput.disabled = true;
         pdfInput.required = false;
         imageInput.required = false;
         codeInput.required = false;

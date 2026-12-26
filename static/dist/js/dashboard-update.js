@@ -119,7 +119,6 @@
       // `text-truncate` no recorta nada: el mensaje largo desborda el menu.
       subject.style.minWidth = '0';
       subject.textContent = entry.subject || '(sin mensaje)';
-      subject.title = entry.subject || '';
 
       row.appendChild(sha);
       row.appendChild(subject);
@@ -412,7 +411,7 @@
       confirmTarget.textContent = targetLabel(current);
     }
     if (!confirmModal) {
-      // El global de Tabler 1.5.1 es `window.tabler.bootstrap`; `window.bootstrap`
+      // El global de Tabler 1.8.6 es `window.tabler.bootstrap`; `window.bootstrap`
       // no existe. Mismo patron que tasks-monitor/document-modal/utils: el
       // proyecto entero abre modales asi. Sin bootstrap, el confirm nativo
       // tambien impide el disparo accidental.

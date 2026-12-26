@@ -13,10 +13,10 @@
           <table class="table table-vcenter">
             <thead>
               <tr>
-                <th>Año</th>
-                <th>Título</th>
-                <th>Descripción</th>
-                <th class="text-end">Documento</th>
+                <th scope="col">Año</th>
+                <th scope="col">Título</th>
+                <th scope="col">Descripción</th>
+                <th scope="col" class="text-end">Documento</th>
               </tr>
             </thead>
             <tbody>
@@ -29,8 +29,8 @@
                     {% if report.file %}
                       <a href="{{ report.file.url }}"
                          target="_blank"
-                         class="btn btn-sm bg-blue-lt">
-                        <i class="icon ti ti-file-type-pdf me-1"></i>Ver
+                         class="btn btn-sm bg-primary-lt">
+                        <i class="icon ti ti-file-type-pdf me-1" aria-hidden="true"></i>Ver
                       </a>
                     {% else %}
                       <span class="text-secondary">—</span>

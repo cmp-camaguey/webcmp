@@ -30,20 +30,21 @@
                     <!-- Metadata de la suscripción -->
                     <div class="d-flex flex-column flex-grow-1 text-secondary mb-3">
                       <div class="mb-2">
-                        <i class="icon me-1 ti ti-calendar"></i>
+                        <i class="icon me-1 ti ti-calendar" aria-hidden="true"></i>
                         Inicio: <strong>{{ subscription.start_date|date:'d/m/Y' }}</strong>
                       </div>
                       <div class="mb-2">
-                        <i class="icon me-1 ti ti-tag"></i>
+                        <i class="icon me-1 ti ti-tag" aria-hidden="true"></i>
                         Categoría: <strong>{{ subscription.service.get_service_category_display }}</strong>
                       </div>
                       <div class="mb-2">
-                        <i class="icon me-1 ti ti-calendar-event"></i>
+                        <i class="icon me-1 ti ti-calendar-event" aria-hidden="true"></i>
                         Período: <strong>{{ subscription.get_quantity_period_display }}</strong>
                       </div>
                       {% if subscription.payment_method %}
                         <div class="mb-2">
-                          <i class="icon me-1 ti {{ subscription.payment_method|payment_method_icon }}"></i>
+                          <i class="icon me-1 ti {{ subscription.payment_method|payment_method_icon }}"
+                             aria-hidden="true"></i>
                           {{ subscription.get_payment_method_display }}
                         </div>
                       {% endif %}
@@ -57,24 +58,24 @@
                     <div class="d-flex flex-wrap justify-content-end gap-2">
                       {% if subscription.latest_invoice_uuid %}
                         <button type="button"
-                                class="btn btn-pill bg-azure-lt"
+                                class="btn btn-pill bg-primary-lt"
                                 data-bs-toggle="modal"
                                 data-bs-target="#documentPdfModal"
                                 data-pdf-url="{% url 'commercial:factura_download' subscription.latest_invoice_uuid %}?inline=1"
                                 data-pdf-title="Factura de {{ subscription.service.title }}">
-                          <i class="icon ti ti-receipt"></i> Ver factura
+                          <i class="icon ti ti-receipt" aria-hidden="true"></i> Ver factura
                         </button>
                       {% endif %}
                       {% with certificate=subscription.certificates.first %}
                         {% if certificate and certificate.pdf %}
                           {% url 'commercial:certificado_pdf' certificate.uuid as cert_pdf_url %}
                           <button type="button"
-                                  class="btn btn-pill bg-blue-lt"
+                                  class="btn btn-pill bg-primary-lt"
                                   data-bs-toggle="modal"
                                   data-bs-target="#documentPdfModal"
                                   data-pdf-url="{{ cert_pdf_url }}?inline=1"
                                   data-pdf-title="{{ subscription.service.title }}">
-                            <i class="icon ti ti-file-type-pdf"></i>
+                            <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
                             Ver certificado
                           </button>
                         {% elif subscription.payment_status == 'paid' %}
@@ -82,11 +83,12 @@
                         {% endif %}
                       {% endwith %}
                       {% if subscription.payment_status == 'pending' and subscription.payment_method == 'qr' %}
-                        <a href="{% url 'home:payment' %}" class="btn btn-pill bg-blue-lt">
-                          <i class="icon ti ti-qrcode"></i> Pagar con QR
+                        <a href="{% url 'home:payment' %}" class="btn btn-pill bg-primary-lt">
+                          <i class="icon ti ti-qrcode" aria-hidden="true"></i> Pagar con QR
                         </a>
                       {% elif subscription.payment_status == 'requested' %}
-                        <span class="badge bg-blue-lt"><i class="icon ti ti-clock"></i> En proceso</span>
+                        <span class="badge bg-blue-lt"><i class="icon ti ti-clock"
+                                                          aria-hidden="true"></i> En proceso</span>
                       {% endif %}
                     </div>
                   </div>
@@ -99,13 +101,7 @@
             <div class="col-12">
               <div class="card">
                 <div class="card-body">
-                  <div class="text-center py-5">
-                    <img src="{% static 'dist/img/webp/boy-refresh.webp' %}"
-                         class="img-fluid w-25"
-                         alt="No hay publicaciones" />
-                    <p class="empty-title mt-4">Nada que mostrar...</p>
-                    <p class="empty-subtitle text-secondary">No tienes servicios contratados en este momento.</p>
-                  </div>
+                  {% include 'includes/empty_state.html' with image='dist/img/webp/boy-refresh.webp' image_class='img-fluid w-25' title='Sin servicios contratados' message='No tienes servicios contratados en este momento.' %}
                 </div>
               </div>
             </div>

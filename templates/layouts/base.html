@@ -2,13 +2,13 @@
 {% load static %}
 <!--
 * Tabler - Premium and Open Source dashboard template with responsive and high quality UI.
-* @version 1.5.1
+* @version 1.8.6
 * @link https://tabler.io
 * Copyright 2018-2026 The Tabler Authors
 * Copyright 2018-2026 codecalm.net Paweł Kuna
 * Licensed under MIT (https://github.com/tabler/tabler/blob/master/LICENSE)
  -->
-<html lang="es" data-bs-theme="light"{# djlint:off #}{% block html_attrs %} data-bs-navbar-position="vertical"{% endblock %}{# djlint:on #}>
+<html lang="es"{# djlint:off #}{% block html_attrs %} data-bs-navbar-position="vertical"{% endblock %}{# djlint:on #}>
   <head>
     <title>
       {% block title %}
@@ -20,7 +20,7 @@
     {% block extrahead %}{% endblock %}
   </head>
   <body class="{% block body %} {% endblock %}">
-    <script src="{% static 'dist/js/tabler-theme.min.js' %}"></script>
+    <a href="#main-content" class="skip-link visually-hidden-focusable">Saltar al contenido principal</a>
     <div class="page">
       {% block page %}{% endblock %}
     </div>

@@ -15,10 +15,10 @@
             <table class="table table-vcenter">
               <thead>
                 <tr>
-                  <th>Partida</th>
-                  <th class="text-end">Planificado</th>
-                  <th class="text-end">Ejecutado</th>
-                  <th class="text-end">% Ejecución</th>
+                  <th scope="col">Partida</th>
+                  <th scope="col" class="text-end">Planificado</th>
+                  <th scope="col" class="text-end">Ejecutado</th>
+                  <th scope="col" class="text-end">% Ejecución</th>
                 </tr>
               </thead>
               <tbody>
@@ -31,7 +31,9 @@
                   </tr>
                 {% empty %}
                   <tr>
-                    <td colspan="4" class="text-secondary">No hay partidas publicadas para este período.</td>
+                    <td colspan="4" class="p-0">
+                      {% include 'includes/empty_state.html' with icon='receipt' title='Sin partidas' message='No hay partidas publicadas para este período.' compact=True %}
+                    </td>
                   </tr>
                 {% endfor %}
               </tbody>

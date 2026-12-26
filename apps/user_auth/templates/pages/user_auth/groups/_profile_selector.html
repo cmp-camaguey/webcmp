@@ -1,9 +1,9 @@
 {% if permission_profiles %}
   <div class="col-md-12 mb-3">
     <div class="d-flex justify-content-between align-items-center">
-      <label class="form-label">Aplicar perfil predefinido</label>
+      <label class="form-label" for="profile-select">Aplicar perfil predefinido</label>
       <button type="button"
-              class="btn btn-link btn-sm text-secondary"
+              class="btn btn-link link-secondary btn-sm"
               id="clear-all-btn">Desmarcar todos</button>
     </div>
     <div class="input-group mt-1">
@@ -19,7 +19,7 @@
           </option>
         {% endfor %}
       </select>
-      <button type="button" class="btn bg-blue-lt" id="apply-profile-btn">Aplicar</button>
+      <button type="button" class="btn bg-primary-lt" id="apply-profile-btn">Aplicar</button>
     </div>
     <div class="form-hint mt-1 text-truncate" id="profile-description"></div>
   </div>

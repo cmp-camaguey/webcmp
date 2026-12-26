@@ -26,7 +26,7 @@
                       <p class="text-secondary mt-2">{{ service.summary }}</p>
                       <div class="d-flex flex-column flex-grow-1 text-secondary mb-3">
                         <div class="mb-2">
-                          <i class="icon me-1 ti ti-calendar"></i>
+                          <i class="icon me-1 ti ti-calendar" aria-hidden="true"></i>
                           Publicado: <strong>{{ service.date|date:'j/n/Y' }}</strong>
                         </div>
                         <div class="mb-2">
@@ -39,12 +39,12 @@
                         {% if service.pdf %}
                           {% url 'home:service_pdf' service.uuid as service_pdf_url %}
                           <button type="button"
-                                  class="btn btn-pill bg-blue-lt"
+                                  class="btn btn-pill bg-primary-lt"
                                   data-bs-toggle="modal"
                                   data-bs-target="#documentPdfModal"
                                   data-pdf-url="{{ service_pdf_url }}?inline=1"
                                   data-pdf-title="{{ service.title }}">
-                            <i class="icon ti ti-file-type-pdf"></i>
+                            <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i>
                             Ver PDF
                           </button>
                         {% else %}
@@ -62,13 +62,7 @@
             <div class="col-12">
               <div class="card">
                 <div class="card-body">
-                  <div class="text-center py-5">
-                    <img src="{% static 'dist/img/webp/boy-refresh.webp' %}"
-                         class="img-fluid w-25"
-                         alt="No hay publicaciones" />
-                    <p class="empty-title mt-4">Nada que mostrar...</p>
-                    <p class="empty-subtitle text-secondary">No se han encontrado servicios para mostrar en este momento.</p>
-                  </div>
+                  {% include 'includes/empty_state.html' with image='dist/img/webp/boy-refresh.webp' image_class='img-fluid w-25' title='Sin servicios' message='No se han encontrado servicios para mostrar en este momento.' %}
                 </div>
               </div>
             </div>

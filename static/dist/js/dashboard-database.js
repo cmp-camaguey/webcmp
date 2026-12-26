@@ -214,12 +214,12 @@
       var group = document.createElement('div');
       group.className = 'btn-list justify-content-end';
 
-      var dlBtn = makeIconButton('btn-icon bg-azure-lt btn-sm', 'ti-download', 'Descargar');
+      var dlBtn = makeIconButton('btn-icon bg-primary-lt btn-sm', 'ti-download', 'Descargar');
       dlBtn.disabled = busy;
       dlBtn.addEventListener('click', function () { openDownload(item.name); });
       group.appendChild(dlBtn);
 
-      var rsBtn = makeIconButton('btn-icon bg-red-lt btn-sm', 'ti-database-import', 'Restaurar');
+      var rsBtn = makeIconButton('btn-icon btn-ghost-danger btn-sm', 'ti-database-import', 'Restaurar');
       rsBtn.disabled = busy;
       rsBtn.addEventListener('click', function () { openRestore(item.name); });
       group.appendChild(rsBtn);
@@ -254,7 +254,12 @@
     renderTable(data.manifest);
     if (backupButton) {
       backupButton.disabled = busy || data.can_request === false;
-      backupButton.title = data.can_request === false ? 'El servidor no acepta peticiones de respaldo.' : '';
+      backupButton.setAttribute(
+        'aria-label',
+        data.can_request === false
+          ? 'El servidor no acepta peticiones de respaldo.'
+          : 'Respaldar ahora'
+      );
     }
     if (uploadButton) uploadButton.disabled = busy;
   }

@@ -4,7 +4,7 @@
   <li class="nav-item {% if 'index' in segment %}active{% endif %}">
     <a class="nav-link" href="{% url 'home:index' %}">
       <span class="nav-link-icon d-md-none d-lg-inline-block">
-        <i class="icon ti ti-home"></i>
+        <i class="icon ti ti-home" aria-hidden="true"></i>
       </span>
       <span class="nav-link-title">Inicio</span>
     </a>
@@ -18,7 +18,7 @@
        role="button"
        aria-expanded="false">
       <span class="nav-link-icon d-md-none d-lg-inline-block">
-        <i class="icon ti ti-temperature-sun"></i>
+        <i class="icon ti ti-temperature-sun" aria-hidden="true"></i>
       </span>
       <span class="nav-link-title">El Tiempo</span>
     </a>
@@ -50,7 +50,7 @@
        role="button"
        aria-expanded="false">
       <span class="nav-link-icon d-md-none d-lg-inline-block">
-        <i class="icon ti ti-alert-triangle"></i>
+        <i class="icon ti ti-alert-triangle" aria-hidden="true"></i>
       </span>
       <span class="nav-link-title">Avisos</span>
       {% with total=early_warning_count|add:tropical_cyclone_count|add:storm_warning_count %}
@@ -99,7 +99,7 @@
        role="button"
        aria-expanded="false">
       <span class="nav-link-icon d-md-none d-lg-inline-block">
-        <i class="icon ti ti-atom"></i>
+        <i class="icon ti ti-atom" aria-hidden="true"></i>
       </span>
       <span class="nav-link-title">Física de la atmósfera</span>
     </a>
@@ -129,7 +129,7 @@
        role="button"
        aria-expanded="false">
       <span class="nav-link-icon d-md-none d-lg-inline-block">
-        <i class="icon ti ti-tools"></i>
+        <i class="icon ti ti-tools" aria-hidden="true"></i>
       </span>
       <span class="nav-link-title">Servicios</span>
       {% if user.is_authenticated and user.commercial_customer and client_pending_actions > 0 %}
@@ -169,7 +169,7 @@
   <li class="nav-item {% if 'satelitales' in segment %}active{% endif %}">
     <a class="nav-link" href="{% url 'home:satellite' %}">
       <span class="nav-link-icon d-md-none d-lg-inline-block">
-        <i class="icon ti ti-satellite"></i>
+        <i class="icon ti ti-satellite" aria-hidden="true"></i>
       </span>
       <span class="nav-link-title">Imágenes Satelitales</span>
     </a>
@@ -183,7 +183,7 @@
        role="button"
        aria-expanded="false">
       <span class="nav-link-icon d-md-none d-lg-inline-block">
-        <i class="icon ti ti-building-bank"></i>
+        <i class="icon ti ti-building-bank" aria-hidden="true"></i>
       </span>
       <span class="nav-link-title">Institución</span>
     </a>
@@ -202,9 +202,18 @@
   {#                    <li class="nav-item {% if 'pago_qr' in segment %}active{% endif %}">#}
   {#                        <a class="nav-link" href="{% url 'home:payment' %}">#}
   {#                        <span class="nav-link-icon d-md-none d-lg-inline-block">#}
-  {#                            <i class="icon ti ti-qrcode"></i>#}
+  {#                            <i class="icon ti ti-qrcode" aria-hidden="true"></i>#}
   {#                        </span>#}
   {#                            <span class="nav-link-title">Pagos en linea</span>#}
   {#                        </a>#}
   {#                    </li>#}
+  <!-- Ayuda -->
+  <li class="nav-item {% if 'ayuda' in segment %}active{% endif %}">
+    <a class="nav-link" href="{% url 'ayuda:index' %}">
+      <span class="nav-link-icon d-md-none d-lg-inline-block">
+        <i class="icon ti ti-help" aria-hidden="true"></i>
+      </span>
+      <span class="nav-link-title">Ayuda</span>
+    </a>
+  </li>
 </ul>

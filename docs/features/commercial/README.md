@@ -2,8 +2,8 @@
 title: Feature: Commercial
 owner: TBD
 sources:
-  - apps/commercial/
-verified: 1fe89846
+  - apps/commercial/**
+verified: 06153b6e
 status: current
 ---
 

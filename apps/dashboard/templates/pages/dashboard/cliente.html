@@ -7,7 +7,7 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
       <h2 class="page-title">{{ title }}</h2>
     </div>
   </div>
@@ -43,7 +43,8 @@
           <div class="card-status-top bg-warning"></div>
           <div class="card-body py-3">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"></i></span>
+              <span class="avatar avatar-sm bg-yellow-lt"><i class="icon ti ti-alert-triangle"
+                                                             aria-hidden="true"></i></span>
               <div class="dashboard-eyebrow mb-0">Requiere atención</div>
             </div>
             <div class="text-secondary small">
@@ -80,7 +81,8 @@
               <div class="dashboard-eyebrow mb-1">Suscripciones</div>
               <h3 class="card-title mb-0">Mis suscripciones</h3>
             </div>
-            <a href="{% url 'commercial:suscripcion_list' %}" class="btn btn-sm">Ver todas</a>
+            <a href="{% url 'commercial:suscripcion_list' %}"
+               class="btn btn-sm bg-primary-lt">Ver todas</a>
           </div>
         </div>
         {% if client_all_subs %}
@@ -88,9 +90,9 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Servicio</th>
-                  <th>Inicio</th>
-                  <th>Estado</th>
+                  <th scope="col">Servicio</th>
+                  <th scope="col">Inicio</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
@@ -100,15 +102,7 @@
                     <td class="text-secondary">
                       {% if sub.start_date %}{{ sub.start_date|date:'d/m/Y' }}{% else %}-{% endif %}
                     </td>
-                    <td>
-                      {% if sub.payment_status == 'paid' %}
-                        <span class="badge bg-green-lt">Activa</span>
-                      {% elif sub.payment_status == 'pending' %}
-                        <span class="badge bg-yellow-lt">Pendiente</span>
-                      {% else %}
-                        <span class="badge bg-azure-lt">Solicitada</span>
-                      {% endif %}
-                    </td>
+                    <td>{% include 'includes/commercial/subscription/status_cell.html' with subscription=sub %}</td>
                   </tr>
                 {% endfor %}
               </tbody>
@@ -139,10 +133,10 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Número</th>
-                  <th>Fecha</th>
-                  <th>Monto</th>
-                  <th>Estado</th>
+                  <th scope="col">Número</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Monto</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
@@ -183,9 +177,9 @@
             <table class="table table-vcenter card-table">
               <thead>
                 <tr>
-                  <th>Servicio</th>
-                  <th>Emitido</th>
-                  <th class="w-1"></th>
+                  <th scope="col">Servicio</th>
+                  <th scope="col">Emitido</th>
+                  <th scope="col" class="w-1"></th>
                 </tr>
               </thead>
               <tbody>
@@ -195,8 +189,8 @@
                     <td class="text-secondary">{{ certificate.issued_date|date:'d/m/Y' }}</td>
                     <td class="text-end">
                       <a href="{% url 'commercial:certificado_pdf' certificate.uuid %}"
-                         class="btn btn-sm">
-                        <i class="icon ti ti-file-download"></i> Descargar
+                         class="btn btn-sm bg-primary-lt">
+                        <i class="icon ti ti-file-download" aria-hidden="true"></i> Descargar
                       </a>
                     </td>
                   </tr>
@@ -213,6 +207,19 @@
         {% endif %}
       </div>
     </div>
+    <div class="col-12 col-lg-8">
+      <div class="card h-100">
+        <div class="card-body pb-0">
+          <div class="mb-3">
+            <div class="dashboard-eyebrow mb-1">Actividad</div>
+            <h3 class="card-title mb-0">Actividad reciente</h3>
+          </div>
+        </div>
+        <div class="card-body pt-0">
+          {% include 'includes/commercial/activity_timeline.html' with activity=client_activity empty_title='Sin actividad reciente' empty_message='Acá vas a ver los cambios recientes de tus servicios y facturas.' %}
+        </div>
+      </div>
+    </div>
     <div class="col-12 col-lg-4">
       <div class="card h-100">
         <div class="card-body">
@@ -226,7 +233,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body">
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-repeat"></i></span>
+                    <span class="avatar avatar-sm bg-green-lt"><i class="icon ti ti-repeat"
+                                                                  aria-hidden="true"></i></span>
                     <div class="fw-medium">Mis suscripciones</div>
                   </div>
                   <div class="text-secondary small">Ver estado y detalle de tus suscripciones.</div>
@@ -238,7 +246,8 @@
                  class="card card-sm h-100 text-decoration-none">
                 <div class="card-body">
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-package"></i></span>
+                    <span class="avatar avatar-sm bg-blue-lt"><i class="icon ti ti-package"
+                                                                 aria-hidden="true"></i></span>
                     <div class="fw-medium">Servicios comerciales</div>
                   </div>
                   <div class="text-secondary small">Explorar y solicitar servicios comerciales.</div>
@@ -260,7 +269,10 @@
     var labels = JSON.parse(el.dataset.labels || '[]');
     var values = JSON.parse(el.dataset.values || '[]');
     var total = values.reduce(function (a, b) { return a + b; }, 0);
-    if (total === 0) { el.innerHTML = '<div class="text-secondary text-center py-5">Sin suscripciones registradas.</div>'; return; }
+    if (total === 0) {
+      el.innerHTML = '<div class="empty empty-compact"><div class="empty-icon"><i class="icon ti ti-file-off" aria-hidden="true"></i></div><p class="empty-title">Sin suscripciones</p><p class="empty-subtitle text-secondary">Sin suscripciones registradas.</p></div>';
+      return;
+    }
     var perc = values.map(function (v) { return total ? Math.round((v / total) * 100) : 0; });
     new ApexCharts(el, {
       chart: { type: 'radialBar', height: 280, fontFamily: 'inherit', animations: { enabled: false } },

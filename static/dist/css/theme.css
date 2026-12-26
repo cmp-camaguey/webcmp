@@ -173,7 +173,7 @@ body.modal-open {
  * accion se entienda como icono y no como una pastilla deforme.
  */
 @media (max-width: 575.98px) {
-  .page-header .btn:not(.btn-icon) {
+  .page-header .btn:not(.btn-icon):not(.btn-labeled) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -186,6 +186,80 @@ body.modal-open {
   }
   .input-group .btn:not(.btn-icon) .icon {
     margin: 0 !important;
+  }
+}
+
+/* Cierre del footer publico: referencias y redes como una sola franja. */
+.footer-references {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+/* En tema oscuro los logos institucionales se vuelven blancos, como el logo
+   del navbar (ver .navbar-brand-autodark en Tabler). */
+[data-bs-theme="dark"] .footer-references .navbar-brand-image {
+  filter: brightness(0) invert(1);
+}
+
+/*
+ * En movil referencias y redes comparten el lenguaje de fichas suaves:
+ * logos en tres columnas iguales y accesos sociales circulares de 44px.
+ */
+@media (max-width: 575.98px) {
+  .footer-references {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .footer-references a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.5rem;
+    padding: 0.5rem;
+    background-color: var(--tblr-bg-surface-secondary);
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+  }
+  .footer-references a:hover,
+  .footer-references a:focus-visible {
+    border-color: var(--tblr-primary);
+  }
+  .footer-references .navbar-brand-image {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 1.375rem;
+    object-fit: contain;
+  }
+  .footer-socials-title {
+    text-align: center;
+  }
+  .footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .footer-socials .list-inline-item {
+    margin: 0;
+  }
+  .footer-socials .social {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    aspect-ratio: 1;
+    background-color: var(--tblr-bg-surface-secondary);
+    background-size: 1.375rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius-pill);
+  }
+  .footer-socials .social:hover,
+  .footer-socials .social:focus-visible {
+    border-color: var(--tblr-primary);
   }
 }
 
@@ -273,4 +347,211 @@ body.modal-open {
     justify-content: flex-end !important;
     margin-top: 0;
   }
+}
+
+/*
+ * Tom Select (selects con búsqueda). Tabler 1.8.6 no define variables --bs-*,
+ * que el tema bootstrap5 de Tom Select espera; se mapean a las --tblr-* para
+ * que claro/oscuro y el color de marca salgan de las variables del sitio.
+ */
+.ts-wrapper,
+.ts-dropdown {
+  --bs-body-bg: var(--tblr-bg-surface);
+  --bs-body-color: var(--tblr-body-color);
+  --bs-border-color: var(--tblr-border-color);
+  --bs-border-color-translucent: var(--tblr-border-color-translucent, var(--tblr-border-color));
+  --bs-border-width: var(--tblr-border-width);
+  --bs-border-radius: var(--tblr-border-radius);
+  --bs-border-radius-sm: var(--tblr-border-radius-sm);
+  --bs-border-radius-lg: var(--tblr-border-radius-lg);
+  --bs-secondary-bg: var(--tblr-secondary-bg);
+  --bs-tertiary-bg: var(--tblr-tertiary-bg);
+  --bs-box-shadow-inset: var(--tblr-shadow-input, none);
+  --bs-form-invalid-color: var(--tblr-form-invalid-border-color);
+  --bs-form-valid-color: var(--tblr-form-valid-border-color);
+}
+
+/* El wrapper conserva borde, fondo, caret y radio de .form-select de Tabler. */
+.ts-wrapper.form-select {
+  --ts-pr-caret: 3rem;
+  box-shadow: var(--tblr-shadow-input);
+}
+
+.ts-wrapper.form-select.is-invalid,
+.ts-wrapper.form-select.is-valid {
+  --ts-pr-caret: 5.5rem;
+}
+
+.ts-wrapper.form-select .ts-control {
+  padding: 0.5625rem 3rem 0.5625rem 1rem;
+  min-height: 2.375rem;
+  color: var(--tblr-body-color);
+  font-family: var(--tblr-body-font-family);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.ts-wrapper.form-select .ts-control > input::placeholder {
+  color: var(--tblr-secondary-color);
+  opacity: 1;
+}
+
+.ts-wrapper.form-select.focus {
+  border-color: rgb(51.17%, 71.76%, 90.98%);
+  outline: 0;
+  box-shadow: var(--tblr-shadow-input), 0 0 0 0.25rem color-mix(in srgb, var(--tblr-primary) 25%, transparent);
+}
+
+.ts-wrapper.form-select.focus .ts-control {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 0;
+}
+
+.ts-wrapper.form-select.focus.is-invalid {
+  border-color: var(--tblr-form-invalid-border-color);
+  box-shadow: var(--tblr-shadow-input), 0 0 0 0.25rem color-mix(in srgb, var(--tblr-danger) 25%, transparent);
+}
+
+.ts-wrapper.form-select.focus.is-valid {
+  border-color: var(--tblr-form-valid-border-color);
+  box-shadow: var(--tblr-shadow-input), 0 0 0 0.25rem color-mix(in srgb, var(--tblr-success) 25%, transparent);
+}
+
+.ts-wrapper.form-select.disabled {
+  background-color: var(--tblr-bg-forms-disabled);
+  opacity: 1;
+}
+
+.ts-wrapper.form-select.disabled .ts-control {
+  background: transparent !important;
+  opacity: 1;
+}
+
+.ts-dropdown {
+  z-index: 1075;
+  margin-top: 0.25rem;
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  background-color: var(--tblr-bg-surface);
+  box-shadow: 0 0.375rem 0.75rem rgba(0, 0, 0, 0.175);
+  color: var(--tblr-body-color);
+  font-family: var(--tblr-body-font-family);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.ts-dropdown .ts-dropdown-content {
+  max-height: min(15rem, 45vh);
+}
+
+.ts-dropdown .option,
+.ts-dropdown .no-results,
+.ts-dropdown .optgroup-header {
+  padding: 0.375rem 0.75rem;
+}
+
+.ts-dropdown .option {
+  color: var(--tblr-body-color);
+}
+
+.ts-dropdown .active {
+  background-color: var(--tblr-tertiary-bg);
+  color: var(--tblr-body-color);
+}
+
+.ts-dropdown .optgroup-header {
+  background-color: transparent;
+  color: var(--tblr-secondary-color);
+}
+
+.ts-dropdown .highlight {
+  background: color-mix(in srgb, var(--tblr-primary) 18%, transparent);
+  border-radius: 2px;
+  color: inherit;
+}
+
+.ts-dropdown .no-results {
+  color: var(--tblr-secondary-color);
+}
+
+/* El <select> original queda oculto antes del wrapper dentro del input-group:
+   el wrapper ocupa el lugar del primer control y no hereda el radio izquierdo
+   que Tabler reserva a los hijos que no son el primero. */
+.input-group > select.ts-hidden-accessible:first-child + .ts-wrapper {
+  margin-inline-start: 0;
+  border-top-left-radius: var(--tblr-border-radius);
+  border-bottom-left-radius: var(--tblr-border-radius);
+}
+
+/* Selector de tema del navbar (un único botón que alterna claro, oscuro y
+   automático). theme-switcher.js marca el estado en data-theme-current y
+   solo se muestra el icono correspondiente. */
+.theme-switcher .theme-icon {
+  display: none;
+}
+
+.theme-switcher [data-theme-current="light"] .theme-icon-light,
+.theme-switcher [data-theme-current="dark"] .theme-icon-dark,
+.theme-switcher [data-theme-current="auto"] .theme-icon-auto {
+  display: inline-block;
+}
+
+/* Tabler Illustrations inline: the SVG inherits the site primary color and
+   follows data-bs-theme, so it needs no variant swap. */
+.tabler-illustration {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Estado vacío reutilizable: el icono webfont hereda el tamaño de
+   `.empty-icon` (3rem) y la variante compacta lo reduce para tablas y
+   tarjetas pequeñas. */
+.empty-icon .icon {
+  --tblr-icon-size: 1em;
+}
+
+.empty.empty-compact {
+  padding: 1.25rem 1rem;
+}
+
+.empty-compact .empty-icon {
+  --tblr-empty-icon-size: 2rem;
+  --tblr-empty-icon-margin-bottom: 0.5rem;
+}
+
+.empty-compact .empty-title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.empty-compact .empty-subtitle {
+  font-size: 0.875rem;
+}
+
+.empty-compact .empty-img {
+  --tblr-empty-img-margin-bottom: 1rem;
+}
+
+/* Django field errors keep the same invalid border as other form controls. */
+.dropzone.is-invalid:where(.dropzone) .dropzone-area {
+  border-color: var(--tblr-form-invalid-border-color);
+}
+
+/* Foco visible coherente para navegación con teclado. Tabler define sus
+   propios anillos en los controles de formulario; esta regla garantiza un
+   indicador visible en cualquier enlace, botón o control interactivo. */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible,
+.page-link:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--tblr-primary);
+  outline-offset: 2px;
 }

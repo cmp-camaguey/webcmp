@@ -3,40 +3,54 @@
 {% block page_header %}
   <div class="row g-2 align-items-center">
     <div class="col">
-      {% if parent %}<div class="page-pretitle">{{ parent|pretitle }}</div>{% endif %}
+      <div class="page-pretitle">{{ parent|pretitle }}</div>
       <h2 class="page-title">{{ title }}</h2>
     </div>
-    <div class="col-auto ms-auto d-print-none">
+    <div class="col-12 col-sm-auto ms-sm-auto d-print-none">
       <div class="btn-list">
-        <a href="{% url 'dashboard:tasks' %}"
+        <div class="btn-group me-2" role="group" aria-label="Vista de las tareas">
+          <a href="{% querystring view=None %}"
+             class="btn btn-labeled
+                    {% if current_view == 'table' %}bg-primary-lt active{% else %}btn-outline-secondary{% endif %}"
+             {% if current_view == 'table' %}aria-current="true"{% endif %}>
+            <i class="icon ti ti-table" aria-hidden="true"></i> Tabla
+          </a>
+          <a href="{% querystring view='timeline' %}"
+             class="btn btn-labeled
+                    {% if current_view == 'timeline' %}bg-primary-lt active{% else %}btn-outline-secondary{% endif %}"
+             {% if current_view == 'timeline' %}aria-current="true"{% endif %}>
+            <i class="icon ti ti-timeline" aria-hidden="true"></i> Línea de tiempo
+          </a>
+        </div>
+        <a href="{% querystring status=None %}"
            class="btn btn-icon
-                  {% if not current_status %}bg-blue-lt active{% else %}bg-azure-lt{% endif %}"
+                  {% if not current_status %}bg-primary-lt active{% else %}btn-ghost-primary{% endif %}"
            data-tasks-filter
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
            aria-label="Todos"
            data-bs-original-title="Todos">
-          <i class="icon ti ti-list"></i>
+          <i class="icon ti ti-list" aria-hidden="true"></i>
         </a>
-        <a href="{% url 'dashboard:tasks' %}?status=ERROR"
+        <a href="{% querystring status='ERROR' %}"
            class="btn btn-icon
-                  {% if current_status == 'ERROR' %}bg-blue-lt active{% else %}bg-red-lt{% endif %}"
+                  {% if current_status == 'ERROR' %}bg-primary-lt active{% else %}btn-ghost-primary{% endif %}"
            data-tasks-filter
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
            aria-label="Errores"
            data-bs-original-title="Errores">
-          <i class="icon ti ti-alert-triangle"></i>
+          <i class="icon ti ti-alert-triangle" aria-hidden="true"></i>
         </a>
-        <a href="{% url 'dashboard:tasks' %}?status=ENQUEUED"
+        <a href="{% querystring status='ENQUEUED' %}"
            class="btn btn-icon
-                  {% if current_status == 'ENQUEUED' %}bg-blue-lt active{% else %}bg-azure-lt{% endif %}"
+                  {% if current_status == 'ENQUEUED' %}bg-primary-lt active{% else %}btn-ghost-primary{% endif %}"
            data-tasks-filter
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
            aria-label="En cola"
            data-bs-original-title="En cola">
-          <i class="icon ti ti-player-play"></i>
+          <i class="icon ti ti-player-play" aria-hidden="true"></i>
         </a>
       </div>
     </div>
@@ -45,7 +59,7 @@
 {% block content %}
   {% if stale_count > 0 %}
     <div class="alert alert-danger d-flex align-items-center" role="alert">
-      <i class="icon ti ti-alert-triangle me-2"></i>
+      <i class="icon ti ti-alert-triangle me-2" aria-hidden="true"></i>
       <div>
         Hay <strong>{{ stale_count }}</strong> tarea(s) en cola sin iniciar por más de
         {{ stale_threshold_minutes }} minutos. Revise el worker de Huey.
@@ -54,27 +68,34 @@
   {% endif %}
   {% if error_count > 0 %}
     <div class="alert alert-warning d-flex align-items-center" role="alert">
-      <i class="icon ti ti-exclamation-circle me-2"></i>
+      <i class="icon ti ti-exclamation-circle me-2" aria-hidden="true"></i>
       <div>
         Hay <strong>{{ error_count }}</strong> ejecución(es) de tareas con estado
         <strong>ERROR</strong>.
       </div>
     </div>
   {% endif %}
-  <div class="card">
-    <div class="card-body p-4 table-responsive rounded-3">{% include 'pages/dashboard/tasks_table.html' %}</div>
-  </div>
+  {% if current_view == 'timeline' %}
+    <div class="card">
+      <div class="card-body p-4">{% include 'pages/dashboard/tasks_timeline.html' %}</div>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body p-4 table-responsive rounded-3">{% include 'pages/dashboard/tasks_table.html' %}</div>
+    </div>
+  {% endif %}
   <div class="modal modal-blur fade"
        id="confirmTaskDeleteModal"
        tabindex="-1"
        role="dialog"
        aria-hidden="true"
        data-bs-backdrop="static"
-       data-bs-keyboard="false">
+       data-bs-keyboard="false"
+       aria-labelledby="confirmTaskDeleteModalLabel">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title">Eliminar registro</h5>
+          <h5 class="modal-title" id="confirmTaskDeleteModalLabel">Eliminar registro</h5>
           <button type="button"
                   class="btn-close btn-close-white"
                   data-bs-dismiss="modal"
@@ -85,7 +106,7 @@
           <button type="button"
                   class="btn btn-link link-secondary me-auto"
                   data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn bg-red-lt" id="confirmTaskDeleteBtn">Eliminar</button>
+          <button type="button" class="btn btn-danger" id="confirmTaskDeleteBtn">Eliminar</button>
         </div>
         <form id="confirmTaskDeleteForm" method="post" style="display: none;">
           {% csrf_token %}
@@ -96,8 +117,10 @@
   </div>
 {% endblock %}
 {% block extrajs %}
-  <script src="{% static 'dist/libs/datatables/datatables.min.js' %}"></script>
-  <script src="{% static 'dist/js/tasks-monitor.js' %}"></script>
+  {% if current_view != 'timeline' %}
+    <script src="{% static 'dist/libs/datatables/datatables.min.js' %}"></script>
+    <script src="{% static 'dist/js/tasks-monitor.js' %}"></script>
+  {% endif %}
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       /* --- Confirmación de borrado de registro (modal estilo listados) --- */

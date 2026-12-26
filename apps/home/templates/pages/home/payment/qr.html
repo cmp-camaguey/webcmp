@@ -21,7 +21,7 @@
                               <p class="text-secondary mb-3">Descarga la aplicación para hacer pagos rápidos, seguros y disfrutar de una experiencia más conveniente.</p>
                               <a href="https://util.enzona.net/enzona.apk"
                                  target="_blank"
-                                 class="btn bg-blue-lt">Descargar EnZona</a>
+                                 class="btn bg-primary-lt">Descargar EnZona</a>
                             </div>
                             <div class="col-md-4 text-center">
                               <div class="d-flex justify-content-center align-items-center mb-3">
@@ -61,19 +61,19 @@
                                 <div class="d-flex justify-content-center gap-4">
                                   <div class="text-center">
                                     <div class="rounded-circle bg-success bg-opacity-10 p-3 d-inline-flex align-items-center justify-content-center mb-2">
-                                      <i class="icon ti ti-shield-check text-success"></i>
+                                      <i class="icon ti ti-shield-check text-success" aria-hidden="true"></i>
                                     </div>
                                     <div class="small fw-semibold">Seguro</div>
                                   </div>
                                   <div class="text-center">
                                     <div class="rounded-circle bg-primary bg-opacity-10 p-3 d-inline-flex align-items-center justify-content-center mb-2">
-                                      <i class="icon ti ti-clock text-primary"></i>
+                                      <i class="icon ti ti-clock text-primary" aria-hidden="true"></i>
                                     </div>
                                     <div class="small fw-semibold">Rápido</div>
                                   </div>
                                   <div class="text-center">
                                     <div class="rounded-circle bg-danger bg-opacity-10 p-3 d-inline-flex align-items-center justify-content-center mb-2">
-                                      <i class="icon ti ti-heart text-danger"></i>
+                                      <i class="icon ti ti-heart text-danger" aria-hidden="true"></i>
                                     </div>
                                     <div class="small fw-semibold">Conveniente</div>
                                   </div>
@@ -151,7 +151,8 @@
                                 <div class="alert alert-light border">
                                   <div class="d-flex gap-3">
                                     <i class="icon ti ti-info-circle text-primary"
-                                       style="--tblr-icon-size:32px"></i>
+                                       style="--tblr-icon-size:32px"
+                                       aria-hidden="true"></i>
                                     <div>
                                       <p class="mb-0 small">
                                         <strong>Nota:</strong> Este pago es para servicios meteorológicos. Asegúrese de tener saldo suficiente en EnZona y guarde el comprobante.
@@ -174,15 +175,15 @@
                                     <p class="text-muted mb-3">¿Necesita ayuda con el pago?</p>
                                     <div class="d-flex flex-row justify-content-center gap-3 flex-nowrap">
                                       <a href="mailto:infoweb@cmw.insmet.cu"
-                                         class="btn btn-sm bg-blue-lt d-inline-flex align-items-center"
+                                         class="btn btn-sm bg-primary-lt d-inline-flex align-items-center"
                                          style="white-space: nowrap">
-                                        <i class="icon ti ti-mail"></i>
+                                        <i class="icon ti ti-mail" aria-hidden="true"></i>
                                         <span>Envíenos un email</span>
                                       </a>
                                       <a href="tel:+53{{ company.telefonos|default:'32261284' }}"
-                                         class="btn btn-sm bg-green-lt d-inline-flex align-items-center"
+                                         class="btn btn-sm bg-primary-lt d-inline-flex align-items-center"
                                          style="white-space: nowrap">
-                                        <i class="icon ti ti-phone-call"></i>
+                                        <i class="icon ti ti-phone-call" aria-hidden="true"></i>
                                         <span>Llame al {{ company.telefonos|default:'32261284' }}</span>
                                       </a>
                                     </div>
@@ -227,7 +228,9 @@
                     <div class="col-4">
                       <div class="text-center p-2">
                         <div class="text-success mb-1">
-                          <i class="icon ti ti-shield" style="--tblr-icon-size:20px"></i>
+                          <i class="icon ti ti-shield"
+                             style="--tblr-icon-size:20px"
+                             aria-hidden="true"></i>
                         </div>
                         <div class="small">Seguro</div>
                       </div>
@@ -235,7 +238,9 @@
                     <div class="col-4">
                       <div class="text-center p-2">
                         <div class="text-primary mb-1">
-                          <i class="icon ti ti-clock" style="--tblr-icon-size:20px"></i>
+                          <i class="icon ti ti-clock"
+                             style="--tblr-icon-size:20px"
+                             aria-hidden="true"></i>
                         </div>
                         <div class="small">Rápido</div>
                       </div>
@@ -243,7 +248,9 @@
                     <div class="col-4">
                       <div class="text-center p-2">
                         <div class="text-danger mb-1">
-                          <i class="icon ti ti-heart" style="--tblr-icon-size:20px"></i>
+                          <i class="icon ti ti-heart"
+                             style="--tblr-icon-size:20px"
+                             aria-hidden="true"></i>
                         </div>
                         <div class="small">Conveniente</div>
                       </div>
@@ -253,12 +260,12 @@
                   <div class="d-grid gap-2">
                     <a href="https://util.enzona.net/enzona.apk"
                        target="_blank"
-                       class="btn bg-blue-lt">
-                      <i class="icon ti ti-download"></i>
+                       class="btn bg-primary-lt">
+                      <i class="icon ti ti-download" aria-hidden="true"></i>
                       Descargar EnZona
                     </a>
-                    <button type="button" class="btn bg-blue-lt" onclick="shareLink()">
-                      <i class="icon ti ti-share"></i>
+                    <button type="button" class="btn bg-primary-lt" onclick="shareLink()">
+                      <i class="icon ti ti-share" aria-hidden="true"></i>
                       Compartir enlace
                     </button>
                   </div>
@@ -279,13 +286,13 @@
                       <div class="d-flex justify-content-center align-items-center gap-3 mb-2">
                         <a href="mailto:infoweb@cmw.insmet.cu"
                            class="text-decoration-none d-flex align-items-center gap-1">
-                          <i class="icon ti ti-mail"></i>
+                          <i class="icon ti ti-mail" aria-hidden="true"></i>
                           Ayuda
                         </a>
                         <span class="text-muted">•</span>
                         <a href="tel:+53{{ company.telefonos|default:'32261284' }}"
                            class="text-decoration-none d-flex align-items-center gap-1">
-                          <i class="icon ti ti-phone"></i>
+                          <i class="icon ti ti-phone" aria-hidden="true"></i>
                           <span>{{ company.telefonos|default:'32261284' }}</span>
                         </a>
                       </div>
@@ -312,7 +319,7 @@
               display: none">
     <div class="d-flex">
       <div class="toast-body">
-        <i class="icon me-2 ti ti-circle-check"></i>
+        <i class="icon me-2 ti ti-circle-check" aria-hidden="true"></i>
         <span id="share-toast-message">Enlace copiado al portapapeles</span>
       </div>
       <button type="button"

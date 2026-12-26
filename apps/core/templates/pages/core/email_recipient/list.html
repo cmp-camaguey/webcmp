@@ -1,10 +1,10 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Nombre</th>
-  <th>Descripción</th>
-  <th>Destinatarios</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Nombre</th>
+  <th scope="col">Descripción</th>
+  <th scope="col">Destinatarios</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td class="fw-medium">
@@ -21,7 +21,7 @@
         <div class="text-secondary small mt-1"
              data-bs-toggle="tooltip"
              data-bs-placement="bottom"
-             title="{% for r in recipients %}{{ r.subscriber.email }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+             data-bs-original-title="{% for r in recipients %}{{ r.subscriber.email }}{% if not forloop.last %}, {% endif %}{% endfor %}">
           {% for r in recipients|slice:':3' %}{{ r.subscriber.email }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if object.reachable_count > 3 %}…{% endif %}
         </div>
       {% endif %}
@@ -41,7 +41,7 @@
        data-bs-placement="bottom"
        aria-label="Editar"
        data-bs-original-title="Editar">
-      <i class="icon ti ti-edit"></i>
+      <i class="icon ti ti-edit" aria-hidden="true"></i>
     </a>
     <!-- Botón para eliminar -->
     <button type="button"
@@ -51,7 +51,7 @@
             data-bs-placement="bottom"
             aria-label="Eliminar"
             data-bs-original-title="Eliminar">
-      <i class="icon ti ti-trash"></i>
+      <i class="icon ti ti-trash" aria-hidden="true"></i>
     </button>
   </td>
 {% endblock %}

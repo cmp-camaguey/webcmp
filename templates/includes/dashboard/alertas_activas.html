@@ -15,12 +15,12 @@
             <div class="ms-auto">
               {% if latest_alerts.early_warnings %}
                 <span class="badge bg-yellow-lt">
-                  <i class="icon ti ti-circle-check"></i>
+                  <i class="icon ti ti-circle-check" aria-hidden="true"></i>
                   Activo
                 </span>
               {% else %}
                 <span class="badge bg-blue-lt">
-                  <i class="icon ti ti-circle-dashed"></i>
+                  <i class="icon ti ti-circle-dashed" aria-hidden="true"></i>
                   Sin avisos
                 </span>
               {% endif %}
@@ -49,15 +49,13 @@
                     </div>
                   </div>
                   <div class="text-center mt-3">
-                    <a href="{% url 'home:warnings_early' %}" class="btn btn-sm bg-blue-lt">Ver detalles</a>
+                    <a href="{% url 'home:warnings_early' %}"
+                       class="btn btn-sm bg-primary-lt">Ver detalles</a>
                   </div>
                 </div>
               {% endfor %}
             {% else %}
-              <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-alert-triangle"></i>
-                <div class="mb-2">No hay alertas tempranas activas</div>
-              </div>
+              {% include 'includes/empty_state.html' with icon='alert-triangle' title='Sin alertas tempranas' message='No hay alertas tempranas activas' compact=True %}
             {% endif %}
           </div>
         </div>
@@ -72,12 +70,12 @@
             <div class="ms-auto">
               {% if latest_alerts.tropical_cyclones %}
                 <span class="badge bg-red-lt">
-                  <i class="icon ti ti-circle-check"></i>
+                  <i class="icon ti ti-circle-check" aria-hidden="true"></i>
                   Activo
                 </span>
               {% else %}
                 <span class="badge bg-blue-lt">
-                  <i class="icon ti ti-circle-dashed"></i>
+                  <i class="icon ti ti-circle-dashed" aria-hidden="true"></i>
                   Sin avisos
                 </span>
               {% endif %}
@@ -107,15 +105,12 @@
                   </div>
                   <div class="text-center mt-3">
                     <a href="{% url 'home:warnings_tropical' %}"
-                       class="btn btn-sm bg-blue-lt">Ver detalle</a>
+                       class="btn btn-sm bg-primary-lt">Ver detalle</a>
                   </div>
                 </div>
               {% endfor %}
             {% else %}
-              <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-storm"></i>
-                <div class="mb-2">No hay ciclones tropicales activos</div>
-              </div>
+              {% include 'includes/empty_state.html' with icon='storm' title='Sin ciclones tropicales' message='No hay ciclones tropicales activos' compact=True %}
             {% endif %}
           </div>
         </div>
@@ -130,12 +125,12 @@
             <div class="ms-auto">
               {% if latest_alerts.storm_warnings %}
                 <span class="badge bg-blue-lt">
-                  <i class="icon ti ti-circle-check"></i>
+                  <i class="icon ti ti-circle-check" aria-hidden="true"></i>
                   Activo
                 </span>
               {% else %}
                 <span class="badge bg-blue-lt">
-                  <i class="icon ti ti-circle-dashed"></i>
+                  <i class="icon ti ti-circle-dashed" aria-hidden="true"></i>
                   Sin avisos
                 </span>
               {% endif %}
@@ -164,15 +159,13 @@
                     </div>
                   </div>
                   <div class="text-center mt-3">
-                    <a href="{% url 'home:warnings_storm' %}" class="btn btn-sm bg-blue-lt">Ver detalle</a>
+                    <a href="{% url 'home:warnings_storm' %}"
+                       class="btn btn-sm bg-primary-lt">Ver detalle</a>
                   </div>
                 </div>
               {% endfor %}
             {% else %}
-              <div class="text-center text-muted py-4">
-                <i class="icon icon-lg text-muted mb-2 ti ti-cloud-storm"></i>
-                <div class="mb-2">No hay avisos de tormentas activos</div>
-              </div>
+              {% include 'includes/empty_state.html' with icon='cloud-storm' title='Sin avisos de tormentas' message='No hay avisos de tormentas activos' compact=True %}
             {% endif %}
           </div>
         </div>

@@ -21,18 +21,18 @@
       {% endif %}
       {% if date %}
         <span>
-          <i class="icon ti ti-calendar"></i> {{ date }}
+          <i class="icon ti ti-calendar" aria-hidden="true"></i> {{ date }}
         </span>
       {% endif %}
     </div>
     {% if pdf_url %}
       <button type="button"
-              class="btn btn-pill bg-blue-lt"
+              class="btn btn-pill bg-primary-lt"
               data-bs-toggle="modal"
               data-bs-target="#documentPdfModal"
               data-pdf-url="{{ pdf_url }}"
               data-pdf-title="{{ pdf_title|default:title }}">
-        <i class="icon ti ti-file-type-pdf"></i> Ver PDF
+        <i class="icon ti ti-file-type-pdf" aria-hidden="true"></i> Ver PDF
       </button>
     {% endif %}
   </div>

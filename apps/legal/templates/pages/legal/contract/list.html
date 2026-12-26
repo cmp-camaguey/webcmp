@@ -1,12 +1,12 @@
 {% extends 'layouts/list.html' %}
 {% load static %}
 {% block columns %}
-  <th>Número</th>
-  <th>Cliente</th>
-  <th>Vigencia</th>
-  <th>Tipo de Cliente</th>
-  <th>Estado</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Número</th>
+  <th scope="col">Cliente</th>
+  <th scope="col">Vigencia</th>
+  <th scope="col">Tipo de Cliente</th>
+  <th scope="col">Estado</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.number }}</td>
@@ -34,7 +34,7 @@
        data-bs-placement="bottom"
        aria-label="Detalle"
        data-bs-original-title="Detalle">
-      <i class="icon ti ti-eye"></i>
+      <i class="icon ti ti-eye" aria-hidden="true"></i>
     </a>
     {% if object.record_active and perms.legal.delete_contract %}
       <button type="button"
@@ -46,7 +46,7 @@
               data-bs-placement="bottom"
               aria-label="Desactivar"
               data-bs-original-title="Desactivar contrato">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
     {% if is_superuser and not object.record_active %}
@@ -59,41 +59,13 @@
               data-bs-placement="bottom"
               aria-label="Eliminar permanentemente"
               data-bs-original-title="Eliminar permanentemente">
-        <i class="icon ti ti-trash-x"></i>
+        <i class="icon ti ti-trash-x" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>
 {% endblock %}
 {% block modal %}
-  <div class="modal modal-blur fade"
-       id="confirmDeleteModal"
-       tabindex="-1"
-       role="dialog"
-       aria-hidden="true"
-       data-bs-backdrop="static"
-       data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title" id="modalTitle"></h5>
-          <button type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-link link-secondary me-auto"
-                  data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn bg-red-lt" id="confirmDeleteBtn">Confirmar</button>
-        </div>
-        <form id="deleteForm" method="post" style="display: none;">
-          {% csrf_token %}
-        </form>
-      </div>
-    </div>
-  </div>
+  {% include 'includes/dashboard/modal_delete.html' %}
 {% endblock %}
 {% block extrajs %}
   {{ block.super }}
@@ -104,11 +76,24 @@
 
       const modalTitle = document.getElementById('modalTitle');
       const modalBody = document.getElementById('modalBody');
+      const modalHeader = confirmModal.querySelector('.modal-header');
+      const closeBtn = confirmModal.querySelector('.btn-close');
       const confirmBtn = document.getElementById('confirmDeleteBtn');
       const form = document.getElementById('deleteForm');
 
       const Bootstrap = (window.tabler && window.tabler.bootstrap) || window.bootstrap;
       const modalInstance = (Bootstrap && Bootstrap.Modal) ? Bootstrap.Modal.getOrCreateInstance(confirmModal) : null;
+
+      function setConfirmTone(kind) {
+        const isWarning = kind === 'warning';
+        modalHeader.classList.toggle('bg-warning', isWarning);
+        modalHeader.classList.toggle('text-dark', isWarning);
+        modalHeader.classList.toggle('bg-danger', !isWarning);
+        modalHeader.classList.toggle('text-white', !isWarning);
+        if (closeBtn) closeBtn.classList.toggle('btn-close-white', !isWarning);
+        confirmBtn.classList.toggle('btn-warning', isWarning);
+        confirmBtn.classList.toggle('btn-danger', !isWarning);
+      }
 
       document.addEventListener('click', function (e) {
         const btn = e.target.closest('.action-btn');
@@ -122,10 +107,12 @@
           modalTitle.textContent = 'Desactivar contrato';
           modalBody.innerHTML = `<p>¿Está seguro de desactivar el contrato <strong>${name}</strong>?</p><p class="text-muted">El registro se desactivará pero se conservará en la base de datos.</p>`;
           form.action = '{% url "legal:contrato_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+          setConfirmTone('warning');
         } else if (action === 'eliminar') {
           modalTitle.textContent = 'Eliminar permanentemente';
           modalBody.innerHTML = `<p>¿Está seguro de <strong class="text-danger">eliminar permanentemente</strong> el contrato <strong>${name}</strong>?</p><p class="text-danger">Esta acción no se puede deshacer.</p>`;
           form.action = '{% url "legal:contrato_hard_delete" "00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', uuid);
+          setConfirmTone('danger');
         }
 
         if (modalInstance) modalInstance.show();

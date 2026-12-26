@@ -1,0 +1,98 @@
+{% load static %}
+<div class="d-lg-none mb-3">
+  <button type="button"
+          class="btn bg-primary-lt"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#activity-log-filters-panel"
+          aria-controls="activity-log-filters-panel">
+    <i class="icon ti ti-filter" aria-hidden="true"></i> Filtros
+  </button>
+</div>
+<div class="offcanvas-lg offcanvas-start"
+     tabindex="-1"
+     id="activity-log-filters-panel"
+     aria-labelledby="activity-log-filters-title">
+  <div class="offcanvas-header">
+    <h3 class="offcanvas-title" id="activity-log-filters-title">Filtros</h3>
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="offcanvas"
+            aria-label="Cerrar"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="card mb-3 w-100">
+      <div class="card-body">
+        <h3 class="subheader text-muted fw-medium mb-3 d-none d-lg-block">Filtros</h3>
+        <form method="get"
+              id="activity-log-filters"
+              action="{% url 'core:activity_log' %}"
+              data-table-target="{{ list_id|default:'example' }}"
+              class="row g-3 align-items-end">
+          {% if current_view == 'timeline' %}<input type="hidden" name="view" value="timeline" />{% endif %}
+          <div class="col-md-3">
+            <label class="form-label" for="filter-user">Usuario</label>
+            <select name="user" id="filter-user" class="form-select">
+              <option value="">Todas</option>
+              {% for u in users %}
+                <option value="{{ u.pk }}"
+                        {% if current_filters.user == u.pk|stringformat:'s' %}selected{% endif %}>{{ u.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="filter-action">Tipo de acción</label>
+            <select name="action_flag" id="filter-action" class="form-select">
+              <option value="">Todas</option>
+              {% for value, label in action_flags %}
+                <option value="{{ value }}"
+                        {% if current_filters.action_flag == value|stringformat:'s' %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="filter-date-from">Desde</label>
+            <div class="input-group" data-tempus-container>
+              <input type="text"
+                     name="date_from"
+                     id="filter-date-from"
+                     class="form-control"
+                     placeholder="Seleccione una fecha"
+                     autocomplete="off"
+                     data-tempus="date"
+                     value="{{ current_filters.date_from }}">
+              <span class="input-group-text" data-tempus-trigger>
+                <i class="icon ti ti-calendar" aria-hidden="true"></i>
+              </span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="filter-date-to">Hasta</label>
+            <div class="input-group" data-tempus-container>
+              <input type="text"
+                     name="date_to"
+                     id="filter-date-to"
+                     class="form-control"
+                     placeholder="Seleccione una fecha"
+                     autocomplete="off"
+                     data-tempus="date"
+                     value="{{ current_filters.date_to }}">
+              <span class="input-group-text" data-tempus-trigger>
+                <i class="icon ti ti-calendar" aria-hidden="true"></i>
+              </span>
+            </div>
+          </div>
+          <div class="col-12 d-flex justify-content-end gap-2">
+            <button type="submit" class="btn bg-primary-lt">
+              <i class="icon ti ti-filter" aria-hidden="true"></i> Filtrar
+            </button>
+            <a href="{% url 'core:activity_log' %}{% if current_view == 'timeline' %}?view=timeline{% endif %}"
+               id="activity-log-clear"
+               class="btn btn-outline-secondary">
+              <i class="icon ti ti-x" aria-hidden="true"></i> Limpiar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

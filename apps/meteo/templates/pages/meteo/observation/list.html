@@ -4,9 +4,8 @@
   {% if can_create %}
     <div class="col-auto ms-auto d-print-none">
       <a href="{{ url_create }}"
-         class="btn bg-blue-lt"
-         aria-label="{{ btn }}"
-         title="{{ btn }}">
+         class="btn bg-primary-lt"
+         aria-label="{{ btn }}">
         <i class="icon ti ti-plus" aria-hidden="true"></i>
         <span class="d-none d-sm-inline">{{ btn }}</span>
       </a>
@@ -18,7 +17,7 @@
     <div class="alert alert-info" role="alert">
       <div class="d-flex">
         <div>
-          <i class="icon ti ti-info-circle me-2"></i>
+          <i class="icon ti ti-info-circle me-2" aria-hidden="true"></i>
         </div>
         <div>
           <h4 class="alert-title">Las observaciones se reciben automáticamente por FTP</h4>
@@ -34,15 +33,15 @@
   {{ block.super }}
 {% endblock %}
 {% block columns %}
-  <th>Estación</th>
-  <th>Tipo</th>
-  <th>Día</th>
-  <th>Hora UTC</th>
-  <th>Temperatura</th>
-  <th>Precipitación 3 h</th>
-  <th>Observador</th>
-  <th>Actualizada</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Estación</th>
+  <th scope="col">Tipo</th>
+  <th scope="col">Día</th>
+  <th scope="col">Hora UTC</th>
+  <th scope="col">Temperatura</th>
+  <th scope="col">Precipitación 3 h</th>
+  <th scope="col">Observador</th>
+  <th scope="col">Actualizada</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>
@@ -75,7 +74,7 @@
        data-bs-placement="bottom"
        aria-label="Ver detalle"
        data-bs-original-title="Ver detalle">
-      <i class="icon ti ti-eye"></i>
+      <i class="icon ti ti-eye" aria-hidden="true"></i>
     </a>
     {% if not automatic_mode and request.user|has_permission:'meteo.change_observation' %}
       <a href="{% url 'meteo:observacion_update' object.uuid %}"
@@ -85,7 +84,7 @@
          data-bs-placement="bottom"
          aria-label="Editar"
          data-bs-original-title="Editar">
-        <i class="icon ti ti-edit"></i>
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
     {% endif %}
     {% if not automatic_mode and request.user|has_permission:'meteo.delete_observation' %}
@@ -96,7 +95,7 @@
               data-bs-placement="bottom"
               aria-label="Eliminar"
               data-bs-original-title="Eliminar">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>

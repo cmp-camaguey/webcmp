@@ -1,10 +1,10 @@
 {% extends 'layouts/list.html' %}
 {% load static my_filters %}
 {% block columns %}
-  <th>Grupo</th>
-  <th>Usuarios</th>
-  <th>Permisos</th>
-  <th class="text-end">Acciones</th>
+  <th scope="col">Grupo</th>
+  <th scope="col">Usuarios</th>
+  <th scope="col">Permisos</th>
+  <th scope="col" class="text-end">Acciones</th>
 {% endblock %}
 {% block row %}
   <td>{{ object.name }}</td>
@@ -17,13 +17,13 @@
                   style="background-image: url({{ user.profile.get_avatar|default:'' }})"
                   data-bs-toggle="tooltip"
                   data-bs-placement="bottom"
-                  title="{{ user.get_full_name|default:user.username }}"></span>
+                  data-bs-original-title="{{ user.get_full_name|default:user.username }}"></span>
           {% endfor %}
           {% if user_count > 3 %}
             <span class="avatar avatar-xs rounded-circle"
                   data-bs-toggle="tooltip"
                   data-bs-placement="bottom"
-                  title="{{ user_count|add:'-3' }} usuarios más">+{{ user_count|add:'-3' }}</span>
+                  data-bs-original-title="{{ user_count|add:'-3' }} usuarios más">+{{ user_count|add:'-3' }}</span>
           {% endif %}
         </div>
         <small class="text-muted d-block mt-1">{{ user_count }} usuario{{ user_count|pluralize }}</small>
@@ -41,7 +41,7 @@
               <span class="badge {{ perm_type|get_permission_badge_class }}"
                     data-bs-toggle="tooltip"
                     data-bs-placement="bottom"
-                    title="{{ perm_type|get_permission_verb }} {{ model_name }}">
+                    data-bs-original-title="{{ perm_type|get_permission_verb }} {{ model_name }}">
                 {{ perm_type|get_permission_verb }}
               </span>
             {% endwith %}
@@ -62,8 +62,9 @@
          class="btn btn-icon bg-orange-lt btn-sm"
          data-bs-toggle="tooltip"
          data-bs-placement="bottom"
-         title="Editar">
-        <i class="icon ti ti-edit"></i>
+         data-bs-original-title="Editar"
+         aria-label="Editar">
+        <i class="icon ti ti-edit" aria-hidden="true"></i>
       </a>
       <button type="button"
               class="btn btn-icon bg-red-lt btn-sm action-btn"
@@ -72,7 +73,7 @@
               data-bs-placement="bottom"
               aria-label="Eliminar"
               data-bs-original-title="Eliminar">
-        <i class="icon ti ti-trash"></i>
+        <i class="icon ti ti-trash" aria-hidden="true"></i>
       </button>
     {% endif %}
   </td>

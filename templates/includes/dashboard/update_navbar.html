@@ -19,7 +19,8 @@
            id="update-navbar-icon"
            data-bs-toggle="tooltip"
            data-bs-placement="bottom"
-           title="Actualizaciones del servidor"></i>
+           data-bs-original-title="Actualizaciones del servidor"
+           aria-hidden="true"></i>
         {% comment %}
           Spinner de Tabler mientras el servidor despliega. Sustituye al icono,
           no se suma: dos indicadores en el mismo hueco no informan mas. El JS
@@ -80,7 +81,7 @@
       <div class="dropdown-divider"></div>
       <div class="px-3 pb-2">
         <button type="button"
-                class="btn btn-sm bg-blue-lt w-100 d-none"
+                class="btn btn-sm bg-primary-lt w-100 d-none"
                 id="update-navbar-button">Actualizar ahora</button>
         {% comment %}
           El log del intento, en un modal. El boton esta siempre: sin un
@@ -88,7 +89,7 @@
           bien, y es lo que queda visible cuando nadie tiene SSH al servidor.
         {% endcomment %}
         <button type="button"
-                class="btn btn-sm bg-azure-lt w-100 mt-2"
+                class="btn btn-sm bg-primary-lt w-100 mt-2"
                 id="update-navbar-log"
                 data-bs-toggle="modal"
                 data-bs-target="#update-log-modal">Ver log del despliegue</button>
@@ -115,10 +116,8 @@
     se cierra con la X del header; el log se recarga solo durante el deploy.
   {% endcomment %}
   <style>
-    /* Tabler 1.5.1 deja `scrollbar-gutter: stable` en html, lo que siempre
-       reserva una franja a la derecha aunque no haya scrollbar. Tabler 1.7.5
-       lo saco porque causaba ese hueco. Anulamos esa regla para que el panel
-       ocupe todo el ancho cuando no hay scroll. Bootstrap ya compensa el salto
+    /* Evita reservar una franja fija a la derecha cuando no hay scrollbar,
+       para que el panel ocupe todo el ancho. Bootstrap ya compensa el salto
        al abrir el modal con padding-right inline, solo cuando hay scrollbar
        real. */
     html {
@@ -275,7 +274,7 @@
           <button type="button"
                   class="btn btn-link link-secondary me-auto"
                   data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn bg-blue-lt" id="update-confirm-deploy">Desplegar</button>
+          <button type="button" class="btn bg-primary-lt" id="update-confirm-deploy">Desplegar</button>
         </div>
       </div>
     </div>

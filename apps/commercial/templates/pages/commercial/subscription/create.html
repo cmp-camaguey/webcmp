@@ -7,7 +7,7 @@
   <div class="row">
     <div class="col-md-6 mb-3">
       <label class="form-label required" for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
-      <select class="form-control
+      <select class="form-select
                      {% if form.customer.errors %}is-invalid{% endif %}"
               id="{{ form.customer.id_for_label }}"
               name="{{ form.customer.name }}"
@@ -23,7 +23,7 @@
     </div>
     <div class="col-md-6 mb-3">
       <label class="form-label required" for="{{ form.service.id_for_label }}">{{ form.service.label }}</label>
-      <select class="form-control
+      <select class="form-select
                      {% if form.service.errors %}is-invalid{% endif %}"
               id="{{ form.service.id_for_label }}"
               name="{{ form.service.name }}"
@@ -79,7 +79,8 @@
                  {% if choice.data.selected %}checked{% endif %}
                  {% if forloop.first and not form.payment_method.value %}checked{% endif %} />
           <span class="form-selectgroup-label">
-            <i class="icon me-1 ti {{ choice.data.value|payment_method_icon }}"></i>
+            <i class="icon me-1 ti {{ choice.data.value|payment_method_icon }}"
+               aria-hidden="true"></i>
             {{ choice.data.label }}
           </span>
         </label>

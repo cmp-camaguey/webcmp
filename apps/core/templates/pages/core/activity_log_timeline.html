@@ -1,0 +1,35 @@
+{% load my_filters %}
+{% if objects %}
+  <ul class="timeline">
+    {% for object in objects %}
+      <li class="timeline-event">
+        <div class="timeline-event-icon bg-primary-lt">{{ object.action_flag|get_icon_for_action }}</div>
+        <div class="card timeline-event-card">
+          <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <span class="text-secondary small">{{ object.action_time|local_datetime:'d/m/Y H:i' }}</span>
+              <span class="badge bg-blue-lt">{{ object.action_flag|action_description }}</span>
+            </div>
+            <div class="fw-medium text-break">{{ object.object_repr|local_datetime_in_text|truncatechars:60 }}</div>
+            {% if object.message %}<p class="mb-1 text-break">{{ object.message|truncatechars:80 }}</p>{% endif %}
+            <div class="text-secondary small">
+              {% if object.user %}
+                {{ object.user }}
+              {% else %}
+                <span class="fst-italic">Usuario eliminado</span>
+              {% endif %}
+              ·
+              {% if object.ip_address %}
+                IP: {{ object.ip_address }}
+              {% else %}
+                IP: <span class="fst-italic">No registrada</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% include 'includes/empty_state.html' with icon='history' title='Sin registros' message='No hay registros que coincidan con los filtros.' compact=True %}
+{% endif %}

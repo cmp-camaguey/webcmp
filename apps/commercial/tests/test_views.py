@@ -1364,9 +1364,9 @@ class SubscriptionListStateAndActionsTests(TestCase):
     def test_single_status_column_replaces_payment_and_registry_columns(self):
         self._subscription('paid')
         html = self._render()
-        self.assertIn('<th>Estado</th>', html)
-        self.assertNotIn('<th>Pago</th>', html)
-        self.assertNotIn('<th>Registro</th>', html)
+        self.assertIn('<th scope="col">Estado</th>', html)
+        self.assertNotIn('>Pago</th>', html)
+        self.assertNotIn('>Registro</th>', html)
         # El estado derivado reemplaza a los labels viejos.
         self.assertIn('>Pagado<', html)
         self.assertNotIn('Expirado', html)
@@ -1420,11 +1420,11 @@ class SubscriptionListStateAndActionsTests(TestCase):
         # suscripción pendiente necesita su factura con PDF real e item.
         self._invoice_with_pdf(sub)
         html = self._render()
-        edit_pos = html.index('title="Editar"')
-        delete_pos = html.index('title="Anular suscripción"')
+        edit_pos = html.index('aria-label="Editar"')
+        delete_pos = html.index('aria-label="Anular suscripción"')
         self.assertLess(edit_pos, delete_pos)
         # El botón de factura/QR del estado va antes de Editar.
-        self.assertLess(html.index('title="Aprobar Pago"'), edit_pos)
+        self.assertLess(html.index('aria-label="Aprobar Pago"'), edit_pos)
 
 
 class SubscriptionCancelViewTests(TestCase):
@@ -2176,7 +2176,7 @@ class ClientPendingInvoiceButtonsTests(TestCase):
         html = self.client.get(self.url).content.decode()
         # Las dos suscripciones del lote comparten factura -> 2 botones.
         # La que no tiene factura no agrega un tercero.
-        self.assertEqual(html.count('Descargar Factura'), 2)
+        self.assertEqual(html.count('aria-label="Descargar Factura"'), 2)
 
     def test_orphan_subscription_annotation_is_empty(self):
         from apps.commercial.views.subscriptions import SubscriptionListView

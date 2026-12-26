@@ -1,0 +1,204 @@
+{% extends 'layouts/home.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <h2 class="page-title">Ayuda</h2>
+      <div class="text-secondary mt-1">
+        Guía para visitantes y clientes del Centro Meteorológico Provincial Camagüey: consulta el
+        tiempo, conoce el portal y gestiona tus servicios.
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_public_nav.html' %}</div>
+    <div class="col-12">
+      {% if viewer_is_client %}
+        <div class="alert alert-info" role="status">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <strong>Estás en la guía de cliente.</strong>
+              Consulta tus suscripciones, facturas y certificados desde tu cuenta.
+            </div>
+            <div class="btn-list">
+              <a href="{% url 'home:services_commercial' %}"
+                 class="btn btn-sm bg-primary-lt">Mis Servicios</a>
+              <a href="{% url 'commercial:suscripcion_list' %}"
+                 class="btn btn-sm btn-outline-secondary">Mis Suscripciones</a>
+              <a href="{% url 'user_auth:profile_detail' %}"
+                 class="btn btn-sm btn-outline-secondary">Mi Perfil</a>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="alert alert-info" role="status">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <strong>¿Primera vez en el portal?</strong>
+              Puedes consultar el pronóstico y los avisos sin cuenta. Para contratar servicios
+              comerciales necesitas registrarte como cliente.
+            </div>
+            <div class="btn-list">
+              <a href="{% url 'user_auth:customer_register' %}"
+                 class="btn btn-sm btn-outline-secondary">Registrarse</a>
+              <a href="{% url 'user_auth:login' %}" class="btn btn-sm bg-primary-lt">Iniciar sesión</a>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-12">
+      <div class="row row-deck row-cards">
+        <div class="col-12 col-lg-6">
+          <div class="card card-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <span class="avatar bg-blue-lt me-3">
+                  <i class="icon ti ti-map-search" aria-hidden="true"></i>
+                </span>
+                <div>
+                  <h3 class="card-title mb-0">Visitantes</h3>
+                  <div class="text-secondary small">Sin necesidad de cuenta</div>
+                </div>
+              </div>
+              <p class="text-secondary">
+                Encuentra el pronóstico por regiones, los avisos vigentes, las imágenes satelitales
+                y las publicaciones científicas del Centro.
+              </p>
+              <div class="list-group list-group-flush">
+                <a href="{% url 'ayuda:portal' %}"
+                   class="list-group-item list-group-item-action px-0">
+                  <i class="icon ti ti-thermometer me-2" aria-hidden="true"></i>
+                  Cómo leer el pronóstico y los avisos
+                </a>
+                <a href="{% url 'ayuda:comenzando' %}"
+                   class="list-group-item list-group-item-action px-0">
+                  <i class="icon ti ti-compass me-2" aria-hidden="true"></i>
+                  Crear cuenta y primeros pasos
+                </a>
+                <a href="{% url 'home:newsletter_subscribe' %}"
+                   class="list-group-item list-group-item-action px-0">
+                  <i class="icon ti ti-mail me-2" aria-hidden="true"></i>
+                  Suscribirse al boletín informativo
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="card card-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <span class="avatar bg-green-lt me-3">
+                  <i class="icon ti ti-user-check" aria-hidden="true"></i>
+                </span>
+                <div>
+                  <h3 class="card-title mb-0">Clientes</h3>
+                  <div class="text-secondary small">Con cuenta registrada</div>
+                </div>
+              </div>
+              <p class="text-secondary">
+                Contrata servicios comerciales, consulta el estado de tus suscripciones, descarga
+                facturas y certificados y mantén tus datos al día.
+              </p>
+              <div class="list-group list-group-flush">
+                <a href="{% url 'ayuda:cliente' %}"
+                   class="list-group-item list-group-item-action px-0">
+                  <i class="icon ti ti-user-check me-2" aria-hidden="true"></i>
+                  Guía del cliente paso a paso
+                </a>
+                <a href="{% url 'ayuda:servicios' %}"
+                   class="list-group-item list-group-item-action px-0">
+                  <i class="icon ti ti-credit-card me-2" aria-hidden="true"></i>
+                  Servicios, suscripciones, facturas y certificados
+                </a>
+                <a href="{% url 'home:services_commercial_public' %}"
+                   class="list-group-item list-group-item-action px-0">
+                  <i class="icon ti ti-building-store me-2" aria-hidden="true"></i>
+                  Catálogo de servicios comerciales
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <h3 class="mb-1">Secciones de la ayuda</h3>
+      <div class="text-secondary mb-3">Elige la guía que necesitas.</div>
+      <div class="row row-deck row-cards">
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="card card-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <span class="avatar bg-blue-lt mb-2">
+                <i class="icon ti ti-compass" aria-hidden="true"></i>
+              </span>
+              <h4 class="card-title mb-2">Comenzando</h4>
+              <p class="text-secondary">Registro de cliente, inicio de sesión, recuperación de contraseña y perfil.</p>
+              <a href="{% url 'ayuda:comenzando' %}"
+                 class="btn btn-sm bg-primary-lt mt-auto">Ir a Comenzando</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="card card-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <span class="avatar bg-cyan-lt mb-2">
+                <i class="icon ti ti-thermometer" aria-hidden="true"></i>
+              </span>
+              <h4 class="card-title mb-2">Portal público</h4>
+              <p class="text-secondary">
+                Pronóstico por regiones, avisos meteorológicos, satélite, publicaciones y boletín.
+              </p>
+              <a href="{% url 'ayuda:portal' %}"
+                 class="btn btn-sm bg-primary-lt mt-auto">Ir a Portal público</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="card card-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <span class="avatar bg-green-lt mb-2">
+                <i class="icon ti ti-credit-card" aria-hidden="true"></i>
+              </span>
+              <h4 class="card-title mb-2">Servicios comerciales</h4>
+              <p class="text-secondary">
+                Cómo contratar, estados de la suscripción, facturación, pagos y certificados.
+              </p>
+              <a href="{% url 'ayuda:servicios' %}"
+                 class="btn btn-sm bg-primary-lt mt-auto">Ir a Servicios comerciales</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-4 offset-xl-2">
+          <div class="card card-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <span class="avatar bg-azure-lt mb-2">
+                <i class="icon ti ti-user-check" aria-hidden="true"></i>
+              </span>
+              <h4 class="card-title mb-2">Guía del cliente</h4>
+              <p class="text-secondary">Tu panel, tus suscripciones, tus facturas y certificados en un solo lugar.</p>
+              <a href="{% url 'ayuda:cliente' %}"
+                 class="btn btn-sm bg-primary-lt mt-auto">Ir a Guía del cliente</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-4 offset-md-3 offset-xl-0">
+          <div class="card card-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <span class="avatar bg-yellow-lt mb-2">
+                <i class="icon ti ti-question-mark" aria-hidden="true"></i>
+              </span>
+              <h4 class="card-title mb-2">Preguntas frecuentes</h4>
+              <p class="text-secondary">Respuestas rápidas sobre cuenta, avisos, pagos, certificados y boletín.</p>
+              <a href="{% url 'ayuda:preguntas' %}"
+                 class="btn btn-sm bg-primary-lt mt-auto">Ir a Preguntas frecuentes</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

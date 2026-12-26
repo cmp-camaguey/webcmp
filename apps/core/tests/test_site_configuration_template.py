@@ -85,6 +85,17 @@ class SiteConfigurationTemplateTests(TestCase):
         self.assertContains(response, 'dist/libs/coloris/coloris.min.js')
         self.assertContains(response, 'dist/libs/coloris/coloris.min.css')
 
+    def test_palette_swatches_rendered_without_fake_preview_card(self):
+        response = self._get_edit_page()
+        # The page itself is the live preview: the old scoped preview card is
+        # gone, while the accessible Tabler palette row for primary_color stays.
+        self.assertNotContains(response, 'id="theme-preview"')
+        self.assertNotContains(response, 'Vista previa del tema')
+        self.assertNotContains(response, 'Dónde se aplica')
+        self.assertContains(response, 'data-theme-swatch')
+        self.assertContains(response, 'aria-pressed=')
+        self.assertContains(response, '#066fd1')
+
     def test_reset_theme_defaults_button_and_modal(self):
         response = self._get_edit_page()
         # The reset button lives in the page-header title_actions. Its label was
@@ -105,7 +116,7 @@ class SiteConfigurationTemplateTests(TestCase):
         self.assertIn('name="reset_theme_defaults"', modal)
         self.assertIn('ti ti-check', modal)
         self.assertIn('</i> Aceptar', modal)
-        self.assertIn('bg-red-lt', modal)
+        self.assertIn('btn-warning', modal)
 
     def test_maintenance_card_present_for_superuser(self):
         response = self._get_edit_page()
@@ -223,3 +234,158 @@ class SiteConfigurationTemplateTests(TestCase):
         self.assertRedirects(response, self.url)
         site.refresh_from_db()
         self.assertFalse(bool(site.favicon))
+
+    def _ajax_post(self, data, **extra):
+        return self.client.post(
+            self.url,
+            data,
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+            **extra,
+        )
+
+    def test_live_theme_saves_and_returns_theme(self):
+        response = self._ajax_post(
+            {
+                'live_theme': '1',
+                'primary_color': '#d6336c',
+                'theme_base': 'slate',
+                'theme_font': 'serif',
+                'theme_radius': '2',
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()['theme'],
+            {
+                'primary_color': '#d6336c',
+                'theme_base': 'slate',
+                'theme_font': 'serif',
+                'theme_radius': '2',
+            },
+        )
+        site = SiteConfiguration.get_instance()
+        self.assertEqual(site.primary_color, '#d6336c')
+        self.assertEqual(site.theme_base, 'slate')
+        self.assertEqual(site.theme_font, 'serif')
+        self.assertEqual(site.theme_radius, '2')
+
+    def test_live_theme_rejects_invalid_color(self):
+        site = SiteConfiguration.get_instance()
+        site.primary_color = '#2b4b9b'
+        site.save()
+        response = self._ajax_post(
+            {
+                'live_theme': '1',
+                'primary_color': 'not-a-color',
+                'theme_base': 'neutral',
+                'theme_font': 'sans-serif',
+                'theme_radius': '1',
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()['ok'])
+        self.assertIn('primary_color', response.json()['errors'])
+        site.refresh_from_db()
+        self.assertEqual(site.primary_color, '#2b4b9b')
+
+    def test_live_schedule_saves_and_keeps_files(self):
+        site = SiteConfiguration.get_instance()
+        name, buf = _make_image('brand_logo.png')
+        site.brand_logo = File(buf, name=name)
+        site.save()
+        logo_url = site.brand_logo.url
+        response = self._ajax_post(
+            {
+                'live_schedule': '1',
+                'timezone_mode': 'manual',
+                'utc_offset_hours': '-4',
+                'time_format': '12',
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()['schedule'],
+            {'timezone_mode': 'manual', 'utc_offset_hours': -4, 'time_format': '12'},
+        )
+        site.refresh_from_db()
+        self.assertEqual(site.timezone_mode, 'manual')
+        self.assertEqual(site.utc_offset_hours, -4)
+        self.assertEqual(site.time_format, '12')
+        self.assertEqual(site.brand_logo.url, logo_url)
+
+    def test_live_schedule_manual_saves_offset(self):
+        site = SiteConfiguration.get_instance()
+        site.utc_offset_hours = -5
+        site.timezone_mode = 'auto'
+        site.save()
+        response = self._ajax_post(
+            {
+                'live_schedule': '1',
+                'timezone_mode': 'manual',
+                'utc_offset_hours': '-4',
+                'time_format': '24',
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+        site.refresh_from_db()
+        self.assertEqual(site.utc_offset_hours, -4)
+
+    def test_reset_theme_ajax_returns_defaults(self):
+        site = SiteConfiguration.get_instance()
+        site.primary_color = '#d6336c'
+        site.theme_base = 'slate'
+        site.theme_font = 'serif'
+        site.theme_radius = '2'
+        site.save()
+        response = self._ajax_post({'reset_theme_defaults': '1'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()['theme'],
+            {
+                'primary_color': '#2b4b9b',
+                'theme_base': 'neutral',
+                'theme_font': 'sans-serif',
+                'theme_radius': '1',
+            },
+        )
+        site.refresh_from_db()
+        self.assertEqual(site.primary_color, '#2b4b9b')
+        self.assertEqual(site.theme_base, 'neutral')
+        self.assertEqual(site.theme_font, 'sans-serif')
+        self.assertEqual(site.theme_radius, '1')
+
+    def test_live_logo_upload_saves_and_returns_url(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        name, buf = _make_image('brand_logo.png')
+        upload = SimpleUploadedFile(name, buf.getvalue(), content_type='image/png')
+        response = self._ajax_post({'live_logo': '1', 'brand_logo': upload})
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertTrue(payload['ok'])
+        self.assertEqual(payload['field'], 'brand_logo')
+        site = SiteConfiguration.get_instance()
+        self.assertTrue(bool(site.brand_logo))
+        self.assertEqual(payload['url'], site.brand_logo.url)
+
+    def test_live_logo_upload_rejects_invalid_file(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        upload = SimpleUploadedFile('bad.png', b'not-an-image', content_type='image/png')
+        response = self._ajax_post({'live_logo': '1', 'brand_logo': upload})
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()['ok'])
+        site = SiteConfiguration.get_instance()
+        self.assertFalse(bool(site.brand_logo))
+
+    def test_delete_logo_ajax_removes_file(self):
+        site = SiteConfiguration.get_instance()
+        name, buf = _make_image('brand_logo.png')
+        site.brand_logo = File(buf, name=name)
+        site.save()
+        self.assertTrue(site.brand_logo)
+        response = self._ajax_post({'delete_logo': '1'})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['ok'])
+        site.refresh_from_db()
+        self.assertFalse(bool(site.brand_logo))

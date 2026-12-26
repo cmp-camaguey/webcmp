@@ -5,7 +5,7 @@ sources:
   - apps/commercial/views/subscriptions.py
   - apps/commercial/views/invoices.py
   - apps/commercial/views/certificates.py
-verified: 1fe89846
+verified: 7d34c59a
 status: current
 ---
 

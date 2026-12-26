@@ -29,11 +29,11 @@
                     <!-- Metadata del servicio -->
                     <div class="d-flex flex-column flex-grow-1 text-secondary mb-3">
                       <div class="mb-2">
-                        <i class="icon me-1 ti ti-tag"></i>
+                        <i class="icon me-1 ti ti-tag" aria-hidden="true"></i>
                         Categoría: <strong>{{ service.get_service_category_display }}</strong>
                       </div>
                       <div class="mb-2">
-                        <i class="icon me-1 ti ti-calendar-event"></i>
+                        <i class="icon me-1 ti ti-calendar-event" aria-hidden="true"></i>
                         Período: <strong>{{ service.get_billing_period_display }}</strong>
                       </div>
                       <div class="mb-2 mt-3">
@@ -45,26 +45,26 @@
                       {% if user.is_staff or perms.commercial.change_service or perms.commercial.add_service %}
                         {% if user.is_staff or perms.commercial.change_service %}
                           <a href="{% url 'commercial:servicio_update' service.uuid %}"
-                             class="btn btn-pill bg-orange-lt">
-                            <i class="icon ti ti-edit"></i> Editar
+                             class="btn btn-pill bg-primary-lt">
+                            <i class="icon ti ti-edit" aria-hidden="true"></i> Editar
                           </a>
                         {% endif %}
                         {% if user.is_staff or perms.commercial.add_service %}
                           <a href="{% url 'commercial:servicio_create' %}"
-                             class="btn btn-pill bg-green-lt">
-                            <i class="icon ti ti-plus"></i> Nuevo
+                             class="btn btn-pill bg-primary-lt">
+                            <i class="icon ti ti-plus" aria-hidden="true"></i> Nuevo
                           </a>
                         {% endif %}
                       {% endif %}
                       {% if user.commercial_customer %}
                         <a href="{% url 'home:services_commercial_detail' service.uuid %}"
-                           class="btn btn-pill bg-blue-lt">
-                          <i class="icon ti ti-send"></i> Solicitar
+                           class="btn btn-pill bg-primary-lt">
+                          <i class="icon ti ti-send" aria-hidden="true"></i> Solicitar
                         </a>
                       {% elif not user.is_authenticated %}
                         <a href="{% url 'user_auth:login' %}?next={{ request.path }}"
-                           class="btn btn-pill bg-blue-lt">
-                          <i class="icon ti ti-login"></i> Iniciar sesión
+                           class="btn btn-pill bg-primary-lt">
+                          <i class="icon ti ti-login" aria-hidden="true"></i> Iniciar sesión
                         </a>
                       {% endif %}
                     </div>
@@ -78,13 +78,7 @@
             <div class="col-12">
               <div class="card h-100">
                 <div class="card-body">
-                  <div class="text-center py-5">
-                    <img src="{% static 'dist/img/webp/boy-refresh.webp' %}"
-                         class="img-fluid w-25"
-                         alt="No hay publicaciones" />
-                    <p class="empty-title mt-4">Nada que mostrar...</p>
-                    <p class="empty-subtitle text-secondary">No hay servicios comerciales disponibles en este momento.</p>
-                  </div>
+                  {% include 'includes/empty_state.html' with image='dist/img/webp/boy-refresh.webp' image_class='img-fluid w-25' title='Sin servicios comerciales' message='No hay servicios comerciales disponibles en este momento.' %}
                 </div>
               </div>
             </div>

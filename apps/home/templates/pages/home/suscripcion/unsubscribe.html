@@ -13,7 +13,7 @@
   border-top-wide border-primary d-flex flex-column
 {% endblock %}
 {% block content %}
-  <div class="page page-center">
+  <div class="page page-center" id="main-content" tabindex="-1">
     <div class="container-tight py-4">
       <div class="empty">
         <div class="empty-img">
@@ -34,8 +34,8 @@
           <p class="empty-subtitle text-muted">Este enlace de baja no existe. Si sigue recibiendo correos, escriba al Centro.</p>
         {% endif %}
         <div class="empty-action">
-          <a href="{% url 'home:landing' %}" class="btn bg-blue-lt">
-            <i class="icon ti ti-arrow-left"></i>
+          <a href="{% url 'home:landing' %}" class="btn btn-outline-secondary">
+            <i class="icon ti ti-arrow-left" aria-hidden="true"></i>
             Volver al inicio
           </a>
         </div>

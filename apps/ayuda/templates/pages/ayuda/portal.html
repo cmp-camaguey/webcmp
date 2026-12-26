@@ -1,0 +1,322 @@
+{% extends 'layouts/home.html' %}
+{% load static my_filters %}
+{% block page_header %}
+  <div class="row g-2 align-items-center">
+    <div class="col">
+      <div class="page-pretitle">Ayuda</div>
+      <h2 class="page-title">Portal público</h2>
+      <div class="text-secondary mt-1">
+        Cómo consultar el pronóstico, los avisos meteorológicos, las imágenes satelitales y las
+        publicaciones del Centro sin necesidad de cuenta.
+      </div>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+      <a href="{% url 'home:landing' %}"
+         class="btn btn-outline-secondary"
+         aria-label="Ir al portal">
+        <i class="icon ti ti-home me-1" aria-hidden="true"></i>
+        <span class="d-none d-sm-inline">Ir al portal</span>
+      </a>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="row row-cards">
+    <div class="col-12">{% include 'pages/ayuda/_public_nav.html' %}</div>
+    <div class="col-12 col-lg-8">
+      <div class="card card-sm">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-compass me-2" aria-hidden="true"></i>
+            Cómo navegar el portal
+          </h3>
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th scope="col">Menú</th>
+                  <th scope="col">Qué encuentras</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-medium">El Tiempo</td>
+                  <td>
+                    <a href="{% url 'home:weather_today' %}">Hoy</a>,
+                    <a href="{% url 'home:weather_tomorrow' %}">Mañana</a>,
+                    <a href="{% url 'home:weather_commentary' %}">Comentario del Tiempo</a> y
+                    <a href="{% url 'home:weather_note' %}">Nota Meteorológica</a>.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Avisos</td>
+                  <td>
+                    <a href="{% url 'home:warnings_early' %}">Alerta Temprana</a>,
+                    <a href="{% url 'home:warnings_tropical' %}">Ciclón Tropical</a> y
+                    <a href="{% url 'home:warnings_storm' %}">Tormentas</a>. El contador rojo indica
+                    avisos vigentes.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Servicios</td>
+                  <td>
+                    <a href="{% url 'home:services_public' %}">Servicios Públicos</a> y
+                    <a href="{% url 'home:services_commercial_public' %}">Servicios Comerciales</a>.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Imágenes Satelitales</td>
+                  <td>
+                    <a href="{% url 'home:satellite' %}">Imágenes satelitales</a> del territorio.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Institución</td>
+                  <td>
+                    <a href="{% url 'home:publications' %}">Publicaciones Científicas</a> y páginas
+                    institucionales (misión, visión, información pública, políticas y avisos legales).
+                  </td>
+                </tr>
+                <tr>
+                  <td class="fw-medium">Ayuda</td>
+                  <td>Estas guías, disponibles en todo momento desde el menú principal.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-thermometer me-2" aria-hidden="true"></i>
+            El pronóstico del tiempo
+          </h3>
+          <p class="text-secondary">
+            El pronóstico se organiza por <strong>regiones</strong> y <strong>períodos del día</strong>.
+            Cada tarjeta resume temperatura, estado del cielo, viento y, en las costas, el estado
+            del mar. También verás los datos astronómicos: fase lunar, salida y puesta del sol e
+            índice UV, además de los próximos 5 días.
+          </p>
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">Regiones</h4>
+                  <ul class="text-secondary mb-0">
+                    <li>Costa Norte</li>
+                    <li>Interior</li>
+                    <li>Costa Sur</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">Períodos</h4>
+                  <ul class="text-secondary mb-0">
+                    <li>Mañana</li>
+                    <li>Tarde</li>
+                    <li>Noche</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-sm h-100">
+                <div class="card-body">
+                  <h4 class="card-title mb-2">Datos</h4>
+                  <ul class="text-secondary mb-0">
+                    <li>Temperatura (mín. y máx.)</li>
+                    <li>Viento (dirección y velocidad)</li>
+                    <li>Estado del mar en costas</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h4 class="mt-4 mb-2">Iconos del estado del cielo</h4>
+          <div class="row row-cards">
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card card-sm h-100">
+                <div class="card-body text-center">
+                  <img src="{% static 'dist/img/weather_icon/despejado_a.png' %}"
+                       class="img-fluid mb-2"
+                       alt="Icono de tiempo despejado"
+                       style="max-height: 56px">
+                  <div class="small text-secondary">Despejado</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card card-sm h-100">
+                <div class="card-body text-center">
+                  <img src="{% static 'dist/img/weather_icon/parcialmente_nublado_a.png' %}"
+                       class="img-fluid mb-2"
+                       alt="Icono de parcialmente nublado"
+                       style="max-height: 56px">
+                  <div class="small text-secondary">Parcialmente nublado</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card card-sm h-100">
+                <div class="card-body text-center">
+                  <img src="{% static 'dist/img/weather_icon/nublado.png' %}"
+                       class="img-fluid mb-2"
+                       alt="Icono de nublado"
+                       style="max-height: 56px">
+                  <div class="small text-secondary">Nublado</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card card-sm h-100">
+                <div class="card-body text-center">
+                  <img src="{% static 'dist/img/weather_icon/algunos_chubascos.png' %}"
+                       class="img-fluid mb-2"
+                       alt="Icono de algunos chubascos"
+                       style="max-height: 56px">
+                  <div class="small text-secondary">Algunos chubascos</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card card-sm h-100">
+                <div class="card-body text-center">
+                  <img src="{% static 'dist/img/weather_icon/algunas_tormentas.png' %}"
+                       class="img-fluid mb-2"
+                       alt="Icono de algunas tormentas"
+                       style="max-height: 56px">
+                  <div class="small text-secondary">Algunas tormentas</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card card-sm h-100">
+                <div class="card-body text-center">
+                  <img src="{% static 'dist/img/weather_icon/numerosas_tormentas.png' %}"
+                       class="img-fluid mb-2"
+                       alt="Icono de numerosas tormentas"
+                       style="max-height: 56px">
+                  <div class="small text-secondary">Numerosas tormentas</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card card-sm">
+        <div class="card-body">
+          <img src="{% static 'dist/img/webp/cloud.webp' %}"
+               class="img-fluid rounded mb-3"
+               alt="Ilustración del tiempo y la nube">
+          <h3 class="card-title mb-2">Imágenes satelitales y publicaciones</h3>
+          <p class="text-secondary mb-3">
+            La sección
+            <a href="{% url 'home:satellite' %}">Imágenes Satelitales</a> muestra las imágenes
+            disponibles del territorio. En
+            <a href="{% url 'home:publications' %}">Publicaciones Científicas</a> puedes consultar
+            los trabajos del Centro y abrir o descargar su PDF.
+          </p>
+          <div class="list-group list-group-flush">
+            <a href="{% url 'home:satellite' %}"
+               class="list-group-item list-group-item-action px-0">
+              <i class="icon ti ti-satellite me-2" aria-hidden="true"></i>
+              Imágenes satelitales
+            </a>
+            <a href="{% url 'home:publications' %}"
+               class="list-group-item list-group-item-action px-0">
+              <i class="icon ti ti-article me-2" aria-hidden="true"></i>
+              Publicaciones científicas
+            </a>
+            <a href="{% url 'home:services_public' %}"
+               class="list-group-item list-group-item-action px-0">
+              <i class="icon ti ti-package me-2" aria-hidden="true"></i>
+              Servicios públicos
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm mt-3">
+        <div class="card-body">
+          <h3 class="card-title mb-2">
+            <i class="icon ti ti-mail me-2" aria-hidden="true"></i>
+            Boletín informativo
+          </h3>
+          <p class="text-secondary">
+            En la portada encontrarás el formulario para suscribirte al boletín con tu correo.
+          </p>
+          <ol class="text-secondary mb-3">
+            <li>Escribe tu correo en el formulario del boletín.</li>
+            <li>Abre el correo de confirmación y confirma tu suscripción.</li>
+            <li>Para darte de baja, usa el enlace del correo o desmarca la casilla en tu perfil.</li>
+          </ol>
+          <a href="{% url 'home:landing' %}" class="btn btn-outline-secondary">
+            <i class="icon ti ti-mail-forward me-1" aria-hidden="true"></i>
+            Ir al boletín en la portada
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="row row-deck row-cards">
+        <div class="col-12">
+          <div class="card card-sm h-100">
+            <div class="card-body">
+              <h3 class="card-title mb-2">
+                <i class="icon ti ti-alert-triangle me-2" aria-hidden="true"></i>
+                Avisos meteorológicos
+              </h3>
+              <p class="text-secondary">
+                Los avisos aparecen en el menú <strong>Avisos</strong> con un contador de vigentes y,
+                cuando son graves, en la franja de emergencia de la parte superior del portal. Al abrir
+                un aviso puedes leer el resumen, ver su vigencia y descargar el PDF oficial.
+              </p>
+              <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Tipo</th>
+                      <th scope="col">Qué significa</th>
+                      <th scope="col">Dónde verlo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="badge bg-orange-lt">Alerta Temprana</span></td>
+                      <td>Condiciones vigentes o inminentes que requieren atención.</td>
+                      <td><a href="{% url 'home:warnings_early' %}">Alertas tempranas</a></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge bg-red-lt">Ciclón Tropical</span></td>
+                      <td>Sistema tropical con potencial de impacto en la provincia.</td>
+                      <td><a href="{% url 'home:warnings_tropical' %}">Ciclones tropicales</a></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge bg-red-lt">Tormenta</span></td>
+                      <td>Tormentas severas con riesgo localizado.</td>
+                      <td><a href="{% url 'home:warnings_storm' %}">Tormentas</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert alert-warning mt-3" role="note">
+                <div class="d-flex align-items-start gap-2">
+                  <i class="icon ti ti-clock-exclamation mt-1" aria-hidden="true"></i>
+                  <div>
+                    Cada aviso tiene una fecha <strong>Válido hasta</strong>. Pasada esa hora deja de
+                    mostrarse como vigente y desaparece de la franja de emergencia.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

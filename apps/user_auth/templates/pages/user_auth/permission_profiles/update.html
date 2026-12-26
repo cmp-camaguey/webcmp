@@ -4,7 +4,7 @@
   {% include 'includes/dashboard/form_card.html' with card_title='Información del Perfil' %}
   <div class="row">
     <div class="col-md-6 mb-3 mb-md-0">
-      <label class="form-label required">Nombre del Perfil</label>
+      <label class="form-label required" for="{{ form.name.id_for_label }}">Nombre del Perfil</label>
       <input type="text"
              class="form-control
                     {% if form.name.errors %}is-invalid{% endif %}"
@@ -17,7 +17,7 @@
       {% endif %}
     </div>
     <div class="col-md-6">
-      <label class="form-label">Descripción</label>
+      <label class="form-label" for="{{ form.description.id_for_label }}">Descripción</label>
       <input type="text"
              class="form-control
                     {% if form.description.errors %}is-invalid{% endif %}"
@@ -109,7 +109,9 @@
           {% endfor %}
         {% empty %}
           <tr>
-            <td colspan="2" class="text-center text-muted">Sin permisos disponibles</td>
+            <td colspan="2" class="p-0">
+              {% include 'includes/empty_state.html' with icon='shield-lock' title='Sin permisos' message='Sin permisos disponibles' compact=True %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>
